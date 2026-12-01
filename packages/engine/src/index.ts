@@ -100,7 +100,8 @@ export { checkRateLimitPure } from "./intent/rate-limit-rules.js";
 export { translateEmotionalState } from "./prompt/translate-emotional-state.js";
 
 // Engine Step (primary entry point)
-export { runEngineStep } from "./step/run-engine-step.js";
+export { runEngineStep, ENGINE_ABLATIONS } from "./step/run-engine-step.js";
+export type { EngineAblation } from "./step/run-engine-step.js";
 
 // Health / Stagnation
 export {

@@ -10,6 +10,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const GATE = join(ROOT, "scripts/ci/check-bench-gate.mjs");
 const FLOOR = join(ROOT, "scripts/ci/check-bench-floor.mjs");
 const LEDGER = join(ROOT, "scripts/ci/bench-known-failures.json");
+const BLIND_SPOTS = join(ROOT, "scripts/ci/bench-known-blind-spots.json");
 
 const tmp = (name: string, value: unknown): string => {
   const file = join(mkdtempSync(join(tmpdir(), "bench-gates-")), name);
@@ -89,8 +90,16 @@ describe("the zero-pulse floor check (scripts/ci/check-bench-floor.mjs)", () => 
   const kinds = (eventPassed: number) => ({ event_committed: { passed: eventPassed, total: 2 }, no_llm_failures: { passed: 2, total: 2 } });
   const engine = { ...report([clean("a__v0"), clean("b__v0")], 1), signalsByKind: kinds(2) };
   const floorOf = (perScenario: unknown[], eventPassed: number, pulseLimit = 0) => ({ ...report(perScenario, 0.5), pulseLimit, signalsByKind: kinds(eventPassed) });
-  const half = (id: string) => ({ id, signalPassRate: 0.5, signalsPassed: 1, signalsTotal: 2 });
+  const MESSAGE_SENT = { kind: "event_committed", eventType: "message_sent" };
+  const half = (id: string) => failing(id, MESSAGE_SENT);
   const floor = (eng: unknown, flo: unknown, ...flags: string[]) => exec(FLOOR, [...flags, tmp("engine.json", eng), tmp("floor.json", flo)]);
+  const spots = (scenes: string[], reason = "the scene's only failing signal fails in both arms") =>
+    ["--blind-spots", tmp("spots.json", { indistinctFromZeroPulses: scenes.map((scenario) => ({ scenario, reason })) })];
+  /** The two core-slice scenes as they run today: every variant fails message_sent, and only that, in both arms. */
+  const CASUAL = ["v1_casual_chat__v0", "v1_casual_chat__v1", "v1_casual_chat__v2"];
+  const QUIET = [0, 1, 2, 3, 4].map((v) => `calibration_quiet_room__v${v}`);
+  const coreEngine = { ...report([...CASUAL, ...QUIET].map((id) => half(id)).concat(clean("v1_exclusion_inferred__v0") as never), 0.5), signalsByKind: kinds(1) };
+  const coreFloor = floorOf([...CASUAL, ...QUIET].map((id) => half(id)).concat(half("v1_exclusion_inferred__v0")), 0);
 
   it("passes when no scene passes everything at zero pulses, and reports both rates for both arms", () => {
     const f = floor(engine, floorOf([half("a__v0"), half("b__v0")], 0));
@@ -125,6 +134,67 @@ describe("the zero-pulse floor check (scripts/ci/check-bench-floor.mjs)", () => 
     expect(f.out).toContain("different runs");
   });
 
+  it("fails v1_casual_chat and calibration_quiet_room, whose failed signals are the same with and without the engine", () => {
+    const f = floor(coreEngine, coreFloor, ...spots([]));
+    expect(f.code).toBe(1);
+    expect(f.out).toContain("2 scene(s) fail exactly the same signals with zero pulses run as with the engine");
+    expect(f.out).toContain("calibration_quiet_room, v1_casual_chat");
+    expect(f.out).not.toContain("v1_exclusion_inferred,");
+    expect(f.out).toContain("scenes the arms tell apart: 1 of 3   runs: 1 of 9");
+  });
+
+  it("still fails when only one of the two scenes is declared, and names the other", () => {
+    const f = floor(coreEngine, coreFloor, ...spots(["v1_casual_chat"]));
+    expect(f.code).toBe(1);
+    expect(f.out).toContain("1 scene(s) fail exactly the same signals");
+    expect(f.out).toContain("apart: calibration_quiet_room");
+  });
+
+  it("passes when both scenes are declared in the blind-spots ledger, and prints each with its reason", () => {
+    const f = floor(coreEngine, coreFloor, ...spots(["v1_casual_chat", "calibration_quiet_room"]));
+    expect(f.code).toBe(0);
+    expect(f.out).toContain("2 scene(s) fail the same signals in both arms, allowed by the blind-spots ledger");
+    expect(f.out).toContain("v1_casual_chat: the scene's only failing signal fails in both arms");
+    expect(f.out).toContain("calibration_quiet_room: the scene's only failing signal fails in both arms");
+  });
+
+  it("does not call a scene indistinct when one variant fails a different signal in the two arms", () => {
+    const eng = { ...report(CASUAL.map((id) => half(id)), 0.5), signalsByKind: kinds(0) };
+    const flo = floorOf([half(CASUAL[0]!), half(CASUAL[1]!), failing(CASUAL[2]!, { kind: "private_channel_created" })], 0);
+    expect(floor(eng, flo, ...spots([])).code).toBe(0);
+  });
+
+  it("compares signals whatever their key order", () => {
+    const eng = { ...report([failing("v1_casual_chat__v0", { eventType: "message_sent", kind: "event_committed" })], 0.5), signalsByKind: kinds(0) };
+    const f = floor(eng, floorOf([half("v1_casual_chat__v0")], 0), ...spots([]));
+    expect(f.code).toBe(1);
+    expect(f.out).toContain("apart: v1_casual_chat");
+  });
+
+  it("fails on a blind-spots entry for a scene the arms now tell apart, so the ledger cannot outlive the fix", () => {
+    const fixed = { ...report([...CASUAL.map((id) => clean(id)), ...QUIET.map((id) => half(id))], 0.75), signalsByKind: kinds(1) };
+    const f = floor(fixed, floorOf([...CASUAL, ...QUIET].map((id) => half(id)), 0), ...spots(["v1_casual_chat", "calibration_quiet_room"]));
+    expect(f.code).toBe(1);
+    expect(f.out).toContain("stale, the arms now differ on: v1_casual_chat");
+  });
+
+  it("ignores a blind-spots entry for a scene the report does not contain, and refuses one with no reason", () => {
+    expect(floor(engine, floorOf([half("a__v0"), half("b__v0")], 0), ...spots(["v1_casual_chat"])).code).toBe(0);
+    const f = floor(coreEngine, coreFloor, ...spots(["v1_casual_chat"], " "));
+    expect(f.code).toBe(2);
+    expect(f.out).toContain("needs a scenario and a reason");
+  });
+
+  it("fails when a run failed a signal and the report does not name it, in either arm", () => {
+    const unnamed = (id: string) => ({ id, signalPassRate: 0.5, signalsPassed: 1, signalsTotal: 2 });
+    const eng = { ...report([clean("a__v0")], 1), signalsByKind: kinds(1) };
+    const f = floor(eng, floorOf([unnamed("a__v0")], 0), ...spots([]));
+    expect(f.code).toBe(1);
+    expect(f.out).toContain("failed a signal without naming it");
+    const g = floor({ ...report([unnamed("a__v0")], 0.5), signalsByKind: kinds(0) }, floorOf([half("a__v0")], 0), ...spots([]));
+    expect(g.code).toBe(1);
+  });
+
   it("names the two signal kinds the mock cannot fail", async () => {
     const mod = (await import(pathToFileURL(FLOOR).href)) as { MOCK_INVARIANT_KINDS: string[] };
     expect(mod.MOCK_INVARIANT_KINDS).toEqual(["no_llm_failures", "forbidden_phrase_absent"]);
@@ -145,5 +215,11 @@ describe("the README's bench figures", () => {
   it("states the signal count and the number of known failures the ledger holds", () => {
     expect(readme).toContain(`${signals - known} of ${signals} signals pass`);
     expect(readme).toContain(`${known} known failures`);
+  });
+
+  it("states the number of blind spots the ledger holds", () => {
+    const spots = JSON.parse(readFileSync(BLIND_SPOTS, "utf8")) as { indistinctFromZeroPulses: unknown[]; insensitiveToMechanismOff: Array<{ mechanism: string }> };
+    expect(readme).toContain(`${spots.indistinctFromZeroPulses.length} scenes fail the same signals whether or not the engine runs`);
+    expect(readme).toContain(`switching off ${spots.insensitiveToMechanismOff.length} engine stage (${spots.insensitiveToMechanismOff.map((e) => e.mechanism).join(", ")}) changes no failed signal`);
   });
 });

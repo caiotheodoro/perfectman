@@ -33,6 +33,7 @@ import {
 import type { PersonaPromptProfile } from "@perfectman/server";
 import type { LLMProvider } from "@perfectman/server";
 import { isEngineAuthoredMotive } from "@perfectman/server";
+import { runEngineStep, type EngineAblation } from "@perfectman/engine";
 import type { OperatorEvent } from "@perfectman/shared";
 import { eventsToBehavioral, runAllProbes, type ProbeResult } from "../probes/index.js";
 import { checkExpectedSignals, type SignalOutcome } from "./signal-checker.js";
@@ -42,6 +43,8 @@ export type RunnerOpts = {
   providerFactory?: (llmConfig: import("@perfectman/server").LLMConfig, agentId: string) => LLMProvider;
   llmMode?: "mock" | "local";
   pulseLimit?: number;
+  /** Run every pulse with these engine stages switched off (the mechanism-off arm). */
+  ablation?: EngineAblation;
   repetition?: import("@perfectman/server").RepetitionPolicy;
   /** Sampling seed for local-mode LLM calls; defaults to `benchSeed()` (PERFECTMAN_LLM_SEED or 42). */
   seed?: number;
@@ -190,6 +193,7 @@ export class ScenarioRunner {
           tracking = new TrackingRuntime(registry, providerFactory, opts.repetition);
           return tracking;
         },
+        ...(opts.ablation ? { stepResolver: (snapshot) => runEngineStep(snapshot, opts.ablation) } : {}),
       },
     );
 

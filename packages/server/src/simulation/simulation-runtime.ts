@@ -41,7 +41,7 @@ import { OperatorProjection } from "./projections/operator-projection.js";
 import { EngineEventBuilder } from "./engine-event-builder.js";
 import { PulseScheduler } from "./pulse-scheduler.js";
 import type { IDeliveryGateway } from "./scheduler-contracts.js";
-import type { AgentRuntime, LLMBudget, AgentContext, PulseResult } from "./pulse-scheduler.js";
+import type { AgentRuntime, LLMBudget, AgentContext, PulseResult, PulseSchedulerConfig } from "./pulse-scheduler.js";
 import type { GoalLayerRuntime } from "./world/world-evaluator.js";
 
 export type SimulationRuntimeConfig = {
@@ -49,6 +49,8 @@ export type SimulationRuntimeConfig = {
   agentRuntime: AgentRuntime;
   llmBudget: LLMBudget;
   repositories?: SimulationRuntimeRepositories;
+  /** Passed to every scheduler as its `stepResolver`; absent, the scheduler calls `runEngineStep`. */
+  stepResolver?: PulseSchedulerConfig["stepResolver"];
 };
 
 export type SimulationRuntimeRepositories = {
@@ -172,6 +174,7 @@ export class SimulationRuntime implements GuestIngest, HotelRuntimeApi {
       agentRuntime: this.config.agentRuntime,
       llmBudget: this.config.llmBudget,
       pulseIntervalMs: params.settings.pulseIntervalMs,
+      ...(this.config.stepResolver ? { stepResolver: this.config.stepResolver } : {}),
       ...(params.goalLayer ? { goalLayer: params.goalLayer } : {}),
       ...(params.storyClock ? { storyClock: params.storyClock } : {}),
       ...(hotel

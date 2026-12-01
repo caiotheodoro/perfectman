@@ -20,6 +20,7 @@ import {
   getScenario,
   type RoleplayScenario,
 } from "@perfectman/shared";
+import { ENGINE_ABLATIONS, type EngineAblation } from "@perfectman/engine";
 import { ScenarioRunner, type ScenarioRunArtifact } from "../run/scenario-runner.js";
 import { runDramaBench, type DramaBenchReport } from "../bench/drama-bench.js";
 import { aggregateSignalsByKind, type SignalOutcome, type SignalsByKindEntry } from "../run/signal-checker.js";
@@ -29,6 +30,8 @@ export type BehaviorReport = {
   version: "behavior-report-v1";
   generatedAt: string;
   pulseLimit?: number;
+  /** Engine stages switched off for every run; absent on a normal run. */
+  mechanismOff?: string[];
   scenariosRun: number;
   scenariosFailed: number;
   signalPassRate: number;
@@ -99,6 +102,8 @@ export async function runBehavior(opts: {
    */
   seeds?: number[];
   pulseLimit?: number;
+  /** Engine stages to switch off for every run, by name (`ENGINE_ABLATIONS`). */
+  mechanismOff?: string[];
   /** `true` always runs the drama scenarios, `false` never; absent runs them on a full run only. */
   drama?: boolean;
 } = {}): Promise<BehaviorReport> {
@@ -107,6 +112,14 @@ export async function runBehavior(opts: {
       "--seeds has no effect on the behavior tests: every run uses the deterministic mock, which draws from the scenario's own seed. Seed variation comes from the scenario variants (--variants).",
     );
   }
+  const mechanismOff = [...new Set(opts.mechanismOff ?? [])];
+  const unknownMechanisms = mechanismOff.filter((m) => !(ENGINE_ABLATIONS as readonly string[]).includes(m));
+  if (unknownMechanisms.length > 0) {
+    throw new Error(`Unknown mechanism(s) for --mechanism-off: ${unknownMechanisms.join(", ")} (available: ${ENGINE_ABLATIONS.join(", ")})`);
+  }
+  const ablation: EngineAblation | undefined = mechanismOff.length > 0
+    ? Object.fromEntries(mechanismOff.map((m) => [m, true]))
+    : undefined;
   const expanded = expandVariants(selectScenarios(opts), 7);
   const capped = opts.variants && opts.variants > 0
     ? expanded.filter((s) => variantIndex(s.id) < opts.variants!)
@@ -117,6 +130,7 @@ export async function runBehavior(opts: {
     version: "behavior-report-v1",
     generatedAt: new Date().toISOString(),
     ...(opts.pulseLimit !== undefined ? { pulseLimit: opts.pulseLimit } : {}),
+    ...(ablation ? { mechanismOff } : {}),
     scenariosRun: 0,
     scenariosFailed: 0,
     signalPassRate: 0,
@@ -141,6 +155,7 @@ export async function runBehavior(opts: {
       const artifact: ScenarioRunArtifact = await ScenarioRunner.run(scenario, {
         llmMode: "mock",
         ...(opts.pulseLimit !== undefined ? { pulseLimit: opts.pulseLimit } : {}),
+        ...(ablation ? { ablation } : {}),
       });
       report.scenariosRun++;
       report.signalsSkipped += artifact.skippedSignals ?? 0;
@@ -261,6 +276,7 @@ export async function main(): Promise<void> {
     out: argValue("--out"),
     seeds: args.includes("--seeds") ? (argValue("--seeds") ?? "").split(",").map(Number) : undefined,
     pulseLimit: argValue("--pulse-limit") ? Number(argValue("--pulse-limit")) : undefined,
+    mechanismOff: args.includes("--mechanism-off") ? (argValue("--mechanism-off") ?? "").split(",").filter(Boolean) : undefined,
     ...(args.includes("--no-drama") ? { drama: false } : args.includes("--drama") ? { drama: true } : {}),
   });
   printReport(report);

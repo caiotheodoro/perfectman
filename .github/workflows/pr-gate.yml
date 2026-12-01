@@ -56,12 +56,25 @@ jobs:
         run: node scripts/ci/check-bench-gate.mjs --require-drama out/behavior.json "$CORE_SCENARIOS"
 
       # The floor: the same scenarios with the engine never run. A scene whose
-      # signals all pass here is not testing the engine.
+      # signals all pass here, or whose failed signals are the same in both
+      # arms, is not testing the engine. Two core scenes are in that state and
+      # are listed in scripts/ci/bench-known-blind-spots.json.
       - name: Behavior tests at zero pulses (floor)
         run: pnpm --filter @perfectman/eval behavior --pulse-limit 0 --no-drama --out "$GITHUB_WORKSPACE/out/behavior-zero-pulse.json"
 
       - name: Assert the engine is told apart from zero pulses
         run: node scripts/ci/check-bench-floor.mjs out/behavior.json out/behavior-zero-pulse.json
+
+      # Mechanism-off arm: the same scenarios with the inhibition stage of the
+      # engine switched off. Today no run's failed signals change, so the gate
+      # above cannot see the stage. That is listed as a known limitation in
+      # scripts/ci/bench-known-blind-spots.json; this step is red if the
+      # entry is removed, and red if it goes stale.
+      - name: Behavior tests with inhibitions off (mechanism-off arm)
+        run: pnpm --filter @perfectman/eval behavior --mechanism-off inhibitions --no-drama --out "$GITHUB_WORKSPACE/out/behavior-inhibitions-off.json"
+
+      - name: Assert what the signals show with inhibitions off
+        run: node scripts/ci/check-bench-mechanism.mjs out/behavior.json out/behavior-inhibitions-off.json
 
       - name: Upload behavior reports
         if: always() && hashFiles('out/behavior.json') != ''
@@ -71,3 +84,4 @@ jobs:
           path: |
             out/behavior.json
             out/behavior-zero-pulse.json
+            out/behavior-inhibitions-off.json

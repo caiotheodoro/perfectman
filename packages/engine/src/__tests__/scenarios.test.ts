@@ -517,6 +517,12 @@ describe("buildNoOpInhibitionScenario", () => {
 
     const result = runEngineStep(snapshot);
 
+    // The mechanism-off arm of the behavior tests: the same snapshot with the
+    // inhibition stage switched off carries no inhibition into the decision.
+    const ablated = runEngineStep({ ...snapshot, rng: createSeededRng(42) }, { inhibitions: true });
+    expect(result.inhibitions.length).toBeGreaterThan(0);
+    expect(ablated.inhibitions).toEqual([]);
+
     // The docs' rule: if strongestPressure > strongestInhibition → act (the
     // LLM then decides with the shame in front of it); otherwise the engine
     // silences. A high-arousal shamed Dario may ALSO snap back (provoke) —

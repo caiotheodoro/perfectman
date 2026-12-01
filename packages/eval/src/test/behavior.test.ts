@@ -60,6 +60,14 @@ describe("runBehavior", () => {
     expect(vi.mocked(ScenarioRunner.run).mock.calls.at(-1)?.[1]).toMatchObject({ pulseLimit: 0 });
   });
 
+  it("threads --mechanism-off to the runner as an ablation, records it, and rejects a stage the engine does not name", async () => {
+    const report = await runBehavior({ limit: 1, mechanismOff: ["inhibitions"] });
+    expect(report.mechanismOff).toEqual(["inhibitions"]);
+    expect(vi.mocked(ScenarioRunner.run).mock.calls.at(-1)?.[1]).toMatchObject({ ablation: { inhibitions: true } });
+    expect((await runBehavior({ limit: 1 })).mechanismOff).toBeUndefined();
+    await expect(runBehavior({ limit: 1, mechanismOff: ["bogus_stage"] })).rejects.toThrow(/Unknown mechanism\(s\) for --mechanism-off: bogus_stage/);
+  });
+
   it("names every failed signal of a run in the report, and nothing for a clean run", async () => {
     const failing = { signal: '{"kind":"event_committed","eventType":"message_sent"}', passed: false, detail: "message_sent committed 0 by the run (min 1)" };
     vi.mocked(ScenarioRunner.run).mockResolvedValueOnce({

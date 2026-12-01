@@ -16,6 +16,7 @@
     "docs:freshness": "node scripts/docs-lint.mjs --check --strict-freshness",
     "bench": "pnpm --filter @perfectman/eval behavior --out \"$PWD/out/behavior.json\" && node scripts/ci/check-bench-gate.mjs --require-drama out/behavior.json",
     "bench:floor": "pnpm --filter @perfectman/eval behavior --pulse-limit 0 --no-drama --out \"$PWD/out/behavior-zero-pulse.json\" && node scripts/ci/check-bench-floor.mjs out/behavior.json out/behavior-zero-pulse.json",
+    "bench:mechanism": "pnpm --filter @perfectman/eval behavior --mechanism-off inhibitions --no-drama --out \"$PWD/out/behavior-inhibitions-off.json\" && node scripts/ci/check-bench-mechanism.mjs out/behavior.json out/behavior-inhibitions-off.json",
     "test:gate": "node scripts/audit-tests.mjs --check && node scripts/docs-lint.mjs --check && pnpm --filter @perfectman/hotel check:director",
     "test:all": "pnpm test && pnpm test:gate",
     "test:watch": "vitest",

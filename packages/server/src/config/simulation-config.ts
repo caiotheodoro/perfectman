@@ -49,6 +49,7 @@ import {
 import type { DB } from "../persistence/sqlite/database.js";
 import {
   SimulationRuntime,
+  type SimulationRuntimeConfig,
   type SimulationRuntimeRepositories,
 } from "../simulation/simulation-runtime.js";
 import { ChannelRegistry } from "../simulation/channel-registry.js";
@@ -224,6 +225,11 @@ export type BuildConfiguredSimulationOptions = {
     registry: AgentConfigRegistry,
   ) => SchedulerAgentRuntime;
   llmBudget?: LLMBudget;
+  /**
+   * Replaces the engine step of every pulse. The behavior tests use it to run
+   * the engine with one stage switched off; absent, nothing about the build changes.
+   */
+  stepResolver?: SimulationRuntimeConfig["stepResolver"];
   /** Restart resume: attach to an existing simulations row instead of
    *  inserting (a fixed-id create against a surviving row without this flag
    *  keeps the loud PK failure). */
@@ -546,6 +552,7 @@ export async function buildConfiguredSimulation(
       new AgentRuntime(undefined, registry),
     llmBudget: budget,
     repositories: persistence.repositories,
+    ...(options.stepResolver ? { stepResolver: options.stepResolver } : {}),
   });
 
   const goalLayer = config.goalLayer?.enabled

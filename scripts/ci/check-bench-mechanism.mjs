@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+/**
+ * Mechanism-off arm for the behavior tests.
+ *
+ * The zero-pulse floor shows the signals need the engine to have run. This script asks the next
+ * question: do they notice when a stage of the engine is missing? It compares a full run with a run
+ * made with `--mechanism-off <stage>`, run by run, on the set of failed signals. That set is what the
+ * gate reads, so a stage whose removal changes no set is a stage the gate cannot see.
+ *
+ * Fails (exit 1) when:
+ *  - the mechanism-off report was not produced with `--mechanism-off`, or either report has a pulse limit, or
+ *  - the two reports do not cover the same runs, or
+ *  - a run failed a signal and its report does not say which, or
+ *  - no run differs in any recorded field (the stage was not switched off), or
+ *  - no run's failed signals differ, unless the blind-spots ledger lists the stage, or
+ *  - the ledger lists the stage and some run's failed signals now differ (a stale entry).
+ *
+ * Exits 2 on a ledger entry with no reason.
+ *
+ * --blind-spots: the ledger of known blind spots (default: bench-known-blind-spots.json beside this
+ * script). A listed stage is printed as a limitation on every run.
+ *
+ * Usage: node scripts/ci/check-bench-mechanism.mjs [--blind-spots <ledger.json>] [--json <out.json>] <engine-report.json> <mechanism-off-report.json>
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { DEFAULT_BLIND_SPOTS, failedSignalSet } from "./check-bench-floor.mjs";
+
+/** mechanism key -> reason. Throws on an entry with no mechanism or no reason. */
+export function readBlindSpotMechanisms(ledger) {
+  const out = new Map();
+  for (const entry of ledger?.insensitiveToMechanismOff ?? []) {
+    if (typeof entry.mechanism !== "string" || entry.mechanism === "" || typeof entry.reason !== "string" || entry.reason.trim() === "") {
+      throw new Error(`blind-spots ledger entry needs a mechanism and a reason: ${JSON.stringify(entry)}`);
+    }
+    out.set(entry.mechanism, entry.reason);
+  }
+  return out;
+}
+
+export function checkMechanism(engine, off, knownInsensitive = new Map()) {
+  const problems = [];
+  const stages = Array.isArray(off.mechanismOff) ? [...off.mechanismOff].sort() : [];
+  const mechanism = stages.join(",");
+  if (stages.length === 0) problems.push("the mechanism-off report has no mechanismOff; it must be run with --mechanism-off <stage>");
+  if (engine.mechanismOff !== undefined) problems.push(`the engine report was run with --mechanism-off ${JSON.stringify(engine.mechanismOff)}; it must be a full run`);
+  if (engine.pulseLimit !== undefined || off.pulseLimit !== undefined) problems.push("both reports must be full runs, with no --pulse-limit");
+  const engineIds = (engine.perScenario ?? []).map((s) => s.id).sort();
+  const offIds = (off.perScenario ?? []).map((s) => s.id).sort();
+  if (engineIds.length === 0) problems.push("the engine report has no runs");
+  if (JSON.stringify(engineIds) !== JSON.stringify(offIds)) problems.push(`the reports cover different runs (${engineIds.length} against ${offIds.length})`);
+
+  const offRuns = new Map((off.perScenario ?? []).map((s) => [s.id, s]));
+  const runsChanged = [];
+  const signalSetsChanged = [];
+  const unnamed = [];
+  for (const e of engine.perScenario ?? []) {
+    const o = offRuns.get(e.id);
+    if (!o) continue;
+    if (JSON.stringify(e) !== JSON.stringify(o)) runsChanged.push(e.id);
+    const a = failedSignalSet(e), b = failedSignalSet(o);
+    if (a === null || b === null) unnamed.push(e.id);
+    else if (a !== b) signalSetsChanged.push(e.id);
+  }
+  if (unnamed.length > 0) problems.push(`${unnamed.length} run(s) failed a signal without naming it, so the two arms cannot be compared: ${unnamed.join(", ")}`);
+
+  const comparable = problems.length === 0;
+  const declared = knownInsensitive.has(mechanism);
+  if (comparable && runsChanged.length === 0) {
+    problems.push(`switching off ${mechanism} changed nothing the report records in any run, so the stage was not switched off or does nothing in these scenes`);
+  } else if (comparable && signalSetsChanged.length === 0 && !declared) {
+    problems.push(`switching off ${mechanism} changes ${runsChanged.length} run(s) and no run's failed signals, so the gate cannot tell the engine from an engine without it`);
+  } else if (comparable && signalSetsChanged.length > 0 && declared) {
+    problems.push(`the blind-spots ledger entry for ${mechanism} is stale: ${signalSetsChanged.length} run(s) now fail different signals with it off (${signalSetsChanged.join(", ")}). Remove the entry.`);
+  }
+  return {
+    problems,
+    summary: {
+      mechanism,
+      runs: engineIds.length,
+      runsChanged: runsChanged.length,
+      signalSetsChanged,
+      probePassRate: { engine: engine.probePassRate, mechanismOff: off.probePassRate },
+      signalPassRate: { engine: engine.signalPassRate, mechanismOff: off.signalPassRate },
+      knownInsensitive: declared && signalSetsChanged.length === 0 ? knownInsensitive.get(mechanism) : undefined,
+    },
+  };
+}
+
+function main() {
+  const argv = process.argv.slice(2);
+  const valueOf = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : undefined);
+  const valueIdx = new Set(["--blind-spots", "--json"].filter((f) => argv.includes(f)).map((f) => argv.indexOf(f) + 1));
+  const positional = argv.filter((a, i) => !a.startsWith("--") && !valueIdx.has(i));
+  if (positional.length !== 2) {
+    console.error("usage: node scripts/ci/check-bench-mechanism.mjs [--blind-spots <ledger.json>] [--json <out.json>] <engine-report.json> <mechanism-off-report.json>");
+    process.exit(2);
+  }
+  const read = (p) => {
+    try {
+      const r = JSON.parse(readFileSync(p, "utf8"));
+      if (r.version !== "behavior-report-v1") throw new Error(`unexpected report version: ${r.version}`);
+      return r;
+    } catch (err) {
+      console.error(`cannot read bench report at ${p}: ${err.message}`);
+      process.exit(2);
+    }
+  };
+  const ledgerPath = valueOf("--blind-spots") ?? DEFAULT_BLIND_SPOTS;
+  let knownInsensitive;
+  try {
+    knownInsensitive = readBlindSpotMechanisms(JSON.parse(readFileSync(ledgerPath, "utf8")));
+  } catch (err) {
+    console.error(`cannot use blind-spots ledger at ${ledgerPath}: ${err.message}`);
+    process.exit(2);
+  }
+  const { problems, summary } = checkMechanism(read(positional[0]), read(positional[1]), knownInsensitive);
+  const pct = (r) => `${((r ?? 0) * 100).toFixed(1)}%`;
+  console.log(`bench mechanism-off: ${summary.mechanism || "(none)"}, ${summary.runs} runs`);
+  console.log(`  runs changed in a recorded field: ${summary.runsChanged} of ${summary.runs}`);
+  console.log(`  runs whose failed signals changed: ${summary.signalSetsChanged.length} of ${summary.runs}`);
+  console.log(`  signal pass  engine ${pct(summary.signalPassRate.engine)}   ${summary.mechanism} off ${pct(summary.signalPassRate.mechanismOff)}`);
+  console.log(`  probe pass   engine ${pct(summary.probePassRate.engine)}   ${summary.mechanism} off ${pct(summary.probePassRate.mechanismOff)}   [probes are recorded, not gated]`);
+  if (valueOf("--json")) writeFileSync(valueOf("--json"), JSON.stringify(summary, null, 2) + "\n", "utf8");
+  if (problems.length > 0) {
+    console.error(`\nBENCH MECHANISM-OFF FAILED:\n  ${problems.join("\n  ")}`);
+    process.exit(1);
+  }
+  if (summary.knownInsensitive) {
+    console.log(`KNOWN LIMITATION, allowed by the blind-spots ledger: the gate does not respond to ${summary.mechanism} being off.\n  ${summary.knownInsensitive}`);
+  }
+  console.log("BENCH MECHANISM-OFF PASSED");
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
