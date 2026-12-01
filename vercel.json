@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "pnpm --filter @perfectman/web... install --frozen-lockfile",
   "buildCommand": "pnpm --filter @perfectman/web build && rm -rf dist && cp -R packages/web/dist dist",
   "outputDirectory": "dist",
   "rewrites": [
