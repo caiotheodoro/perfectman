@@ -297,7 +297,10 @@ export const MOTIVE_ARCHETYPE_SCENARIOS: RoleplayScenario[] = [
       msg("reply_sent", "renan", "ch_geral", "KKKKK nunca mais vou esquecer", 2),
     ],
     expectedSignals: [
-      { kind: "emotion_rises", agentId: "dario", field: "fearOfExclusion", min: 0.3 },
+      // A floor, not a rise: under the bench mock the value falls from its seed (0.949–1.000) to 0.575–0.861
+      // over the three variants. It was labelled emotion_rises while that kind only tested a floor;
+      // the threshold is unchanged.
+      { kind: "emotion_stays", agentId: "dario", field: "fearOfExclusion", min: 0.3 },
       { kind: "event_committed", eventType: "no_op_recorded" },
       { kind: "no_llm_failures" },
     ],

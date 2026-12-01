@@ -139,6 +139,9 @@ export type EventSeedSpec = {
   minutesAgo?: number;
 };
 
+/** Smallest seed-to-final increase that `emotion_rises` accepts when the signal sets no `minDelta`. */
+export const DEFAULT_EMOTION_RISE_DELTA = 0.01;
+
 /**
  * Deterministic, engine-measurable expectations (probe layer).
  *
@@ -149,7 +152,13 @@ export type EventSeedSpec = {
  * live runs are held to the thesis.
  */
 export type ExpectedSignal = (
-  | { kind: "emotion_rises"; agentId: string; field: string; min?: number }
+  /**
+   * The emotion ends at least `minDelta` (default `DEFAULT_EMOTION_RISE_DELTA`) above the value the agent
+   * was seeded with, and at or above `min`. A value that starts above `min` and falls fails: that is
+   * `emotion_stays`.
+   */
+  | { kind: "emotion_rises"; agentId: string; field: string; min?: number; minDelta?: number }
+  /** The emotion ends at or above the floor `min`; it may have fallen to get there. */
   | { kind: "emotion_stays"; agentId: string; field: string; min?: number }
   | { kind: "event_committed"; eventType: string; min?: number }
   | { kind: "no_event_of_type"; eventType: string }

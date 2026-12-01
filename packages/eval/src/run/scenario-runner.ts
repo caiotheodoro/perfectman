@@ -197,8 +197,12 @@ export class ScenarioRunner {
     if (gateway instanceof MockDeliveryGateway) gateway.reset();
 
     // Seed full agent states (includes memories + relational states).
+    // The seeded social emotions are kept apart from the repository so `emotion_rises` can compare
+    // the final value with the raw seed: prior events are appended below but applied by no pulse.
+    const initialSocial = new Map<string, import("@perfectman/shared").SocialEmotions>();
     for (const spec of scenario.agents) {
       const state = buildAgentState(spec, scenario);
+      initialSocial.set(spec.agentId, { ...state.socialEmotions });
       await handle.repositories.agentStateRepo.upsert(state);
     }
     // Seed prior events (backdated).
@@ -248,7 +252,7 @@ export class ScenarioRunner {
       events,
       states,
       tracking?.callsFor.bind(tracking) ?? (() => 0),
-      { llmMode: opts.llmMode ?? "mock" },
+      { llmMode: opts.llmMode ?? "mock", initialSocial },
     );
     const evaluated = signalResults.filter(s => !s.skipped);
     const passedSignals = evaluated.filter(s => s.passed).length;

@@ -28,7 +28,6 @@ import { BENCH_SLICES, resolveBenchSlice } from "../bench-slices.js";
 export type BehaviorReport = {
   version: "behavior-report-v1";
   generatedAt: string;
-  seeds: number[];
   pulseLimit?: number;
   scenariosRun: number;
   scenariosFailed: number;
@@ -46,9 +45,12 @@ export type BehaviorReport = {
     name: string;
     category: string;
     signalPassRate: number;
+    signalsPassed: number;
+    signalsTotal: number;
+    /** Every evaluated signal that failed, with what was measured; absent when none did. */
+    signalsFailed?: Array<{ signal: string; detail: string }>;
     probePasses: number;
     probeTotal: number;
-    seed?: number;
     failed?: string;
   }>;
 };
@@ -67,9 +69,9 @@ function selectScenarios(opts: { scenarios?: string[]; slice?: string; category?
     throw new Error("Pass either --slice or --category, not both");
   }
   if (opts.scenarios && opts.scenarios.length > 0) {
-    const selected = opts.scenarios.map(id => getScenario(id)).filter((s): s is RoleplayScenario => Boolean(s));
-    if (selected.length === 0) throw new Error(`No scenarios matched: ${opts.scenarios.join(", ")}`);
-    return selected;
+    const unknownIds = opts.scenarios.filter(id => !getScenario(id));
+    if (unknownIds.length > 0) throw new Error(`Unknown scenario id(s): ${unknownIds.join(", ")}`);
+    return opts.scenarios.map(id => getScenario(id)).filter((s): s is RoleplayScenario => Boolean(s));
   }
   if (opts.slice !== undefined) {
     const ids = resolveBenchSlice(opts.slice);
@@ -91,12 +93,20 @@ export async function runBehavior(opts: {
   /** Keep only the first N seed variants of every selected scenario. */
   variants?: number;
   out?: string;
+  /**
+   * Rejected when non-empty. Every run uses the mock, whose dice come from the scenario's own seed,
+   * so a sampling seed reaches nothing and N seeds would write N identical rows.
+   */
   seeds?: number[];
   pulseLimit?: number;
   /** `true` always runs the drama scenarios, `false` never; absent runs them on a full run only. */
   drama?: boolean;
 } = {}): Promise<BehaviorReport> {
-  const seeds = opts.seeds && opts.seeds.length > 0 ? opts.seeds : [];
+  if (opts.seeds && opts.seeds.length > 0) {
+    throw new Error(
+      "--seeds has no effect on the behavior tests: every run uses the deterministic mock, which draws from the scenario's own seed. Seed variation comes from the scenario variants (--variants).",
+    );
+  }
   const expanded = expandVariants(selectScenarios(opts), 7);
   const capped = opts.variants && opts.variants > 0
     ? expanded.filter((s) => variantIndex(s.id) < opts.variants!)
@@ -106,7 +116,6 @@ export async function runBehavior(opts: {
   const report: BehaviorReport = {
     version: "behavior-report-v1",
     generatedAt: new Date().toISOString(),
-    seeds,
     ...(opts.pulseLimit !== undefined ? { pulseLimit: opts.pulseLimit } : {}),
     scenariosRun: 0,
     scenariosFailed: 0,
@@ -126,13 +135,11 @@ export async function runBehavior(opts: {
   let signalsTotal = 0;
   let probesPassed = 0;
   let probesTotal = 0;
-  const runSeeds: Array<number | undefined> = seeds.length > 0 ? seeds : [undefined];
 
-  for (const scenario of limited) for (const seed of runSeeds) {
+  for (const scenario of limited) {
     try {
       const artifact: ScenarioRunArtifact = await ScenarioRunner.run(scenario, {
         llmMode: "mock",
-        ...(seed !== undefined ? { seed } : {}),
         ...(opts.pulseLimit !== undefined ? { pulseLimit: opts.pulseLimit } : {}),
       });
       report.scenariosRun++;
@@ -140,6 +147,9 @@ export async function runBehavior(opts: {
       signalsPassed += artifact.passedSignals;
       signalsTotal += artifact.totalSignals;
       signalKindResults.push(...artifact.signalResults);
+      const signalsFailed = artifact.signalResults
+        .filter(r => !r.skipped && !r.passed)
+        .map(r => ({ signal: r.signal, detail: r.detail }));
       const probePasses = artifact.probeResults.filter(p => p.passed).length;
       probesPassed += probePasses;
       probesTotal += artifact.probeResults.length;
@@ -158,9 +168,11 @@ export async function runBehavior(opts: {
         name: scenario.name,
         category: scenario.category,
         signalPassRate: artifact.totalSignals > 0 ? artifact.passedSignals / artifact.totalSignals : 1,
+        signalsPassed: artifact.passedSignals,
+        signalsTotal: artifact.totalSignals,
+        ...(signalsFailed.length > 0 ? { signalsFailed } : {}),
         probePasses,
         probeTotal: artifact.probeResults.length,
-        ...(seed !== undefined ? { seed } : {}),
       });
     } catch (err) {
       report.scenariosFailed++;
@@ -169,9 +181,10 @@ export async function runBehavior(opts: {
         name: scenario.name,
         category: scenario.category,
         signalPassRate: 0,
+        signalsPassed: 0,
+        signalsTotal: 0,
         probePasses: 0,
         probeTotal: 0,
-        ...(seed !== undefined ? { seed } : {}),
         failed: err instanceof Error ? err.message : String(err),
       });
     }
@@ -246,7 +259,7 @@ export async function main(): Promise<void> {
     limit: argValue("--limit") ? Number(argValue("--limit")) : undefined,
     variants: argValue("--variants") ? Number(argValue("--variants")) : undefined,
     out: argValue("--out"),
-    seeds: argValue("--seeds") ? (argValue("--seeds") ?? "").split(",").map(Number).filter(n => Number.isFinite(n)) : undefined,
+    seeds: args.includes("--seeds") ? (argValue("--seeds") ?? "").split(",").map(Number) : undefined,
     pulseLimit: argValue("--pulse-limit") ? Number(argValue("--pulse-limit")) : undefined,
     ...(args.includes("--no-drama") ? { drama: false } : args.includes("--drama") ? { drama: true } : {}),
   });

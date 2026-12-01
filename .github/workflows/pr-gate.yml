@@ -18,13 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The pnpm version comes from package.json's packageManager field; a
+      # version input here as well makes the action fail on the mismatch.
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
 
       - name: Install dependencies
@@ -43,19 +43,31 @@ jobs:
         run: pnpm test:all
 
       # Behavior tests: every run uses the mock provider, so no model and no
-      # API key. Signals must hold at 100%, and the drama scenarios ride on
-      # the same report and gate.
+      # API key. This is the whole registry, the same command the README
+      # gives. A failed signal must be listed in
+      # scripts/ci/bench-known-failures.json or the gate is red, and the drama
+      # scenarios ride on the same report and gate.
       # NOTE: pnpm --filter runs inside packages/eval, so --out gets an
       # absolute workspace path to keep the later steps root-relative.
-      - name: Behavior tests (core slice)
-        run: pnpm --filter @perfectman/eval behavior --slice core --drama --out "$GITHUB_WORKSPACE/out/behavior-pr-gate.json"
+      - name: Behavior tests (full registry)
+        run: pnpm --filter @perfectman/eval behavior --out "$GITHUB_WORKSPACE/out/behavior.json"
 
       - name: Assert behavior gate
-        run: node scripts/ci/check-bench-gate.mjs --require-drama out/behavior-pr-gate.json "$CORE_SCENARIOS"
+        run: node scripts/ci/check-bench-gate.mjs --require-drama out/behavior.json "$CORE_SCENARIOS"
 
-      - name: Upload behavior report
-        if: always() && hashFiles('out/behavior-pr-gate.json') != ''
+      # The floor: the same scenarios with the engine never run. A scene whose
+      # signals all pass here is not testing the engine.
+      - name: Behavior tests at zero pulses (floor)
+        run: pnpm --filter @perfectman/eval behavior --pulse-limit 0 --no-drama --out "$GITHUB_WORKSPACE/out/behavior-zero-pulse.json"
+
+      - name: Assert the engine is told apart from zero pulses
+        run: node scripts/ci/check-bench-floor.mjs out/behavior.json out/behavior-zero-pulse.json
+
+      - name: Upload behavior reports
+        if: always() && hashFiles('out/behavior.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: behavior-pr-gate
-          path: out/behavior-pr-gate.json
+          path: |
+            out/behavior.json
+            out/behavior-zero-pulse.json

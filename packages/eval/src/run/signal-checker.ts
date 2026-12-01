@@ -3,7 +3,8 @@
  * expectedSignals against the committed events + final agent states.
  */
 
-import type { AgentState, CommittedEvent, ExpectedSignal, RoleplayScenario } from "@perfectman/shared";
+import { DEFAULT_EMOTION_RISE_DELTA } from "@perfectman/shared";
+import type { AgentState, CommittedEvent, ExpectedSignal, RoleplayScenario, SocialEmotions } from "@perfectman/shared";
 import { normalizeWords } from "@perfectman/server";
 import { buildMotiveIndex, motiveForEvent, isPrivateEvent, type MotiveIndex } from "../transcript/render-transcript.js";
 
@@ -17,6 +18,11 @@ export type SignalOutcome = {
 
 export type SignalCheckOptions = {
   llmMode?: "mock" | "local";
+  /**
+   * Each agent's social emotions as seeded, before any pulse ran. `emotion_rises` compares the final
+   * value against this; without it the signal fails rather than fall back to a floor test.
+   */
+  initialSocial?: ReadonlyMap<string, SocialEmotions>;
 };
 
 export function checkExpectedSignals(
@@ -26,7 +32,7 @@ export function checkExpectedSignals(
   llmCallsFor: (agentId: string) => number,
   opts: SignalCheckOptions = {},
 ): SignalOutcome[] {
-  const ctx: SignalContext = { scenario, events, states, llmCallsFor, motives: buildMotiveIndex(events) };
+  const ctx: SignalContext = { scenario, events, states, llmCallsFor, motives: buildMotiveIndex(events), initialSocial: opts.initialSocial };
   return scenario.expectedSignals.map(sig => {
     if (sig.liveOnly && (opts.llmMode ?? "mock") === "mock") {
       return { signal: JSON.stringify(sig), passed: true, skipped: true, detail: "liveOnly signal skipped in mock mode" };
@@ -87,6 +93,7 @@ type SignalContext = {
   states: ReadonlyMap<string, AgentState>;
   llmCallsFor: (agentId: string) => number;
   motives: MotiveIndex;
+  initialSocial?: ReadonlyMap<string, SocialEmotions>;
 };
 
 /** Case- and diacritic-insensitive comparison form. */
@@ -99,6 +106,13 @@ const CONTENT_TYPES = new Set<CommittedEvent["type"]>(["message_sent", "reply_se
 function contentOf(e: CommittedEvent): string {
   const c = (e.payload as Record<string, unknown>)["content"];
   return typeof c === "string" ? c : "";
+}
+
+/** Marks the history a scenario seeds before the first pulse; must match `toCommittedEvent` in the runner. */
+export const SCENARIO_SEED_VISIBILITY_REASON = "scenario_seed";
+
+export function isScenarioSeedEvent(e: CommittedEvent): boolean {
+  return e.visibility?.visibilityReason === SCENARIO_SEED_VISIBILITY_REASON;
 }
 
 function checkSignal(sig: ExpectedSignal, ctx: SignalContext): SignalOutcome {
@@ -119,11 +133,17 @@ function checkSignal(sig: ExpectedSignal, ctx: SignalContext): SignalOutcome {
       if (Number.isNaN(final)) {
         return { signal: name, passed: false, detail: `no state for ${sig.agentId}` };
       }
-      const passed = final >= min;
+      const seeded = (ctx.initialSocial?.get(sig.agentId) as Record<string, number> | undefined)?.[sig.field];
+      if (typeof seeded !== "number" || Number.isNaN(seeded)) {
+        return { signal: name, passed: false, detail: `no seeded value for ${sig.agentId}.${sig.field}; a rise cannot be measured` };
+      }
+      const minDelta = sig.minDelta ?? DEFAULT_EMOTION_RISE_DELTA;
+      const delta = final - seeded;
+      const passed = delta >= minDelta && final >= min;
       return {
         signal: name,
         passed,
-        detail: `${sig.agentId}.${sig.field} = ${final.toFixed(3)} (min ${min})`,
+        detail: `${sig.agentId}.${sig.field} = ${final.toFixed(3)} (seeded ${seeded.toFixed(3)}, delta ${delta >= 0 ? "+" : ""}${delta.toFixed(3)}, min delta ${minDelta}, min ${min})`,
       };
     }
     case "emotion_stays": {
@@ -140,12 +160,16 @@ function checkSignal(sig: ExpectedSignal, ctx: SignalContext): SignalOutcome {
       };
     }
     case "event_committed": {
-      const count = byType(sig.eventType).length;
+      // Events the scenario seeded as history are fixture, not behaviour: counting them lets a
+      // run of zero pulses satisfy the signal.
+      const all = byType(sig.eventType);
+      const seeded = all.filter(isScenarioSeedEvent).length;
+      const count = all.length - seeded;
       const min = sig.min ?? 1;
       return {
         signal: name,
         passed: count >= min,
-        detail: `${sig.eventType} committed ${count} (min ${min})`,
+        detail: `${sig.eventType} committed ${count} by the run (min ${min}${seeded > 0 ? `; ${seeded} seeded not counted` : ""})`,
       };
     }
     case "no_event_of_type": {

@@ -1,0 +1,25 @@
+name: Docs freshness
+
+# The 90-day fetch-date rule (docs-lint L5) goes red with the calendar, not
+# with a change, so it runs on a schedule and not on every pull request.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Source-map fetch dates are within 90 days
+        run: node scripts/docs-lint.mjs --check --strict-freshness

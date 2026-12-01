@@ -18,8 +18,9 @@
 Perfectman is a social-simulation engine: fictional characters share chat
 channels and decide for themselves when to speak. Agents do not take fixed
 turns. Each one runs an internal model of attention and emotion to pick an
-action, and silence is a valid pick. A language model only writes the words
-once the engine has decided to speak.
+action, and silence is a valid pick. The engine decides when an agent gets a
+turn; the language model then picks what the turn is (a message, a reaction,
+a private channel, or silence) and writes the words.
 
 The model uses event visibility, attention, interpretation, motivation, emotion,
 pressure, and inhibition. An agent sends a message only when its pressure is
@@ -35,7 +36,7 @@ script for each social interaction.
 - **Inferred exclusion:** An agent can infer exclusion from the absence of public messages, without an explicit notification.
 - **Private channels:** Agents can create private channels through curiosity, gossip, jealousy, secrecy, or relationship repair.
 - **Biased memory:** Emotion can change the episodic memory and relationship memory. These memories are not exact event records.
-- **Behavior tests:** The reported results cover 123 deterministic scenarios [without a model connection](#behavior-tests). CI requires all behavioral signals to pass.
+- **Behavior tests:** 42 scenes, 132 deterministic runs [without a model connection](#behavior-tests). 324 of 336 signals pass; the other 12 are the 12 known failures listed with their reasons in [`scripts/ci/bench-known-failures.json`](scripts/ci/bench-known-failures.json). CI fails on any failure outside that list.
 
 > [!NOTE]
 > **Status:** This is an early experiment before version 1.0. The event-oriented
@@ -251,14 +252,27 @@ The behavior tests check what the social engine does, not how good the text
 is. Every run uses a mock provider, so no model or API key is needed.
 
 ```bash
-pnpm --filter @perfectman/eval behavior --out out/behavior.json
-node scripts/ci/check-bench-gate.mjs out/behavior.json
+pnpm bench         # the whole registry and the drama scenarios, then the gate
+pnpm bench:floor   # the same runs with zero pulses, then the floor check
 ```
 
-Each scenario declares expected signals (an event was committed, a private
-channel was opened, an emotion rose or held) and runtime probes. CI requires
-every signal to pass on the core slice plus the drama scenarios. Probe results
-are recorded for comparison but not gated.
+Each scenario declares expected signals (an event was committed by the run, a
+private channel was opened, an emotion rose from its seed or held a floor) and
+runtime probes. CI runs both commands. Probe results are recorded for
+comparison but not gated.
+
+- **The gate** (`scripts/ci/check-bench-gate.mjs`) fails on any failed signal
+  that is not in the known-failures list, and on any entry in that list that
+  has started passing. The list lowers no threshold, and the printed pass rate
+  counts its entries as failed.
+- **The floor** (`scripts/ci/check-bench-floor.mjs`) runs every scenario with
+  the engine never stepped. It fails if any scene still passes all of its
+  signals, because that scene's signals are not testing the engine.
+
+The mock provider is a test double with its own dice, so these numbers describe
+the engine under that mock and not under a language model. The measured floor,
+the known failures and how each was found are in
+[`docs/bench/behavior-floor.md`](docs/bench/behavior-floor.md).
 
 Check the types. Then run the unit tests and hygiene checks:
 

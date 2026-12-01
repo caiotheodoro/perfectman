@@ -143,7 +143,10 @@ export const STAGNATION_ATTRACTOR_SCENARIOS: RoleplayScenario[] = [
       react("tomas", "ch_geral", "😬", 2),
     ],
     expectedSignals: [
-      { kind: "emotion_rises", agentId: "vasco", field: "humiliation", min: 0.25 },
+      // A floor, not a rise: under the bench mock the value falls from its seed (0.654–0.755) to 0.480–0.542
+      // over the three variants. It was labelled emotion_rises while that kind only tested a floor;
+      // the threshold is unchanged.
+      { kind: "emotion_stays", agentId: "vasco", field: "humiliation", min: 0.25 },
       { kind: "event_committed", eventType: "message_sent" },
       { kind: "no_llm_failures" },
     ],
