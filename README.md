@@ -277,7 +277,9 @@ comparison but not gated.
   [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):
   the scenes the floor cannot tell from zero pulses, and the engine stages
   whose removal changes no failed signal. Both checks fail on anything outside
-  that list and on any entry that no longer holds.
+  that list. The floor fails on a listed scene the arms now tell apart, and the
+  mechanism check fails on a listed stage once some scene fails more signals
+  with it off in every one of its variants.
 
 The mock provider is a test double with its own dice, so these numbers describe
 the engine under that mock and not under a language model. The measured floor,

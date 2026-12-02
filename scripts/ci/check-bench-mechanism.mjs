@@ -13,7 +13,16 @@
  *  - a run failed a signal and its report does not say which, or
  *  - no run differs in any recorded field (the stage was not switched off), or
  *  - no run's failed signals differ, unless the blind-spots ledger lists the stage, or
- *  - the ledger lists the stage and some run's failed signals now differ (a stale entry).
+ *  - the ledger lists the stage and some scene now fails more with it off in every one of its
+ *    variants (a stale entry).
+ *
+ * Why the stale rule is per scene and not per run. A listed stage used to be called stale as soon
+ * as one run's failed signals differed. Changing nothing but the seed does that too: a few scenes
+ * have a threshold inside the spread of the dice (docs/bench/behavior-floor.md, "The dice"), so
+ * any change that re-rolls a trajectory flips a run or two in either direction. A scene written to
+ * expose the stage fails more without it in every variant. That is what the rule now asks for.
+ * Smaller changes are printed on every run and do not fail. The rule for a stage that is not
+ * listed is unchanged: one run is enough to pass.
  *
  * Exits 2 on a ledger entry with no reason.
  *
@@ -25,6 +34,21 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { DEFAULT_BLIND_SPOTS, failedSignalSet } from "./check-bench-floor.mjs";
+
+const sceneOf = (runId) => runId.split("__")[0];
+
+/**
+ * Scenes where every variant fails a strict superset of the engine's failed signals with the stage
+ * off. `pairs` is [runId, engineFailed[], offFailed[]] for every comparable run.
+ */
+export function scenesFailingMoreInEveryVariant(pairs) {
+  const byScene = new Map();
+  for (const [id, a, b] of pairs) {
+    const more = b.length > a.length && a.every((s) => b.includes(s));
+    byScene.set(sceneOf(id), (byScene.get(sceneOf(id)) ?? true) && more);
+  }
+  return [...byScene].filter(([, all]) => all).map(([scene]) => scene).sort();
+}
 
 /** mechanism key -> reason. Throws on an entry with no mechanism or no reason. */
 export function readBlindSpotMechanisms(ledger) {
@@ -54,14 +78,19 @@ export function checkMechanism(engine, off, knownInsensitive = new Map()) {
   const runsChanged = [];
   const signalSetsChanged = [];
   const unnamed = [];
+  const pairs = [];
   for (const e of engine.perScenario ?? []) {
     const o = offRuns.get(e.id);
     if (!o) continue;
     if (JSON.stringify(e) !== JSON.stringify(o)) runsChanged.push(e.id);
     const a = failedSignalSet(e), b = failedSignalSet(o);
     if (a === null || b === null) unnamed.push(e.id);
-    else if (a !== b) signalSetsChanged.push(e.id);
+    else {
+      if (a !== b) signalSetsChanged.push(e.id);
+      pairs.push([e.id, JSON.parse(a), JSON.parse(b)]);
+    }
   }
+  const scenesFailingMore = scenesFailingMoreInEveryVariant(pairs);
   if (unnamed.length > 0) problems.push(`${unnamed.length} run(s) failed a signal without naming it, so the two arms cannot be compared: ${unnamed.join(", ")}`);
 
   const comparable = problems.length === 0;
@@ -70,9 +99,10 @@ export function checkMechanism(engine, off, knownInsensitive = new Map()) {
     problems.push(`switching off ${mechanism} changed nothing the report records in any run, so the stage was not switched off or does nothing in these scenes`);
   } else if (comparable && signalSetsChanged.length === 0 && !declared) {
     problems.push(`switching off ${mechanism} changes ${runsChanged.length} run(s) and no run's failed signals, so the gate cannot tell the engine from an engine without it`);
-  } else if (comparable && signalSetsChanged.length > 0 && declared) {
-    problems.push(`the blind-spots ledger entry for ${mechanism} is stale: ${signalSetsChanged.length} run(s) now fail different signals with it off (${signalSetsChanged.join(", ")}). Remove the entry.`);
+  } else if (comparable && scenesFailingMore.length > 0 && declared) {
+    problems.push(`the blind-spots ledger entry for ${mechanism} is stale: every variant of ${scenesFailingMore.join(", ")} now fails more signals with it off. Remove the entry.`);
   }
+  const stale = comparable && declared && scenesFailingMore.length > 0;
   return {
     problems,
     summary: {
@@ -80,9 +110,10 @@ export function checkMechanism(engine, off, knownInsensitive = new Map()) {
       runs: engineIds.length,
       runsChanged: runsChanged.length,
       signalSetsChanged,
+      scenesFailingMore,
       probePassRate: { engine: engine.probePassRate, mechanismOff: off.probePassRate },
       signalPassRate: { engine: engine.signalPassRate, mechanismOff: off.signalPassRate },
-      knownInsensitive: declared && signalSetsChanged.length === 0 ? knownInsensitive.get(mechanism) : undefined,
+      knownInsensitive: declared && !stale ? knownInsensitive.get(mechanism) : undefined,
     },
   };
 }
@@ -119,6 +150,7 @@ function main() {
   console.log(`bench mechanism-off: ${summary.mechanism || "(none)"}, ${summary.runs} runs`);
   console.log(`  runs changed in a recorded field: ${summary.runsChanged} of ${summary.runs}`);
   console.log(`  runs whose failed signals changed: ${summary.signalSetsChanged.length} of ${summary.runs}`);
+  console.log(`  scenes that fail more in every variant: ${summary.scenesFailingMore.length}${summary.scenesFailingMore.length > 0 ? ` (${summary.scenesFailingMore.join(", ")})` : ""}`);
   console.log(`  signal pass  engine ${pct(summary.signalPassRate.engine)}   ${summary.mechanism} off ${pct(summary.signalPassRate.mechanismOff)}`);
   console.log(`  probe pass   engine ${pct(summary.probePassRate.engine)}   ${summary.mechanism} off ${pct(summary.probePassRate.mechanismOff)}   [probes are recorded, not gated]`);
   if (valueOf("--json")) writeFileSync(valueOf("--json"), JSON.stringify(summary, null, 2) + "\n", "utf8");
@@ -128,6 +160,9 @@ function main() {
   }
   if (summary.knownInsensitive) {
     console.log(`KNOWN LIMITATION, allowed by the blind-spots ledger: the gate does not respond to ${summary.mechanism} being off.\n  ${summary.knownInsensitive}`);
+    if (summary.signalSetsChanged.length > 0) {
+      console.log(`NOTE: ${summary.signalSetsChanged.length} run(s) fail different signals with ${summary.mechanism} off (${summary.signalSetsChanged.join(", ")}), and no scene fails more in every variant. A change of seed alone does this, so the ledger entry stands.`);
+    }
   }
   console.log("BENCH MECHANISM-OFF PASSED");
 }

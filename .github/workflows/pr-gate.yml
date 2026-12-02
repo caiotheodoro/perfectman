@@ -69,7 +69,8 @@ jobs:
       # engine switched off. Today no run's failed signals change, so the gate
       # above cannot see the stage. That is listed as a known limitation in
       # scripts/ci/bench-known-blind-spots.json; this step is red if the
-      # entry is removed, and red if it goes stale.
+      # entry is removed, and red once some scene fails more signals with the
+      # stage off in every one of its variants.
       - name: Behavior tests with inhibitions off (mechanism-off arm)
         run: pnpm --filter @perfectman/eval behavior --mechanism-off inhibitions --no-drama --out "$GITHUB_WORKSPACE/out/behavior-inhibitions-off.json"
 

@@ -110,6 +110,40 @@ describe("the mechanism-off check (scripts/ci/check-bench-mechanism.mjs)", () =>
     expect(m.out).toContain("ledger entry for inhibitions is stale");
   });
 
+  it("does not call a declared stage stale when one variant of a scene changes and another does not, and prints the change", () => {
+    const eng = report([row("a__v0", 8), row("a__v1", 8), row("b__v0", 8)], 1);
+    const m = mech(eng, offOf([row("a__v0", 7, SIG), row("a__v1", 8), row("b__v0", 8)]), ...insensitive(["inhibitions"]));
+    expect(m.code).toBe(0);
+    expect(m.out).toContain("runs whose failed signals changed: 1 of 3");
+    expect(m.out).toContain("scenes that fail more in every variant: 0");
+    expect(m.out).toContain("KNOWN LIMITATION");
+    expect(m.out).toContain("NOTE: 1 run(s) fail different signals with inhibitions off (a__v0)");
+  });
+
+  it("does not call a declared stage stale when a run stops failing a signal or fails a different one", () => {
+    const OTHER = { kind: "event_committed", eventType: "message_sent" };
+    const eng = report([row("a__v0", 8, SIG), row("b__v0", 8, SIG)], 0.5);
+    const m = mech(eng, offOf([row("a__v0", 7), row("b__v0", 7, OTHER)]), ...insensitive(["inhibitions"]));
+    expect(m.code).toBe(0);
+    expect(m.out).toContain("runs whose failed signals changed: 2 of 2");
+    expect(m.out).toContain("NOTE: 2 run(s)");
+  });
+
+  it("calls a declared stage stale when every variant of a scene fails more with it off, and names the scene", () => {
+    const eng = report([row("a__v0", 8), row("a__v1", 8), row("b__v0", 8)], 1);
+    const m = mech(eng, offOf([row("a__v0", 7, SIG), row("a__v1", 7, SIG), row("b__v0", 8)]), ...insensitive(["inhibitions"]));
+    expect(m.code).toBe(1);
+    expect(m.out).toContain("scenes that fail more in every variant: 1 (a)");
+    expect(m.out).toContain("ledger entry for inhibitions is stale: every variant of a now fails more signals with it off");
+    expect(m.out).not.toContain("KNOWN LIMITATION");
+  });
+
+  it("still passes an undeclared stage on one changed run: the stale rule is the only one that asks for a whole scene", () => {
+    const eng = report([row("a__v0", 8), row("a__v1", 8)], 1);
+    const m = mech(eng, offOf([row("a__v0", 7, SIG), row("a__v1", 8)]), ...insensitive([]));
+    expect(m.code).toBe(0);
+  });
+
   it("fails when nothing recorded changes, declared or not: the stage was not switched off", () => {
     const m = mech(engine, offOf([row("a__v0", 8), row("b__v0", 8)]), ...insensitive(["inhibitions"]));
     expect(m.code).toBe(1);
