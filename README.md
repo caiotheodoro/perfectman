@@ -18,8 +18,9 @@
 Perfectman is a social-simulation engine: fictional characters share chat
 channels and decide for themselves when to speak. Agents do not take fixed
 turns. Each one runs an internal model of attention and emotion to pick an
-action, and silence is a valid pick. A language model only writes the words
-once the engine has decided to speak.
+action, and silence is a valid pick. The engine decides when an agent gets a
+turn; the language model then picks what the turn is (a message, a reaction,
+a private channel, or silence) and writes the words.
 
 The model uses event visibility, attention, interpretation, motivation, emotion,
 pressure, and inhibition. An agent sends a message only when its pressure is
@@ -35,7 +36,7 @@ script for each social interaction.
 - **Inferred exclusion:** An agent can infer exclusion from the absence of public messages, without an explicit notification.
 - **Private channels:** Agents can create private channels through curiosity, gossip, jealousy, secrecy, or relationship repair.
 - **Biased memory:** Emotion can change the episodic memory and relationship memory. These memories are not exact event records.
-- **Behavior tests:** The reported results cover 123 deterministic scenarios [without a model connection](#behavior-tests). CI requires all behavioral signals to pass.
+- **Behavior tests:** 42 scenes, 132 deterministic runs [without a model connection](#behavior-tests). 324 of 336 signals pass; the other 12 are the 12 known failures listed with their reasons in [`scripts/ci/bench-known-failures.json`](scripts/ci/bench-known-failures.json). CI fails on any failure outside that list. The signals have 2 known blind spots of one kind and 1 of another, listed in [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json): 2 scenes fail the same signals whether or not the engine runs, and switching off 1 engine stage (inhibitions) changes no failed signal.
 
 > [!NOTE]
 > **Status:** This is an early experiment before version 1.0. The event-oriented
@@ -251,14 +252,39 @@ The behavior tests check what the social engine does, not how good the text
 is. Every run uses a mock provider, so no model or API key is needed.
 
 ```bash
-pnpm --filter @perfectman/eval behavior --out out/behavior.json
-node scripts/ci/check-bench-gate.mjs out/behavior.json
+pnpm bench             # the whole registry and the drama scenarios, then the gate
+pnpm bench:floor       # the same runs with zero pulses, then the floor check
+pnpm bench:mechanism   # the same runs with the inhibition stage off, then the mechanism check
 ```
 
-Each scenario declares expected signals (an event was committed, a private
-channel was opened, an emotion rose or held) and runtime probes. CI requires
-every signal to pass on the core slice plus the drama scenarios. Probe results
-are recorded for comparison but not gated.
+Each scenario declares expected signals (an event was committed by the run, a
+private channel was opened, an emotion rose from its seed or held a floor) and
+runtime probes. CI runs the same steps. Probe results are recorded for
+comparison but not gated.
+
+- **The gate** (`scripts/ci/check-bench-gate.mjs`) fails on any failed signal
+  that is not in the known-failures list, and on any entry in that list that
+  has started passing. The list lowers no threshold, and the printed pass rate
+  counts its entries as failed.
+- **The floor** (`scripts/ci/check-bench-floor.mjs`) runs every scenario with
+  the engine never stepped. It fails if any scene still passes all of its
+  signals, or fails exactly the same signals as it does with the engine,
+  because that scene's signals are not testing the engine.
+- **The mechanism-off arm** (`scripts/ci/check-bench-mechanism.mjs`) runs every
+  scenario with the engine's inhibition stage switched off and compares each
+  run's failed signals with the full run's.
+- **Known blind spots** are listed with their reasons in
+  [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):
+  the scenes the floor cannot tell from zero pulses, and the engine stages
+  whose removal changes no failed signal. Both checks fail on anything outside
+  that list. The floor fails on a listed scene the arms now tell apart, and the
+  mechanism check fails on a listed stage once some scene fails more signals
+  with it off in every one of its variants.
+
+The mock provider is a test double with its own dice, so these numbers describe
+the engine under that mock and not under a language model. The measured floor,
+the known failures, the blind spots and how each was found are in
+[`docs/bench/behavior-floor.md`](docs/bench/behavior-floor.md).
 
 Check the types. Then run the unit tests and hygiene checks:
 

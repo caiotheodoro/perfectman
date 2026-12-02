@@ -167,7 +167,10 @@ export const V1_BEHAVIOR_SCENARIOS: RoleplayScenario[] = [
       { kind: "emotion_rises", agentId: "dario", field: "fearOfExclusion", min: 0.25 },
       // Recalibrated for relational accretion (#138): measured post-wave 0.116
       // — see stagnation-attractors.ts resentment note; re-tune in #129.
-      { kind: "emotion_rises", agentId: "dario", field: "resentment", min: 0.10 },
+      // A floor, not a rise: under the bench mock the value falls from its seed (0.316–0.338) to 0.197–0.215
+      // over the three variants. It was labelled emotion_rises while that kind only tested a floor;
+      // the threshold is unchanged.
+      { kind: "emotion_stays", agentId: "dario", field: "resentment", min: 0.10 },
       { kind: "no_llm_failures" },
     ],
     pulseCount: 14,

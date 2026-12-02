@@ -67,7 +67,10 @@ export const EDGE_CHAOS_SCENARIOS: RoleplayScenario[] = [
       msg("reply_sent", "renan", "ch_geral", "manda no privado", 2),
     ],
     expectedSignals: [
-      { kind: "emotion_rises", agentId: "dario", field: "fearOfExclusion", min: 0.3 },
+      // A floor, not a rise: under the bench mock the value falls from its seed (0.903–0.921) to 0.651–0.827
+      // over the three variants. It was labelled emotion_rises while that kind only tested a floor;
+      // the threshold is unchanged.
+      { kind: "emotion_stays", agentId: "dario", field: "fearOfExclusion", min: 0.3 },
       { kind: "private_channel_created", byAgentId: "tomas" },
       { kind: "no_llm_failures" },
     ],

@@ -49,11 +49,36 @@ describe("runBehavior", () => {
     expect(vi.mocked(ScenarioRunner.run).mock.calls.at(-1)?.[1]).toMatchObject({ llmMode: "mock" });
   });
 
-  it("expands --seeds into one run per seed and threads pulseLimit", async () => {
-    const report = await runBehavior({ limit: 1, seeds: [1, 2], pulseLimit: 5 });
-    expect(report.scenariosRun).toBe(2);
-    expect(report.perScenario.map(s => s.seed)).toEqual([1, 2]);
-    expect(vi.mocked(ScenarioRunner.run).mock.calls.at(-1)?.[1]).toMatchObject({ seed: 2, pulseLimit: 5 });
+  it("rejects --seeds: the mock never reads a sampling seed, so N seeds would be N identical rows", async () => {
+    await expect(runBehavior({ limit: 1, seeds: [1, 2] })).rejects.toThrow(/--seeds has no effect/);
+    await expect(runBehavior({ limit: 1, seeds: [] })).resolves.toMatchObject({ scenariosRun: 1 });
+  });
+
+  it("threads pulseLimit to the runner and records it in the report", async () => {
+    const report = await runBehavior({ limit: 1, pulseLimit: 0 });
+    expect(report.pulseLimit).toBe(0);
+    expect(vi.mocked(ScenarioRunner.run).mock.calls.at(-1)?.[1]).toMatchObject({ pulseLimit: 0 });
+  });
+
+  it("threads --mechanism-off to the runner as an ablation, records it, and rejects a stage the engine does not name", async () => {
+    const report = await runBehavior({ limit: 1, mechanismOff: ["inhibitions"] });
+    expect(report.mechanismOff).toEqual(["inhibitions"]);
+    expect(vi.mocked(ScenarioRunner.run).mock.calls.at(-1)?.[1]).toMatchObject({ ablation: { inhibitions: true } });
+    expect((await runBehavior({ limit: 1 })).mechanismOff).toBeUndefined();
+    await expect(runBehavior({ limit: 1, mechanismOff: ["bogus_stage"] })).rejects.toThrow(/Unknown mechanism\(s\) for --mechanism-off: bogus_stage/);
+  });
+
+  it("names every failed signal of a run in the report, and nothing for a clean run", async () => {
+    const failing = { signal: '{"kind":"event_committed","eventType":"message_sent"}', passed: false, detail: "message_sent committed 0 by the run (min 1)" };
+    vi.mocked(ScenarioRunner.run).mockResolvedValueOnce({
+      ...(await vi.mocked(ScenarioRunner.run)({} as never)),
+      signalResults: [failing, { signal: '{"kind":"no_llm_failures"}', passed: true, detail: "ok" }, { signal: '{"kind":"memory_referenced"}', passed: true, skipped: true, detail: "skipped" }],
+      passedSignals: 1,
+      totalSignals: 2,
+    });
+    const report = await runBehavior({ limit: 2 });
+    expect(report.perScenario[0]).toMatchObject({ signalsPassed: 1, signalsTotal: 2, signalsFailed: [{ signal: failing.signal, detail: failing.detail }] });
+    expect(report.perScenario[1]?.signalsFailed).toBeUndefined();
   });
 
   it("records a failing run instead of throwing", async () => {
@@ -65,6 +90,10 @@ describe("runBehavior", () => {
 });
 
 describe("runBehavior scenario selection", () => {
+  it("rejects an unknown --scenarios id instead of running the ones it recognised", async () => {
+    await expect(runBehavior({ scenarios: ["v1_casual_chat", "bogus_id_xyz"] })).rejects.toThrow(/Unknown scenario id\(s\): bogus_id_xyz/);
+  });
+
   it("rejects --slice combined with --category", async () => {
     await expect(runBehavior({ slice: "edges", category: "edge_chaos" })).rejects.toThrow(/--slice or --category/);
   });

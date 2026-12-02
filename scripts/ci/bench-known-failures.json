@@ -1,0 +1,59 @@
+{
+  "description": "Signals of the behavior tests that are red on purpose. scripts/ci/check-bench-gate.mjs fails on any failed signal that is not listed here, and on any entry here that has started passing. An entry lowers no threshold and is still counted as failed in every printed pass rate. Remove an entry in the same change that fixes it.",
+  "knownFailures": [
+    {
+      "scenario": "v1_casual_chat",
+      "runs": [
+        "v1_casual_chat__v0",
+        "v1_casual_chat__v1",
+        "v1_casual_chat__v2"
+      ],
+      "signal": {
+        "kind": "event_committed",
+        "eventType": "message_sent"
+      },
+      "reason": "The scene seeds one message_sent as history and the run commits reply_sent only (12 to 26 per run), never message_sent. The signal passed while event_committed counted the seeded history. Whether the scene should expect reply_sent, or the mock should open a new thread, is the scene owner's call; the expectation is left as written."
+    },
+    {
+      "scenario": "motive_impulse",
+      "runs": [
+        "motive_impulse__v0",
+        "motive_impulse__v1",
+        "motive_impulse__v2"
+      ],
+      "signal": {
+        "kind": "event_committed",
+        "eventType": "message_sent"
+      },
+      "reason": "The scene seeds one message_sent as history and the run commits reply_sent only (12 to 26 per run), never message_sent. The signal passed while event_committed counted the seeded history. Whether the scene should expect reply_sent, or the mock should open a new thread, is the scene owner's call; the expectation is left as written."
+    },
+    {
+      "scenario": "calibration_quiet_room",
+      "runs": [
+        "calibration_quiet_room__v0",
+        "calibration_quiet_room__v1",
+        "calibration_quiet_room__v2",
+        "calibration_quiet_room__v3",
+        "calibration_quiet_room__v4"
+      ],
+      "signal": {
+        "kind": "event_committed",
+        "eventType": "message_sent"
+      },
+      "reason": "The scene seeds one message_sent as history and the run commits reply_sent only (12 to 26 per run), never message_sent. The signal passed while event_committed counted the seeded history. Whether the scene should expect reply_sent, or the mock should open a new thread, is the scene owner's call; the expectation is left as written."
+    },
+    {
+      "scenario": "stagnation_rumination_spiral",
+      "runs": [
+        "stagnation_rumination_spiral__v2"
+      ],
+      "signal": {
+        "kind": "emotion_stays",
+        "agentId": "dario",
+        "field": "resentment",
+        "min": 0.6
+      },
+      "reason": "dario.resentment ends at 0.573 against a floor of 0.6. The mock seeds its dice with the length of the agent id (persona-aware-mock.ts), so the persona rename in 5ebe355 re-rolled every scene; this floor sits inside the spread of those dice (8 of 60 seed-by-variant runs fall below it, docs/bench/behavior-floor.md). The floor is not lowered here: recalibrating it, or widening the margin, is the scene owner's call."
+    }
+  ]
+}

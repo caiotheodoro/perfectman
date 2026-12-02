@@ -1,0 +1,19 @@
+{
+  "description": "What the behavior tests are known not to detect. scripts/ci/check-bench-floor.mjs fails on a scene whose runs fail exactly the same signals with zero pulses as with the engine unless it is listed under indistinctFromZeroPulses, and fails on a listed scene the arms now tell apart. scripts/ci/check-bench-mechanism.mjs fails when switching an engine stage off changes no run's failed signals unless the stage is listed under insensitiveToMechanismOff, and fails on a listed stage once some scene fails more signals with it off in every one of its variants. A listed stage that changes single runs is printed and does not fail, because a change of seed alone does the same. An entry changes no signal, no threshold and no printed pass rate. Remove an entry in the same change that fixes it.",
+  "indistinctFromZeroPulses": [
+    {
+      "scenario": "v1_casual_chat",
+      "reason": "All 3 runs fail event_committed: message_sent and nothing else in both arms. The scene's only other signal is no_llm_failures, which the mock cannot fail. The message_sent failure is in bench-known-failures.json: the run commits reply_sent only. Until the scene's owner settles that expectation, no signal here depends on the engine."
+    },
+    {
+      "scenario": "calibration_quiet_room",
+      "reason": "All 5 runs fail event_committed: message_sent and nothing else in both arms. The scene's only other signal is no_llm_failures, which the mock cannot fail. The message_sent failure is in bench-known-failures.json: the run commits reply_sent only. Until the scene's owner settles that expectation, no signal here depends on the engine."
+    }
+  ],
+  "insensitiveToMechanismOff": [
+    {
+      "mechanism": "inhibitions",
+      "reason": "With computeInhibitions returning nothing, 63 of 132 runs change in a recorded field and the probe pass rate moves from 93.7% to 91.3%, but no run's failed signals change and the gate passes at the same 324 of 336. The expected signals do not depend on the inhibition stage. These figures are for the seeds the scenes declare. At other seeds a few runs fail different signals with the stage off, in both directions, as they do when only the seed changes (docs/bench/behavior-floor.md). Closing this needs a scene whose expectation is an inhibited action, which is a scene-design decision."
+    }
+  ]
+}

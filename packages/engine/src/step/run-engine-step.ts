@@ -53,6 +53,18 @@ import { computeAvailableActions } from "../action/compute-available-actions.js"
 import { translateEmotionalState } from "../prompt/translate-emotional-state.js";
 
 /**
+ * Stages a caller can switch off, to measure what a check does when the stage is missing.
+ * Used by the behavior tests' mechanism-off arm (`--mechanism-off`); no simulation sets it.
+ */
+export type EngineAblation = {
+  /** Skip `computeInhibitions`: the decision sees pressures and no inhibition. */
+  inhibitions?: boolean;
+};
+
+/** The names `EngineAblation` accepts, for callers that parse them from text. */
+export const ENGINE_ABLATIONS = ["inhibitions"] as const satisfies ReadonlyArray<keyof EngineAblation>;
+
+/**
  * Pure engine step — primary entry point.
  * Dev2 calls this per agent per pulse with an assembled EngineSnapshot.
  *
@@ -72,7 +84,7 @@ import { translateEmotionalState } from "../prompt/translate-emotional-state.js"
  *   13. Compute available actions
  *   14. Package EngineStepResult
  */
-export function runEngineStep(snapshot: EngineSnapshot): EngineStepResult {
+export function runEngineStep(snapshot: EngineSnapshot, ablation?: EngineAblation): EngineStepResult {
   const {
     pulseIndex,
     simulation,
@@ -181,11 +193,9 @@ export function runEngineStep(snapshot: EngineSnapshot): EngineStepResult {
     socialEmotions: emotionResult.updatedState.socialEmotions,
     relationalStates: finalRelational,
   };
-  const inhibitions = computeInhibitions(
-    tempAgentForInhibitions,
-    persona,
-    emotionResult.actionEmotions,
-  );
+  const inhibitions = ablation?.inhibitions
+    ? []
+    : computeInhibitions(tempAgentForInhibitions, persona, emotionResult.actionEmotions);
 
   // ── 10. Available Actions ─────────────────────────────────────────────────
   const availableActions = computeAvailableActions(

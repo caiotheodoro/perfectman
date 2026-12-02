@@ -33,7 +33,8 @@ import {
 import type { PersonaPromptProfile } from "@perfectman/server";
 import type { LLMProvider } from "@perfectman/server";
 import { isEngineAuthoredMotive } from "@perfectman/server";
-import type { OperatorEvent } from "@perfectman/shared";
+import { runEngineStep, type EngineAblation } from "@perfectman/engine";
+import type { EngineSnapshot, EngineStepResult, OperatorEvent } from "@perfectman/shared";
 import { eventsToBehavioral, runAllProbes, type ProbeResult } from "../probes/index.js";
 import { checkExpectedSignals, type SignalOutcome } from "./signal-checker.js";
 import { personaAwareProviderFactory } from "../bench/persona-aware-mock.js";
@@ -42,6 +43,13 @@ export type RunnerOpts = {
   providerFactory?: (llmConfig: import("@perfectman/server").LLMConfig, agentId: string) => LLMProvider;
   llmMode?: "mock" | "local";
   pulseLimit?: number;
+  /** Run every pulse with these engine stages switched off (the mechanism-off arm). */
+  ablation?: EngineAblation;
+  /**
+   * Control arms only (scripts/ci/bench-control-arms.mjs): replaces what the engine step returned
+   * before the runtime acts on it. The bench and the gate never set it.
+   */
+  stepWrap?: (result: EngineStepResult, snapshot: EngineSnapshot) => EngineStepResult;
   repetition?: import("@perfectman/server").RepetitionPolicy;
   /** Sampling seed for local-mode LLM calls; defaults to `benchSeed()` (PERFECTMAN_LLM_SEED or 42). */
   seed?: number;
@@ -190,6 +198,14 @@ export class ScenarioRunner {
           tracking = new TrackingRuntime(registry, providerFactory, opts.repetition);
           return tracking;
         },
+        ...(opts.ablation || opts.stepWrap
+          ? {
+              stepResolver: (snapshot: EngineSnapshot) => {
+                const result = runEngineStep(snapshot, opts.ablation);
+                return opts.stepWrap ? opts.stepWrap(result, snapshot) : result;
+              },
+            }
+          : {}),
       },
     );
 
@@ -197,8 +213,12 @@ export class ScenarioRunner {
     if (gateway instanceof MockDeliveryGateway) gateway.reset();
 
     // Seed full agent states (includes memories + relational states).
+    // The seeded social emotions are kept apart from the repository so `emotion_rises` can compare
+    // the final value with the raw seed: prior events are appended below but applied by no pulse.
+    const initialSocial = new Map<string, import("@perfectman/shared").SocialEmotions>();
     for (const spec of scenario.agents) {
       const state = buildAgentState(spec, scenario);
+      initialSocial.set(spec.agentId, { ...state.socialEmotions });
       await handle.repositories.agentStateRepo.upsert(state);
     }
     // Seed prior events (backdated).
@@ -248,7 +268,7 @@ export class ScenarioRunner {
       events,
       states,
       tracking?.callsFor.bind(tracking) ?? (() => 0),
-      { llmMode: opts.llmMode ?? "mock" },
+      { llmMode: opts.llmMode ?? "mock", initialSocial },
     );
     const evaluated = signalResults.filter(s => !s.skipped);
     const passedSignals = evaluated.filter(s => s.passed).length;

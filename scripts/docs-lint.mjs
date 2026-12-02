@@ -7,7 +7,8 @@
  *
  * Usage:
  *   node scripts/docs-lint.mjs            regenerate docs/docs-lint-inventory.{md,json}
- *   node scripts/docs-lint.mjs --check    run self-test (D-43), then scan; exit 1 on violation
+ *   node scripts/docs-lint.mjs --check    run self-test (D-43), then scan; exit 1 on violation (L5 reported only)
+ *   node scripts/docs-lint.mjs --check --strict-freshness   the same, and exit 1 on a stale fetch date (L5)
  *   node scripts/docs-lint.mjs --self-test   run the inline fixtures only
  *
  * Checks (D-39):
@@ -26,7 +27,9 @@
  *      (design-conversation-history.md:106/107 shape) must be caught.
  *   L5 stale source-map fetch dates — the source-map.md files under docs/research/ only,
  *      a "Fetch Date" column >90 days old. Rolling horizon: dates age into violation
- *      without any doc change; remediation is re-fetch, not waiver.
+ *      without any doc change; remediation is re-fetch, not waiver. Because the calendar
+ *      alone can turn it red, `--check` reports L5 and does not fail on it; the weekly
+ *      docs-freshness workflow runs `--check --strict-freshness`, which does.
  *
  * The generated docs/docs-lint-inventory.{md,json} files are excluded from the scan
  * so the lint does not flag its own output.
@@ -472,7 +475,7 @@ function writeInventory(l1, l2, l3, l4, l5, info, docsCount) {
 function run() {
   const args = new Set(process.argv.slice(2));
   if (args.has("--help")) {
-    console.log(`Docs lint — checks L1..L5 (D-39).\n\n  --self-test   run inline fixtures\n  --check       self-test, then scan; exit 1 on violation or informational drift\n  (no args)     regenerate docs/docs-lint-inventory.{md,json}`);
+    console.log(`Docs lint — checks L1..L5 (D-39).\n\n  --self-test   run inline fixtures\n  --check       self-test, then scan; exit 1 on violation or informational drift (stale fetch dates, L5, are reported and do not fail)\n  --strict-freshness   with --check: a stale fetch date (L5) fails too\n  (no args)     regenerate docs/docs-lint-inventory.{md,json}`);
     return 0;
   }
   if (args.has("--self-test")) {
@@ -491,7 +494,10 @@ function run() {
     const l4 = checkL4(files);
     const l5 = checkL5(files, new Date());
     const info = [...l2.informational].sort();
-    const total = l1.length + l2.violations.length + l3.length + l4.length + l5.length;
+    // L5 goes red with the calendar and no change to the tree, so a per-change gate cannot own it.
+    const strictFreshness = args.has("--strict-freshness");
+    const blockingL5 = strictFreshness ? l5 : [];
+    const total = l1.length + l2.violations.length + l3.length + l4.length + blockingL5.length;
     writeInventory(l1, l2, l3, l4, l5, info, files.size);
 
     const pinned = [...INFORMATIONAL_EXCEPTIONS].sort();
@@ -501,7 +507,7 @@ function run() {
     if (total > 0) {
       failed = true;
       console.error("[docs-lint] GATE FAILED — zero-tolerance violations:");
-      for (const f of [...l2.violations, ...l3, ...l4, ...l5]) console.error(`  ${loc(f)} — ${f.what ?? f.token ?? f.resolved ?? f.date ?? f.target}`);
+      for (const f of [...l2.violations, ...l3, ...l4, ...blockingL5]) console.error(`  ${loc(f)} — ${f.what ?? f.token ?? f.resolved ?? f.date ?? f.target}`);
       for (const f of l1) console.error(`  ${loc(f)} — dead link target ${f.target}`);
     }
     if (added.length || removed.length) {
@@ -509,6 +515,9 @@ function run() {
       console.error("[docs-lint] GATE FAILED — L2 informational set drifted from the D-39 allowlist:");
       for (const k of added) console.error(`  + ${k} (update INFORMATIONAL_EXCEPTIONS if intentional)`);
       for (const k of removed) console.error(`  - ${k} (removed — update INFORMATIONAL_EXCEPTIONS)`);
+    }
+    if (!strictFreshness && l5.length > 0) {
+      console.warn(`[docs-lint] ${l5.length} source-map fetch date(s) are over ${FRESHNESS_DAYS} days old (L5). Not failing this gate; \`--check --strict-freshness\` does. The fix is a re-fetch, not a date edit.`);
     }
     if (failed) return 1;
     console.log(`[docs-lint] PASS — ${files.size} docs files, violations L1=${l1.length} L2=${l2.violations.length} L3=${l3.length} L4=${l4.length} L5=${l5.length}, informational ${info.length} (line-keyed).`);
