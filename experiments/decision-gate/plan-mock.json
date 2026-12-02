@@ -1,0 +1,10 @@
+{
+  "comparisons": [
+    { "arm": "decision-only", "reference": "engine", "metrics": ["callRate", "speechRate", "signalPassRate"] },
+    { "arm": "provider-blind", "reference": "engine", "metrics": ["callRate", "speechRate", "signalPassRate"] },
+    { "arm": "inhibitions-off", "reference": "engine", "metrics": ["callRate", "speechRate", "signalPassRate"] },
+    { "arm": "always-act", "reference": "engine", "metrics": ["callRate", "speechRate", "signalPassRate"] },
+    { "arm": "coin-act", "reference": "engine", "metrics": ["callRate", "speechRate", "signalPassRate"] },
+    { "arm": "seed-shift", "reference": "engine", "metrics": ["callRate", "speechRate", "signalPassRate"] }
+  ]
+}

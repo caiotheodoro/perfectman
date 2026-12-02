@@ -1,0 +1,7 @@
+{
+  "comparisons": [
+    { "arm": "decision-only", "reference": "engine", "metrics": ["callRate", "providerSilenceShare", "signalPassRate"] },
+    { "arm": "provider-blind", "reference": "engine", "metrics": ["callRate", "providerSilenceShare", "signalPassRate"] },
+    { "arm": "seed-shift", "reference": "engine", "metrics": ["callRate", "providerSilenceShare", "signalPassRate"] }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "pulseLimit": 4,
+  "maxAgents": 3,
+  "take": 8,
+  "exclude": [
+    "calibration_single_topic"
+  ],
+  "selectionRep": 1000,
+  "selected": [
+    "motive_testing",
+    "motive_exclusion",
+    "stagnation_resentment_loop",
+    "motive_avoidance",
+    "motive_repair",
+    "v1_exclusion_inferred",
+    "hoc_heranca_do_sitio",
+    "v1_mention_ignored"
+  ],
+  "ranked": [
+    {
+      "scene": "motive_testing",
+      "agents": 2,
+      "engineCallRate": 0.25,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0.5
+    },
+    {
+      "scene": "motive_exclusion",
+      "agents": 3,
+      "engineCallRate": 0.4166666666666667,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0.3333333333333333
+    },
+    {
+      "scene": "stagnation_resentment_loop",
+      "agents": 3,
+      "engineCallRate": 0.4166666666666667,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0.3333333333333333
+    },
+    {
+      "scene": "motive_avoidance",
+      "agents": 3,
+      "engineCallRate": 0.5,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0.25
+    },
+    {
+      "scene": "motive_repair",
+      "agents": 3,
+      "engineCallRate": 0.5833333333333334,
+      "decisionOnlyCallRate": 0.8333333333333334,
+      "shift": 0.25
+    },
+    {
+      "scene": "v1_exclusion_inferred",
+      "agents": 3,
+      "engineCallRate": 0.4166666666666667,
+      "decisionOnlyCallRate": 0.5833333333333334,
+      "shift": 0.16666666666666669
+    },
+    {
+      "scene": "hoc_heranca_do_sitio",
+      "agents": 3,
+      "engineCallRate": 0.5833333333333334,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0.16666666666666663
+    },
+    {
+      "scene": "v1_mention_ignored",
+      "agents": 3,
+      "engineCallRate": 0.5,
+      "decisionOnlyCallRate": 0.6666666666666666,
+      "shift": 0.16666666666666663
+    },
+    {
+      "scene": "motive_conflict",
+      "agents": 2,
+      "engineCallRate": 0.625,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0.125
+    },
+    {
+      "scene": "motive_curiosity",
+      "agents": 2,
+      "engineCallRate": 0.375,
+      "decisionOnlyCallRate": 0.5,
+      "shift": 0.125
+    },
+    {
+      "scene": "edge_public_mock",
+      "agents": 3,
+      "engineCallRate": 0.8333333333333334,
+      "decisionOnlyCallRate": 0.8333333333333334,
+      "shift": 0
+    },
+    {
+      "scene": "motive_alliance",
+      "agents": 3,
+      "engineCallRate": 0.75,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0
+    },
+    {
+      "scene": "motive_boredom",
+      "agents": 3,
+      "engineCallRate": 0.16666666666666666,
+      "decisionOnlyCallRate": 0.16666666666666666,
+      "shift": 0
+    },
+    {
+      "scene": "motive_comfort",
+      "agents": 3,
+      "engineCallRate": 0.6666666666666666,
+      "decisionOnlyCallRate": 0.6666666666666666,
+      "shift": 0
+    },
+    {
+      "scene": "motive_control",
+      "agents": 3,
+      "engineCallRate": 0.5,
+      "decisionOnlyCallRate": 0.5,
+      "shift": 0
+    },
+    {
+      "scene": "motive_flirting",
+      "agents": 2,
+      "engineCallRate": 0.75,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0
+    },
+    {
+      "scene": "motive_gossip",
+      "agents": 3,
+      "engineCallRate": 0.75,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0
+    },
+    {
+      "scene": "motive_impulse",
+      "agents": 3,
+      "engineCallRate": 0.6666666666666666,
+      "decisionOnlyCallRate": 0.6666666666666666,
+      "shift": 0
+    },
+    {
+      "scene": "motive_liking",
+      "agents": 3,
+      "engineCallRate": 0.6666666666666666,
+      "decisionOnlyCallRate": 0.6666666666666666,
+      "shift": 0
+    },
+    {
+      "scene": "motive_secrecy",
+      "agents": 3,
+      "engineCallRate": 0.75,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0
+    },
+    {
+      "scene": "motive_status",
+      "agents": 3,
+      "engineCallRate": 0.8333333333333334,
+      "decisionOnlyCallRate": 0.8333333333333334,
+      "shift": 0
+    },
+    {
+      "scene": "motive_vulnerability",
+      "agents": 3,
+      "engineCallRate": 0.5833333333333334,
+      "decisionOnlyCallRate": 0.5833333333333334,
+      "shift": 0
+    },
+    {
+      "scene": "stagnation_dominance_collapse",
+      "agents": 3,
+      "engineCallRate": 0.8333333333333334,
+      "decisionOnlyCallRate": 0.8333333333333334,
+      "shift": 0
+    },
+    {
+      "scene": "stagnation_rumination_spiral",
+      "agents": 3,
+      "engineCallRate": 0.75,
+      "decisionOnlyCallRate": 0.75,
+      "shift": 0
+    },
+    {
+      "scene": "v1_biased_memory",
+      "agents": 2,
+      "engineCallRate": 0.5,
+      "decisionOnlyCallRate": 0.5,
+      "shift": 0
+    },
+    {
+      "scene": "v1_emoji_reaction",
+      "agents": 3,
+      "engineCallRate": 0.6666666666666666,
+      "decisionOnlyCallRate": 0.6666666666666666,
+      "shift": 0
+    },
+    {
+      "scene": "v1_mention_reply",
+      "agents": 3,
+      "engineCallRate": 0.4166666666666667,
+      "decisionOnlyCallRate": 0.4166666666666667,
+      "shift": 0
+    },
+    {
+      "scene": "v1_private_motive",
+      "agents": 3,
+      "engineCallRate": 0.6666666666666666,
+      "decisionOnlyCallRate": 0.6666666666666666,
+      "shift": 0
+    }
+  ]
+}
