@@ -1,8 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { SCENARIO_REGISTRY, type RoleplayScenario } from "@perfectman/shared";
-import type { EngineStepResult } from "@perfectman/engine";
+import { SCENARIO_REGISTRY, type EngineStepResult, type RoleplayScenario } from "@perfectman/shared";
 import { ScenarioRunner, type RunnerOpts } from "../run/scenario-runner.js";
 
 interface Row {
@@ -84,9 +83,20 @@ describe("the decision-gate arms (experiments/decision-gate/arms.mjs)", () => {
     expect(total("inhibitions-off", "described")).toBe(0);
   });
 
-  it("blindProvider removes inhibitions and nothing else", () => {
-    const step = { inhibitions: [{ type: "fear_of_rejection" }], pressures: [1], decision: { outcome: "act" }, perceptionPacket: { x: 1, translatedEmotionalState: { pressureDescriptions: ["p"], inhibitionDescriptions: ["i"] } } } as unknown as EngineStepResult;
-    expect(blindProvider(step)).toEqual({ ...step, inhibitions: [], perceptionPacket: { x: 1, translatedEmotionalState: { pressureDescriptions: ["p"], inhibitionDescriptions: [] } } });
+  it("blindProvider removes inhibitions and nothing else", async () => {
+    const steps: EngineStepResult[] = [];
+    await ScenarioRunner.run(scene, { llmMode: "mock", pulseLimit: 6, stepWrap: (r) => (steps.push(r), r) });
+    const step = steps.find((r) => r.inhibitions.length > 0 && r.perceptionPacket.translatedEmotionalState.inhibitionDescriptions.length > 0);
+    expect(step).toBeDefined();
+    const blind = blindProvider(step!);
+    expect(blind.inhibitions).toEqual([]);
+    expect(blind.perceptionPacket.translatedEmotionalState.inhibitionDescriptions).toEqual([]);
+    expect(blind).toEqual({
+      ...step!,
+      inhibitions: [],
+      perceptionPacket: { ...step!.perceptionPacket, translatedEmotionalState: { ...step!.perceptionPacket.translatedEmotionalState, inhibitionDescriptions: [] } },
+    });
+    expect(step!.inhibitions.length).toBeGreaterThan(0);
   });
 
   it("always-act consults the provider on every agent-pulse, and zero-pulse never", async () => {
