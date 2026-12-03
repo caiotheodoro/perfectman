@@ -1,0 +1,47 @@
+{
+ "gpuSeconds": 0,
+ "usd": 0,
+ "humanLabels": 0,
+ "parts": [
+  {
+   "name": "mock rows (13 arms, replicates 0 to 2)",
+   "runs": 312,
+   "completions": 0,
+   "promptTokens": 0,
+   "completionTokens": 0,
+   "modelCpuSeconds": 0,
+   "modelWallSecondsSummedOverServers": 0,
+   "harnessCpuSeconds": 2.060931999999999
+  },
+  {
+   "name": "kill matrix (registry and hold scenes, 10 variants)",
+   "runs": 1800,
+   "completions": 0,
+   "promptTokens": 0,
+   "completionTokens": 0,
+   "modelCpuSeconds": 0,
+   "modelWallSecondsSummedOverServers": 0,
+   "harnessCpuSeconds": 175.62632
+  },
+  {
+   "name": "live timing pilot (rejected cell, stopped before a row)",
+   "runs": 0,
+   "completions": 7,
+   "promptTokens": 20560,
+   "completionTokens": 447,
+   "modelCpuSeconds": 1585.8999999999999,
+   "modelWallSecondsSummedOverServers": 922.8574,
+   "harnessCpuSeconds": 0
+  },
+  {
+   "name": "live run",
+   "runs": 32,
+   "completions": 158,
+   "promptTokens": 470617,
+   "completionTokens": 11236,
+   "modelCpuSeconds": 52479.219999999994,
+   "modelWallSecondsSummedOverServers": 33432.2558,
+   "harnessCpuSeconds": 9.261807000000001
+  }
+ ]
+}

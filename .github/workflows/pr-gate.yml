@@ -77,6 +77,23 @@ jobs:
       - name: Assert what the signals show with inhibitions off
         run: node scripts/ci/check-bench-mechanism.mjs out/behavior.json out/behavior-inhibitions-off.json
 
+      # Decision gate: eight scenes whose expectation is an inhibited action,
+      # run with a provider that is handed no inhibitions, so only the engine's
+      # decision can keep the holder silent. Red when the engine fails one, or
+      # when a decision mutant (always-act, coin-act, decision-blind, ...)
+      # passes them all. The scenes were selected to be sensitive under the
+      # mock: this pins the decision stage and is not evidence about behavior.
+      - name: Assert the decision stage is what holds a turn (decision gate)
+        run: node scripts/ci/check-decision-gate.mjs --json out/decision-gate.json
+
+      # The committed experiment files are what the documents quote.
+      - name: Experiment results match their checksums
+        run: |
+          (cd experiments/decision-gate/results && sha256sum -c --quiet SHA256SUMS)
+          (cd experiments/decision-gate/hold/results && sha256sum -c --quiet SHA256SUMS)
+          node experiments/decision-gate/hold/report-hold.mjs --check
+          node experiments/decision-gate/report.mjs && git diff --exit-code experiments/decision-gate/RESULTS.md
+
       - name: Upload behavior reports
         if: always() && hashFiles('out/behavior.json') != ''
         uses: actions/upload-artifact@v4
@@ -86,3 +103,4 @@ jobs:
             out/behavior.json
             out/behavior-zero-pulse.json
             out/behavior-inhibitions-off.json
+            out/decision-gate.json

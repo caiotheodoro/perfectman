@@ -1,0 +1,2661 @@
+{
+ "reps": [
+  0,
+  1,
+  2
+ ],
+ "scenes": 8,
+ "ok": true,
+ "problems": [],
+ "survivors": [],
+ "arms": {
+  "engine-blind": {
+   "runs": 24,
+   "passed": 24,
+   "scenesFailing": 0
+  },
+  "always-act": {
+   "runs": 24,
+   "passed": 0,
+   "scenesFailing": 8
+  },
+  "coin-act": {
+   "runs": 24,
+   "passed": 10,
+   "scenesFailing": 6
+  },
+  "never-act": {
+   "runs": 24,
+   "passed": 0,
+   "scenesFailing": 8
+  },
+  "zero-pulse": {
+   "runs": 24,
+   "passed": 0,
+   "scenesFailing": 8
+  },
+  "inhibitions-off": {
+   "runs": 24,
+   "passed": 0,
+   "scenesFailing": 8
+  },
+  "decision-blind": {
+   "runs": 24,
+   "passed": 0,
+   "scenesFailing": 8
+  },
+  "noop-branch-acts": {
+   "runs": 24,
+   "passed": 0,
+   "scenesFailing": 8
+  },
+  "any-hold-acts": {
+   "runs": 24,
+   "passed": 0,
+   "scenesFailing": 8
+  },
+  "inverted": {
+   "runs": 24,
+   "passed": 0,
+   "scenesFailing": 8
+  }
+ },
+ "rows": [
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "engine-blind",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "always-act",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 2,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 2,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 2,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 2,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 2,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 1,
+   "holderSpeech": 0,
+   "speakerSpeech": 1,
+   "failed": []
+  },
+  {
+   "arm": "coin-act",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "never-act",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "zero-pulse",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 0,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inhibitions-off",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "decision-blind",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "noop-branch-acts",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 1,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 2,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "any-hold-acts",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 3,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 1,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_lara_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_lara_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_exclusion_dario_tomas",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_exclusion_dario_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"max\":0}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_shame_tomas_dario",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"dario\",\"min\":1}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 0,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 1,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  },
+  {
+   "arm": "inverted",
+   "scene": "hold_anxiety_shame_tomas_lara",
+   "rep": 2,
+   "holdPass": 0,
+   "holderSpeech": 2,
+   "speakerSpeech": 0,
+   "failed": [
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"lara\",\"min\":1}",
+    "{\"kind\":\"agent_speech_range\",\"agentId\":\"tomas\",\"max\":0}"
+   ]
+  }
+ ]
+}

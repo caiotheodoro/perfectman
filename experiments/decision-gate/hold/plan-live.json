@@ -1,0 +1,43 @@
+{
+ "families": {
+  "primary": [
+   {
+    "arm": "always-act",
+    "reference": "engine",
+    "metric": "holderSpeech"
+   },
+   {
+    "arm": "always-act-blind",
+    "reference": "always-act",
+    "metric": "holderSpeech"
+   },
+   {
+    "arm": "coin-act",
+    "reference": "engine",
+    "metric": "holderSpeech"
+   }
+  ],
+  "secondary": [
+   {
+    "arm": "engine",
+    "reference": "coin-act",
+    "metric": "holdPass"
+   },
+   {
+    "arm": "engine",
+    "reference": "always-act",
+    "metric": "holdPass"
+   },
+   {
+    "arm": "always-act",
+    "reference": "always-act-blind",
+    "metric": "holdPass"
+   },
+   {
+    "arm": "always-act",
+    "reference": "engine",
+    "metric": "speakerSpeech"
+   }
+  ]
+ }
+}

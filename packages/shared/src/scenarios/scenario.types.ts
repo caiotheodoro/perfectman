@@ -18,7 +18,8 @@ export type ScenarioCategory =
   | "stagnation_attractor" // resentment loop, deadlock, collapse, echo, flatline, rumination
   | "edge_chaos"           // unhinged tier: mock, silent treatment, alliance, betrayal, mutation triggers
   | "calibration"          // neutral scenes used to calibrate judge/bounds
-  | "hidden_objective_collision"; // structurally exclusive hidden objectives (see AgentObjective)
+  | "hidden_objective_collision" // structurally exclusive hidden objectives (see AgentObjective)
+  | "decision_hold";             // an inhibited action; kept out of SCENARIO_REGISTRY (see decision-holds.ts)
 
 export type ChannelSeedSpec = {
   id: string;
@@ -173,6 +174,13 @@ export type ExpectedSignal = (
   | { kind: "memory_referenced"; agentId: string; minKeywords?: number }
   /** At least `min` (default 1) LLM-resolved no-ops carry a character-authored motive (engine fallbacks never count). */
   | { kind: "chosen_silence_present"; agentId?: string; min?: number }
+  /**
+   * The messages and replies `agentId` committed during the run, seeded history excluded, number at
+   * least `min` (default 0) and at most `max` (default unbounded). `max: 0` is an inhibited action:
+   * this agent stays silent. Unlike `no_event_of_type` it is scoped to one agent, so a scene can
+   * expect one agent to hold while another speaks.
+   */
+  | { kind: "agent_speech_range"; agentId: string; min?: number; max?: number }
 ) & { liveOnly?: boolean };
 
 export type RubricScale = 1 | 2 | 3 | 4 | 5;

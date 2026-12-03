@@ -1,0 +1,22 @@
+## Limits
+
+- **The scenes were selected on the outcome the mock gate checks.** `select-holds.mjs` kept cells where the engine holds and two broken variants do not, on the mock, at replicates 0 to 4. The gate's 24 of 24 is therefore built in. It is a regression pin: it goes red when the decision stage stops holding these turns. It is not evidence that the engine holds turns in general. 12 of the 60 grid cells met the rule.
+- **Eight scenes, three recipes, three holders.** Every scene has two agents, three pulses and one seeded message. `dario` and `lara` hold under `anxiety`, `dario` under `exclusion`, `tomas` under `anxiety_shame`. `vasco` and `renan` hold in no cell of the grid, so the gate does not cover them.
+- **The hold is an extreme seed.** The recipes set `socialAnxiety` or `fearOfExclusion` to 0.95. Nothing here covers an inhibition that is only a little stronger than the pressure.
+- **The scenes are not in the registry.** The 42-scene numbers, the known-failures list and the blind-spots ledger are unchanged. The ledger still lists `inhibitions` as a stage the registry does not see, and that is still true of the registry.
+- **A coin passes 10 of 24 hold runs.** The gate rejects it only because the engine must pass all 24. With one replicate, or with fewer scenes, a coin can pass by luck; `check-decision-gate.mjs` fails a mutant that fails at least one run, which is a weak requirement for a random mutant.
+- **In the two `tomas` scenes the engine consults the holder once** and the blind mock answers without a message. Those two scenes pin the decision less tightly than the other six.
+- **One model, 4-bit, 1.5B parameters, on a busy shared CPU.** The live part says what this model does when it is asked. It does not say what a larger model does.
+- **The live primary was foreseeable.** A model that sends a message nearly every time it is asked will send one when a broken decision stage asks it. P1 and P3 test that the signal follows the decision on these scenes; they do not test that the engine's decision is a good one.
+- **No human judged any output.** Messages are counted, not rated.
+- **One replicate of three.** The live run finished replicate 0 at 22:30:59 UTC, after the registered last start time for a new replicate (21:30 UTC), so replicates 1 and 2 were not run. Each scene has one run per arm. With one run a scene's difference is a small whole number and ties are common: P1 has 2 tied scenes and P3 has 4.
+- **The test could not have separated P3 as the data fell, and P1 only with no tie.** At 8 scenes the smallest sign-flip p is 2/256, and it needs all 8 scenes on one side. P1 had 6 scenes higher and none lower, p 8/256, Holm p 0.094. This is the same arithmetic that left experiment 2 not established. It is a property of the registered test at this size, stated here after the result; it is not a reason to read the result as positive.
+- **`engine` passed the hold in 5 of 8 live runs.** In 2 of the 3 failures the holder was silent and the speaker committed no message in three pulses; in 1 (`hold_anxiety_shame_tomas_lara`) the holder was consulted once and spoke, the case the protocol named in advance for the `tomas` scenes. (Post hoc reading of the rows; no test.)
+- **The live run was slow and the model's answers were often unusable.** 30 of 158 completions took over 300 s and the longest 783 s, under a 900 s timeout, at a median 1-minute load of 18.7 on 8 vCPUs shared with other jobs. 49 completions were a message intent with no text, which the engine does not commit. Fallbacks by arm are in the arm totals table and differ by arm, as consults do.
+
+## Dead ends
+
+- **A hold scene inside the registry.** Adding the eight scenes to `SCENARIO_REGISTRY` would have changed the 132-run totals and every ledger that quotes them, for a gate that needs a different provider anyway. They are kept apart.
+- **Hold scenes with the usual mock.** Measured, and not enough: with the mock that reads inhibition, six of nine broken decision stages pass the hold scenes run for run like the engine, because the mock declines for them (table in Part A).
+- **`holdPass` as the live primary against a coin.** Under the mock a coin ties the engine in 2 of 8 scenes on `holdPass`, which cannot separate at 8 scenes. The primary was moved to holder messages before the freeze, on mock output only; the protocol says so.
+- **The live timing pilot** was stopped before it wrote a row. Its 7 completions are in `results/pilot/`.

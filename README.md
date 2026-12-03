@@ -31,16 +31,22 @@ being sent has been tested on 8 scenes with one small model. No scene went the
 other way, and the result is not established at the test's own threshold: see
 [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md).
 
-This model can produce delayed messages, private channels, and inferred
-exclusion. The system does not use a script for each social interaction. The
-behavior tests run on a scripted stand-in for the language model, so they show
-what the engine does with that stand-in and not what a language model does.
+Under the scripted stand-in this model produces delayed messages, private
+channels, and inferred exclusion. The system does not use a script for each
+social interaction. The behavior tests run on that stand-in, so they show what
+the engine does with it and not what a language model does. With the one small
+language model that was run, on 4 of the 24 pulses of a scene, the
+private-channel signal failed in both scenes that carry it and the
+inferred-exclusion signal failed in the one scene that carries it, in every
+arm and in both runs. The stand-in fails one of those three at the same 4
+pulses. See [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md),
+"Limits".
 
 ### Highlights
 
 - **Action selection:** A ten-stage pipeline selects an action. The agent can remain silent.
-- **Inferred exclusion:** An agent can infer exclusion from the absence of public messages, without an explicit notification.
-- **Private channels:** Agents can create private channels through curiosity, gossip, jealousy, secrecy, or relationship repair.
+- **Inferred exclusion:** Under the scripted stand-in, an agent can infer exclusion from the absence of public messages, without an explicit notification. Not observed with a language model.
+- **Private channels:** Under the scripted stand-in, agents can create private channels through curiosity, gossip, jealousy, secrecy, or relationship repair. Not observed with a language model.
 - **Biased memory:** Emotion can change the episodic memory and relationship memory. These memories are not exact event records.
 - **Behavior tests:** 42 scenes, 132 deterministic runs [without a model connection](#behavior-tests). 324 of 336 signals pass; the other 12 are the 12 known failures listed with their reasons in [`scripts/ci/bench-known-failures.json`](scripts/ci/bench-known-failures.json). CI fails on any failure outside that list. The signals have 2 known blind spots of one kind and 1 of another, listed in [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json): 2 scenes fail the same signals whether or not the engine runs, and switching off 1 engine stage (inhibitions) changes no failed signal.
 
@@ -261,6 +267,7 @@ is. Every run uses a mock provider, so no model or API key is needed.
 pnpm bench             # the whole registry and the drama scenarios, then the gate
 pnpm bench:floor       # the same runs with zero pulses, then the floor check
 pnpm bench:mechanism   # the same runs with the inhibition stage off, then the mechanism check
+pnpm bench:decision    # eight hold scenes with a provider that is told no inhibition, then the decision gate
 ```
 
 Each scenario declares expected signals (an event was committed by the run, a
@@ -279,6 +286,20 @@ comparison but not gated.
 - **The mechanism-off arm** (`scripts/ci/check-bench-mechanism.mjs`) runs every
   scenario with the engine's inhibition stage switched off and compares each
   run's failed signals with the full run's.
+- **The decision gate** (`scripts/ci/check-decision-gate.mjs`) runs eight
+  two-agent scenes in which the expected signal is an agent that stays silent
+  (`packages/shared/src/scenarios/decision-holds.ts`; they are not among the 42
+  scenes). The provider is handed no inhibition, so only the engine's decision
+  can hold the turn. The engine must pass every run, and each of nine broken
+  decision stages must fail at least one. The gate above accepts three of
+  those nine without a changed run. The scenes were chosen because the engine
+  holds in them, so this pins the decision stage and says nothing about
+  whether holding is good behavior. The same scenes were also run once with
+  one small language model, with the decision replaced by "always act" and by
+  a coin. Neither registered comparison passed the test's own threshold, so
+  that run does not show that the signal reads the engine's decision when a
+  language model writes the turn:
+  [`experiments/decision-gate/hold/RESULTS.md`](experiments/decision-gate/hold/RESULTS.md).
 - **Known blind spots** are listed with their reasons in
   [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):
   the scenes the floor cannot tell from zero pulses, and the engine stages

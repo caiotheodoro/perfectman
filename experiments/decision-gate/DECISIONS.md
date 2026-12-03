@@ -84,3 +84,36 @@ The registered separation did not survive a run without the fault. `RESULTS.md` 
 ## 2026-12-03: a test that the knockout is not a no-op
 
 The verification removed the branch that implements `inhibitionsDecisionOnly` from `runEngineStep` and every test in the repository still passed. Two tests now fail under that edit: one in `packages/engine/src/__tests__/stage-wiring.test.ts` (the flag turns a hold into an act and leaves the pressures, the returned inhibitions and the prompt's inhibition text alone) and one in `packages/eval/src/test/decision-gate.test.ts` (`decision-only` consults more than `engine` on the same scene and seed). Both were checked against the edit.
+
+## 2026-12-03: experiment 3 added, in its own folder
+
+`hold/PRE-REGISTRATION.md` registers a third experiment: eight two-agent scenes whose expected signal is an agent that stays silent, a mock part, and a live part with `always-act` and `coin-act`, which experiment 2 did not run live, and with arm order shuffled per scene and replicate. It was frozen in commit `d175c7d`, before its live run started. Nothing in this folder's frozen files changed: `PRE-REGISTRATION.md`, the plans, `arms.mjs`, `analyze.mjs`, `run.mjs`, `serve_llama.py` and `results/selection.json` are as in `bdecd3f`. The verdict of experiment 2 is not revisited by experiment 3, whatever it returns.
+
+## 2026-12-03: live signal failures of experiment 2 itemised (post hoc)
+
+The first report gave the live signal pass counts and did not say which signals failed. `hold/signal-failures.mjs` lists them from the committed rows: 11 distinct failed signals per run, 9 of them in all four arms, the same 9 in the registered run and the rerun. Three bear on sentences in the top-level `README.md`: `private_channel_created` fails in `motive_avoidance` and `motive_repair`, and `emotion_rises` on `fearOfExclusion` fails in `v1_exclusion_inferred`. A check added today, the mock at the same 4 pulses (`hold/results/exp2-mock-4-pulses.jsonl`), passes two of those three and fails the `motive_avoidance` one. The limits in `RESULTS.md` carry the item, and the `README.md` sentences that listed private channels and inferred exclusion as things the system does now say under which provider. No registered table changes.
+
+
+## 2026-12-03: experiment 3, the hard stop for replicate 0 is moved (deviation)
+
+Written at 18:50 UTC, one hour into the live run of experiment 3. What had been seen: the line counts of the files under the run's output directory (24 completions, 5 rows) and the timing fields of the first 3 completions (248 to 351 s each, at a 1-minute load of 19 to 22). No row's content and no completion text had been read.
+
+At that rate replicate 0 needs about ten hours, and the registered hard stop (2026-12-04 02:00 UTC) leaves eight. The registered rule would then return "no live result" for a reason that is the machine's load and not the design.
+
+Change: replicate 0 is allowed to finish until 2026-12-04 08:00 UTC. Nothing else moves: no replicate starts after 2026-12-03 21:30 UTC, the arms, scenes, seeds, order, plan and reading rule are as frozen, and only complete replicates are analysed. If replicate 0 is still running at 08:00 UTC it is stopped and there is no live result.
+
+Label: if any analysed row started after 2026-12-04 02:00 UTC, the live tables of `hold/RESULTS.md` are headed post hoc, with this entry named. `report-hold.mjs` decides that from the rows' start times. If every analysed row started before 02:00 UTC the registered rule was met and the entry had no effect.
+
+## 2026-12-03: experiment 3, live run finished; what was looked at before it finished
+
+Written at 22:32 UTC, after the run ended and after the frozen analysis was run once (22:31:34 UTC).
+
+How the run ended. `run-live.sh` started replicate 0 at 17:49:22 UTC and ended it at 22:30:59 UTC with 32 of 32 rows (`hold/results/live-run.log`). Replicate 1 was not started because the clock was past 21:30 UTC, the registered last start time. The script then exited and stopped both servers. Nothing was killed by hand and no row was rerun or removed. Every row started before the registered hard stop of 2026-12-04 02:00 UTC (the last at 22:26:36 UTC), so the entry above that moved the stop for replicate 0 had no effect, and the live tables carry no post hoc label from it.
+
+A look at the run before it finished, disclosed. The run was handed from one operator to another at 19:39 UTC with 10 of 32 rows written. On taking over, the second operator printed `live-run-a.log` and `live-run-b.log` while taking stock of the output directory. Those files are the clients' stderr and carry one summary line per finished row (holder messages, consults, fallbacks, pass). The summaries of those 10 rows were therefore seen about three hours before the run ended. Nothing was changed in response: no process was stopped, started or signalled, no file in the repository was edited between that look and the end of the run, and the analysis, plan, reading rule and stopping times are the frozen ones. The earlier entry's statement that no row had been read was true when it was written (18:50 UTC) and stopped being true at 19:39 UTC. The two stderr files are committed as `hold/results/live-run-a.log` and `live-run-b.log`.
+
+Result, by the frozen rule (`hold/RESULTS.md`, generated). One complete replicate. P1 and P3 are not separated (Holm p 0.094 and 0.25), so **the live arm does not show that the hold gate measures decisions.** P2 is not separated. No scene went the other way in any primary contrast. The sentence the protocol reserved for a positive outcome is not used anywhere.
+
+Post hoc additions, marked as such where they appear: four limits in `hold/notes.md` (one replicate and ties; what the test could return at this size; where `engine` failed the hold; call times and completions without text). None has an interval or a test. `README.md` gets one sentence giving the live outcome beside the description of the decision gate.
+
+Not done: no further replicate was run after the result was known. A replicate added now would be chosen with the result in view and would need its own registration.

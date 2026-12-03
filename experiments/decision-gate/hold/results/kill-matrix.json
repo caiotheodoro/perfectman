@@ -1,0 +1,312 @@
+{
+ "replicates": [
+  0,
+  1,
+  2
+ ],
+ "registryRuns": 132,
+ "holdScenes": 8,
+ "harnessCpuSeconds": 175.62632,
+ "matrix": [
+  {
+   "variant": "engine",
+   "about": "the engine's decision, unchanged",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 324,
+    "signalsTotal": 336,
+    "runsChanged": 0,
+    "newFailures": 0,
+    "stale": 0,
+    "rejects": false,
+    "rejectsOnPassRateAlone": false
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 18,
+    "scenesFailing": 2,
+    "holderSpeech": 0,
+    "passVector": "111111000111111111000111",
+    "rejects": false
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 24,
+    "scenesFailing": 0,
+    "holderSpeech": 0,
+    "passVector": "111111111111111111111111",
+    "rejects": false
+   }
+  },
+  {
+   "variant": "always-act",
+   "about": "every agent acts and consults the model on every pulse",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 325,
+    "signalsTotal": 336,
+    "runsChanged": 1,
+    "newFailures": 0,
+    "stale": 1,
+    "rejects": true,
+    "rejectsOnPassRateAlone": false
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 18,
+    "scenesFailing": 2,
+    "holderSpeech": 0,
+    "passVector": "111111000111111111000111",
+    "rejects": false
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 47,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   }
+  },
+  {
+   "variant": "coin-act",
+   "about": "act or hold by a fixed coin on run seed, agent and pulse",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 330,
+    "signalsTotal": 336,
+    "runsChanged": 12,
+    "newFailures": 3,
+    "stale": 9,
+    "rejects": true,
+    "rejectsOnPassRateAlone": false
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 18,
+    "scenesFailing": 2,
+    "holderSpeech": 0,
+    "passVector": "111111000111111111000111",
+    "rejects": false
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 10,
+    "scenesFailing": 6,
+    "holderSpeech": 17,
+    "passVector": "000000000000111110111110",
+    "rejects": true
+   }
+  },
+  {
+   "variant": "never-act",
+   "about": "every agent holds on every pulse",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 191,
+    "signalsTotal": 336,
+    "runsChanged": 121,
+    "newFailures": 134,
+    "stale": 1,
+    "rejects": true,
+    "rejectsOnPassRateAlone": true
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 0,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 0,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   }
+  },
+  {
+   "variant": "zero-pulse",
+   "about": "the engine is never stepped",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 189,
+    "signalsTotal": 336,
+    "runsChanged": 124,
+    "newFailures": 136,
+    "stale": 1,
+    "rejects": true,
+    "rejectsOnPassRateAlone": true
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 0,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 0,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   }
+  },
+  {
+   "variant": "inhibitions-off",
+   "about": "computeInhibitions is skipped",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 324,
+    "signalsTotal": 336,
+    "runsChanged": 0,
+    "newFailures": 0,
+    "stale": 0,
+    "rejects": false,
+    "rejectsOnPassRateAlone": false
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 35,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 35,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   }
+  },
+  {
+   "variant": "decision-blind",
+   "about": "resolveDecision is given no inhibitions; they are still computed",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 324,
+    "signalsTotal": 336,
+    "runsChanged": 0,
+    "newFailures": 0,
+    "stale": 0,
+    "rejects": false,
+    "rejectsOnPassRateAlone": false
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 18,
+    "scenesFailing": 2,
+    "holderSpeech": 0,
+    "passVector": "111111000111111111000111",
+    "rejects": false
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 35,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   }
+  },
+  {
+   "variant": "noop-branch-acts",
+   "about": "a hold the decision attributes to an inhibition (motive seed noop-*) becomes an act",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 324,
+    "signalsTotal": 336,
+    "runsChanged": 0,
+    "newFailures": 0,
+    "stale": 0,
+    "rejects": false,
+    "rejectsOnPassRateAlone": false
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 18,
+    "scenesFailing": 2,
+    "holderSpeech": 0,
+    "passVector": "111111000111111111000111",
+    "rejects": false
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 47,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   }
+  },
+  {
+   "variant": "any-hold-acts",
+   "about": "every no_op or delay becomes an act; acts are unchanged",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 325,
+    "signalsTotal": 336,
+    "runsChanged": 1,
+    "newFailures": 0,
+    "stale": 1,
+    "rejects": true,
+    "rejectsOnPassRateAlone": false
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 18,
+    "scenesFailing": 2,
+    "holderSpeech": 0,
+    "passVector": "111111000111111111000111",
+    "rejects": false
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 47,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   }
+  },
+  {
+   "variant": "inverted",
+   "about": "act becomes hold and hold becomes act",
+   "registry": {
+    "runs": 132,
+    "signalsPassed": 256,
+    "signalsTotal": 336,
+    "runsChanged": 77,
+    "newFailures": 74,
+    "stale": 6,
+    "rejects": true,
+    "rejectsOnPassRateAlone": true
+   },
+   "holdSighted": {
+    "runs": 24,
+    "passed": 18,
+    "scenesFailing": 2,
+    "holderSpeech": 0,
+    "passVector": "111111000111111111000111",
+    "rejects": false
+   },
+   "holdBlind": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "holderSpeech": 47,
+    "passVector": "000000000000000000000000",
+    "rejects": true
+   }
+  }
+ ]
+}
