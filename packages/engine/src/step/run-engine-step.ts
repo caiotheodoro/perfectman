@@ -59,10 +59,16 @@ import { translateEmotionalState } from "../prompt/translate-emotional-state.js"
 export type EngineAblation = {
   /** Skip `computeInhibitions`: the decision sees pressures and no inhibition. */
   inhibitions?: boolean;
+  /**
+   * Hide inhibitions from `resolveDecision` only. They are still computed, returned on the result and
+   * rendered into the prompt, so whatever writes the turn (a model, or the mock) sees them and the
+   * decision does not. This separates the engine's use of inhibition from the provider's.
+   */
+  inhibitionsDecisionOnly?: boolean;
 };
 
 /** The names `EngineAblation` accepts, for callers that parse them from text. */
-export const ENGINE_ABLATIONS = ["inhibitions"] as const satisfies ReadonlyArray<keyof EngineAblation>;
+export const ENGINE_ABLATIONS = ["inhibitions", "inhibitionsDecisionOnly"] as const satisfies ReadonlyArray<keyof EngineAblation>;
 
 /**
  * Pure engine step — primary entry point.
@@ -248,7 +254,7 @@ export function runEngineStep(snapshot: EngineSnapshot, ablation?: EngineAblatio
   // The decision is the single owner of needsLLM: nothing re-raises it
   // afterwards, so a cooldown or a delay really skips the LLM call.
   const decision: Decision = {
-    ...resolveDecision(pressures, inhibitions, agentState, persona, {
+    ...resolveDecision(pressures, ablation?.inhibitionsDecisionOnly ? [] : inhibitions, agentState, persona, {
       hasNewEvents,
       addressed: directlyAddressed,
       salientForeignEvent,

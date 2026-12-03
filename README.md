@@ -23,12 +23,18 @@ turn; the language model then picks what the turn is (a message, a reaction,
 a private channel, or silence) and writes the words.
 
 The model uses event visibility, attention, interpretation, motivation, emotion,
-pressure, and inhibition. An agent sends a message only when its pressure is
-sufficient to overcome its inhibition.
+pressure, and inhibition. Pressure pushes an agent toward acting and inhibition
+holds it back; the engine weighs the two before it gives the agent a turn. The
+rule has exceptions in code: an agent that is addressed directly gets a turn
+whatever its inhibition. Whether this weighing is what keeps a message from
+being sent has been tested on 8 scenes with one small model. No scene went the
+other way, and the result is not established at the test's own threshold: see
+[`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md).
 
 This model can produce delayed messages, private channels, and inferred
-exclusion. These behaviors result from the model. The system does not use a
-script for each social interaction.
+exclusion. The system does not use a script for each social interaction. The
+behavior tests run on a scripted stand-in for the language model, so they show
+what the engine does with that stand-in and not what a language model does.
 
 ### Highlights
 
@@ -50,7 +56,7 @@ script for each social interaction.
 - [Watch a run in the browser](#watch-a-run-in-the-browser)
 - [Turn a saved run into video](#turn-a-saved-run-into-video)
 - [Running with a real model, for free](#running-with-a-real-model-for-free)
-- [Bring your own personas](#bring-your-own-personas)
+- [Write your own characters](#write-your-own-characters)
 - [Behavior tests](#behavior-tests)
 - [Architecture](#architecture)
 - [Status / open questions](#status--open-questions)

@@ -1,0 +1,508 @@
+{
+  "rows": 5280,
+  "familySize": 18,
+  "arms": {
+    "engine": {
+      "runs": 660,
+      "scenes": 42,
+      "agentPulses": 55630,
+      "calls": 27171,
+      "speech": 11674,
+      "providerAnswers": 19877,
+      "providerSilence": 641,
+      "fallbacks": 128,
+      "signalsPassed": 1622,
+      "signalsTotal": 1680
+    },
+    "decision-only": {
+      "runs": 660,
+      "scenes": 42,
+      "agentPulses": 55630,
+      "calls": 35442,
+      "speech": 11973,
+      "providerAnswers": 27174,
+      "providerSilence": 7494,
+      "fallbacks": 95,
+      "signalsPassed": 1625,
+      "signalsTotal": 1680
+    },
+    "provider-blind": {
+      "runs": 660,
+      "scenes": 42,
+      "agentPulses": 55630,
+      "calls": 27423,
+      "speech": 12130,
+      "providerAnswers": 19889,
+      "providerSilence": 0,
+      "fallbacks": 128,
+      "signalsPassed": 1623,
+      "signalsTotal": 1680
+    },
+    "inhibitions-off": {
+      "runs": 660,
+      "scenes": 42,
+      "agentPulses": 55630,
+      "calls": 32332,
+      "speech": 14193,
+      "providerAnswers": 22117,
+      "providerSilence": 0,
+      "fallbacks": 93,
+      "signalsPassed": 1621,
+      "signalsTotal": 1680
+    },
+    "always-act": {
+      "runs": 660,
+      "scenes": 42,
+      "agentPulses": 55630,
+      "calls": 55630,
+      "speech": 15635,
+      "providerAnswers": 35470,
+      "providerSilence": 9744,
+      "fallbacks": 32,
+      "signalsPassed": 1619,
+      "signalsTotal": 1680
+    },
+    "coin-act": {
+      "runs": 660,
+      "scenes": 42,
+      "agentPulses": 55630,
+      "calls": 27815,
+      "speech": 10630,
+      "providerAnswers": 21273,
+      "providerSilence": 4628,
+      "fallbacks": 77,
+      "signalsPassed": 1642,
+      "signalsTotal": 1680
+    },
+    "seed-shift": {
+      "runs": 660,
+      "scenes": 42,
+      "agentPulses": 55630,
+      "calls": 27246,
+      "speech": 11742,
+      "providerAnswers": 19934,
+      "providerSilence": 631,
+      "fallbacks": 132,
+      "signalsPassed": 1624,
+      "signalsTotal": 1680
+    },
+    "zero-pulse": {
+      "runs": 660,
+      "scenes": 42,
+      "agentPulses": 55630,
+      "calls": 0,
+      "speech": 0,
+      "providerAnswers": 0,
+      "providerSilence": 0,
+      "fallbacks": 0,
+      "signalsPassed": 945,
+      "signalsTotal": 1680
+    }
+  },
+  "comparisons": [
+    {
+      "arm": "decision-only",
+      "reference": "engine",
+      "metric": "callRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.6305772093096498,
+      "referenceMean": 0.49451262125220474,
+      "difference": 0.1360645880574452,
+      "ci95": [
+        0.10100733812043335,
+        0.1722209624590577
+      ],
+      "scenesHigher": 40,
+      "scenesLower": 0,
+      "p": 0.00000999990000099999,
+      "pExact": false,
+      "pHolm": 0.00017999820001799984
+    },
+    {
+      "arm": "decision-only",
+      "reference": "engine",
+      "metric": "speechRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.2250214395943563,
+      "referenceMean": 0.21775531147644248,
+      "difference": 0.007266128117913846,
+      "ci95": [
+        0.00417973670949862,
+        0.010750790501385755
+      ],
+      "scenesHigher": 32,
+      "scenesLower": 8,
+      "p": 0.00001999980000199998,
+      "pExact": false,
+      "pHolm": 0.00023999760002399976
+    },
+    {
+      "arm": "decision-only",
+      "reference": "engine",
+      "metric": "signalPassRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.9689947089947089,
+      "referenceMean": 0.9674074074074074,
+      "difference": 0.0015873015873015843,
+      "ci95": [
+        0,
+        0.0037037037037037012
+      ],
+      "scenesHigher": 3,
+      "scenesLower": 0,
+      "p": 0.25053749462505376,
+      "pExact": false,
+      "pHolm": 1
+    },
+    {
+      "arm": "provider-blind",
+      "reference": "engine",
+      "metric": "callRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.49740745779793416,
+      "referenceMean": 0.49451262125220474,
+      "difference": 0.0028948365457293966,
+      "ci95": [
+        -0.001194531053162,
+        0.008686999244142112
+      ],
+      "scenesHigher": 12,
+      "scenesLower": 10,
+      "p": 0.32436675633243667,
+      "pExact": false,
+      "pHolm": 1
+    },
+    {
+      "arm": "provider-blind",
+      "reference": "engine",
+      "metric": "speechRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.2254514770723104,
+      "referenceMean": 0.21775531147644248,
+      "difference": 0.007696165595867988,
+      "ci95": [
+        0.004028179327286478,
+        0.01232013731418494
+      ],
+      "scenesHigher": 22,
+      "scenesLower": 1,
+      "p": 0.00000999990000099999,
+      "pExact": false,
+      "pHolm": 0.00017999820001799984
+    },
+    {
+      "arm": "provider-blind",
+      "reference": "engine",
+      "metric": "signalPassRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.9676719576719577,
+      "referenceMean": 0.9674074074074074,
+      "difference": 0.000264550264550261,
+      "ci95": [
+        0,
+        0.0007936507936507829
+      ],
+      "scenesHigher": 1,
+      "scenesLower": 0,
+      "p": 1,
+      "pExact": false,
+      "pHolm": 1
+    },
+    {
+      "arm": "inhibitions-off",
+      "reference": "engine",
+      "metric": "callRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.5804425359032503,
+      "referenceMean": 0.49451262125220474,
+      "difference": 0.08592991465104559,
+      "ci95": [
+        0.06523621976568404,
+        0.10743393487024441
+      ],
+      "scenesHigher": 40,
+      "scenesLower": 0,
+      "p": 0.00000999990000099999,
+      "pExact": false,
+      "pHolm": 0.00017999820001799984
+    },
+    {
+      "arm": "inhibitions-off",
+      "reference": "engine",
+      "metric": "speechRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.2629398573318217,
+      "referenceMean": 0.21775531147644248,
+      "difference": 0.0451845458553792,
+      "ci95": [
+        0.03222229150919628,
+        0.058692976820357755
+      ],
+      "scenesHigher": 39,
+      "scenesLower": 2,
+      "p": 0.00000999990000099999,
+      "pExact": false,
+      "pHolm": 0.00017999820001799984
+    },
+    {
+      "arm": "inhibitions-off",
+      "reference": "engine",
+      "metric": "signalPassRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.9674074074074074,
+      "referenceMean": 0.9674074074074074,
+      "difference": -2.64338815386942e-18,
+      "ci95": [
+        -0.0015873015873015975,
+        0.0015873015873015897
+      ],
+      "scenesHigher": 1,
+      "scenesLower": 1,
+      "p": 1,
+      "pExact": false,
+      "pHolm": 1
+    },
+    {
+      "arm": "always-act",
+      "reference": "engine",
+      "metric": "callRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 1,
+      "referenceMean": 0.49451262125220474,
+      "difference": 0.5054873787477954,
+      "ci95": [
+        0.4619036753590324,
+        0.5497516140715545
+      ],
+      "scenesHigher": 42,
+      "scenesLower": 0,
+      "p": 0.00000999990000099999,
+      "pExact": false,
+      "pHolm": 0.00017999820001799984
+    },
+    {
+      "arm": "always-act",
+      "reference": "engine",
+      "metric": "speechRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.30084387125220463,
+      "referenceMean": 0.21775531147644248,
+      "difference": 0.08308855977576214,
+      "ci95": [
+        0.06557085852859663,
+        0.1014277588813303
+      ],
+      "scenesHigher": 38,
+      "scenesLower": 4,
+      "p": 0.00000999990000099999,
+      "pExact": false,
+      "pHolm": 0.00017999820001799984
+    },
+    {
+      "arm": "always-act",
+      "reference": "engine",
+      "metric": "signalPassRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.9664021164021164,
+      "referenceMean": 0.9674074074074074,
+      "difference": -0.0010052910052910065,
+      "ci95": [
+        -0.0025396825396825427,
+        0
+      ],
+      "scenesHigher": 0,
+      "scenesLower": 2,
+      "p": 0.5004849951500485,
+      "pExact": false,
+      "pHolm": 1
+    },
+    {
+      "arm": "coin-act",
+      "reference": "engine",
+      "metric": "callRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.5,
+      "referenceMean": 0.49451262125220474,
+      "difference": 0.005487378747795406,
+      "ci95": [
+        -0.038096324640967516,
+        0.04975161407155453
+      ],
+      "scenesHigher": 18,
+      "scenesLower": 24,
+      "p": 0.8113918860811392,
+      "pExact": false,
+      "pHolm": 1
+    },
+    {
+      "arm": "coin-act",
+      "reference": "engine",
+      "metric": "speechRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.19744472159234067,
+      "referenceMean": 0.21775531147644248,
+      "difference": -0.020310589884101775,
+      "ci95": [
+        -0.03430330372889895,
+        -0.005072998551272352
+      ],
+      "scenesHigher": 10,
+      "scenesLower": 31,
+      "p": 0.01047989520104799,
+      "pExact": false,
+      "pHolm": 0.1152788472115279
+    },
+    {
+      "arm": "coin-act",
+      "reference": "engine",
+      "metric": "signalPassRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.9800907029478457,
+      "referenceMean": 0.9674074074074074,
+      "difference": 0.012683295540438408,
+      "ci95": [
+        -0.010544217687074819,
+        0.03965230536659109
+      ],
+      "scenesHigher": 4,
+      "scenesLower": 3,
+      "p": 0.3911360886391136,
+      "pExact": false,
+      "pHolm": 1
+    },
+    {
+      "arm": "seed-shift",
+      "reference": "engine",
+      "metric": "callRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.4953347143487023,
+      "referenceMean": 0.49451262125220474,
+      "difference": 0.0008220930964978527,
+      "ci95": [
+        -0.0012871315192743836,
+        0.002871787603930452
+      ],
+      "scenesHigher": 23,
+      "scenesLower": 18,
+      "p": 0.45295547044529555,
+      "pExact": false,
+      "pHolm": 1
+    },
+    {
+      "arm": "seed-shift",
+      "reference": "engine",
+      "metric": "speechRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.21868388133030997,
+      "referenceMean": 0.21775531147644248,
+      "difference": 0.0009285698538674752,
+      "ci95": [
+        -0.0015189988032249945,
+        0.0034873771730914616
+      ],
+      "scenesHigher": 22,
+      "scenesLower": 19,
+      "p": 0.4745752542474575,
+      "pExact": false,
+      "pHolm": 1
+    },
+    {
+      "arm": "seed-shift",
+      "reference": "engine",
+      "metric": "signalPassRate",
+      "scenes": 42,
+      "runsPerArm": 660,
+      "unmatchedRuns": 0,
+      "armMean": 0.9684126984126984,
+      "referenceMean": 0.9674074074074074,
+      "difference": 0.001005291005291004,
+      "ci95": [
+        -5.28677630773884e-18,
+        0.00253968253968254
+      ],
+      "scenesHigher": 2,
+      "scenesLower": 1,
+      "p": 0.5004349956500435,
+      "pExact": false,
+      "pHolm": 1
+    }
+  ],
+  "failedSets": [
+    {
+      "arm": "decision-only",
+      "reference": "engine",
+      "runs": 660,
+      "changed": 7,
+      "scenesChanged": 3
+    },
+    {
+      "arm": "provider-blind",
+      "reference": "engine",
+      "runs": 660,
+      "changed": 5,
+      "scenesChanged": 1
+    },
+    {
+      "arm": "inhibitions-off",
+      "reference": "engine",
+      "runs": 660,
+      "changed": 9,
+      "scenesChanged": 3
+    },
+    {
+      "arm": "always-act",
+      "reference": "engine",
+      "runs": 660,
+      "changed": 7,
+      "scenesChanged": 3
+    },
+    {
+      "arm": "coin-act",
+      "reference": "engine",
+      "runs": 660,
+      "changed": 56,
+      "scenesChanged": 8
+    },
+    {
+      "arm": "seed-shift",
+      "reference": "engine",
+      "runs": 660,
+      "changed": 8,
+      "scenesChanged": 3
+    }
+  ]
+}

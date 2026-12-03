@@ -1,0 +1,70 @@
+ready qwen2.5-1.5b-instruct-q4_k_m
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 48308)
+Traceback (most recent call last):
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 317, in _handle_request_noblock
+    self.process_request(request, client_address)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 348, in process_request
+    self.finish_request(request, client_address)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 361, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 755, in __init__
+    self.handle()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/http/server.py", line 428, in handle_one_request
+    method()
+  File "/home/ubuntu/repos/perfectman/experiments/decision-gate/serve_llama.py", line 170, in do_POST
+    self._send(200, response)
+  File "/home/ubuntu/repos/perfectman/experiments/decision-gate/serve_llama.py", line 123, in _send
+    self.wfile.write(out)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 834, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46816)
+Traceback (most recent call last):
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 317, in _handle_request_noblock
+    self.process_request(request, client_address)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 348, in process_request
+    self.finish_request(request, client_address)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 361, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 755, in __init__
+    self.handle()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/http/server.py", line 428, in handle_one_request
+    method()
+  File "/home/ubuntu/repos/perfectman/experiments/decision-gate/serve_llama.py", line 170, in do_POST
+    self._send(200, response)
+  File "/home/ubuntu/repos/perfectman/experiments/decision-gate/serve_llama.py", line 123, in _send
+    self.wfile.write(out)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 834, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 36748)
+Traceback (most recent call last):
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 317, in _handle_request_noblock
+    self.process_request(request, client_address)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 348, in process_request
+    self.finish_request(request, client_address)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 361, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 755, in __init__
+    self.handle()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/http/server.py", line 428, in handle_one_request
+    method()
+  File "/home/ubuntu/repos/perfectman/experiments/decision-gate/serve_llama.py", line 170, in do_POST
+    self._send(200, response)
+  File "/home/ubuntu/repos/perfectman/experiments/decision-gate/serve_llama.py", line 123, in _send
+    self.wfile.write(out)
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/socketserver.py", line 834, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------

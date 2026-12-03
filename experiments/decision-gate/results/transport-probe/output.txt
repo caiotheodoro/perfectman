@@ -1,0 +1,7 @@
+# probe.mjs stdout
+repaired transport: content {"ok":true} after 310.3 s
+built-in fetch: TypeError fetch failed UND_ERR_HEADERS_TIMEOUT after 302.0 s
+# slow.py on port 18791 (asked by the repaired transport)
+server: sent ok
+# slow.py on port 18792 (asked by the built-in fetch)
+server: write failed BrokenPipeError(32, 'Broken pipe')

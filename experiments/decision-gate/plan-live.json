@@ -1,0 +1,7 @@
+{
+  "comparisons": [
+    { "arm": "decision-only", "reference": "engine", "metrics": ["speechRate"] },
+    { "arm": "provider-blind", "reference": "engine", "metrics": ["speechRate"] },
+    { "arm": "seed-shift", "reference": "engine", "metrics": ["speechRate"] }
+  ]
+}
