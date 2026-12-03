@@ -1,0 +1,139 @@
+{
+  "rows": 32,
+  "familySize": 3,
+  "arms": {
+    "engine": {
+      "runs": 8,
+      "scenes": 8,
+      "agentPulses": 92,
+      "calls": 36,
+      "speech": 16,
+      "providerAnswers": 18,
+      "providerSilence": 2,
+      "fallbacks": 17,
+      "signalsPassed": 18,
+      "signalsTotal": 28
+    },
+    "decision-only": {
+      "runs": 8,
+      "scenes": 8,
+      "agentPulses": 92,
+      "calls": 54,
+      "speech": 25,
+      "providerAnswers": 26,
+      "providerSilence": 1,
+      "fallbacks": 23,
+      "signalsPassed": 18,
+      "signalsTotal": 28
+    },
+    "provider-blind": {
+      "runs": 8,
+      "scenes": 8,
+      "agentPulses": 92,
+      "calls": 37,
+      "speech": 21,
+      "providerAnswers": 24,
+      "providerSilence": 3,
+      "fallbacks": 9,
+      "signalsPassed": 19,
+      "signalsTotal": 28
+    },
+    "seed-shift": {
+      "runs": 8,
+      "scenes": 8,
+      "agentPulses": 92,
+      "calls": 38,
+      "speech": 17,
+      "providerAnswers": 19,
+      "providerSilence": 2,
+      "fallbacks": 16,
+      "signalsPassed": 18,
+      "signalsTotal": 28
+    }
+  },
+  "comparisons": [
+    {
+      "arm": "decision-only",
+      "reference": "engine",
+      "metric": "speechRate",
+      "scenes": 8,
+      "runsPerArm": 8,
+      "unmatchedRuns": 0,
+      "armMean": 0.2708333333333333,
+      "referenceMean": 0.171875,
+      "difference": 0.09895833333333336,
+      "ci95": [
+        0.0625,
+        0.13020833333333337
+      ],
+      "scenesHigher": 7,
+      "scenesLower": 0,
+      "p": 0.015625,
+      "pExact": true,
+      "pHolm": 0.046875
+    },
+    {
+      "arm": "provider-blind",
+      "reference": "engine",
+      "metric": "speechRate",
+      "scenes": 8,
+      "runsPerArm": 8,
+      "unmatchedRuns": 0,
+      "armMean": 0.22395833333333334,
+      "referenceMean": 0.171875,
+      "difference": 0.052083333333333336,
+      "ci95": [
+        0.010416666666666668,
+        0.09375000000000001
+      ],
+      "scenesHigher": 4,
+      "scenesLower": 0,
+      "p": 0.125,
+      "pExact": true,
+      "pHolm": 0.25
+    },
+    {
+      "arm": "seed-shift",
+      "reference": "engine",
+      "metric": "speechRate",
+      "scenes": 8,
+      "runsPerArm": 8,
+      "unmatchedRuns": 0,
+      "armMean": 0.17708333333333331,
+      "referenceMean": 0.171875,
+      "difference": 0.005208333333333329,
+      "ci95": [
+        -0.07291666666666667,
+        0.08333333333333331
+      ],
+      "scenesHigher": 4,
+      "scenesLower": 3,
+      "p": 1,
+      "pExact": true,
+      "pHolm": 1
+    }
+  ],
+  "failedSets": [
+    {
+      "arm": "decision-only",
+      "reference": "engine",
+      "runs": 8,
+      "changed": 1,
+      "scenesChanged": 1
+    },
+    {
+      "arm": "provider-blind",
+      "reference": "engine",
+      "runs": 8,
+      "changed": 1,
+      "scenesChanged": 1
+    },
+    {
+      "arm": "seed-shift",
+      "reference": "engine",
+      "runs": 8,
+      "changed": 1,
+      "scenesChanged": 1
+    }
+  ]
+}
