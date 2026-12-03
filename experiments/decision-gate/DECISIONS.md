@@ -93,3 +93,13 @@ The verification removed the branch that implements `inhibitionsDecisionOnly` fr
 
 The first report gave the live signal pass counts and did not say which signals failed. `hold/signal-failures.mjs` lists them from the committed rows: 11 distinct failed signals per run, 9 of them in all four arms, the same 9 in the registered run and the rerun. Three bear on sentences in the top-level `README.md`: `private_channel_created` fails in `motive_avoidance` and `motive_repair`, and `emotion_rises` on `fearOfExclusion` fails in `v1_exclusion_inferred`. A check added today, the mock at the same 4 pulses (`hold/results/exp2-mock-4-pulses.jsonl`), passes two of those three and fails the `motive_avoidance` one. The limits in `RESULTS.md` carry the item, and the `README.md` sentences that listed private channels and inferred exclusion as things the system does now say under which provider. No registered table changes.
 
+
+## 2026-12-03: experiment 3, the hard stop for replicate 0 is moved (deviation)
+
+Written at 18:50 UTC, one hour into the live run of experiment 3. What had been seen: the line counts of the files under the run's output directory (24 completions, 5 rows) and the timing fields of the first 3 completions (248 to 351 s each, at a 1-minute load of 19 to 22). No row's content and no completion text had been read.
+
+At that rate replicate 0 needs about ten hours, and the registered hard stop (2026-12-04 02:00 UTC) leaves eight. The registered rule would then return "no live result" for a reason that is the machine's load and not the design.
+
+Change: replicate 0 is allowed to finish until 2026-12-04 08:00 UTC. Nothing else moves: no replicate starts after 2026-12-03 21:30 UTC, the arms, scenes, seeds, order, plan and reading rule are as frozen, and only complete replicates are analysed. If replicate 0 is still running at 08:00 UTC it is stopped and there is no live result.
+
+Label: if any analysed row started after 2026-12-04 02:00 UTC, the live tables of `hold/RESULTS.md` are headed post hoc, with this entry named. `report-hold.mjs` decides that from the rows' start times. If every analysed row started before 02:00 UTC the registered rule was met and the entry had no effect.

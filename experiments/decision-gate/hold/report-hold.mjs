@@ -69,7 +69,13 @@ if (!live || live.completeReplicates.length === 0) {
   const [p1, p2, p3] = P;
   const eng = live.arms.engine;
   L.push(`Complete replicates: ${live.completeReplicates.join(", ")} of the 3 planned (${live.rowsUsed} rows used, ${live.rowsLeftOut} rows of incomplete replicates left out). ${live.scenes.length} scenes.`, "");
-  L.push("### Verdict, by the frozen reading rule", "");
+  const HARD_STOP = "2026-12-04T02:00:00";
+  const usedRows = readFileSync(join(HERE, "results", "live-rows.jsonl"), "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)).filter((r) => live.completeReplicates.includes(r.rep));
+  const late = usedRows.filter((r) => String(r.startedAt).slice(0, 19) > HARD_STOP).length;
+  const lastStart = usedRows.map((r) => String(r.startedAt)).sort().at(-1);
+  if (late > 0) L.push(`**Post hoc.** ${late} of the ${usedRows.length} analysed rows started after the registered hard stop (2026-12-04 02:00 UTC); the last started at ${lastStart}. The stop was moved for replicate 0 by a dated entry in [\`../DECISIONS.md\`](../DECISIONS.md), written one hour into the run with no row read. Every live table below is under that label.`, "");
+  else L.push(`Every analysed row started before the registered hard stop (the last at ${lastStart}).`, "");
+  L.push(late > 0 ? "### Verdict, by the frozen reading rule (post hoc: see above)" : "### Verdict, by the frozen reading rule", "");
   const reads = p1.separated && p3.separated;
   if (eng.holdPass * 2 < eng.runs) L.push(`- **The scenes do not hold under this model:** \`engine\` passes the hold in ${eng.holdPass} of ${eng.runs} runs.`);
   else L.push(`- \`engine\` passes the hold in ${eng.holdPass} of ${eng.runs} runs; the holder is silent in ${eng.holderSilentRuns}.`);
