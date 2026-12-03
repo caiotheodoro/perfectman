@@ -59,7 +59,61 @@ A coin passes 10 of 24 hold runs. The gate rejects it because the engine is requ
 
 ## Part B: live model (Qwen2.5-1.5B-Instruct, Q4_K_M)
 
-**There is no live result.** No replicate was complete under the stopping rule of the protocol.
+Complete replicates: 0 of the 3 planned (32 rows used, 0 rows of incomplete replicates left out). 8 scenes.
+
+Every analysed row started before the registered hard stop (the last at 2026-12-03T22:26:36.139Z).
+
+### Verdict, by the frozen reading rule
+
+- `engine` passes the hold in 5 of 8 runs; the holder is silent in 7.
+- P1 (`always-act` minus `engine`, holder messages): 1.000, interval 0.500 to 1.500, Holm p 0.0938: **not separated**.
+- P3 (`coin-act` minus `engine`, holder messages): 0.625, interval 0.125 to 1.125, Holm p 0.250: **not separated**.
+- The rule needs P1 and P3 both separated, and they are not. **The live arm does not show that the hold gate measures decisions.**
+- P2 (`always-act-blind` minus `always-act`, holder messages, consults equal): 0.375, interval 0.000 to 0.875, Holm p 0.500: not separated. There is no evidence here that the model holds from the prompt; this does not show that it cannot.
+- The verdict of experiment 2 is unchanged: not established.
+
+### Primary family
+
+| Contrast | Metric | Arm | Reference | Difference | 95% interval | Scenes up / down | p | Holm p | Separated |
+|---|---|---|---|---|---|---|---|---|---|
+| `always-act` minus `engine` | holderSpeech | 1.125 | 0.125 | 1.000 | 0.500 to 1.500 | 6 / 0 of 8 | 0.0313 | 0.0938 | no |
+| `always-act-blind` minus `always-act` | holderSpeech | 1.500 | 1.125 | 0.375 | 0.000 to 0.875 | 2 / 0 of 8 | 0.500 | 0.500 | no |
+| `coin-act` minus `engine` | holderSpeech | 0.750 | 0.125 | 0.625 | 0.125 to 1.125 | 4 / 0 of 8 | 0.125 | 0.250 | no |
+
+### Secondary family (descriptive)
+
+| Contrast | Metric | Arm | Reference | Difference | 95% interval | Scenes up / down | p | Holm p | Separated |
+|---|---|---|---|---|---|---|---|---|---|
+| `engine` minus `coin-act` | holdPass | 0.625 | 0.125 | 0.500 | 0.125 to 0.875 | 4 / 0 of 8 | 0.125 | 0.500 | no |
+| `engine` minus `always-act` | holdPass | 0.625 | 0.125 | 0.500 | 0.125 to 0.875 | 4 / 0 of 8 | 0.125 | 0.500 | no |
+| `always-act` minus `always-act-blind` | holdPass | 0.125 | 0.000 | 0.125 | 0.000 to 0.375 | 1 / 0 of 8 | 1.00 | 1.00 | no |
+| `always-act` minus `engine` | speakerSpeech | 1.250 | 0.750 | 0.500 | 0.125 to 0.875 | 4 / 0 of 8 | 0.125 | 0.500 | no |
+
+### Arm totals
+
+| Arm | Runs | Hold passed | Holder silent | Holder messages | Holder consults | Speaker messages | Speaker consults | Fallbacks | Provider answers | of which silence |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `always-act` | 8 | 1 | 1 | 9 | 24 | 10 | 24 | 18 | 19 | 0 |
+| `coin-act` | 8 | 1 | 3 | 6 | 10 | 8 | 12 | 8 | 14 | 0 |
+| `always-act-blind` | 8 | 0 | 0 | 12 | 24 | 10 | 24 | 22 | 22 | 0 |
+| `engine` | 8 | 5 | 7 | 1 | 2 | 6 | 8 | 1 | 9 | 2 |
+
+### Arm order
+
+| Arm | Mean position (0 is first) | Times first | Runs |
+|---|---|---|---|
+| `always-act` | 1.25 | 3 | 8 |
+| `coin-act` | 2.13 | 0 | 8 |
+| `always-act-blind` | 1.25 | 2 | 8 |
+| `engine` | 1.38 | 3 | 8 |
+
+### Validity checks
+
+- Completions logged: 158. Longest call 783.2 s against a client timeout of 900 s; calls over 300 s: 30; calls over 900 s: 0.
+- `BrokenPipeError` in the server logs: 0.
+- Repeated requests (same server, identical body): 15, of which 6 returned a different completion.
+- Completions that are `send_message` or `reply` with no `visibleContent`: 49; completions that are not parseable JSON: 0; `no_op` completions: 2.
+- 1-minute load during calls: median 18.7, highest 37.0.
 
 ## Effort (observed)
 
@@ -68,7 +122,7 @@ A coin passes 10 of 24 hold runs. The gate rejects it because the engine is requ
 | mock rows (13 arms, replicates 0 to 2) | 312 | 0 | 0 | 0 | 0 | 2.1 | 0 | 0 | 0 |
 | kill matrix (registry and hold scenes, 10 variants) | 1800 | 0 | 0 | 0 | 0 | 175.6 | 0 | 0 | 0 |
 | live timing pilot (rejected cell, stopped before a row) | 0 | 7 | 20560 | 447 | 1586 | 0.0 | 0 | 0 | 0 |
-| live run | 0 | 0 | 0 | 0 | 0 | 0.0 | 0 | 0 | 0 |
+| live run | 32 | 158 | 470617 | 11236 | 52479 | 9.3 | 0 | 0 | 0 |
 
 CPU seconds are the processes' own CPU time on a shared 8-vCPU machine with no GPU. The model file is a public download; no key was used.
 
@@ -83,6 +137,10 @@ CPU seconds are the processes' own CPU time on a shared 8-vCPU machine with no G
 - **One model, 4-bit, 1.5B parameters, on a busy shared CPU.** The live part says what this model does when it is asked. It does not say what a larger model does.
 - **The live primary was foreseeable.** A model that sends a message nearly every time it is asked will send one when a broken decision stage asks it. P1 and P3 test that the signal follows the decision on these scenes; they do not test that the engine's decision is a good one.
 - **No human judged any output.** Messages are counted, not rated.
+- **One replicate of three.** The live run finished replicate 0 at 22:30:59 UTC, after the registered last start time for a new replicate (21:30 UTC), so replicates 1 and 2 were not run. Each scene has one run per arm. With one run a scene's difference is a small whole number and ties are common: P1 has 2 tied scenes and P3 has 4.
+- **The test could not have separated P3 as the data fell, and P1 only with no tie.** At 8 scenes the smallest sign-flip p is 2/256, and it needs all 8 scenes on one side. P1 had 6 scenes higher and none lower, p 8/256, Holm p 0.094. This is the same arithmetic that left experiment 2 not established. It is a property of the registered test at this size, stated here after the result; it is not a reason to read the result as positive.
+- **`engine` passed the hold in 5 of 8 live runs.** In 2 of the 3 failures the holder was silent and the speaker committed no message in three pulses; in 1 (`hold_anxiety_shame_tomas_lara`) the holder was consulted once and spoke, the case the protocol named in advance for the `tomas` scenes. (Post hoc reading of the rows; no test.)
+- **The live run was slow and the model's answers were often unusable.** 30 of 158 completions took over 300 s and the longest 783 s, under a 900 s timeout, at a median 1-minute load of 18.7 on 8 vCPUs shared with other jobs. 49 completions were a message intent with no text, which the engine does not commit. Fallbacks by arm are in the arm totals table and differ by arm, as consults do.
 
 ## Dead ends
 

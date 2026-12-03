@@ -294,7 +294,11 @@ comparison but not gated.
   decision stages must fail at least one. The gate above accepts three of
   those nine without a changed run. The scenes were chosen because the engine
   holds in them, so this pins the decision stage and says nothing about
-  whether holding is good behavior:
+  whether holding is good behavior. The same scenes were also run once with
+  one small language model, with the decision replaced by "always act" and by
+  a coin. Neither registered comparison passed the test's own threshold, so
+  that run does not show that the signal reads the engine's decision when a
+  language model writes the turn:
   [`experiments/decision-gate/hold/RESULTS.md`](experiments/decision-gate/hold/RESULTS.md).
 - **Known blind spots** are listed with their reasons in
   [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):

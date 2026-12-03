@@ -35,13 +35,13 @@
   },
   {
    "name": "live run",
-   "runs": 0,
-   "completions": 0,
-   "promptTokens": 0,
-   "completionTokens": 0,
-   "modelCpuSeconds": 0,
-   "modelWallSecondsSummedOverServers": 0,
-   "harnessCpuSeconds": 0
+   "runs": 32,
+   "completions": 158,
+   "promptTokens": 470617,
+   "completionTokens": 11236,
+   "modelCpuSeconds": 52479.219999999994,
+   "modelWallSecondsSummedOverServers": 33432.2558,
+   "harnessCpuSeconds": 9.261807000000001
   }
  ]
 }

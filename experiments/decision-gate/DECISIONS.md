@@ -103,3 +103,17 @@ At that rate replicate 0 needs about ten hours, and the registered hard stop (20
 Change: replicate 0 is allowed to finish until 2026-12-04 08:00 UTC. Nothing else moves: no replicate starts after 2026-12-03 21:30 UTC, the arms, scenes, seeds, order, plan and reading rule are as frozen, and only complete replicates are analysed. If replicate 0 is still running at 08:00 UTC it is stopped and there is no live result.
 
 Label: if any analysed row started after 2026-12-04 02:00 UTC, the live tables of `hold/RESULTS.md` are headed post hoc, with this entry named. `report-hold.mjs` decides that from the rows' start times. If every analysed row started before 02:00 UTC the registered rule was met and the entry had no effect.
+
+## 2026-12-03: experiment 3, live run finished; what was looked at before it finished
+
+Written at 22:40 UTC, after the run ended and after the frozen analysis was run once.
+
+How the run ended. `run-live.sh` started replicate 0 at 17:49:22 UTC and ended it at 22:30:59 UTC with 32 of 32 rows (`hold/results/live-run.log`). Replicate 1 was not started because the clock was past 21:30 UTC, the registered last start time. The script then exited and stopped both servers. Nothing was killed by hand and no row was rerun or removed. Every row started before the registered hard stop of 2026-12-04 02:00 UTC (the last at 22:26:36 UTC), so the entry above that moved the stop for replicate 0 had no effect, and the live tables carry no post hoc label from it.
+
+A look at the run before it finished, disclosed. The run was handed from one operator to another at 19:39 UTC with 10 of 32 rows written. On taking over, the second operator printed `live-run-a.log` and `live-run-b.log` while taking stock of the output directory. Those files are the clients' stderr and carry one summary line per finished row (holder messages, consults, fallbacks, pass). The summaries of those 10 rows were therefore seen about three hours before the run ended. Nothing was changed in response: no process was stopped, started or signalled, no file in the repository was edited between that look and the end of the run, and the analysis, plan, reading rule and stopping times are the frozen ones. The earlier entry's statement that no row had been read was true when it was written (18:50 UTC) and stopped being true at 19:39 UTC. The two stderr files are committed as `hold/results/live-run-a.log` and `live-run-b.log`.
+
+Result, by the frozen rule (`hold/RESULTS.md`, generated). One complete replicate. P1 and P3 are not separated (Holm p 0.094 and 0.25), so **the live arm does not show that the hold gate measures decisions.** P2 is not separated. No scene went the other way in any primary contrast. The sentence the protocol reserved for a positive outcome is not used anywhere.
+
+Post hoc additions, marked as such where they appear: four limits in `hold/notes.md` (one replicate and ties; what the test could return at this size; where `engine` failed the hold; call times and completions without text). None has an interval or a test. `README.md` gets one sentence giving the live outcome beside the description of the decision gate.
+
+Not done: no further replicate was run after the result was known. A replicate added now would be chosen with the result in view and would need its own registration.
