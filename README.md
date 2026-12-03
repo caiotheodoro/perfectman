@@ -27,7 +27,8 @@ pressure, and inhibition. Pressure pushes an agent toward acting and inhibition
 holds it back; the engine weighs the two before it gives the agent a turn. The
 rule has exceptions in code: an agent that is addressed directly gets a turn
 whatever its inhibition. Whether this weighing is what keeps a message from
-being sent has been tested, and the answer so far is narrow: see
+being sent has been tested on 8 scenes with one small model. No scene went the
+other way, and the result is not established at the test's own threshold: see
 [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md).
 
 This model can produce delayed messages, private channels, and inferred

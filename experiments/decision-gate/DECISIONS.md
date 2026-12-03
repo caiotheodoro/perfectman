@@ -17,3 +17,70 @@ Commit `4e708e2` was made while the live run was in progress and included the li
 ## 2026-12-03: post hoc readings
 
 Not planned, and marked where they appear in `RESULTS.md`: the 2 by 2 reading of the mock arm totals; the count of live completions without `visibleContent`; the fallback share by arm; the observation that the live model rarely chooses silence. None has an interval or a test.
+
+## 2026-12-03: three client timeouts in the registered live run, not disclosed until now
+
+Found by the independent verification of this branch, not by the run's author. Every table of experiment 2 is affected and is to be read with this entry.
+
+What happened. In the run `engine|v1_mention_ignored` (server `b`, the first run on that server, started 22:19:02 UTC) the client gave up on three requests while the server was still computing them. The server finished each one and logged it; its write then failed because the client had gone. Evidence:
+
+- `results/live-server-b.log`: three `BrokenPipeError` tracebacks from `serve_llama.py`, the last written at 22:39:08 UTC. `results/live-server-a.log` has none. Both files are the servers' stdout and stderr as left in `/tmp/pm-r3/sb.log` and `sa.log` by the run, added to the tree in this change (sha256 `94bba675…7a07` and `837a32b6…4a7c`).
+- `results/live-calls-b.jsonl`, entries 0, 1 and 4 (counting from 0): 364.8 s, 260.3 s and 303.3 s. Entry 1 waited behind entry 0 on a one-request-at-a-time server, so the client's wait for it was longer than its own compute time. Entries 0 and 1 are `send_message` completions carrying `visibleContent`; entry 4 is a `no_op`.
+- The row `engine|v1_mention_ignored`: 5 consults, 1 message, 4 fallbacks. Two messages the model wrote were never delivered to the engine and were counted as fallbacks.
+
+Cause. `run.mjs` sets `timeoutMs: 900000`. `packages/server/src/llm/sdk-transport.ts` passed that to an abort timer and called Node's built-in `fetch`, whose own headers timeout is 300 s and is not changed by an abort timer. The request failed at about 300 s with `timeoutMs` still running. Reproduced in `results/transport-probe/`: a server that answers after 310 s, asked through the built-in fetch with a 900 s abort timer, fails at 302.0 s with `UND_ERR_HEADERS_TIMEOUT` and the server's write breaks.
+
+Why it matters to the verdict. The fault hit the reference arm only. `run.mjs` runs `engine` first for each scene, so on each server the first `engine` run met a cold server on a machine at 1-minute load 16 to 21. `decision-only` on the same scene sent the same first request later and received it (entry 7, 290.7 s, under the limit by 9 s). `v1_mention_ignored` is one of the seven scenes counted as "higher". The registered result is seven scenes higher and one tied, exact p 4/256. With two scenes tied the smallest p this test can return is 8/256, which is 0.094 after Holm in a family of 3, so this one scene decides the registered verdict.
+
+What the earlier text said that was wrong. `RESULTS.md` reported "Live model calls that errored: 0"; that counted server-side errors only. Its limits said the engine arm and the knockout arm share the fallbacks, "so it does not explain the difference"; for this scene the fallbacks were not shared in kind. Its summary said the claim "passed its test" with no qualifier.
+
+What is done about it.
+
+1. The registered rows, calls and analysis files are kept as they are. Nothing is dropped or re-scored. The registered verdict (Holm p 0.047, "separated" by the frozen rule) is reported as the registered verdict, with this fault beside it.
+2. `RESULTS.md` gets a post hoc section: the transport tables, the registered primary recomputed with each scene left out in turn, and a rerun (next entry). `effort.mjs` now reports server-side errors and undelivered completions as two lines.
+3. The summary is reworded. It no longer says the claim passed without qualification.
+
+## 2026-12-03: transport repaired
+
+`packages/server/src/llm/sdk-transport.ts`: a request whose `timeoutMs` is above 300 s, and which was not given a fetch by its caller, now goes through undici's `fetch` with an undici `Agent` whose headers and body timeouts equal `timeoutMs`. At or under 300 s nothing changes: the built-in fetch is used as before. `undici` (^7.29.0) is a new dependency of `@perfectman/server`; it is loaded on first use.
+
+Tests: `packages/server/src/llm/__tests__/long-wait-fetch.test.ts` (which fetch a timeout selects; that the wait given to the long-wait fetch is the one its dispatcher enforces, shown at 0.5 s against 30 s on a 4 s response). The 300 s case itself is not in the test suite. It was run once by hand: `results/transport-probe/output.txt`, the same 310 s server answered through the repaired transport after 310.3 s.
+
+Not repaired: `serve_llama.py` (frozen) still computes a completion for a client that has gone and does not mark the call in its log; the only record is its stderr. `run.mjs` (frozen) still records a timed-out consult as a fallback with nothing to tell it from a model answer the engine refused.
+
+## 2026-12-03: a rerun of the live design, post hoc
+
+Decided after the registered result and the verification were both known. It is not a registered run, it does not replace one, and every table built from it is labelled post hoc.
+
+Design: the registered commands, scenes, arms, seeds, model file, sampling settings, server script and two-server split, with the repaired transport, at 3 threads per server on the same machine at lower load. Analysis: `analyze.mjs` and the two plan files, unchanged, through `posthoc.mjs`. Files: `results/posthoc-rerun/`. The code that ran it is the tree of this commit; the engine, the arms, the runner and the server script are unchanged from the registered run, and the transport differs as the entry above says.
+
+Rule for reading it, written while the rerun was in progress (one of its 32 rows, `engine|v1_mention_ignored`, had been seen: 4 consults, 2 messages): the frozen rule is applied to the rerun as it stands, "separated" meaning Holm-adjusted p below 0.05 in the family of 3 and an interval that excludes zero. If the rerun is not separated, the page says the registered separation did not survive a rerun without the fault. If it is separated, the page says so and still calls it post hoc: a second look at the same 8 scenes and seeds is not an independent replication. Either way no pooled or combined p is computed.
+
+The independent verification ran its own rerun of two arms (`engine`, `decision-only`) with the unrepaired transport and no call over 88 s, and reported 6 scenes higher, 2 tied, exact p 0.031, Holm p 0.094 if the family of 3 is assumed. Those rows are not in this tree; the figures are the verifier's.
+
+## 2026-12-03: a sentence in the frozen protocol is false
+
+`PRE-REGISTRATION.md`, under experiment 2, says: "No pilot run finished, so no pilot outcome row exists." One did. `/tmp/pm-r3/pilot3/rows-q15.jsonl` on the machine that ran the experiment holds one finished row: arm `engine`, scene `calibration_single_topic`, started 2026-12-02 21:58:21 UTC, 7 consults, 4 messages, 3 fallbacks, 1060.9 s. The file was last written at 22:16:02 UTC, before the freeze commit (22:18:46 UTC). The scene is the one excluded from selection, the arm is the reference arm alone, and no contrast can be read from one row, so it carries no information about any registered comparison. The sentence is still wrong. The protocol file is not edited; this entry is the correction. The pilot files were not committed and are not in the tree.
+
+## 2026-12-03: design weaknesses not stated before
+
+Added to the limits in `RESULTS.md`. None changes a registered table.
+
+- **Selection was run at three pulse limits before the freeze.** `select.mjs` was run at pulse limits 4, 6 and 8 (`/tmp/pm-r3/sel4.json`, `sel6.json`, `sel8.json`, written 21:44:50 to 21:45:00 UTC); only 4 was reported, and `results/selection.json` records pulse limit 4. Limits 4 and 6 pick the same eight scenes. Limit 8 picks seven of them and `motive_vulnerability` in place of `motive_avoidance`. All three used the mock only. The choice among them was not registered.
+- **Arm order was fixed.** `run.mjs` runs the arms of a scene in the order given, `engine` first. Anything that changes over a run (a cold server, load from other jobs) falls on `engine` first. The timeouts above are that.
+- **The server does not return the same completion for the same request.** In the registered call logs 26 requests are exact repeats of an earlier one on the same server, and 13 of them got a different completion (`results/posthoc.json`). So a live row is not reproducible bit for bit from its seed, and arms paired on a seed do not share their random numbers exactly. Across whole runs the rows were more stable than that suggests: 29 of the 32 rerun rows have the same consults, messages and fallbacks as the registered rows, and the 3 that differ are in the scene with the timeouts. The cause was not traced; the per-character context cache in `serve_llama.py` is the likely place.
+- **The live primary was close to foreseeable.** The scenes were chosen because the knockout raises consults there under the mock, and the pilot had shown this model answering `send_message` nearly every time. More consults to a model that nearly always speaks gives more messages. The whole registered effect is 9 messages (16 against 25) over 8 scenes.
+
+## 2026-12-03: result of the post hoc rerun
+
+Written after the rerun finished; the rule for reading it is in the entry above and was not changed.
+
+32 rows, 199 completions, longest call 89.9 s, highest 1-minute load 6.9, no undelivered response, empty server stderr (`results/posthoc-rerun/`, `results/posthoc.json`). No call came near 300 s, so the rerun shows what the design returns without the fault; it does not exercise the repair. The probe does.
+
+Primary, `decision-only` against `engine` on messages per agent-pulse: 17 messages against 25, difference 0.0885, interval 0.047 to 0.130, 6 scenes higher, 2 tied (`motive_repair`, `v1_mention_ignored`), none lower, exact p 0.03125, Holm p 0.09375. **Not separated by the frozen rule.** `provider-blind` Holm p 0.5, `seed-shift` 0.83. In the secondary family nothing is separated; consults per agent-pulse rose in 7 scenes (Holm p 0.14).
+
+The registered separation did not survive a run without the fault. `RESULTS.md` says so in its summary. The registered tables stay in place as the registered tables.
+
+## 2026-12-03: a test that the knockout is not a no-op
+
+The verification removed the branch that implements `inhibitionsDecisionOnly` from `runEngineStep` and every test in the repository still passed. Two tests now fail under that edit: one in `packages/engine/src/__tests__/stage-wiring.test.ts` (the flag turns a hold into an act and leaves the pressures, the returned inhibitions and the prompt's inhibition text alone) and one in `packages/eval/src/test/decision-gate.test.ts` (`decision-only` consults more than `engine` on the same scene and seed). Both were checked against the edit.

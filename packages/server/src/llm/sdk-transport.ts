@@ -35,8 +35,45 @@ function isAbortError(error: unknown): error is Error {
   return error instanceof Error && error.name === "AbortError";
 }
 
-function resolveFetch(deps?: LlmTransportDeps): typeof fetch {
-  return deps?.fetch ?? globalThis.fetch;
+/**
+ * Node's built-in fetch gives up when the response headers have not arrived
+ * in 300 s, and does so whatever abort timer the caller armed. A request that
+ * sets no dispatcher inherits that limit.
+ */
+export const NODE_FETCH_HEADERS_TIMEOUT_MS = 300_000;
+
+const longWaitFetches = new Map<number, typeof fetch>();
+
+/**
+ * A fetch whose headers and body timeouts are `waitMs`, so the caller's own
+ * timer is the one that fires. It is undici's fetch with undici's Agent, from
+ * one package, because an Agent from the package handed to the runtime's
+ * built-in fetch is not guaranteed to match its version. Loaded on first use.
+ */
+export async function longWaitFetch(waitMs: number): Promise<typeof fetch> {
+  const cached = longWaitFetches.get(waitMs);
+  if (cached) return cached;
+  const undici = await import("undici");
+  const dispatcher = new undici.Agent({ headersTimeout: waitMs, bodyTimeout: waitMs });
+  const fetchImpl = ((input: unknown, init?: Record<string, unknown>) =>
+    undici.fetch(input as Parameters<typeof undici.fetch>[0], {
+      ...(init as Parameters<typeof undici.fetch>[1]),
+      dispatcher,
+    })) as unknown as typeof fetch;
+  longWaitFetches.set(waitMs, fetchImpl);
+  return fetchImpl;
+}
+
+/**
+ * The fetch a request with this timeout runs on. An injected fetch is used as
+ * given. At or under the runtime's 300 s the built-in fetch is used, unchanged.
+ * Above it the built-in fetch would fail at 300 s with `timeoutMs` still
+ * running, so the request goes through `longWaitFetch(timeoutMs)`.
+ */
+export async function resolveFetch(deps: LlmTransportDeps | undefined, timeoutMs: number): Promise<typeof fetch> {
+  if (deps?.fetch) return deps.fetch;
+  if (timeoutMs <= NODE_FETCH_HEADERS_TIMEOUT_MS) return globalThis.fetch;
+  return longWaitFetch(timeoutMs);
 }
 
 function resolveEnv(deps?: LlmTransportDeps): NodeJS.ProcessEnv {
@@ -246,7 +283,7 @@ export async function generateOpenAiCompatibleIntent(
   }
 
   const timeoutMs = config.timeoutMs || DEFAULT_TIMEOUT_MS;
-  const fetchWithTimeout = withDualTimeout(resolveFetch(deps), timeoutMs);
+  const fetchWithTimeout = withDualTimeout(await resolveFetch(deps, timeoutMs), timeoutMs);
   const baseURL = config.baseUrl.replace(/\/$/, "");
 
   const providerOptions = {
@@ -427,7 +464,7 @@ export async function generateOllamaIntent(
   }
 
   const timeoutMs = config.timeoutMs || DEFAULT_TIMEOUT_MS;
-  const fetchWithTimeout = withDualTimeout(resolveFetch(deps), timeoutMs);
+  const fetchWithTimeout = withDualTimeout(await resolveFetch(deps, timeoutMs), timeoutMs);
 
   // The Ollama SDK appends /api/chat to its host; strip an optional /v1 suffix
   // so OpenAI-compatible-shaped baseUrls still resolve to the native endpoint.

@@ -15,12 +15,15 @@ const mock = lines("mock-rows.jsonl");
 const liveRows = [...lines("live-rows-a.jsonl"), ...lines("live-rows-b.jsonl")];
 const calls = [...lines("live-calls-a.jsonl"), ...lines("live-calls-b.jsonl")];
 const ok = calls.filter((c) => !c.error);
+const brokenPipes = ["live-server-a.log", "live-server-b.log"].reduce((n, name) => n + (existsSync(join(R, name)) ? (readFileSync(join(R, name), "utf8").match(/^BrokenPipeError/gm) ?? []).length : 0), 0);
 const out = {
   "Mock runs": mock.length,
   "Mock harness CPU seconds": sum(mock, (r) => r.harnessCpuSeconds),
   "Live runs": liveRows.length,
   "Live model calls": calls.length,
-  "Live model calls that errored": calls.length - ok.length,
+  "Live model calls with a server-side error": calls.length - ok.length,
+  // The server finished the completion and its write failed: the client had given up. Counted from the server's stderr.
+  "Live completions the client had stopped waiting for": brokenPipes,
   "Live prompt tokens": sum(ok, (c) => c.usage.prompt_tokens),
   "Live completion tokens": sum(ok, (c) => c.usage.completion_tokens),
   "Live model CPU seconds": sum(ok, (c) => c.cpu_s),

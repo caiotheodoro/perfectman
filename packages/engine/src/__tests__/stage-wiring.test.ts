@@ -147,4 +147,31 @@ describe("the decision reads the inhibitions the step computed", () => {
     expect(off.decision.outcome).toBe("act");
     expect(off.decision.needsLLM).toBe(true);
   });
+
+  // The decision-gate experiment (experiments/decision-gate) rests on this flag. With the flag's
+  // branch removed from the step, every test in the repository still passed; this one does not.
+  it("holds with inhibitions shown to the decision and acts with them hidden from it alone, leaving them on the result", () => {
+    const full = runEngineStep(settled());
+    const hidden = runEngineStep(settled(), { inhibitionsDecisionOnly: true });
+    // Preconditions of the case: the same pressures, an inhibition present, and a hold because of it.
+    expect(full.newEvents).toEqual([]);
+    expect(full.inhibitions.length).toBeGreaterThan(0);
+    expect(HOLDS).toContain(full.decision.outcome);
+    expect(full.decision.needsLLM).toBe(false);
+    // What the flag must not touch: everything upstream of the decision, and what the provider reads.
+    expect(hidden.pressures).toEqual(full.pressures);
+    expect(hidden.inhibitions).toEqual(full.inhibitions);
+    expect(hidden.perceptionPacket.translatedEmotionalState.inhibitionDescriptions).toEqual(
+      full.perceptionPacket.translatedEmotionalState.inhibitionDescriptions,
+    );
+    expect(hidden.perceptionPacket.translatedEmotionalState.inhibitionDescriptions.length).toBeGreaterThan(0);
+    // What it must change: the decision, which now matches the one taken with the stage off.
+    const off = runEngineStep(settled(), { inhibitions: true });
+    expect(hidden.decision.outcome).toBe("act");
+    expect(hidden.decision.needsLLM).toBe(true);
+    expect(hidden.operatorMetrics.llmCallsMade).toBe(1);
+    expect(hidden.noOpRecord).toBeNull();
+    expect(hidden.decision.outcome).toBe(off.decision.outcome);
+    expect(hidden.decision.needsLLM).toBe(off.decision.needsLLM);
+  });
 });

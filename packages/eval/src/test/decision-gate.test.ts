@@ -83,6 +83,14 @@ describe("the decision-gate arms (experiments/decision-gate/arms.mjs)", () => {
     expect(total("inhibitions-off", "described")).toBe(0);
   });
 
+  it("decision-only changes the decision: more consults than the engine on the same scene and seed", async () => {
+    // The test above passes with the flag's branch deleted from the engine. This one fails, as does the engine's own stage-wiring case.
+    const engine = await run("engine");
+    const decisionOnly = await run("decision-only");
+    expect(decisionOnly.agentPulses).toBe(engine.agentPulses);
+    expect(decisionOnly.calls).toBeGreaterThan(engine.calls);
+  });
+
   it("blindProvider removes inhibitions and nothing else", async () => {
     const steps: EngineStepResult[] = [];
     await ScenarioRunner.run(scene, { llmMode: "mock", pulseLimit: 6, stepWrap: (r) => (steps.push(r), r) });

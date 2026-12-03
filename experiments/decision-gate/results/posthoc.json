@@ -1,0 +1,1427 @@
+{
+  "note": "Post hoc. Not in PRE-REGISTRATION.md. See DECISIONS.md, 2026-12-03.",
+  "registered": {
+    "servers": {
+      "a": {
+        "completionsLogged": 105,
+        "serverSideErrors": 0,
+        "responsesTheClientDidNotWaitFor": 0,
+        "callsOverFetchHeadersTimeout": 0,
+        "longestCallSeconds": 259.5025,
+        "highestLoad1m": 24.9677734375,
+        "repeated": 16,
+        "differing": 6
+      },
+      "b": {
+        "completionsLogged": 96,
+        "serverSideErrors": 0,
+        "responsesTheClientDidNotWaitFor": 3,
+        "callsOverFetchHeadersTimeout": 2,
+        "longestCallSeconds": 364.7887,
+        "highestLoad1m": 22.29296875,
+        "repeated": 10,
+        "differing": 7
+      }
+    },
+    "callsOver250s": [
+      {
+        "server": "a",
+        "index": 0,
+        "endedAt": "2026-12-02T22:23:22.683Z",
+        "wallSeconds": 259.5025,
+        "load1m": 19.630859375,
+        "row": "engine|motive_repair",
+        "completion": "reply_to_message"
+      },
+      {
+        "server": "b",
+        "index": 0,
+        "endedAt": "2026-12-02T22:25:07.791Z",
+        "wallSeconds": 364.7887,
+        "load1m": 19.32958984375,
+        "row": "engine|v1_mention_ignored",
+        "completion": "send_message with visibleContent"
+      },
+      {
+        "server": "b",
+        "index": 1,
+        "endedAt": "2026-12-02T22:29:28.074Z",
+        "wallSeconds": 260.2753,
+        "load1m": 17.32568359375,
+        "row": "engine|v1_mention_ignored",
+        "completion": "send_message with visibleContent"
+      },
+      {
+        "server": "b",
+        "index": 4,
+        "endedAt": "2026-12-02T22:39:08.084Z",
+        "wallSeconds": 303.347,
+        "load1m": 16.26611328125,
+        "row": "engine|v1_mention_ignored",
+        "completion": "no_op"
+      },
+      {
+        "server": "b",
+        "index": 7,
+        "endedAt": "2026-12-02T22:47:26.466Z",
+        "wallSeconds": 290.687,
+        "load1m": 20.640625,
+        "row": "decision-only|v1_mention_ignored",
+        "completion": "send_message with visibleContent"
+      }
+    ]
+  },
+  "leaveOneSceneOut": [
+    {
+      "dropped": "hoc_heranca_do_sitio",
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.1011904761904762,
+          "ci95": [
+            0.05952380952380952,
+            0.13690476190476192
+          ],
+          "scenesHigher": 6,
+          "scenesLower": 0,
+          "p": 0.03125,
+          "pExact": true,
+          "pHolm": 0.09375,
+          "separated": false
+        },
+        {
+          "arm": "provider-blind",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.047619047619047616,
+          "ci95": [
+            0.011904761904761904,
+            0.09523809523809525
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 0,
+          "p": 0.25,
+          "pExact": true,
+          "pHolm": 0.5,
+          "separated": false
+        },
+        {
+          "arm": "seed-shift",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.017857142857142853,
+          "ci95": [
+            -0.07142857142857142,
+            0.09523809523809525
+          ],
+          "scenesHigher": 4,
+          "scenesLower": 2,
+          "p": 0.78125,
+          "pExact": true,
+          "pHolm": 0.78125,
+          "separated": false
+        }
+      ]
+    },
+    {
+      "dropped": "motive_avoidance",
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.08928571428571429,
+          "ci95": [
+            0.05357142857142857,
+            0.125
+          ],
+          "scenesHigher": 6,
+          "scenesLower": 0,
+          "p": 0.03125,
+          "pExact": true,
+          "pHolm": 0.09375,
+          "separated": false
+        },
+        {
+          "arm": "provider-blind",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.047619047619047616,
+          "ci95": [
+            0.011904761904761904,
+            0.09523809523809525
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 0,
+          "p": 0.25,
+          "pExact": true,
+          "pHolm": 0.5,
+          "separated": false
+        },
+        {
+          "arm": "seed-shift",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": -0.005952380952380955,
+          "ci95": [
+            -0.08928571428571429,
+            0.0773809523809524
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 3,
+          "p": 1,
+          "pExact": true,
+          "pHolm": 1,
+          "separated": false
+        }
+      ]
+    },
+    {
+      "dropped": "motive_exclusion",
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.08928571428571429,
+          "ci95": [
+            0.05357142857142857,
+            0.125
+          ],
+          "scenesHigher": 6,
+          "scenesLower": 0,
+          "p": 0.03125,
+          "pExact": true,
+          "pHolm": 0.09375,
+          "separated": false
+        },
+        {
+          "arm": "provider-blind",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.05952380952380953,
+          "ci95": [
+            0.023809523809523808,
+            0.10714285714285714
+          ],
+          "scenesHigher": 4,
+          "scenesLower": 0,
+          "p": 0.125,
+          "pExact": true,
+          "pHolm": 0.25,
+          "separated": false
+        },
+        {
+          "arm": "seed-shift",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.02976190476190476,
+          "ci95": [
+            -0.04166666666666667,
+            0.09523809523809525
+          ],
+          "scenesHigher": 4,
+          "scenesLower": 2,
+          "p": 0.53125,
+          "pExact": true,
+          "pHolm": 0.53125,
+          "separated": false
+        }
+      ]
+    },
+    {
+      "dropped": "motive_repair",
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.11309523809523812,
+          "ci95": [
+            0.08928571428571429,
+            0.14285714285714285
+          ],
+          "scenesHigher": 7,
+          "scenesLower": 0,
+          "p": 0.015625,
+          "pExact": true,
+          "pHolm": 0.046875,
+          "separated": true
+        },
+        {
+          "arm": "provider-blind",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.05952380952380953,
+          "ci95": [
+            0.023809523809523808,
+            0.10714285714285714
+          ],
+          "scenesHigher": 4,
+          "scenesLower": 0,
+          "p": 0.125,
+          "pExact": true,
+          "pHolm": 0.25,
+          "separated": false
+        },
+        {
+          "arm": "seed-shift",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": -0.005952380952380955,
+          "ci95": [
+            -0.08928571428571429,
+            0.0773809523809524
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 3,
+          "p": 1,
+          "pExact": true,
+          "pHolm": 1,
+          "separated": false
+        }
+      ]
+    },
+    {
+      "dropped": "motive_testing",
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.09523809523809525,
+          "ci95": [
+            0.05952380952380952,
+            0.130952380952381
+          ],
+          "scenesHigher": 6,
+          "scenesLower": 0,
+          "p": 0.03125,
+          "pExact": true,
+          "pHolm": 0.09375,
+          "separated": false
+        },
+        {
+          "arm": "provider-blind",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.05952380952380953,
+          "ci95": [
+            0.023809523809523808,
+            0.10714285714285714
+          ],
+          "scenesHigher": 4,
+          "scenesLower": 0,
+          "p": 0.125,
+          "pExact": true,
+          "pHolm": 0.25,
+          "separated": false
+        },
+        {
+          "arm": "seed-shift",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.023809523809523805,
+          "ci95": [
+            -0.05952380952380953,
+            0.09523809523809525
+          ],
+          "scenesHigher": 4,
+          "scenesLower": 2,
+          "p": 0.78125,
+          "pExact": true,
+          "pHolm": 0.78125,
+          "separated": false
+        }
+      ]
+    },
+    {
+      "dropped": "stagnation_resentment_loop",
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.1011904761904762,
+          "ci95": [
+            0.05952380952380953,
+            0.13690476190476195
+          ],
+          "scenesHigher": 6,
+          "scenesLower": 0,
+          "p": 0.03125,
+          "pExact": true,
+          "pHolm": 0.09375,
+          "separated": false
+        },
+        {
+          "arm": "provider-blind",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.03571428571428571,
+          "ci95": [
+            0.011904761904761904,
+            0.07142857142857142
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 0,
+          "p": 0.25,
+          "pExact": true,
+          "pHolm": 0.5,
+          "separated": false
+        },
+        {
+          "arm": "seed-shift",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": -0.005952380952380955,
+          "ci95": [
+            -0.08928571428571429,
+            0.0773809523809524
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 3,
+          "p": 1,
+          "pExact": true,
+          "pHolm": 1,
+          "separated": false
+        }
+      ]
+    },
+    {
+      "dropped": "v1_exclusion_inferred",
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.1011904761904762,
+          "ci95": [
+            0.05952380952380953,
+            0.13690476190476195
+          ],
+          "scenesHigher": 6,
+          "scenesLower": 0,
+          "p": 0.03125,
+          "pExact": true,
+          "pHolm": 0.09375,
+          "separated": false
+        },
+        {
+          "arm": "provider-blind",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.05952380952380953,
+          "ci95": [
+            0.023809523809523808,
+            0.10714285714285714
+          ],
+          "scenesHigher": 4,
+          "scenesLower": 0,
+          "p": 0.125,
+          "pExact": true,
+          "pHolm": 0.25,
+          "separated": false
+        },
+        {
+          "arm": "seed-shift",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.005952380952380947,
+          "ci95": [
+            -0.08333333333333334,
+            0.09523809523809522
+          ],
+          "scenesHigher": 4,
+          "scenesLower": 3,
+          "p": 1,
+          "pExact": true,
+          "pHolm": 1,
+          "separated": false
+        }
+      ]
+    },
+    {
+      "dropped": "v1_mention_ignored",
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.1011904761904762,
+          "ci95": [
+            0.05952380952380953,
+            0.13690476190476195
+          ],
+          "scenesHigher": 6,
+          "scenesLower": 0,
+          "p": 0.03125,
+          "pExact": true,
+          "pHolm": 0.09375,
+          "separated": false
+        },
+        {
+          "arm": "provider-blind",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": 0.04761904761904762,
+          "ci95": [
+            0.011904761904761904,
+            0.09523809523809525
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 0,
+          "p": 0.25,
+          "pExact": true,
+          "pHolm": 0.5,
+          "separated": false
+        },
+        {
+          "arm": "seed-shift",
+          "metric": "speechRate",
+          "scenes": 7,
+          "difference": -0.017857142857142867,
+          "ci95": [
+            -0.0892857142857143,
+            0.053571428571428555
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 3,
+          "p": 0.78125,
+          "pExact": true,
+          "pHolm": 0.78125,
+          "separated": false
+        }
+      ]
+    }
+  ],
+  "rerun": {
+    "servers": {
+      "a": {
+        "completionsLogged": 105,
+        "serverSideErrors": 0,
+        "responsesTheClientDidNotWaitFor": 0,
+        "callsOverFetchHeadersTimeout": 0,
+        "longestCallSeconds": 74.6406,
+        "highestLoad1m": 6.84326171875,
+        "repeated": 16,
+        "differing": 6
+      },
+      "b": {
+        "completionsLogged": 94,
+        "serverSideErrors": 0,
+        "responsesTheClientDidNotWaitFor": 0,
+        "callsOverFetchHeadersTimeout": 0,
+        "longestCallSeconds": 89.9062,
+        "highestLoad1m": 6.92822265625,
+        "repeated": 10,
+        "differing": 8
+      }
+    },
+    "callsOver250s": [],
+    "analysis": {
+      "rows": 32,
+      "familySize": 3,
+      "arms": {
+        "engine": {
+          "runs": 8,
+          "scenes": 8,
+          "agentPulses": 92,
+          "calls": 35,
+          "speech": 17,
+          "providerAnswers": 19,
+          "providerSilence": 2,
+          "fallbacks": 15,
+          "signalsPassed": 18,
+          "signalsTotal": 28
+        },
+        "decision-only": {
+          "runs": 8,
+          "scenes": 8,
+          "agentPulses": 92,
+          "calls": 53,
+          "speech": 25,
+          "providerAnswers": 26,
+          "providerSilence": 1,
+          "fallbacks": 22,
+          "signalsPassed": 18,
+          "signalsTotal": 28
+        },
+        "provider-blind": {
+          "runs": 8,
+          "scenes": 8,
+          "agentPulses": 92,
+          "calls": 37,
+          "speech": 21,
+          "providerAnswers": 23,
+          "providerSilence": 2,
+          "fallbacks": 9,
+          "signalsPassed": 19,
+          "signalsTotal": 28
+        },
+        "seed-shift": {
+          "runs": 8,
+          "scenes": 8,
+          "agentPulses": 92,
+          "calls": 39,
+          "speech": 19,
+          "providerAnswers": 21,
+          "providerSilence": 2,
+          "fallbacks": 15,
+          "signalsPassed": 18,
+          "signalsTotal": 28
+        }
+      },
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "reference": "engine",
+          "metric": "speechRate",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.2708333333333333,
+          "referenceMean": 0.18229166666666669,
+          "difference": 0.08854166666666669,
+          "ci95": [
+            0.046875,
+            0.13020833333333334
+          ],
+          "scenesHigher": 6,
+          "scenesLower": 0,
+          "p": 0.03125,
+          "pExact": true,
+          "pHolm": 0.09375
+        },
+        {
+          "arm": "provider-blind",
+          "reference": "engine",
+          "metric": "speechRate",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.22395833333333334,
+          "referenceMean": 0.18229166666666669,
+          "difference": 0.04166666666666667,
+          "ci95": [
+            0.010416666666666666,
+            0.08333333333333334
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 0,
+          "p": 0.25,
+          "pExact": true,
+          "pHolm": 0.5
+        },
+        {
+          "arm": "seed-shift",
+          "reference": "engine",
+          "metric": "speechRate",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.19791666666666666,
+          "referenceMean": 0.18229166666666669,
+          "difference": 0.015624999999999993,
+          "ci95": [
+            -0.07291666666666667,
+            0.10416666666666667
+          ],
+          "scenesHigher": 4,
+          "scenesLower": 3,
+          "p": 0.828125,
+          "pExact": true,
+          "pHolm": 0.828125
+        }
+      ],
+      "failedSets": [
+        {
+          "arm": "decision-only",
+          "reference": "engine",
+          "runs": 8,
+          "changed": 1,
+          "scenesChanged": 1
+        },
+        {
+          "arm": "provider-blind",
+          "reference": "engine",
+          "runs": 8,
+          "changed": 1,
+          "scenesChanged": 1
+        },
+        {
+          "arm": "seed-shift",
+          "reference": "engine",
+          "runs": 8,
+          "changed": 1,
+          "scenesChanged": 1
+        }
+      ]
+    },
+    "secondary": {
+      "rows": 32,
+      "familySize": 9,
+      "arms": {
+        "engine": {
+          "runs": 8,
+          "scenes": 8,
+          "agentPulses": 92,
+          "calls": 35,
+          "speech": 17,
+          "providerAnswers": 19,
+          "providerSilence": 2,
+          "fallbacks": 15,
+          "signalsPassed": 18,
+          "signalsTotal": 28
+        },
+        "decision-only": {
+          "runs": 8,
+          "scenes": 8,
+          "agentPulses": 92,
+          "calls": 53,
+          "speech": 25,
+          "providerAnswers": 26,
+          "providerSilence": 1,
+          "fallbacks": 22,
+          "signalsPassed": 18,
+          "signalsTotal": 28
+        },
+        "provider-blind": {
+          "runs": 8,
+          "scenes": 8,
+          "agentPulses": 92,
+          "calls": 37,
+          "speech": 21,
+          "providerAnswers": 23,
+          "providerSilence": 2,
+          "fallbacks": 9,
+          "signalsPassed": 19,
+          "signalsTotal": 28
+        },
+        "seed-shift": {
+          "runs": 8,
+          "scenes": 8,
+          "agentPulses": 92,
+          "calls": 39,
+          "speech": 19,
+          "providerAnswers": 21,
+          "providerSilence": 2,
+          "fallbacks": 15,
+          "signalsPassed": 18,
+          "signalsTotal": 28
+        }
+      },
+      "comparisons": [
+        {
+          "arm": "decision-only",
+          "reference": "engine",
+          "metric": "callRate",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.5729166666666667,
+          "referenceMean": 0.37500000000000006,
+          "difference": 0.19791666666666669,
+          "ci95": [
+            0.13541666666666669,
+            0.23958333333333337
+          ],
+          "scenesHigher": 7,
+          "scenesLower": 0,
+          "p": 0.015625,
+          "pExact": true,
+          "pHolm": 0.140625
+        },
+        {
+          "arm": "decision-only",
+          "reference": "engine",
+          "metric": "providerSilenceShare",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.041666666666666664,
+          "referenceMean": 0.125,
+          "difference": -0.08333333333333334,
+          "ci95": [
+            -0.20833333333333334,
+            0
+          ],
+          "scenesHigher": 0,
+          "scenesLower": 2,
+          "p": 0.5,
+          "pExact": true,
+          "pHolm": 1
+        },
+        {
+          "arm": "decision-only",
+          "reference": "engine",
+          "metric": "signalPassRate",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.7234848484848485,
+          "referenceMean": 0.7234848484848485,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "scenesHigher": 0,
+          "scenesLower": 0,
+          "p": 1,
+          "pExact": true,
+          "pHolm": 1
+        },
+        {
+          "arm": "provider-blind",
+          "reference": "engine",
+          "metric": "callRate",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.3958333333333333,
+          "referenceMean": 0.37500000000000006,
+          "difference": 0.020833333333333343,
+          "ci95": [
+            0,
+            0.052083333333333356
+          ],
+          "scenesHigher": 2,
+          "scenesLower": 0,
+          "p": 0.5,
+          "pExact": true,
+          "pHolm": 1
+        },
+        {
+          "arm": "provider-blind",
+          "reference": "engine",
+          "metric": "providerSilenceShare",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.07291666666666666,
+          "referenceMean": 0.125,
+          "difference": -0.052083333333333336,
+          "ci95": [
+            -0.21875,
+            0.09375
+          ],
+          "scenesHigher": 1,
+          "scenesLower": 2,
+          "p": 0.75,
+          "pExact": true,
+          "pHolm": 1
+        },
+        {
+          "arm": "provider-blind",
+          "reference": "engine",
+          "metric": "signalPassRate",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.7348484848484849,
+          "referenceMean": 0.7234848484848485,
+          "difference": 0.01136363636363636,
+          "ci95": [
+            0,
+            0.03409090909090908
+          ],
+          "scenesHigher": 1,
+          "scenesLower": 0,
+          "p": 1,
+          "pExact": true,
+          "pHolm": 1
+        },
+        {
+          "arm": "seed-shift",
+          "reference": "engine",
+          "metric": "callRate",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.4166666666666667,
+          "referenceMean": 0.37500000000000006,
+          "difference": 0.04166666666666668,
+          "ci95": [
+            -0.031249999999999986,
+            0.11458333333333337
+          ],
+          "scenesHigher": 3,
+          "scenesLower": 2,
+          "p": 0.4375,
+          "pExact": true,
+          "pHolm": 1
+        },
+        {
+          "arm": "seed-shift",
+          "reference": "engine",
+          "metric": "providerSilenceShare",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.05952380952380952,
+          "referenceMean": 0.125,
+          "difference": -0.06547619047619048,
+          "ci95": [
+            -0.20833333333333334,
+            0.03571428571428571
+          ],
+          "scenesHigher": 1,
+          "scenesLower": 2,
+          "p": 0.5,
+          "pExact": true,
+          "pHolm": 1
+        },
+        {
+          "arm": "seed-shift",
+          "reference": "engine",
+          "metric": "signalPassRate",
+          "scenes": 8,
+          "runsPerArm": 8,
+          "unmatchedRuns": 0,
+          "armMean": 0.7234848484848485,
+          "referenceMean": 0.7234848484848485,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "scenesHigher": 0,
+          "scenesLower": 0,
+          "p": 1,
+          "pExact": true,
+          "pHolm": 1
+        }
+      ],
+      "failedSets": [
+        {
+          "arm": "decision-only",
+          "reference": "engine",
+          "runs": 8,
+          "changed": 1,
+          "scenesChanged": 1
+        },
+        {
+          "arm": "provider-blind",
+          "reference": "engine",
+          "runs": 8,
+          "changed": 1,
+          "scenesChanged": 1
+        },
+        {
+          "arm": "seed-shift",
+          "reference": "engine",
+          "runs": 8,
+          "changed": 1,
+          "scenesChanged": 1
+        }
+      ]
+    },
+    "byScene": [
+      {
+        "scene": "hoc_heranca_do_sitio",
+        "arms": {
+          "engine": {
+            "registered": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          },
+          "decision-only": {
+            "registered": {
+              "calls": 6,
+              "speech": 3,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 6,
+              "speech": 3,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          },
+          "provider-blind": {
+            "registered": {
+              "calls": 4,
+              "speech": 3,
+              "fallbacks": 1,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 3,
+              "fallbacks": 1,
+              "agentPulses": 12
+            }
+          },
+          "seed-shift": {
+            "registered": {
+              "calls": 6,
+              "speech": 1,
+              "fallbacks": 4,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 6,
+              "speech": 1,
+              "fallbacks": 4,
+              "agentPulses": 12
+            }
+          }
+        }
+      },
+      {
+        "scene": "motive_avoidance",
+        "arms": {
+          "engine": {
+            "registered": {
+              "calls": 4,
+              "speech": 1,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 1,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          },
+          "decision-only": {
+            "registered": {
+              "calls": 7,
+              "speech": 3,
+              "fallbacks": 3,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 7,
+              "speech": 3,
+              "fallbacks": 3,
+              "agentPulses": 12
+            }
+          },
+          "provider-blind": {
+            "registered": {
+              "calls": 5,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 5,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          },
+          "seed-shift": {
+            "registered": {
+              "calls": 6,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 6,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          }
+        }
+      },
+      {
+        "scene": "motive_exclusion",
+        "arms": {
+          "engine": {
+            "registered": {
+              "calls": 4,
+              "speech": 3,
+              "fallbacks": 1,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 3,
+              "fallbacks": 1,
+              "agentPulses": 12
+            }
+          },
+          "decision-only": {
+            "registered": {
+              "calls": 7,
+              "speech": 5,
+              "fallbacks": 1,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 7,
+              "speech": 5,
+              "fallbacks": 1,
+              "agentPulses": 12
+            }
+          },
+          "provider-blind": {
+            "registered": {
+              "calls": 4,
+              "speech": 3,
+              "fallbacks": 1,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 3,
+              "fallbacks": 1,
+              "agentPulses": 12
+            }
+          },
+          "seed-shift": {
+            "registered": {
+              "calls": 3,
+              "speech": 1,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 3,
+              "speech": 1,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          }
+        }
+      },
+      {
+        "scene": "motive_repair",
+        "arms": {
+          "engine": {
+            "registered": {
+              "calls": 9,
+              "speech": 5,
+              "fallbacks": 3,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 9,
+              "speech": 5,
+              "fallbacks": 3,
+              "agentPulses": 12
+            }
+          },
+          "decision-only": {
+            "registered": {
+              "calls": 9,
+              "speech": 5,
+              "fallbacks": 3,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 9,
+              "speech": 5,
+              "fallbacks": 3,
+              "agentPulses": 12
+            }
+          },
+          "provider-blind": {
+            "registered": {
+              "calls": 9,
+              "speech": 5,
+              "fallbacks": 1,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 9,
+              "speech": 5,
+              "fallbacks": 1,
+              "agentPulses": 12
+            }
+          },
+          "seed-shift": {
+            "registered": {
+              "calls": 9,
+              "speech": 6,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 9,
+              "speech": 6,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          }
+        }
+      },
+      {
+        "scene": "motive_testing",
+        "arms": {
+          "engine": {
+            "registered": {
+              "calls": 2,
+              "speech": 1,
+              "fallbacks": 1,
+              "agentPulses": 8
+            },
+            "rerun": {
+              "calls": 2,
+              "speech": 1,
+              "fallbacks": 1,
+              "agentPulses": 8
+            }
+          },
+          "decision-only": {
+            "registered": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 8
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 8
+            }
+          },
+          "provider-blind": {
+            "registered": {
+              "calls": 2,
+              "speech": 1,
+              "fallbacks": 1,
+              "agentPulses": 8
+            },
+            "rerun": {
+              "calls": 2,
+              "speech": 1,
+              "fallbacks": 1,
+              "agentPulses": 8
+            }
+          },
+          "seed-shift": {
+            "registered": {
+              "calls": 2,
+              "speech": 0,
+              "fallbacks": 2,
+              "agentPulses": 8
+            },
+            "rerun": {
+              "calls": 2,
+              "speech": 0,
+              "fallbacks": 2,
+              "agentPulses": 8
+            }
+          }
+        }
+      },
+      {
+        "scene": "stagnation_resentment_loop",
+        "arms": {
+          "engine": {
+            "registered": {
+              "calls": 4,
+              "speech": 1,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 1,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          },
+          "decision-only": {
+            "registered": {
+              "calls": 7,
+              "speech": 2,
+              "fallbacks": 4,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 7,
+              "speech": 2,
+              "fallbacks": 4,
+              "agentPulses": 12
+            }
+          },
+          "provider-blind": {
+            "registered": {
+              "calls": 4,
+              "speech": 3,
+              "fallbacks": 0,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 3,
+              "fallbacks": 0,
+              "agentPulses": 12
+            }
+          },
+          "seed-shift": {
+            "registered": {
+              "calls": 3,
+              "speech": 2,
+              "fallbacks": 1,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 3,
+              "speech": 2,
+              "fallbacks": 1,
+              "agentPulses": 12
+            }
+          }
+        }
+      },
+      {
+        "scene": "v1_exclusion_inferred",
+        "arms": {
+          "engine": {
+            "registered": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          },
+          "decision-only": {
+            "registered": {
+              "calls": 7,
+              "speech": 3,
+              "fallbacks": 4,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 7,
+              "speech": 3,
+              "fallbacks": 4,
+              "agentPulses": 12
+            }
+          },
+          "provider-blind": {
+            "registered": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          },
+          "seed-shift": {
+            "registered": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 1,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 1,
+              "agentPulses": 12
+            }
+          }
+        }
+      },
+      {
+        "scene": "v1_mention_ignored",
+        "arms": {
+          "engine": {
+            "registered": {
+              "calls": 5,
+              "speech": 1,
+              "fallbacks": 4,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 4,
+              "speech": 2,
+              "fallbacks": 2,
+              "agentPulses": 12
+            }
+          },
+          "decision-only": {
+            "registered": {
+              "calls": 7,
+              "speech": 2,
+              "fallbacks": 4,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 6,
+              "speech": 2,
+              "fallbacks": 3,
+              "agentPulses": 12
+            }
+          },
+          "provider-blind": {
+            "registered": {
+              "calls": 5,
+              "speech": 2,
+              "fallbacks": 1,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 5,
+              "speech": 2,
+              "fallbacks": 1,
+              "agentPulses": 12
+            }
+          },
+          "seed-shift": {
+            "registered": {
+              "calls": 5,
+              "speech": 3,
+              "fallbacks": 2,
+              "agentPulses": 12
+            },
+            "rerun": {
+              "calls": 6,
+              "speech": 5,
+              "fallbacks": 1,
+              "agentPulses": 12
+            }
+          }
+        }
+      }
+    ],
+    "rowsDifferingFromRegistered": 3,
+    "effort": {
+      "Runs": 32,
+      "Model calls": 199,
+      "Model calls with a server-side error": 0,
+      "Prompt tokens": 661701,
+      "Completion tokens": 17989,
+      "Model CPU seconds": 19321.260000000002,
+      "Model wall seconds (two servers, summed)": 6944.926000000003,
+      "Harness CPU seconds": 4.1692800000000005,
+      "First run started": "2026-12-03T01:33:51.149Z",
+      "GPU seconds": 0,
+      "USD": 0
+    }
+  }
+}
