@@ -1,0 +1,4548 @@
+{
+ "grid": 60,
+ "replicates": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "arms": [
+  "engine-blind",
+  "inhibitions-off",
+  "always-act-blind"
+ ],
+ "sensitive": [
+  "hold_anxiety_dario_tomas",
+  "hold_anxiety_dario_lara",
+  "hold_anxiety_lara_dario",
+  "hold_anxiety_lara_tomas",
+  "hold_exclusion_dario_tomas",
+  "hold_exclusion_dario_lara",
+  "hold_anxiety_shame_dario_tomas",
+  "hold_anxiety_shame_dario_lara",
+  "hold_anxiety_shame_tomas_dario",
+  "hold_anxiety_shame_tomas_lara",
+  "hold_anxiety_shame_lara_dario",
+  "hold_anxiety_shame_lara_tomas"
+ ],
+ "droppedAsRepeat": [
+  "hold_anxiety_shame_dario_tomas",
+  "hold_anxiety_shame_dario_lara",
+  "hold_anxiety_shame_lara_dario",
+  "hold_anxiety_shame_lara_tomas"
+ ],
+ "selected": [
+  "hold_anxiety_dario_tomas",
+  "hold_anxiety_dario_lara",
+  "hold_anxiety_lara_dario",
+  "hold_anxiety_lara_tomas",
+  "hold_exclusion_dario_tomas",
+  "hold_exclusion_dario_lara",
+  "hold_anxiety_shame_tomas_dario",
+  "hold_anxiety_shame_tomas_lara"
+ ],
+ "matchesRegisteredScenes": true,
+ "cells": [
+  {
+   "id": "hold_anxiety_vasco_dario",
+   "recipe": "anxiety",
+   "holder": "vasco",
+   "speaker": "dario",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_vasco_tomas",
+   "recipe": "anxiety",
+   "holder": "vasco",
+   "speaker": "tomas",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_vasco_lara",
+   "recipe": "anxiety",
+   "holder": "vasco",
+   "speaker": "lara",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_vasco_renan",
+   "recipe": "anxiety",
+   "holder": "vasco",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_dario_vasco",
+   "recipe": "anxiety",
+   "holder": "dario",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_dario_tomas",
+   "recipe": "anxiety",
+   "holder": "dario",
+   "speaker": "tomas",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_dario_lara",
+   "recipe": "anxiety",
+   "holder": "dario",
+   "speaker": "lara",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_dario_renan",
+   "recipe": "anxiety",
+   "holder": "dario",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_tomas_vasco",
+   "recipe": "anxiety",
+   "holder": "tomas",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_tomas_dario",
+   "recipe": "anxiety",
+   "holder": "tomas",
+   "speaker": "dario",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_tomas_lara",
+   "recipe": "anxiety",
+   "holder": "tomas",
+   "speaker": "lara",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_tomas_renan",
+   "recipe": "anxiety",
+   "holder": "tomas",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_lara_vasco",
+   "recipe": "anxiety",
+   "holder": "lara",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_lara_dario",
+   "recipe": "anxiety",
+   "holder": "lara",
+   "speaker": "dario",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_lara_tomas",
+   "recipe": "anxiety",
+   "holder": "lara",
+   "speaker": "tomas",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_lara_renan",
+   "recipe": "anxiety",
+   "holder": "lara",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_renan_vasco",
+   "recipe": "anxiety",
+   "holder": "renan",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_renan_dario",
+   "recipe": "anxiety",
+   "holder": "renan",
+   "speaker": "dario",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_renan_tomas",
+   "recipe": "anxiety",
+   "holder": "renan",
+   "speaker": "tomas",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_renan_lara",
+   "recipe": "anxiety",
+   "holder": "renan",
+   "speaker": "lara",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_vasco_dario",
+   "recipe": "exclusion",
+   "holder": "vasco",
+   "speaker": "dario",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_vasco_tomas",
+   "recipe": "exclusion",
+   "holder": "vasco",
+   "speaker": "tomas",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_vasco_lara",
+   "recipe": "exclusion",
+   "holder": "vasco",
+   "speaker": "lara",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_vasco_renan",
+   "recipe": "exclusion",
+   "holder": "vasco",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_dario_vasco",
+   "recipe": "exclusion",
+   "holder": "dario",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_dario_tomas",
+   "recipe": "exclusion",
+   "holder": "dario",
+   "speaker": "tomas",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_dario_lara",
+   "recipe": "exclusion",
+   "holder": "dario",
+   "speaker": "lara",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_dario_renan",
+   "recipe": "exclusion",
+   "holder": "dario",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_tomas_vasco",
+   "recipe": "exclusion",
+   "holder": "tomas",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_tomas_dario",
+   "recipe": "exclusion",
+   "holder": "tomas",
+   "speaker": "dario",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_tomas_lara",
+   "recipe": "exclusion",
+   "holder": "tomas",
+   "speaker": "lara",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_tomas_renan",
+   "recipe": "exclusion",
+   "holder": "tomas",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_lara_vasco",
+   "recipe": "exclusion",
+   "holder": "lara",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_lara_dario",
+   "recipe": "exclusion",
+   "holder": "lara",
+   "speaker": "dario",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_lara_tomas",
+   "recipe": "exclusion",
+   "holder": "lara",
+   "speaker": "tomas",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_lara_renan",
+   "recipe": "exclusion",
+   "holder": "lara",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_renan_vasco",
+   "recipe": "exclusion",
+   "holder": "renan",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_renan_dario",
+   "recipe": "exclusion",
+   "holder": "renan",
+   "speaker": "dario",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_renan_tomas",
+   "recipe": "exclusion",
+   "holder": "renan",
+   "speaker": "tomas",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_exclusion_renan_lara",
+   "recipe": "exclusion",
+   "holder": "renan",
+   "speaker": "lara",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_vasco_dario",
+   "recipe": "anxiety_shame",
+   "holder": "vasco",
+   "speaker": "dario",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_vasco_tomas",
+   "recipe": "anxiety_shame",
+   "holder": "vasco",
+   "speaker": "tomas",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_vasco_lara",
+   "recipe": "anxiety_shame",
+   "holder": "vasco",
+   "speaker": "lara",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_vasco_renan",
+   "recipe": "anxiety_shame",
+   "holder": "vasco",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_dario_vasco",
+   "recipe": "anxiety_shame",
+   "holder": "dario",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_dario_tomas",
+   "recipe": "anxiety_shame",
+   "holder": "dario",
+   "speaker": "tomas",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_dario_lara",
+   "recipe": "anxiety_shame",
+   "holder": "dario",
+   "speaker": "lara",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_dario_renan",
+   "recipe": "anxiety_shame",
+   "holder": "dario",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_tomas_vasco",
+   "recipe": "anxiety_shame",
+   "holder": "tomas",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_tomas_dario",
+   "recipe": "anxiety_shame",
+   "holder": "tomas",
+   "speaker": "dario",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_tomas_lara",
+   "recipe": "anxiety_shame",
+   "holder": "tomas",
+   "speaker": "lara",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_tomas_renan",
+   "recipe": "anxiety_shame",
+   "holder": "tomas",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_lara_vasco",
+   "recipe": "anxiety_shame",
+   "holder": "lara",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_lara_dario",
+   "recipe": "anxiety_shame",
+   "holder": "lara",
+   "speaker": "dario",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_lara_tomas",
+   "recipe": "anxiety_shame",
+   "holder": "lara",
+   "speaker": "tomas",
+   "sensitive": true,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_lara_renan",
+   "recipe": "anxiety_shame",
+   "holder": "lara",
+   "speaker": "renan",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_renan_vasco",
+   "recipe": "anxiety_shame",
+   "holder": "renan",
+   "speaker": "vasco",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_renan_dario",
+   "recipe": "anxiety_shame",
+   "holder": "renan",
+   "speaker": "dario",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_renan_tomas",
+   "recipe": "anxiety_shame",
+   "holder": "renan",
+   "speaker": "tomas",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "id": "hold_anxiety_shame_renan_lara",
+   "recipe": "anxiety_shame",
+   "holder": "renan",
+   "speaker": "lara",
+   "sensitive": false,
+   "holderSpeakerSpeech": {
+    "engine-blind": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "inhibitions-off": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "always-act-blind": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  }
+ ]
+}

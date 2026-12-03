@@ -1,0 +1,31 @@
+{
+ "families": {
+  "mock": [
+   {
+    "arm": "always-act-blind",
+    "reference": "engine-blind",
+    "metric": "holderSpeech"
+   },
+   {
+    "arm": "decision-blind",
+    "reference": "engine-blind",
+    "metric": "holderSpeech"
+   },
+   {
+    "arm": "coin-act-blind",
+    "reference": "engine-blind",
+    "metric": "holderSpeech"
+   },
+   {
+    "arm": "engine-blind",
+    "reference": "coin-act-blind",
+    "metric": "holdPass"
+   },
+   {
+    "arm": "always-act",
+    "reference": "engine",
+    "metric": "holderSpeech"
+   }
+  ]
+ }
+}

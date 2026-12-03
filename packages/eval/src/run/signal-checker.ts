@@ -180,6 +180,16 @@ function checkSignal(sig: ExpectedSignal, ctx: SignalContext): SignalOutcome {
         detail: `${sig.eventType} committed ${count} (expected 0)`,
       };
     }
+    case "agent_speech_range": {
+      const count = events.filter(e => CONTENT_TYPES.has(e.type) && e.actorId === sig.agentId && !isScenarioSeedEvent(e)).length;
+      const min = sig.min ?? 0;
+      const max = sig.max ?? Infinity;
+      return {
+        signal: name,
+        passed: count >= min && count <= max,
+        detail: `${sig.agentId} committed ${count} message(s)/reply(ies) (expected ${min}..${max === Infinity ? "any" : max})`,
+      };
+    }
     case "llm_calls_range": {
       const calls = llmCallsFor(sig.agentId);
       return {
