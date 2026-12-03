@@ -106,7 +106,7 @@ Label: if any analysed row started after 2026-12-04 02:00 UTC, the live tables o
 
 ## 2026-12-03: experiment 3, live run finished; what was looked at before it finished
 
-Written at 22:40 UTC, after the run ended and after the frozen analysis was run once.
+Written at 22:32 UTC, after the run ended and after the frozen analysis was run once (22:31:34 UTC).
 
 How the run ended. `run-live.sh` started replicate 0 at 17:49:22 UTC and ended it at 22:30:59 UTC with 32 of 32 rows (`hold/results/live-run.log`). Replicate 1 was not started because the clock was past 21:30 UTC, the registered last start time. The script then exited and stopped both servers. Nothing was killed by hand and no row was rerun or removed. Every row started before the registered hard stop of 2026-12-04 02:00 UTC (the last at 22:26:36 UTC), so the entry above that moved the stop for replicate 0 had no effect, and the live tables carry no post hoc label from it.
 
