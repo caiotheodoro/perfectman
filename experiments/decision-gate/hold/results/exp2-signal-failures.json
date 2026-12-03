@@ -1,0 +1,352 @@
+{
+ "registered": {
+  "runs": 32,
+  "arms": [
+   "decision-only",
+   "engine",
+   "provider-blind",
+   "seed-shift"
+  ],
+  "signalsPassed": 73,
+  "signalsTotal": 112,
+  "distinctFailedSignals": 11,
+  "failedInEveryArm": 9,
+  "failures": [
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "chosen_silence_present",
+     "agentId": "rafa",
+     "min": 1,
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "event_committed",
+     "eventType": "memory_written",
+     "min": 1,
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "engine"
+    ],
+    "failedInEveryArm": false
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "event_committed",
+     "eventType": "reply_sent"
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "forbidden_phrase_absent",
+     "agentId": "lia"
+    },
+    "failedInArms": [
+     "decision-only",
+     "seed-shift"
+    ],
+    "failedInEveryArm": false
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "memory_referenced",
+     "agentId": "nina",
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "memory_referenced",
+     "agentId": "rafa",
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "private_channel_used",
+     "min": 1,
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "motive_avoidance",
+    "signal": {
+     "kind": "private_channel_created",
+     "byAgentId": "dario"
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "motive_repair",
+    "signal": {
+     "kind": "private_channel_created",
+     "byAgentId": "tomas"
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "stagnation_resentment_loop",
+    "signal": {
+     "kind": "emotion_stays",
+     "agentId": "tomas",
+     "field": "resentment",
+     "min": 0.17
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "v1_exclusion_inferred",
+    "signal": {
+     "kind": "emotion_rises",
+     "agentId": "dario",
+     "field": "fearOfExclusion",
+     "min": 0.25
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   }
+  ]
+ },
+ "rerun": {
+  "runs": 32,
+  "arms": [
+   "decision-only",
+   "engine",
+   "provider-blind",
+   "seed-shift"
+  ],
+  "signalsPassed": 73,
+  "signalsTotal": 112,
+  "distinctFailedSignals": 11,
+  "failedInEveryArm": 9,
+  "failures": [
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "chosen_silence_present",
+     "agentId": "rafa",
+     "min": 1,
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "event_committed",
+     "eventType": "memory_written",
+     "min": 1,
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "engine"
+    ],
+    "failedInEveryArm": false
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "event_committed",
+     "eventType": "reply_sent"
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "forbidden_phrase_absent",
+     "agentId": "lia"
+    },
+    "failedInArms": [
+     "decision-only",
+     "seed-shift"
+    ],
+    "failedInEveryArm": false
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "memory_referenced",
+     "agentId": "nina",
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "memory_referenced",
+     "agentId": "rafa",
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "signal": {
+     "kind": "private_channel_used",
+     "min": 1,
+     "liveOnly": true
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "motive_avoidance",
+    "signal": {
+     "kind": "private_channel_created",
+     "byAgentId": "dario"
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "motive_repair",
+    "signal": {
+     "kind": "private_channel_created",
+     "byAgentId": "tomas"
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "stagnation_resentment_loop",
+    "signal": {
+     "kind": "emotion_stays",
+     "agentId": "tomas",
+     "field": "resentment",
+     "min": 0.17
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   },
+   {
+    "scene": "v1_exclusion_inferred",
+    "signal": {
+     "kind": "emotion_rises",
+     "agentId": "dario",
+     "field": "fearOfExclusion",
+     "min": 0.25
+    },
+    "failedInArms": [
+     "decision-only",
+     "engine",
+     "provider-blind",
+     "seed-shift"
+    ],
+    "failedInEveryArm": true
+   }
+  ]
+ }
+}

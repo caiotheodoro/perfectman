@@ -84,3 +84,12 @@ The registered separation did not survive a run without the fault. `RESULTS.md` 
 ## 2026-12-03: a test that the knockout is not a no-op
 
 The verification removed the branch that implements `inhibitionsDecisionOnly` from `runEngineStep` and every test in the repository still passed. Two tests now fail under that edit: one in `packages/engine/src/__tests__/stage-wiring.test.ts` (the flag turns a hold into an act and leaves the pressures, the returned inhibitions and the prompt's inhibition text alone) and one in `packages/eval/src/test/decision-gate.test.ts` (`decision-only` consults more than `engine` on the same scene and seed). Both were checked against the edit.
+
+## 2026-12-03: experiment 3 added, in its own folder
+
+`hold/PRE-REGISTRATION.md` registers a third experiment: eight two-agent scenes whose expected signal is an agent that stays silent, a mock part, and a live part with `always-act` and `coin-act`, which experiment 2 did not run live, and with arm order shuffled per scene and replicate. It was frozen in commit `d175c7d`, before its live run started. Nothing in this folder's frozen files changed: `PRE-REGISTRATION.md`, the plans, `arms.mjs`, `analyze.mjs`, `run.mjs`, `serve_llama.py` and `results/selection.json` are as in `bdecd3f`. The verdict of experiment 2 is not revisited by experiment 3, whatever it returns.
+
+## 2026-12-03: live signal failures of experiment 2 itemised (post hoc)
+
+The first report gave the live signal pass counts and did not say which signals failed. `hold/signal-failures.mjs` lists them from the committed rows: 11 distinct failed signals per run, 9 of them in all four arms, the same 9 in the registered run and the rerun. Three bear on sentences in the top-level `README.md`: `private_channel_created` fails in `motive_avoidance` and `motive_repair`, and `emotion_rises` on `fearOfExclusion` fails in `v1_exclusion_inferred`. A check added today, the mock at the same 4 pulses (`hold/results/exp2-mock-4-pulses.jsonl`), passes two of those three and fails the `motive_avoidance` one. The limits in `RESULTS.md` carry the item, and the `README.md` sentences that listed private channels and inferred exclusion as things the system does now say under which provider. No registered table changes.
+
