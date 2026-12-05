@@ -17,8 +17,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { bootstrapCI, holm, signFlipP } from "../analyze.mjs";
+import { assertRegisteredFileBytes, REGISTERED_INPUT_PROVENANCE, REGISTERED_PLAN, REGISTERED_SELECTION } from "./registered-inputs.mjs";
 
-export const SAMPLED_METRICS = {
+export const SAMPLED_METRICS = Object.freeze({
   holderSpeech: (r) => r.holderSpeech,
   speakerSpeech: (r) => r.speakerSpeech,
   holdPass: (r) => r.holdPass,
@@ -28,7 +29,7 @@ export const SAMPLED_METRICS = {
   calls: (r) => r.calls,
   fallbacks: (r) => r.fallbacks,
   providerSilence: (r) => r.providerSilence,
-};
+});
 
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
@@ -111,7 +112,7 @@ export function orderBalance(rows) {
   return Object.fromEntries(Object.entries(by).map(([k, v]) => [k, { meanPosition: mean(v), first: v.filter((x) => x === 0).length, runs: v.length }]));
 }
 
-export const REGISTERED_ARMS = ["engine", "always-act", "always-act-blind", "always-act-state-blind", "coin-act"];
+export const REGISTERED_ARMS = Object.freeze(["engine", "always-act", "always-act-blind", "always-act-state-blind", "coin-act"]);
 
 /**
  * Hard registration gate. A confirmatory analysis exists only when the rows for a model are exactly
@@ -172,17 +173,33 @@ export function registrationGate(allRows, selection, arms = REGISTERED_ARMS) {
   };
 }
 
-export function analyzeSampled(allRows, plan, selection = null) {
-  if (selection) {
-    const gate = registrationGate(allRows, selection);
-    if (!gate.conformant) {
-      return {
-        status: "registered-live-result-unavailable",
-        reason: "rows are not exactly the registered 15 scenes x 5 arms x replicate 0 (75 rows); partial rows are checkpoint evidence and are not analysed as outcomes",
-        registrationGate: gate,
-      };
-    }
+/**
+ * Confirmatory analysis over the pinned registered inputs. This function deliberately takes only
+ * rows: the registered selection and plan are loaded from the committed frozen files inside this
+ * module, and every positional override is a fail-closed protocol error. A caller therefore cannot
+ * bypass the gate by omitting the selection, passing null, or substituting a 13-scene selection/plan
+ * to redefine the confirmatory population. The lower-level registrationGate() remains exported as a checkpoint
+ * counting primitive, but it cannot compute contrasts by itself.
+ */
+export function analyzeSampled(allRows, ...callerSuppliedInputs) {
+  const registeredInput = JSON.parse(JSON.stringify(REGISTERED_INPUT_PROVENANCE));
+  if (callerSuppliedInputs.length > 0) {
+    return {
+      status: "registered-live-result-unavailable",
+      reason: "the confirmatory analyzer does not accept caller-supplied plan or selection inputs; the registered plan and selection are pinned inside the analyzer",
+      registeredInput,
+    };
   }
+  const gate = registrationGate(allRows, REGISTERED_SELECTION);
+  if (!gate.conformant) {
+    return {
+      status: "registered-live-result-unavailable",
+      reason: "rows are not exactly the registered 15 scenes x 5 arms x replicate 0 (75 rows); partial rows are checkpoint evidence and are not analysed as outcomes",
+      registrationGate: gate,
+      registeredInput,
+    };
+  }
+  const plan = REGISTERED_PLAN;
   const arms = [...new Set(Object.values(plan.families).flat().flatMap((c) => [c.arm, c.reference]))];
   const reps = completeReplicates(allRows, arms);
   const rows = allRows.filter((r) => reps.includes(r.rep) && arms.includes(r.arm));
@@ -201,34 +218,66 @@ export function analyzeSampled(allRows, plan, selection = null) {
     arms: armSummary(rows),
     order: orderBalance(rows),
     families,
+    registrationGate: gate,
+    registeredInput,
   };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const arg = (k, required = true) => {
-    const i = process.argv.indexOf(k);
-    if (i < 0) {
-      if (!required) return null;
-      console.error("usage: analyze-sampled.mjs --rows rows.jsonl --plan plan.json --out result.json [--selection selection.json]");
+  const usage = "usage: analyze-sampled.mjs --rows rows.jsonl --plan plan-live.json --out result.json [--selection results/selection.json]\n--plan and --selection are provenance assertions only: when supplied they must be byte-identical to the pinned registered files";
+  const args = Object.create(null);
+  const allowed = new Set(["--rows", "--plan", "--out", "--selection"]);
+  for (let i = 2; i < process.argv.length; i++) {
+    const key = process.argv[i];
+    if (!allowed.has(key) || i + 1 >= process.argv.length || process.argv[i + 1].startsWith("--") || args[key] !== undefined) {
+      console.error(usage);
       process.exit(2);
     }
-    return process.argv[i + 1];
+    args[key] = process.argv[++i];
+  }
+  if (!args["--rows"] || !args["--plan"] || !args["--out"]) {
+    console.error(usage);
+    process.exit(2);
+  }
+
+  const writeProvenanceRefusal = (kind, error) => {
+    const refusal = {
+      status: "registered-live-result-unavailable",
+      reason: `the supplied ${kind} is not byte-identical to the pinned registered ${kind}; a caller-supplied file cannot redefine the registered population or contrast plan`,
+      provenanceMismatch: {
+        kind,
+        suppliedSha256: error.actualSha256 ?? null,
+        pinnedSha256: error.expectedSha256 ?? null,
+      },
+      registeredInput: JSON.parse(JSON.stringify(REGISTERED_INPUT_PROVENANCE)),
+    };
+    writeFileSync(args["--out"], JSON.stringify(refusal, null, 1) + "\n");
   };
-  const rows = readFileSync(arg("--rows"), "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
-  const plan = JSON.parse(readFileSync(arg("--plan"), "utf8"));
-  // The registration gate is not optional on the command line: the committed selection is the default
-  // and a conformant confirmatory analysis is impossible without it.
-  const selectionPath = arg("--selection", false) ?? new URL("results/selection.json", import.meta.url).pathname;
-  const selection = JSON.parse(readFileSync(selectionPath, "utf8"));
-  const result = analyzeSampled(rows, plan, selection);
-  writeFileSync(arg("--out"), JSON.stringify(result, null, 1) + "\n");
+  for (const [flag, kind] of [["--plan", "plan"], ["--selection", "selection"]]) {
+    if (!args[flag]) continue;
+    try {
+      assertRegisteredFileBytes(kind, args[flag]);
+    } catch (error) {
+      writeProvenanceRefusal(kind, error);
+      console.error(`REFUSED: no confirmatory analysis. ${error.message}. A refusal record was written to --out.`);
+      process.exit(1);
+    }
+  }
+
+  const rows = readFileSync(args["--rows"], "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+  const result = analyzeSampled(rows);
+  writeFileSync(args["--out"], JSON.stringify(result, null, 1) + "\n");
   if (result.status === "registered-live-result-unavailable") {
     const g = result.registrationGate;
-    console.error(`REFUSED: no confirmatory analysis. ${result.rowsRead ?? g.rowsRead} rows read, ${g.rowsInRegisteredCells} in registered cells, ${g.checkpointCounts.missingCells} cells missing, ${g.checkpointCounts.extraRows} extra, ${g.checkpointCounts.duplicateCells} duplicate. Status: registered-live-result-unavailable. The refusal record was still written to --out as checkpoint evidence.`);
-    for (const d of g.deviations) console.error(`deviation: ${d}`);
+    if (g) {
+      console.error(`REFUSED: no confirmatory analysis. ${g.rowsRead} rows read, ${g.rowsInRegisteredCells} in registered cells, ${g.checkpointCounts.missingCells} cells missing, ${g.checkpointCounts.extraRows} extra, ${g.checkpointCounts.duplicateCells} duplicate. Status: registered-live-result-unavailable. The refusal record was still written to --out as checkpoint evidence.`);
+      for (const d of g.deviations) console.error(`deviation: ${d}`);
+    } else {
+      console.error(`REFUSED: no confirmatory analysis. ${result.reason}. Status: registered-live-result-unavailable.`);
+    }
     process.exit(1);
   }
-  console.log(`complete replicates ${result.completeReplicates.join(",") || "none"}; rows used ${result.rowsUsed}, left out ${result.rowsLeftOut}`);
+  console.log(`complete replicates ${result.completeReplicates.join(",") || "none"}; rows used ${result.rowsUsed}, left out ${result.rowsLeftOut}; selection sha256 ${result.registeredInput.selection.sha256}; plan sha256 ${result.registeredInput.plan.sha256}`);
   for (const [name, list] of Object.entries(result.families)) {
     for (const r of list) {
       console.log(`[${name}] ${r.arm} - ${r.reference}  ${r.metric}: ${r.difference.toFixed(4)} [${r.ci95[0].toFixed(4)}, ${r.ci95[1].toFixed(4)}]  p=${r.p.toPrecision(3)} holm=${r.pHolm.toPrecision(3)}  scenes=${r.scenes} (+${r.scenesHigher}/-${r.scenesLower}/0${r.scenesTied}) ${r.separated ? "SEPARATED" : "not separated"}`);

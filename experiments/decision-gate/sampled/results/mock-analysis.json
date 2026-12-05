@@ -717,5 +717,79 @@
     "separated": false
    }
   ]
+ },
+ "registrationGate": {
+  "conformant": true,
+  "expectedRows": 75,
+  "rowsRead": 75,
+  "rowsInRegisteredCells": 75,
+  "registeredScenes": 15,
+  "scenesCovered": 15,
+  "scenesComplete": 15,
+  "registeredArms": [
+   "engine",
+   "always-act",
+   "always-act-blind",
+   "always-act-state-blind",
+   "coin-act"
+  ],
+  "checkpointCounts": {
+   "rowsPerArm": {
+    "engine": 15,
+    "always-act": 15,
+    "always-act-blind": 15,
+    "always-act-state-blind": 15,
+    "coin-act": 15
+   },
+   "rowsPerScene": {
+    "hold_anxiety_dario_renan": 5,
+    "hold_anxiety_lara_vasco": 5,
+    "hold_anxiety_renan_dario": 5,
+    "hold_anxiety_shame_dario_tomas": 5,
+    "hold_anxiety_shame_lara_renan": 5,
+    "hold_anxiety_shame_renan_tomas": 5,
+    "hold_anxiety_shame_tomas_renan": 5,
+    "hold_anxiety_shame_vasco_dario": 5,
+    "hold_anxiety_tomas_renan": 5,
+    "hold_anxiety_vasco_dario": 5,
+    "hold_exclusion_dario_tomas": 5,
+    "hold_exclusion_lara_renan": 5,
+    "hold_exclusion_renan_dario": 5,
+    "hold_exclusion_tomas_lara": 5,
+    "hold_exclusion_vasco_dario": 5
+   },
+   "extraRows": 0,
+   "duplicateCells": 0,
+   "missingCells": 0
+  },
+  "deviations": []
+ },
+ "registeredInput": {
+  "selection": {
+   "path": "experiments/decision-gate/sampled/results/selection.json",
+   "sha256": "bfcc0063ca3a2f78a64f8225bf651dbc2b92859eb51de8aad4d45c995181b861",
+   "seed": "sampled-hold-selection:v1",
+   "sceneIds": [
+    "hold_anxiety_dario_renan",
+    "hold_anxiety_lara_vasco",
+    "hold_anxiety_renan_dario",
+    "hold_anxiety_shame_dario_tomas",
+    "hold_anxiety_shame_lara_renan",
+    "hold_anxiety_shame_renan_tomas",
+    "hold_anxiety_shame_tomas_renan",
+    "hold_anxiety_shame_vasco_dario",
+    "hold_anxiety_tomas_renan",
+    "hold_anxiety_vasco_dario",
+    "hold_exclusion_dario_tomas",
+    "hold_exclusion_lara_renan",
+    "hold_exclusion_renan_dario",
+    "hold_exclusion_tomas_lara",
+    "hold_exclusion_vasco_dario"
+   ]
+  },
+  "plan": {
+   "path": "experiments/decision-gate/sampled/plan-live.json",
+   "sha256": "5a32ef02d80a8ae4bfa61bb74f31dd6473785c024ca14c91b06d0182770a702b"
+  }
  }
 }
