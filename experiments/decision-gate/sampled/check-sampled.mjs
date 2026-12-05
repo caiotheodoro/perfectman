@@ -214,6 +214,33 @@ const badHashReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": b
 assert.ok(!badHashReport.includes(CAUSAL_POSITIVE) && !badHashReport.includes(CAUSAL_NEGATIVE), "hash-mutated artifact renders no causal verdict prose");
 assert.ok(!/^\| P1 \|/m.test(badHashReport), "hash-mutated artifact renders no primary verdict table");
 
+// The independent verifier's exact two-boolean forgery: flip only primary[0].separated and
+// primary[1].separated false -> true in the conformant mock. The validator must recompute the
+// registered separation semantics and fail closed; no positive causal or cross-model prose may render.
+const booleanForgery = structuredClone(mockAnalysis);
+booleanForgery.families.primary[0].separated = true;
+booleanForgery.families.primary[1].separated = true;
+const booleanForgeryConformance = validateAnalysisArtifact(booleanForgery);
+assert.equal(booleanForgeryConformance.conformant, false, "the exact two-boolean separated forgery is rejected");
+assert.ok(booleanForgeryConformance.errors.some((e) => e.includes("primary[0].separated")), "the forgery is localized to primary[0].separated");
+assert.ok(booleanForgeryConformance.errors.some((e) => e.includes("primary[1].separated")), "the forgery is localized to primary[1].separated");
+const booleanForgeryReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": booleanForgery, "analysis-llama1b.json": booleanForgery }));
+assert.ok(booleanForgeryReport.includes("fails independent report-side validation"), "the two-boolean forgery is explicitly invalid");
+assert.ok(!booleanForgeryReport.includes(CAUSAL_POSITIVE), "the two-boolean forgery renders no positive causal verdict prose");
+assert.ok(!booleanForgeryReport.includes(CAUSAL_NEGATIVE), "the two-boolean forgery renders no negative causal verdict prose");
+assert.ok(!/^\| P1 \|/m.test(booleanForgeryReport), "the two-boolean forgery renders no primary verdict table");
+assert.ok(!booleanForgeryReport.includes("Both measured models meet the registered necessity rule"), "the two-boolean forgery renders no positive cross-model support prose");
+assert.ok(!booleanForgeryReport.includes("pre-registered result is negative"), "the two-boolean forgery renders no cross-model negative verdict");
+
+// Internally consistent-looking statistic edits are equally fatal: the report-side validator
+// recomputes the deterministic sign-flip p, bootstrap interval and Holm adjustment from the
+// ordered registered per-scene values rather than trusting artifact-carried statistics.
+const statisticForgery = structuredClone(mockAnalysis);
+statisticForgery.families.primary[0].pHolm = 0.01;
+statisticForgery.families.primary[0].ci95 = [0.01, 0.4];
+statisticForgery.families.primary[0].separated = true;
+assert.equal(validateAnalysisArtifact(statisticForgery).conformant, false, "statistic recomputation rejects a counterfeit separated contrast");
+
 // A malformed or empty analysis artifact is unavailable/invalid, never a verdict.
 const malformedAnalysisReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": {}, "analysis-llama1b.json": null }));
 assert.ok(malformedAnalysisReport.includes("fails independent report-side validation"), "empty analysis artifacts are explicitly invalid");

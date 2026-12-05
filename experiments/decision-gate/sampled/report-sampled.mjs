@@ -6,7 +6,8 @@
  * Protocol enforcement: a confirmatory verdict is rendered only after validateAnalysisArtifact()
  * independently confirms exactly 75 rows read and used, replicate 0 alone, the committed 15 scenes,
  * the five registered arms, the exact registered family/contrast shape, a conformant registration
- * gate, and pinned selection/plan provenance hashes. An artifact whose status is
+ * gate, pinned selection/plan provenance hashes, deterministic statistics recomputed from the
+ * ordered registered per-scene values, and the registered separation semantics. An artifact whose status is
  * `registered-live-result-unavailable` renders as checkpoint counts when that checkpoint is well
  * formed; missing, malformed or mismatched artifacts render invalid/unavailable, never a verdict.
  * The causal verdict sentences exist only inside modelSection(), and modelSection() throws when
@@ -17,6 +18,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { bootstrapCI, holm, signFlipP } from "../analyze.mjs";
 import { REGISTERED_INPUT_PROVENANCE, REGISTERED_PLAN, REGISTERED_SCENE_IDS, REGISTERED_SELECTION } from "./registered-inputs.mjs";
 import { REGISTERED_ARMS } from "./analyze-sampled.mjs";
 
@@ -121,6 +123,15 @@ export function validateAnalysisArtifact(analysis) {
         bad(`family ${family} does not have exactly ${expectedList.length} registered contrasts`);
         continue;
       }
+      const recomputedStats = expectedList.map((_, i) => {
+        const c = actualList[i];
+        if (!isPlainObject(c) || !isPlainObject(c.perScene) || !sameMembers(Object.keys(c.perScene), REGISTERED_SCENE_IDS)) return null;
+        const diffs = REGISTERED_SCENE_IDS.map((scene) => c.perScene[scene]);
+        if (diffs.some((x) => !finiteNumber(x))) return null;
+        const { p, exact } = signFlipP(diffs);
+        return { ci95: bootstrapCI(diffs), p, pExact: exact };
+      });
+      const recomputedHolm = recomputedStats.every((x) => x !== null) ? holm(recomputedStats.map((x) => x.p)) : null;
       expectedList.forEach((expected, i) => {
         const c = actualList[i];
         const label = `${family}[${i}]`;
@@ -147,8 +158,24 @@ export function validateAnalysisArtifact(analysis) {
         }
         if (finiteNumber(c.armMean) && finiteNumber(c.referenceMean) && finiteNumber(c.difference) && Math.abs(c.armMean - c.referenceMean - c.difference) > 1e-9) bad(`${label}.difference is not armMean minus referenceMean`);
         if ((finiteNumber(c.p) && (c.p < 0 || c.p > 1)) || (finiteNumber(c.pHolm) && (c.pHolm < 0 || c.pHolm > 1))) bad(`${label} p-values are outside [0, 1]`);
-        if (Array.isArray(c.ci95) && c.ci95.length === 2 && c.ci95.every((x) => finiteNumber(x)) && c.ci95[0] > c.ci95[1]) bad(`${label}.ci95 is ordered incorrectly`);
+        const ciWellFormed = Array.isArray(c.ci95) && c.ci95.length === 2 && c.ci95.every((x) => finiteNumber(x));
+        if (ciWellFormed && c.ci95[0] > c.ci95[1]) bad(`${label}.ci95 is ordered incorrectly`);
         if (typeof c.separated !== "boolean") bad(`${label}.separated is not boolean`);
+        if (typeof c.separated === "boolean" && finiteNumber(c.pHolm) && ciWellFormed) {
+          const declaredSeparated = c.pHolm < 0.05 && (c.ci95[0] > 0 || c.ci95[1] < 0);
+          if (c.separated !== declaredSeparated) bad(`${label}.separated is not the registered function of its own Holm p and interval`);
+        }
+        const stats = recomputedStats[i];
+        if (stats) {
+          if (ciWellFormed && (c.ci95[0] !== stats.ci95[0] || c.ci95[1] !== stats.ci95[1])) bad(`${label}.ci95 does not exactly equal the deterministic bootstrap interval recomputed from ordered registered perScene values`);
+          if (finiteNumber(c.p) && c.p !== stats.p) bad(`${label}.p does not exactly equal the deterministic sign-flip p recomputed from ordered registered perScene values`);
+          if (typeof c.pExact === "boolean" && c.pExact !== stats.pExact) bad(`${label}.pExact does not equal the deterministic sign-flip exactness flag`);
+          if (finiteNumber(c.pHolm) && recomputedHolm && c.pHolm !== recomputedHolm[i]) bad(`${label}.pHolm does not exactly equal the Holm adjustment recomputed within ${family} from ordered registered perScene values`);
+          if (typeof c.separated === "boolean" && recomputedHolm) {
+            const expectedSeparated = recomputedHolm[i] < 0.05 && (stats.ci95[0] > 0 || stats.ci95[1] < 0);
+            if (c.separated !== expectedSeparated) bad(`${label}.separated does not exactly equal (recomputed pHolm < 0.05 and the recomputed interval excludes zero)`);
+          }
+        }
         const h = c.holderClusterSensitivity;
         if (!isPlainObject(h) || h.holders !== expectedHolders.length || !finiteNumber(h.difference) || !Array.isArray(h.ci95) || h.ci95.length !== 2 || h.ci95.some((x) => !finiteNumber(x)) || !finiteNumber(h.p) || typeof h.pExact !== "boolean" || !isPlainObject(h.perHolder) || !sameMembers(Object.keys(h), ["holders", "difference", "ci95", "p", "pExact", "perHolder"]) || !sameMembers(Object.keys(h.perHolder), expectedHolders) || Object.values(h.perHolder).some((x) => !finiteNumber(x))) bad(`${label}.holderClusterSensitivity is malformed or does not cover exactly the five holders`);
       });
