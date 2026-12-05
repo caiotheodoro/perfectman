@@ -18,24 +18,47 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { bootstrapCI, holm, signFlipP } from "../analyze.mjs";
 import { REGISTERED_INPUT_PROVENANCE, REGISTERED_PLAN, REGISTERED_SCENE_IDS, REGISTERED_SELECTION } from "./registered-inputs.mjs";
-import { REGISTERED_ARMS } from "./analyze-sampled.mjs";
+import { analyzeSampled, canonicalRowsSha256, parseRowsJsonl, rawRowProblems, REGISTERED_ARMS } from "./analyze-sampled.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const R = join(HERE, "results");
 const defaultIo = {
   exists: (name) => existsSync(join(R, name)),
   read: (name) => JSON.parse(readFileSync(join(R, name), "utf8")),
+  readText: (name) => readFileSync(join(R, name), "utf8"),
 };
 const fmt = (x, d = 3) => Number(x).toFixed(d);
 const row = (c) => `| ${c.id ?? ""} | ${c.arm} − ${c.reference} | ${c.metric} | ${fmt(c.difference, 4)} | [${fmt(c.ci95[0], 4)}, ${fmt(c.ci95[1], 4)}] | ${fmt(c.pHolm, 5)} | ${c.scenesHigher}/${c.scenesLower}/${c.scenesTied} | ${c.separated ? "separated" : "not separated"} |`;
 const familyTable = (list, ids) => `| test | contrast | metric | mean difference | 95% interval | Holm p | scenes +/-/0 | verdict |\n|---|---|---|---:|---:|---:|---:|---|\n${list.map((c, i) => row({ ...c, id: ids ? ids[i] : c.id ?? "" })).join("\n")}`;
 
 const MODELS = [
-  { key: "qwen15", file: "analysis-qwen15.json", validityKey: "qwen15", label: "Qwen2.5-1.5B-Instruct Q4_K_M" },
-  { key: "llama1b", file: "analysis-llama1b.json", validityKey: "llama1b", label: "Llama-3.2-1B-Instruct Q4_K_M" },
+  { key: "qwen15", file: "analysis-qwen15.json", rowsFile: "rows-qwen15.jsonl", validityKey: "qwen15", modelId: "qwen2.5-1.5b-instruct-q4_k_m", label: "Qwen2.5-1.5B-Instruct Q4_K_M" },
+  { key: "llama1b", file: "analysis-llama1b.json", rowsFile: "rows-llama1b.jsonl", validityKey: "llama1b", modelId: "llama-3.2-1b-instruct-q4_k_m", label: "Llama-3.2-1B-Instruct Q4_K_M" },
 ];
+
+/** Read a committed JSONL row file through the report IO abstraction. Any parse problem is fatal. */
+function readCommittedRows(io, rowsFile) {
+  if (!io.exists(rowsFile)) return { rows: null, errors: [`committed raw row file ${rowsFile} is missing`] };
+  try {
+    const value = typeof io.readText === "function" ? io.readText(rowsFile) : io.read(rowsFile);
+    if (Array.isArray(value)) return { rows: value, errors: [] };
+    if (typeof value !== "string") return { rows: null, errors: [`committed raw row file ${rowsFile} did not read as JSONL text`] };
+    const parsed = parseRowsJsonl(value);
+    return parsed.errors.length ? { rows: null, errors: parsed.errors.map((e) => `${rowsFile}: ${e}`) } : { rows: parsed.rows, errors: [] };
+  } catch (error) {
+    return { rows: null, errors: [`committed raw row file ${rowsFile} could not be read: ${error.message}`] };
+  }
+}
+
+// Deterministic regeneration is expensive because every bootstrap is replayed; cache by the canonical row hash.
+const regeneratedAnalysisCache = new Map();
+const regenerateAnalysis = (rows, hash) => {
+  if (!regeneratedAnalysisCache.has(hash)) regeneratedAnalysisCache.set(hash, analyzeSampled(rows));
+  return regeneratedAnalysisCache.get(hash);
+};
 
 const positive = (c) => c.separated && c.difference > 0;
 const isPlainObject = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
@@ -47,14 +70,14 @@ const nonNegativeNumber = (x) => finiteNumber(x) && x >= 0;
  * Independent conformance validation for a would-be confirmatory analysis artifact. The report does
  * not trust the mere presence of families or a missing refusal status: every load-bearing dimension
  * must be exactly the registered design and the artifact must be bound to the pinned selection and
- * plan hashes. This validator is deliberately redundant with analyze-sampled.mjs because rendering
- * is a separate enforcement boundary.
+ * plan hashes. When committed raw rows are supplied it also recomputes the analysis from those rows;
+ * this is an artifact-binding boundary, not proof of how the rows were produced.
  */
-export function validateAnalysisArtifact(analysis) {
+export function validateAnalysisArtifact(analysis, committedRows = null, expectedModelId = null) {
   const errors = [];
   const bad = (what) => errors.push(what);
   if (!isPlainObject(analysis)) return { conformant: false, errors: ["analysis artifact is not a JSON object"] };
-  const expectedTopLevel = ["rowsRead", "rowsUsed", "rowsLeftOut", "completeReplicates", "scenes", "arms", "order", "families", "registrationGate", "registeredInput"];
+  const expectedTopLevel = ["model", "rawRowsBinding", "rowsRead", "rowsUsed", "rowsLeftOut", "completeReplicates", "scenes", "arms", "order", "families", "registrationGate", "registeredInput"];
   if (!sameMembers(Object.keys(analysis), expectedTopLevel)) bad(`top-level keys are not exactly the conformant analysis keys (${expectedTopLevel.join(", ")})`);
   if (analysis.status !== undefined) bad(`artifact carries status ${JSON.stringify(analysis.status)}`);
   if (analysis.rowsRead !== 75) bad(`rowsRead is ${JSON.stringify(analysis.rowsRead)}, not exactly 75`);
@@ -62,6 +85,58 @@ export function validateAnalysisArtifact(analysis) {
   if (analysis.rowsLeftOut !== 0) bad(`rowsLeftOut is ${JSON.stringify(analysis.rowsLeftOut)}, not exactly 0`);
   if (JSON.stringify(analysis.completeReplicates) !== JSON.stringify([0])) bad(`completeReplicates is ${JSON.stringify(analysis.completeReplicates)}, not exactly [0]`);
   if (!Array.isArray(analysis.scenes) || JSON.stringify(analysis.scenes) !== JSON.stringify(REGISTERED_SCENE_IDS)) bad("scenes are not exactly the committed 15 registered scene IDs in sorted order");
+
+  if (!isPlainObject(analysis.model) || !sameMembers(Object.keys(analysis.model), ["id", "mode", "source"]) || typeof analysis.model.id !== "string" || analysis.model.id.length === 0 || (analysis.model.mode !== "live" && analysis.model.mode !== "mock") || typeof analysis.model.source !== "string") {
+    bad("model identity is missing or malformed");
+  } else if (expectedModelId !== null && analysis.model.id !== expectedModelId) {
+    bad(`model identity is ${JSON.stringify(analysis.model.id)}, not the expected committed model identity ${JSON.stringify(expectedModelId)}`);
+  }
+  const rb = analysis.rawRowsBinding;
+  if (!isPlainObject(rb) || !sameMembers(Object.keys(rb), ["canonicalization", "sha256", "rows", "coverage"])) {
+    bad("rawRowsBinding is missing or does not have exactly canonicalization, sha256, rows and coverage");
+  } else {
+    if (rb.canonicalization !== "canonical-jsonl-v1: row order significant; object keys sorted recursively") bad("rawRowsBinding.canonicalization is not the pinned canonical-jsonl-v1 rule");
+    if (!/^[0-9a-f]{64}$/.test(rb.sha256 ?? "")) bad("rawRowsBinding.sha256 is not a lowercase sha256 hex digest");
+    if (rb.rows !== 75) bad(`rawRowsBinding.rows is ${JSON.stringify(rb.rows)}, not exactly 75`);
+    const cov = rb.coverage;
+    if (!isPlainObject(cov) || !sameMembers(Object.keys(cov), ["replicates", "arms", "scenes", "uniqueCells", "cells", "runs", "rowsPerArm", "rowsPerScene"])) {
+      bad("rawRowsBinding.coverage is missing or malformed");
+    } else {
+      if (JSON.stringify(cov.replicates) !== JSON.stringify([0])) bad("rawRowsBinding.coverage.replicates is not exactly [0]");
+      if (!sameMembers(cov.arms ?? [], REGISTERED_ARMS)) bad("rawRowsBinding.coverage.arms is not exactly the five registered arms");
+      if (JSON.stringify(cov.scenes) !== JSON.stringify(REGISTERED_SCENE_IDS)) bad("rawRowsBinding.coverage.scenes is not exactly the registered scene IDs in sorted order");
+      if (cov.uniqueCells !== 75 || !Array.isArray(cov.cells) || cov.cells.length !== 75 || new Set(cov.cells).size !== 75) bad("rawRowsBinding.coverage does not describe exactly 75 unique arm|scene|replicate cells");
+      if (!Array.isArray(cov.runs) || cov.runs.length !== 75 || !cov.runs.every((x, i) => isPlainObject(x) && x.run === i + 1 && typeof x.cell === "string" && typeof x.arm === "string" && typeof x.scene === "string" && x.replicate === 0 && x.id === x.scene && typeof x.startedAt === "string" && typeof x.finishedAt === "string")) bad("rawRowsBinding.coverage.runs does not describe exactly the 75 ordered input runs");
+      if (!isPlainObject(cov.rowsPerArm) || !sameMembers(Object.keys(cov.rowsPerArm), REGISTERED_ARMS) || Object.values(cov.rowsPerArm).some((n) => n !== 15)) bad("rawRowsBinding.coverage.rowsPerArm is not exactly 15 for each registered arm");
+      if (!isPlainObject(cov.rowsPerScene) || !sameMembers(Object.keys(cov.rowsPerScene), REGISTERED_SCENE_IDS) || Object.values(cov.rowsPerScene).some((n) => n !== 5)) bad("rawRowsBinding.coverage.rowsPerScene is not exactly 5 for each registered scene");
+    }
+  }
+
+  let expectedFromRows = null;
+  if (!Array.isArray(committedRows)) {
+    bad("committed raw rows were not supplied to the report-side validator; an analysis artifact cannot conform without exact raw-row binding");
+  } else {
+    const rowProblems = rawRowProblems(committedRows);
+    for (const problem of rowProblems.slice(0, 5)) bad(`committed raw rows are malformed: ${problem}`);
+    if (rowProblems.length > 5) bad(`committed raw rows are malformed: … ${rowProblems.length - 5} further row problem(s)`);
+    if (rowProblems.length === 0) {
+      const recomputedHash = canonicalRowsSha256(committedRows);
+      const regenerated = regenerateAnalysis(committedRows, recomputedHash);
+      if (regenerated.status === "registered-live-result-unavailable") {
+        bad(`committed raw rows do not regenerate a conformant analysis: ${regenerated.reason}`);
+      } else {
+        expectedFromRows = regenerated;
+        if (rb?.sha256 !== recomputedHash) bad("rawRowsBinding.sha256 does not equal the canonical hash recomputed from the exact committed input rows");
+        if (!isDeepStrictEqual(analysis.model, regenerated.model)) bad("model identity does not exactly equal the uniform model identity recomputed from the committed raw rows");
+        if (!isDeepStrictEqual(rb, regenerated.rawRowsBinding)) bad("rawRowsBinding does not exactly equal the model/run/scene/arm/replicate/cell coverage and canonical row hash recomputed from the committed raw rows");
+        if (!isDeepStrictEqual(analysis.arms, regenerated.arms)) bad("arm summaries do not exactly equal the arm summaries recomputed from the committed raw rows");
+        if (!isDeepStrictEqual(analysis.order, regenerated.order)) bad("order summaries do not exactly equal the order summaries recomputed from the committed raw rows");
+        if (!isDeepStrictEqual(analysis.families, regenerated.families)) bad("families do not exactly equal the contrasts recomputed from the committed raw rows, including per-scene values and holder-cluster sensitivity");
+        if (!isDeepStrictEqual(analysis.registrationGate, regenerated.registrationGate)) bad("registrationGate does not exactly equal the gate record recomputed from the committed raw rows");
+        if (!isDeepStrictEqual(analysis.registeredInput, regenerated.registeredInput)) bad("registeredInput does not exactly equal the provenance record recomputed under the pinned registered inputs");
+      }
+    }
+  }
 
   if (!isPlainObject(analysis.registeredInput)) {
     bad("registeredInput provenance is missing or not an object");
@@ -178,6 +253,12 @@ export function validateAnalysisArtifact(analysis) {
         }
         const h = c.holderClusterSensitivity;
         if (!isPlainObject(h) || h.holders !== expectedHolders.length || !finiteNumber(h.difference) || !Array.isArray(h.ci95) || h.ci95.length !== 2 || h.ci95.some((x) => !finiteNumber(x)) || !finiteNumber(h.p) || typeof h.pExact !== "boolean" || !isPlainObject(h.perHolder) || !sameMembers(Object.keys(h), ["holders", "difference", "ci95", "p", "pExact", "perHolder"]) || !sameMembers(Object.keys(h.perHolder), expectedHolders) || Object.values(h.perHolder).some((x) => !finiteNumber(x))) bad(`${label}.holderClusterSensitivity is malformed or does not cover exactly the five holders`);
+        const expectedContrast = expectedFromRows?.families?.[family]?.[i];
+        if (expectedContrast) {
+          if (!isDeepStrictEqual(c.perScene, expectedContrast.perScene)) bad(`${label}.perScene does not exactly equal the per-scene values recomputed from committed raw rows in registered scene order`);
+          if (!isDeepStrictEqual(h, expectedContrast.holderClusterSensitivity)) bad(`${label}.holderClusterSensitivity does not exactly equal the sensitivity recomputed from ordered raw-row scene values and the committed scene→holder mapping`);
+          if (c.armMean !== expectedContrast.armMean || c.referenceMean !== expectedContrast.referenceMean) bad(`${label} arm/reference means do not exactly equal the means recomputed from committed raw rows`);
+        }
       });
     }
   }
@@ -301,10 +382,9 @@ function manipulationBlock(analysis) {
   return `${verdict}\n\n| contrast | metric | mean difference | 95% interval | registered expectation | assessment |\n|---|---|---:|---:|---|---|\n${lines.join("\n")}`;
 }
 
-function modelSection(model, analysis, validityModel) {
-  const conformance = validateAnalysisArtifact(analysis);
-  if (!conformance.conformant) {
-    throw new Error(`modelSection() refuses a non-conformant analysis for ${model}: ${conformance.errors.slice(0, 4).join("; ")}`);
+function modelSection(model, analysis, validityModel, conformance) {
+  if (!conformance?.conformant) {
+    throw new Error(`modelSection() refuses a non-conformant analysis for ${model}: ${(conformance?.errors ?? ["missing conformance validation"]).slice(0, 4).join("; ")}`);
   }
   const primary = analysis.families.primary;
   const p1 = primary.find((c) => c.arm === "always-act" && c.reference === "engine");
@@ -373,7 +453,8 @@ export function render(io = defaultIo) {
   const parts = [];
   parts.push(`# Sampled decision holds: experiment 4 results\n\nThis file is generated by report-sampled.mjs. Do not edit it by hand. The protocol is PRE-REGISTRATION.md; raw rows, raw model calls, analyses and validity files are in results/.`);
   parts.push(`## Design\n\n${selection.selectedScenes.length} scenes sampled from ${selection.frameCells} cells, one per recipe x holder stratum, with no outcome read in selection (selection seed \`${selection.seed}\`). Five arms, two local open-weight models, replicate 0. The confirmatory unit is the scene. Holm multiplicity control is within each family. The exact directional power consequence fixed before the run: with no ties and equal magnitudes, at least ${power.homogeneousMagnitudeSignDecision.minimumPositiveResultsWhenNoTies} of ${power.scenes} scenes must be positive to pass the worst-case Holm ingredient; power is ${fmt(power.homogeneousMagnitudeSignDecision.exactPowerByPositiveSceneProbability["0.90"], 3)} when 90% of scenes are positive and ${fmt(power.homogeneousMagnitudeSignDecision.exactPowerByPositiveSceneProbability["0.80"], 3)} when 80% are. Ties and unequal magnitudes can lower or change this; the warning in results/power.json is part of the design.`);
-  parts.push(`## Live result\n\nA confirmatory verdict exists for a model only when its analysis artifact independently validates as exactly the registered 15 scenes × 5 arms × replicate 0 (75 rows), completeReplicates exactly [0], the exact registered family/contrast shape, and the pinned selection/plan hashes with a conformant registration-gate record. analyze-sampled.mjs pins those registered inputs internally and hard-refuses anything else; report-sampled.mjs validates the artifact again before rendering. Partial rows are raw checkpoint evidence and are never analysed as outcomes. A model whose analysis artifact is missing, malformed, provenance-mismatched or a refusal record is reported as registered-live-result-unavailable, and the causal verdict sentences do not appear for it.`);
+  parts.push(`## Live result\n\nA confirmatory verdict exists for a model only when its analysis artifact independently validates against its committed raw row file (\`rows-qwen15.jsonl\` or \`rows-llama1b.jsonl\`) as exactly the registered 15 scenes × 5 arms × replicate 0 (75 rows), completeReplicates exactly [0], one uniform expected model identity, the exact registered family/contrast shape, the canonical input-row hash and coverage binding, and the pinned selection/plan hashes with a conformant registration-gate record. analyze-sampled.mjs pins those registered inputs internally and hard-refuses incomplete, malformed, extra, duplicate or substituted rows; report-sampled.mjs loads the committed rows again and recomputes the binding, per-scene contrasts, holder-cluster sensitivity, arm summaries and order summaries before rendering. Partial rows are raw checkpoint evidence and are never analysed as outcomes. A model whose analysis artifact or raw rows are missing, malformed, provenance-mismatched, hash-mismatched or a refusal record is reported as registered-live-result-unavailable, and the causal verdict sentences do not appear for it.`);
+  parts.push(`## Artifact authenticity boundary\n\nAuthenticated here means a narrow structural claim: the analysis artifact is exactly regenerated from the committed rows file for the same expected model identity; every JSON field of all 75 input rows is inside a canonical sha256 in input row order; the artifact's run/scene/arm/replicate/cell coverage is exactly the registered design; and the report independently recomputes every contrast, per-scene value, holder-cluster sensitivity, arm summary and order summary from those rows. The canonical rule removes only JSON formatting and object-key order as variables; row order, duplicate rows, omission, replacement and every value remain inside the hash.\n\nNot authenticated: whether the committed rows were genuinely produced by the named GGUF model or server, whether call logs correspond to those rows, whether sampling parameters and server configuration were the registered ones, whether timestamps are truthful, or whether a row's semantic scene label represents the intended scenario beyond its exact consistency with the registered scene ID, registered scene seed and committed holder/speaker mapping. This boundary binds analysis to committed input artifacts; it is not provenance proof of the measurement system itself. No live outcome is claimed while the measurement is incomplete.`);
   const conformant = [];
   for (const m of artifacts) {
     if (!m.exists) {
@@ -388,13 +469,17 @@ export function render(io = defaultIo) {
       parts.push(checkpointSection(m.label, m.analysis));
       continue;
     }
-    const conformance = validateAnalysisArtifact(m.analysis);
+    const committedRows = readCommittedRows(io, m.rowsFile);
+    const missingRowsError = "committed raw rows were not supplied to the report-side validator; an analysis artifact cannot conform without exact raw-row binding";
+    const conformance = committedRows.errors.length
+      ? { conformant: false, errors: [...committedRows.errors, ...validateAnalysisArtifact(m.analysis, null, m.modelId).errors.filter((e) => e !== missingRowsError)] }
+      : validateAnalysisArtifact(m.analysis, committedRows.rows, m.modelId);
     if (!conformance.conformant) {
       parts.push(invalidArtifactSection(m.label, conformance.errors));
       continue;
     }
     conformant.push(m);
-    parts.push(modelSection(m.label, m.analysis, validity?.models?.[m.validityKey] ?? null));
+    parts.push(modelSection(m.label, m.analysis, validity?.models?.[m.validityKey] ?? null, conformance));
   }
   if (conformant.length === 2) {
     const [qs, ss] = conformant;

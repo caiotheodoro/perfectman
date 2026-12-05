@@ -8,9 +8,9 @@ import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { stateBlindProvider } from "./arms-sampled.mjs";
-import { analyzeSampled, registrationGate } from "./analyze-sampled.mjs";
+import { analyzeSampled, parseRowsJsonl, rawRowProblems, registrationGate } from "./analyze-sampled.mjs";
 import { render, validateAnalysisArtifact, validityStatuses } from "./report-sampled.mjs";
-import { REGISTERED_INPUT_PROVENANCE } from "./registered-inputs.mjs";
+import { REGISTERED_INPUT_PROVENANCE, REGISTERED_SCENE_IDS } from "./registered-inputs.mjs";
 import { selectionDocument } from "./sample-scenes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -80,10 +80,36 @@ const mockAnalysis = analyzeSampled(mockRows);
 assert.deepEqual(mockAnalysis, JSON.parse(readFileSync(join(R, "mock-analysis.json"), "utf8")), "mock-analysis.json regenerates exactly under the registration gate");
 assert.equal(JSON.stringify(mockAnalysis, null, 1) + "\n", readFileSync(join(R, "mock-analysis.json"), "utf8"), "mock-analysis.json regenerates byte-exactly under the registration gate");
 assert.equal(registrationGate(mockRows, selection).conformant, true, "mock rows are the conformant registered design");
-assert.equal(validateAnalysisArtifact(mockAnalysis).conformant, true, "the committed mock analysis passes independent report-side conformance validation");
+assert.equal(validateAnalysisArtifact(mockAnalysis, mockRows, "mock").conformant, true, "the committed mock analysis passes independent report-side conformance validation");
 assert.equal(mockAnalysis.registeredInput.selection.sha256, REGISTERED_INPUT_PROVENANCE.selection.sha256, "mock analysis records the pinned selection hash");
 assert.equal(mockAnalysis.registeredInput.plan.sha256, REGISTERED_INPUT_PROVENANCE.plan.sha256, "mock analysis records the pinned plan hash");
 assert.equal(mockAnalysis.registrationGate.conformant, true, "mock analysis carries the conformant registration-gate record");
+
+// Synthetic live-shaped rows bind the two report model identities without touching or reading the real live output.
+const QWEN_MODEL = "qwen2.5-1.5b-instruct-q4_k_m";
+const LLAMA_MODEL = "llama-3.2-1b-instruct-q4_k_m";
+const asLiveRows = (model) => mockRows.map((r) => ({ ...r, mode: "live", model }));
+const qwenRows = asLiveRows(QWEN_MODEL);
+const llamaRows = asLiveRows(LLAMA_MODEL);
+const qwenAnalysis = analyzeSampled(qwenRows);
+const llamaAnalysis = analyzeSampled(llamaRows);
+const jsonl = (rows) => rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
+const liveRowFiles = {
+  "rows-qwen15.jsonl": jsonl(qwenRows),
+  "rows-llama1b.jsonl": jsonl(llamaRows),
+};
+assert.equal(qwenAnalysis.status, undefined, "synthetic qwen rows produce a conformant analysis");
+assert.equal(llamaAnalysis.status, undefined, "synthetic llama rows produce a conformant analysis");
+assert.equal(qwenAnalysis.model.id, QWEN_MODEL, "qwen analysis carries its exact row-bound model identity");
+assert.equal(llamaAnalysis.model.id, LLAMA_MODEL, "llama analysis carries its exact row-bound model identity");
+assert.notEqual(qwenAnalysis.rawRowsBinding.sha256, llamaAnalysis.rawRowsBinding.sha256, "model identity is inside the canonical row hash");
+assert.equal(qwenAnalysis.rawRowsBinding.rows, 75);
+assert.equal(qwenAnalysis.rawRowsBinding.coverage.uniqueCells, 75);
+assert.deepEqual(qwenAnalysis.rawRowsBinding.coverage.replicates, [0]);
+assert.equal(validateAnalysisArtifact(qwenAnalysis, qwenRows, QWEN_MODEL).conformant, true, "exact synthetic qwen artifact/row binding validates");
+assert.equal(validateAnalysisArtifact(llamaAnalysis, llamaRows, LLAMA_MODEL).conformant, true, "exact synthetic llama artifact/row binding validates");
+assert.equal(validateAnalysisArtifact(qwenAnalysis, qwenRows, LLAMA_MODEL).conformant, false, "the qwen artifact cannot be passed off as the llama model");
+assert.equal(validateAnalysisArtifact(qwenAnalysis, llamaRows, QWEN_MODEL).conformant, false, "the qwen artifact cannot bind to rows carrying another model identity");
 
 // --- Regression controls: partial or mismatched live input can never produce a confirmatory verdict. ---
 
@@ -143,7 +169,7 @@ writeFileSync(exactSelectionCopyPath, readFileSync(join(R, "selection.json")));
 const cli = (args) => spawnSync(process.execPath, [join(HERE, "analyze-sampled.mjs"), ...args], { encoding: "utf8" });
 const cliGood = cli(["--rows", join(R, "mock-rows.jsonl"), "--plan", join(HERE, "plan-live.json"), "--selection", exactSelectionCopyPath, "--out", join(tmp, "good.json")]);
 assert.equal(cliGood.status, 0, `exact-byte selection/plan provenance assertions pass: ${cliGood.stderr}`);
-assert.equal(validateAnalysisArtifact(JSON.parse(readFileSync(join(tmp, "good.json"), "utf8"))).conformant, true);
+assert.equal(validateAnalysisArtifact(JSON.parse(readFileSync(join(tmp, "good.json"), "utf8")), mockRows, "mock").conformant, true);
 const cliRows65 = cli(["--rows", rows65Path, "--plan", join(HERE, "plan-live.json"), "--out", join(tmp, "rows65-analysis.json")]);
 assert.notEqual(cliRows65.status, 0, "the original 65-row CLI attack is refused");
 const cliRows65Artifact = JSON.parse(readFileSync(join(tmp, "rows65-analysis.json"), "utf8"));
@@ -194,37 +220,42 @@ assert.ok(!emptyReport.includes(CAUSAL_POSITIVE) && !emptyReport.includes(CAUSAL
 
 // A forged confirmatory-looking object with rowsUsed 65 and only 13 scenes cannot render
 // verdict prose, even though it carries families and separated values copied from the mock analysis.
-const artifact65 = structuredClone(mockAnalysis);
+const artifact65 = structuredClone(qwenAnalysis);
+const artifact65Llama = structuredClone(llamaAnalysis);
 artifact65.rowsRead = 65;
 artifact65.rowsUsed = 65;
 artifact65.rowsLeftOut = 0;
 artifact65.scenes = scenes13;
-const report65 = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": artifact65, "analysis-llama1b.json": artifact65 }));
+artifact65Llama.rowsRead = 65;
+artifact65Llama.rowsUsed = 65;
+artifact65Llama.rowsLeftOut = 0;
+artifact65Llama.scenes = scenes13;
+const report65 = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": artifact65, "analysis-llama1b.json": artifact65Llama, ...liveRowFiles }));
 assert.ok(report65.includes("fails independent report-side validation"), "65-row artifact is explicitly invalid");
 assert.ok(!report65.includes(CAUSAL_POSITIVE) && !report65.includes(CAUSAL_NEGATIVE), "65-row artifact renders no causal verdict prose");
 assert.ok(!/^\| P1 \|/m.test(report65), "65-row artifact renders no primary verdict table");
 assert.ok(!report65.includes("pre-registered result is negative"), "65-row artifact renders no cross-model negative verdict");
-assert.equal(validateAnalysisArtifact(artifact65).conformant, false, "report-side validator itself rejects rowsUsed=65");
+assert.equal(validateAnalysisArtifact(artifact65, qwenRows, QWEN_MODEL).conformant, false, "report-side validator itself rejects rowsUsed=65");
 
 // Provenance mutation is equally fatal: one changed selection-hash character closes the report.
-const badHashAnalysis = structuredClone(mockAnalysis);
+const badHashAnalysis = structuredClone(qwenAnalysis);
 badHashAnalysis.registeredInput.selection.sha256 = `0${badHashAnalysis.registeredInput.selection.sha256.slice(1)}`;
-assert.equal(validateAnalysisArtifact(badHashAnalysis).conformant, false, "selection hash mutation is rejected");
-const badHashReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": badHashAnalysis, "analysis-llama1b.json": badHashAnalysis }));
+assert.equal(validateAnalysisArtifact(badHashAnalysis, qwenRows, QWEN_MODEL).conformant, false, "selection hash mutation is rejected");
+const badHashReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": badHashAnalysis, "analysis-llama1b.json": badHashAnalysis, ...liveRowFiles }));
 assert.ok(!badHashReport.includes(CAUSAL_POSITIVE) && !badHashReport.includes(CAUSAL_NEGATIVE), "hash-mutated artifact renders no causal verdict prose");
 assert.ok(!/^\| P1 \|/m.test(badHashReport), "hash-mutated artifact renders no primary verdict table");
 
 // The independent verifier's exact two-boolean forgery: flip only primary[0].separated and
 // primary[1].separated false -> true in the conformant mock. The validator must recompute the
 // registered separation semantics and fail closed; no positive causal or cross-model prose may render.
-const booleanForgery = structuredClone(mockAnalysis);
+const booleanForgery = structuredClone(qwenAnalysis);
 booleanForgery.families.primary[0].separated = true;
 booleanForgery.families.primary[1].separated = true;
-const booleanForgeryConformance = validateAnalysisArtifact(booleanForgery);
+const booleanForgeryConformance = validateAnalysisArtifact(booleanForgery, qwenRows, QWEN_MODEL);
 assert.equal(booleanForgeryConformance.conformant, false, "the exact two-boolean separated forgery is rejected");
 assert.ok(booleanForgeryConformance.errors.some((e) => e.includes("primary[0].separated")), "the forgery is localized to primary[0].separated");
 assert.ok(booleanForgeryConformance.errors.some((e) => e.includes("primary[1].separated")), "the forgery is localized to primary[1].separated");
-const booleanForgeryReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": booleanForgery, "analysis-llama1b.json": booleanForgery }));
+const booleanForgeryReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": booleanForgery, "analysis-llama1b.json": booleanForgery, ...liveRowFiles }));
 assert.ok(booleanForgeryReport.includes("fails independent report-side validation"), "the two-boolean forgery is explicitly invalid");
 assert.ok(!booleanForgeryReport.includes(CAUSAL_POSITIVE), "the two-boolean forgery renders no positive causal verdict prose");
 assert.ok(!booleanForgeryReport.includes(CAUSAL_NEGATIVE), "the two-boolean forgery renders no negative causal verdict prose");
@@ -235,11 +266,11 @@ assert.ok(!booleanForgeryReport.includes("pre-registered result is negative"), "
 // Internally consistent-looking statistic edits are equally fatal: the report-side validator
 // recomputes the deterministic sign-flip p, bootstrap interval and Holm adjustment from the
 // ordered registered per-scene values rather than trusting artifact-carried statistics.
-const statisticForgery = structuredClone(mockAnalysis);
+const statisticForgery = structuredClone(qwenAnalysis);
 statisticForgery.families.primary[0].pHolm = 0.01;
 statisticForgery.families.primary[0].ci95 = [0.01, 0.4];
 statisticForgery.families.primary[0].separated = true;
-assert.equal(validateAnalysisArtifact(statisticForgery).conformant, false, "statistic recomputation rejects a counterfeit separated contrast");
+assert.equal(validateAnalysisArtifact(statisticForgery, qwenRows, QWEN_MODEL).conformant, false, "statistic recomputation rejects a counterfeit separated contrast");
 
 // A malformed or empty analysis artifact is unavailable/invalid, never a verdict.
 const malformedAnalysisReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": {}, "analysis-llama1b.json": null }));
@@ -275,19 +306,153 @@ leaking.byArm["always-act-state-blind"].dynamicStateLeakStrings = 1;
 assert.equal(validityStatuses(leaking, mockAnalysis).leak.status, "VALIDITY FAILURE", "a real recorded leak still renders as failure");
 const emptyValidityReport = render(virtualIo({
   ...baseFiles,
-  "analysis-qwen15.json": mockAnalysis,
-  "analysis-llama1b.json": mockAnalysis,
+  "analysis-qwen15.json": qwenAnalysis,
+  "analysis-llama1b.json": llamaAnalysis,
+  ...liveRowFiles,
   "live-validity.json": { models: { qwen15: {}, llama1b: {} } },
 }));
 assert.ok(emptyValidityReport.includes("**invalid**"), "empty per-model validity objects render invalid");
 assert.ok(!emptyValidityReport.includes("0 leak strings in 0 blind-arm completions scanned"), "zero scans are never rendered as a leak pass");
 
-// A conformant mock analysis rendered as if live does render verdicts: the gate is the only thing
-// that separates the two paths, which is why the refusals above matter.
-const conformantReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": mockAnalysis, "analysis-llama1b.json": mockAnalysis }));
+// Exact successful binding: synthetic live-shaped rows and artifacts for both expected models render
+// the full conformant path. A mock artifact cannot be passed off as either live model.
+const conformantReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": qwenAnalysis, "analysis-llama1b.json": llamaAnalysis, ...liveRowFiles }));
 assert.ok(conformantReport.includes("separated"), "conformant input renders the family tables");
 assert.ok(conformantReport.includes("Secondary family"), "secondary family is rendered");
 assert.ok(conformantReport.includes("Manipulation family"), "manipulation family is rendered");
 assert.ok(conformantReport.includes("validity check"), "validity status is rendered beside the verdict");
+assert.ok(conformantReport.includes("Artifact authenticity boundary"), "the report states the authenticity boundary");
+const mockAsLiveReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": mockAnalysis, "analysis-llama1b.json": mockAnalysis, "rows-qwen15.jsonl": jsonl(mockRows), "rows-llama1b.jsonl": jsonl(mockRows) }));
+assert.ok(mockAsLiveReport.includes("fails independent report-side validation"), "mock artifacts cannot be passed off as live-model artifacts");
+assert.ok(!mockAsLiveReport.includes(CAUSAL_POSITIVE) && !mockAsLiveReport.includes(CAUSAL_NEGATIVE), "mock-as-live renders no causal verdict prose");
+
+
+// The fourteen one-step statistic/direction attacks independently used in round-12 verification remain
+// rejected when the artifact is otherwise exact and the correct committed rows are supplied.
+const statisticAttackSpecs = [
+  ["significant Holm p only", (a) => { a.families.primary[0].pHolm = 0.01; a.families.primary[0].separated = true; }],
+  ["positive interval only", (a) => { a.families.primary[0].ci95 = [0.01, 0.4]; a.families.primary[0].separated = true; }],
+  ["significant statistics but separated false", (a) => { a.families.primary[0].pHolm = 0.01; a.families.primary[0].ci95 = [0.01, 0.4]; a.families.primary[0].separated = false; }],
+  ["superficially positive adjusted statistics", (a) => { a.families.primary[0].pHolm = 0.01; a.families.primary[0].ci95 = [0.01, 0.4]; a.families.primary[0].separated = true; }],
+  ["superficially positive raw and adjusted statistics", (a) => { a.families.primary[0].p = 0.001; a.families.primary[0].pHolm = 0.01; a.families.primary[0].ci95 = [0.01, 0.4]; a.families.primary[0].separated = true; }],
+  ["negative interval with positive difference", (a) => { a.families.primary[0].p = 0.001; a.families.primary[0].pHolm = 0.01; a.families.primary[0].ci95 = [-0.4, -0.01]; a.families.primary[0].separated = true; }],
+  ["difference sign flipped only", (a) => { a.families.primary[0].difference = -a.families.primary[0].difference; }],
+  ["difference set positive-large only", (a) => { a.families.primary[0].difference = 99; }],
+  ["direction counts forged only", (a) => { a.families.primary[0].scenesHigher = 15; a.families.primary[0].scenesLower = 0; a.families.primary[0].scenesTied = 0; }],
+  ["P3 separated boolean flipped", (a) => { a.families.primary[2].separated = false; }],
+  ["P3 Holm p epsilon perturbation", (a) => { a.families.primary[2].pHolm += 0.000001; }],
+  ["P3 interval endpoint epsilon perturbation", (a) => { a.families.primary[2].ci95[0] += 0.000001; }],
+  ["P3 raw sign-flip p epsilon perturbation", (a) => { a.families.primary[2].p += 0.000001; }],
+  ["P3 exactness flag flipped", (a) => { a.families.primary[2].pExact = !a.families.primary[2].pExact; }],
+];
+for (const [name, mutate] of statisticAttackSpecs) {
+  const attack = structuredClone(qwenAnalysis);
+  mutate(attack);
+  assert.equal(validateAnalysisArtifact(attack, qwenRows, QWEN_MODEL).conformant, false, `round-12 statistic attack remains rejected: ${name}`);
+}
+
+// --- Artifact-authenticity controls: exact raw-row binding, scene attribution and raw-row tampering. ---
+const validation = (artifact, rows = qwenRows, model = QWEN_MODEL) => validateAnalysisArtifact(artifact, rows, model);
+const mustReject = (artifact, rows, model, fragment, what) => {
+  const result = validation(artifact, rows, model);
+  assert.equal(result.conformant, false, `${what} is rejected`);
+  if (fragment) assert.ok(result.errors.some((e) => e.includes(fragment)), `${what} is localized: missing ${fragment}; got ${result.errors.slice(0, 4).join(" | ")}`);
+  return result;
+};
+
+// A fully internally consistent counterfeit analysis can validate against counterfeit rows, but it
+// cannot validate against the committed rows it claims to summarize. This is the strong residual
+// attack from round 12, now closed by exact row binding.
+const counterfeitRows = qwenRows.map((r) => ["always-act", "coin-act"].includes(r.arm) ? { ...r, holderSpeech: r.holderSpeech + 2 } : r);
+const counterfeitAnalysis = analyzeSampled(counterfeitRows);
+assert.equal(validateAnalysisArtifact(counterfeitAnalysis, counterfeitRows, QWEN_MODEL).conformant, true, "synthetic counterfeit rows are internally consistent as a control");
+mustReject(counterfeitAnalysis, qwenRows, QWEN_MODEL, "canonical hash", "an internally consistent counterfeit analysis bound to the wrong rows");
+
+// Direct perScene forgery and scene-key reversal are rejected even when the registered keys are all present.
+const perSceneForgery = structuredClone(qwenAnalysis);
+const firstScene = REGISTERED_SCENE_IDS[0];
+perSceneForgery.families.primary[0].perScene[firstScene] += 1;
+mustReject(perSceneForgery, qwenRows, QWEN_MODEL, "perScene", "a counterfeit perScene value");
+const sceneReversal = structuredClone(qwenAnalysis);
+const sceneKeys = [...REGISTERED_SCENE_IDS];
+const originalValues = sceneKeys.map((k) => sceneReversal.families.primary[0].perScene[k]);
+sceneKeys.forEach((k, i) => {
+  sceneReversal.families.primary[0].perScene[k] = originalValues[sceneKeys.length - 1 - i];
+});
+mustReject(sceneReversal, qwenRows, QWEN_MODEL, "perScene", "scene-key reversal inside perScene");
+
+// Holder sensitivity, arm summary and arm/reference mean forgeries are recomputed from rows and rejected.
+const holderForgery = structuredClone(qwenAnalysis);
+holderForgery.families.primary[0].holderClusterSensitivity.difference = 99;
+holderForgery.families.primary[0].holderClusterSensitivity.ci95 = [98, 100];
+holderForgery.families.primary[0].holderClusterSensitivity.p = 0;
+mustReject(holderForgery, qwenRows, QWEN_MODEL, "holderClusterSensitivity", "holder-cluster sensitivity forgery");
+const armSummaryForgery = structuredClone(qwenAnalysis);
+armSummaryForgery.arms.engine.holderSpeech = 0;
+armSummaryForgery.arms.engine.holdPass = 15;
+mustReject(armSummaryForgery, qwenRows, QWEN_MODEL, "arm summaries", "engine arm-summary forgery");
+const shiftedMeansForgery = structuredClone(qwenAnalysis);
+shiftedMeansForgery.families.primary[0].armMean += 10;
+shiftedMeansForgery.families.primary[0].referenceMean += 10;
+mustReject(shiftedMeansForgery, qwenRows, QWEN_MODEL, "arm/reference means", "paired arm/reference mean forgery");
+
+// Canonical hash/coverage metadata cannot be forged, and input row order is inside the canonical hash.
+const hashForgery = structuredClone(qwenAnalysis);
+hashForgery.rawRowsBinding.sha256 = `0${hashForgery.rawRowsBinding.sha256.slice(1)}`;
+mustReject(hashForgery, qwenRows, QWEN_MODEL, "canonical hash", "canonical row-hash forgery");
+const coverageForgery = structuredClone(qwenAnalysis);
+coverageForgery.rawRowsBinding.coverage.cells[0] = "engine|forged_scene|0";
+mustReject(coverageForgery, qwenRows, QWEN_MODEL, "coverage", "cell coverage forgery");
+mustReject(qwenAnalysis, [...qwenRows].reverse(), QWEN_MODEL, "canonical hash", "input-row order reversal");
+
+// Raw-row omission, replacement, duplication and malformed rows fail closed at both analyzer and report boundaries.
+const omittedRows = qwenRows.slice(1);
+assert.equal(analyzeSampled(omittedRows).status, "registered-live-result-unavailable", "one omitted raw row hard-refuses analysis");
+mustReject(qwenAnalysis, omittedRows, QWEN_MODEL, "do not regenerate", "one omitted committed raw row");
+const replacementRows = structuredClone(qwenRows);
+replacementRows[0].holderSpeech += 1;
+mustReject(qwenAnalysis, replacementRows, QWEN_MODEL, "canonical hash", "one replaced raw-row value");
+const timestampReplacementRows = structuredClone(qwenRows);
+timestampReplacementRows[0].startedAt = "2026-12-05T00:00:00.000Z";
+mustReject(qwenAnalysis, timestampReplacementRows, QWEN_MODEL, "canonical hash", "one replaced non-statistical raw-row field");
+const duplicatedRows = [...qwenRows, qwenRows[0]];
+assert.equal(analyzeSampled(duplicatedRows).status, "registered-live-result-unavailable", "one duplicated raw row hard-refuses analysis");
+mustReject(qwenAnalysis, duplicatedRows, QWEN_MODEL, "do not regenerate", "one duplicated committed raw row");
+const malformedRows = structuredClone(qwenRows);
+delete malformedRows[0].holderSpeech;
+assert.equal(analyzeSampled(malformedRows).status, "registered-live-result-unavailable", "a malformed measurement field hard-refuses analysis");
+assert.equal(analyzeSampled(null).status, "registered-live-result-unavailable", "a non-array row input hard-refuses analysis");
+mustReject(qwenAnalysis, malformedRows, QWEN_MODEL, "malformed", "a malformed committed raw row");
+
+// Scene-key substitution and scene-label reversal in the rows themselves are detected relative to the artifact.
+const sceneSubstitutionRows = structuredClone(qwenRows);
+sceneSubstitutionRows[0].scene = REGISTERED_SCENE_IDS[1];
+sceneSubstitutionRows[0].id = REGISTERED_SCENE_IDS[1];
+assert.equal(analyzeSampled(sceneSubstitutionRows).status, "registered-live-result-unavailable", "scene substitution hard-refuses analysis");
+mustReject(qwenAnalysis, sceneSubstitutionRows, QWEN_MODEL, null, "scene-key substitution in raw rows");
+const sceneInfo = Object.fromEntries(selection.selectedScenes.map((x) => [x.id, x]));
+const sceneA = REGISTERED_SCENE_IDS[0];
+const sceneB = REGISTERED_SCENE_IDS[REGISTERED_SCENE_IDS.length - 1];
+const reversedSceneRows = qwenRows.map((r) => {
+  if (r.scene === sceneA) return { ...r, scene: sceneB, id: sceneB, holder: sceneInfo[sceneB].holder, speaker: sceneInfo[sceneB].speaker };
+  if (r.scene === sceneB) return { ...r, scene: sceneA, id: sceneA, holder: sceneInfo[sceneA].holder, speaker: sceneInfo[sceneA].speaker };
+  return r;
+});
+assert.ok(rawRowProblems(reversedSceneRows).length > 0, "scene-label reversal without seed correction is malformed");
+const reseededReversedSceneRows = reversedSceneRows.map((r) => {
+  const info = sceneInfo[r.scene];
+  return { ...r, holder: info.holder, speaker: info.speaker, seed: qwenRows.find((x) => x.scene === r.scene).seed };
+});
+assert.equal(rawRowProblems(reseededReversedSceneRows).length, 0, "scene-label reversal with consistent metadata is structurally well-formed");
+mustReject(qwenAnalysis, reseededReversedSceneRows, QWEN_MODEL, "canonical hash", "scene-label reversal in raw rows relative to the analysis artifact");
+
+// Missing or malformed committed row files close the rendering path even for an otherwise exact artifact.
+const missingRowsReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": qwenAnalysis, "analysis-llama1b.json": llamaAnalysis }));
+assert.ok(missingRowsReport.includes("committed raw row file rows-qwen15.jsonl is missing"), "missing row files are explicit validation failures");
+assert.ok(!missingRowsReport.includes(CAUSAL_POSITIVE) && !missingRowsReport.includes(CAUSAL_NEGATIVE), "missing row files render no causal verdict prose");
+const malformedJsonlReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": qwenAnalysis, "analysis-llama1b.json": llamaAnalysis, "rows-qwen15.jsonl": `${jsonl(qwenRows)}{not json}\n`, "rows-llama1b.jsonl": `${jsonl(llamaRows)}{not json}\n` }));
+assert.ok(malformedJsonlReport.includes("not valid JSON"), "malformed JSONL is an explicit validation failure");
+assert.ok(!malformedJsonlReport.includes(CAUSAL_POSITIVE) && !malformedJsonlReport.includes(CAUSAL_NEGATIVE), "malformed JSONL renders no causal verdict prose");
+assert.ok(parseRowsJsonl(jsonl(qwenRows).replace("\n", "\n\n")).errors.some((e) => e.includes("blank lines are not JSON rows")), "an interior blank JSONL line is malformed");
 
 console.log("sampled experiment checks passed");
