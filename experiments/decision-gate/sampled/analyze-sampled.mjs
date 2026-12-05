@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { bootstrapCI, holm, signFlipP } from "../analyze.mjs";
-import { hashedSeed } from "./arms-sampled.mjs";
+import { armOrder, hashedSeed } from "./arms-sampled.mjs";
 import { assertRegisteredFileBytes, REGISTERED_INPUT_PROVENANCE, REGISTERED_PLAN, REGISTERED_SCENE_IDS, REGISTERED_SELECTION } from "./registered-inputs.mjs";
 
 export const SAMPLED_METRICS = Object.freeze({
@@ -47,9 +47,12 @@ export function canonicalJson(value) {
 }
 
 /**
- * Canonical byte form of the exact input row sequence: each row is canonical JSON, rows stay in
- * input order, one per line. Formatting and object-key order are outside the hash; row order,
- * duplicate rows and every row field are inside it.
+ * Canonical byte form of the exact accepted input row sequence: each row is canonical JSON with
+ * object keys sorted recursively, rows stay in input order, one per line. Formatting and object-key
+ * order are outside the hash; row order, array order, duplicate rows and every accepted row field
+ * value are inside it. This is a parsed-data-model hash, not a byte-for-byte file hash; strict
+ * JSONL parsing below rejects duplicate keys and noncanonical numeric spellings rather than letting
+ * those lexical differences escape the data model.
  */
 export function canonicalRowsText(rows) {
   return rows.map(canonicalJson).join("\n") + "\n";
@@ -59,7 +62,126 @@ export function canonicalRowsSha256(rows) {
   return createHash("sha256").update(canonicalRowsText(rows)).digest("hex");
 }
 
-/** Parse JSONL without letting one malformed line become an outcome. Blank lines are not rows. */
+/**
+ * Lexical strictness for one already-valid JSON text. JSON.parse alone hides two input facts that
+ * matter to the row hash: a duplicate object key drops the earlier value, and many number spellings
+ * collapse to one IEEE-double value. Canonical JSON numbers are therefore defined as exactly the
+ * spelling JSON.stringify produces for their parsed finite value. `3`, `0.000001` and `1e-7` are
+ * canonical when they parse to themselves; `3.000000000000000000000000000001`, `1e0`, `-0`,
+ * precision-collapsed integer spellings and overflow-to-Infinity forms are malformed input.
+ */
+export function strictJsonLexicalProblems(text) {
+  const problems = [];
+  let i = 0;
+  const ws = () => {
+    while (i < text.length && (text[i] === " " || text[i] === "\t" || text[i] === "\n" || text[i] === "\r")) i++;
+  };
+  const scanString = () => {
+    const start = i;
+    i++;
+    while (i < text.length) {
+      if (text[i] === "\\") {
+        i += 2;
+      } else if (text[i] === '"') {
+        i++;
+        return text.slice(start, i);
+      } else {
+        i++;
+      }
+    }
+    return text.slice(start, i);
+  };
+  const number = () => {
+    const start = i;
+    const m = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(i));
+    if (!m) {
+      i++;
+      return;
+    }
+    const token = m[0];
+    i += token.length;
+    const value = Number(token);
+    const canonical = Number.isFinite(value) ? JSON.stringify(value) : null;
+    if (canonical !== token) problems.push(`noncanonical numeric lexical form ${JSON.stringify(token)} at character ${start + 1}; canonical numeric spelling is ${canonical === null ? "a finite JSON.stringify number" : JSON.stringify(canonical)}`);
+  };
+  const value = () => {
+    ws();
+    const ch = text[i];
+    if (ch === '"') {
+      scanString();
+      return;
+    }
+    if (ch === "-" || (ch >= "0" && ch <= "9")) {
+      number();
+      return;
+    }
+    if (ch === "[") {
+      i++;
+      ws();
+      if (text[i] === "]") {
+        i++;
+        return;
+      }
+      while (i < text.length) {
+        value();
+        ws();
+        if (text[i] !== ",") break;
+        i++;
+      }
+      if (text[i] === "]") i++;
+      return;
+    }
+    if (ch === "{") {
+      i++;
+      ws();
+      const seen = new Set();
+      if (text[i] === "}") {
+        i++;
+        return;
+      }
+      while (i < text.length) {
+        ws();
+        if (text[i] !== '"') return;
+        const keyAt = i;
+        const keyToken = scanString();
+        let key;
+        try {
+          key = JSON.parse(keyToken);
+        } catch {
+          key = keyToken;
+        }
+        if (seen.has(key)) problems.push(`duplicate object key ${JSON.stringify(key)} at character ${keyAt + 1}; hidden earlier values are not allowed inside canonical-row input`);
+        seen.add(key);
+        ws();
+        if (text[i] === ":") i++;
+        value();
+        ws();
+        if (text[i] !== ",") break;
+        i++;
+      }
+      if (text[i] === "}") i++;
+      return;
+    }
+    for (const literal of ["true", "false", "null"]) {
+      if (text.startsWith(literal, i)) {
+        i += literal.length;
+        return;
+      }
+    }
+    i++;
+  };
+  value();
+  ws();
+  return problems;
+}
+
+/**
+ * Parse JSONL without letting one malformed line become an outcome. Blank lines are not rows.
+ * In addition to JSON syntax, reject duplicate object keys after JSON string escape decoding and
+ * reject every numeric spelling that is not exactly JSON.stringify of its parsed finite value.
+ * This means hidden first key values and precision-collapsed numeric lexemes cannot evade the
+ * canonical row hash: files containing them are malformed and never reach the analyzer.
+ */
 export function parseRowsJsonl(text) {
   const rows = [];
   const errors = [];
@@ -71,6 +193,11 @@ export function parseRowsJsonl(text) {
     }
     try {
       const row = JSON.parse(line);
+      const lexicalProblems = strictJsonLexicalProblems(line);
+      if (lexicalProblems.length > 0) {
+        for (const problem of lexicalProblems) errors.push(`line ${index + 1} ${problem}`);
+        return;
+      }
       if (!isPlainObject(row)) {
         errors.push(`line ${index + 1} is not a JSON object`);
         return;
@@ -130,11 +257,44 @@ export function rawRowProblems(rows) {
     const selected = sceneById.get(r.scene);
     if (selected && (r.holder !== selected.holder || r.speaker !== selected.speaker)) problems.push(`${at} holder/speaker do not match the committed scene→holder/speaker mapping`);
     if (!isoTime(r.startedAt) || !isoTime(r.finishedAt) || Date.parse(r.finishedAt) < Date.parse(r.startedAt)) problems.push(`${at} startedAt/finishedAt are malformed or ordered incorrectly`);
-    if (!Array.isArray(r.armOrder) || r.armOrder.length !== REGISTERED_ARMS.length || new Set(r.armOrder).size !== REGISTERED_ARMS.length || !REGISTERED_ARMS.every((a) => r.armOrder.includes(a))) problems.push(`${at}.armOrder is not a permutation of the registered arms`);
+    const validArmPermutation = Array.isArray(r.armOrder) && r.armOrder.length === REGISTERED_ARMS.length && new Set(r.armOrder).size === REGISTERED_ARMS.length && REGISTERED_ARMS.every((a) => r.armOrder.includes(a));
+    if (!validArmPermutation) problems.push(`${at}.armOrder is not a permutation of the registered arms`);
+    if (validArmPermutation && sceneById.has(r.scene) && Number.isInteger(r.rep)) {
+      const expectedOrder = armOrder(REGISTERED_ARMS, r.scene, r.rep);
+      if (JSON.stringify(r.armOrder) !== JSON.stringify(expectedOrder)) problems.push(`${at}.armOrder is not exactly the deterministic registered armOrder for its scene and replicate`);
+    }
     if (Array.isArray(r.armOrder) && nonNegativeInteger(r.armPosition) && (r.armPosition >= r.armOrder.length || r.armOrder[r.armPosition] !== r.arm)) problems.push(`${at}.armPosition does not point at its arm in armOrder`);
     for (const f of ["callsByAgent", "speechByAgent", "eventTypes"]) if (!countObject(r[f])) problems.push(`${at}.${f} is not an object of non-negative integer counts`);
     if (!Array.isArray(r.failed) || r.failed.some((x) => typeof x !== "string")) problems.push(`${at}.failed is not an array of strings`);
     if (nonNegativeInteger(r.holdPass) && r.holdPass > 1) problems.push(`${at}.holdPass is not 0 or 1`);
+
+    // Derived measurement consistency. These are not plausibility judgements: they are the exact
+    // reducer invariants of holdRow/outcomes, plus the small inequalities that the runner schema
+    // makes recoverable from the row itself. A replacement row that violates them is malformed.
+    const sumCounts = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+    const exactAgentKeys = (o) => isPlainObject(o) && Object.keys(o).length === 2 && Object.hasOwn(o, r.holder) && Object.hasOwn(o, r.speaker);
+    if (countObject(r.speechByAgent) && typeof r.holder === "string" && typeof r.speaker === "string") {
+      if (!exactAgentKeys(r.speechByAgent)) problems.push(`${at}.speechByAgent keys are not exactly the row's holder and speaker`);
+      if (nonNegativeInteger(r.holderSpeech) && r.holderSpeech !== (r.speechByAgent[r.holder] ?? 0)) problems.push(`${at}.holderSpeech does not exactly equal speechByAgent[holder]`);
+      if (nonNegativeInteger(r.speakerSpeech) && r.speakerSpeech !== (r.speechByAgent[r.speaker] ?? 0)) problems.push(`${at}.speakerSpeech does not exactly equal speechByAgent[speaker]`);
+      if (nonNegativeInteger(r.speech) && r.speech !== sumCounts(r.speechByAgent)) problems.push(`${at}.speech does not exactly equal the sum of speechByAgent`);
+    }
+    if (countObject(r.callsByAgent) && typeof r.holder === "string" && typeof r.speaker === "string") {
+      if (!exactAgentKeys(r.callsByAgent)) problems.push(`${at}.callsByAgent keys are not exactly the row's holder and speaker`);
+      if (nonNegativeInteger(r.holderCalls) && r.holderCalls !== (r.callsByAgent[r.holder] ?? 0)) problems.push(`${at}.holderCalls does not exactly equal callsByAgent[holder]`);
+      if (nonNegativeInteger(r.speakerCalls) && r.speakerCalls !== (r.callsByAgent[r.speaker] ?? 0)) problems.push(`${at}.speakerCalls does not exactly equal callsByAgent[speaker]`);
+      if (nonNegativeInteger(r.calls) && r.calls !== sumCounts(r.callsByAgent)) problems.push(`${at}.calls does not exactly equal the sum of callsByAgent`);
+    }
+    if (countObject(r.eventTypes) && nonNegativeInteger(r.speech) && r.speech !== (r.eventTypes.message_sent ?? 0) + (r.eventTypes.reply_sent ?? 0)) problems.push(`${at}.speech does not exactly equal message_sent plus reply_sent in eventTypes`);
+    if (nonNegativeInteger(r.agentPulses) && nonNegativeInteger(r.pulses) && r.agentPulses !== r.pulses * 2) problems.push(`${at}.agentPulses does not exactly equal pulses times the two row agents`);
+    if (nonNegativeInteger(r.providerSilence) && nonNegativeInteger(r.providerAnswers) && r.providerSilence > r.providerAnswers) problems.push(`${at}.providerSilence exceeds providerAnswers`);
+    if (nonNegativeInteger(r.providerAnswers) && nonNegativeInteger(r.calls) && r.providerAnswers > r.calls) problems.push(`${at}.providerAnswers exceeds calls`);
+    if (nonNegativeInteger(r.fallbacks) && countObject(r.eventTypes) && r.fallbacks < (r.eventTypes.llm_failure ?? 0)) problems.push(`${at}.fallbacks is below the committed llm_failure count in eventTypes`);
+    if (nonNegativeInteger(r.signalsPassed) && nonNegativeInteger(r.signalsTotal)) {
+      if (r.signalsPassed > r.signalsTotal) problems.push(`${at}.signalsPassed exceeds signalsTotal`);
+      if (Array.isArray(r.failed) && r.failed.length !== r.signalsTotal - r.signalsPassed) problems.push(`${at}.failed length does not exactly equal signalsTotal minus signalsPassed`);
+      if (nonNegativeInteger(r.holdPass) && r.holdPass !== (r.signalsTotal > 0 && r.signalsPassed === r.signalsTotal ? 1 : 0)) problems.push(`${at}.holdPass is not exactly the registered signalsPassed === signalsTotal && signalsTotal > 0 derivation`);
+    }
   });
   const modes = [...new Set(rows.filter(isPlainObject).map((r) => r.mode))];
   if (modes.length > 1) problems.push("raw rows mix more than one mode");

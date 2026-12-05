@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { stateBlindProvider } from "./arms-sampled.mjs";
-import { analyzeSampled, parseRowsJsonl, rawRowProblems, registrationGate } from "./analyze-sampled.mjs";
+import { armOrder, stateBlindProvider } from "./arms-sampled.mjs";
+import { analyzeSampled, parseRowsJsonl, rawRowProblems, registrationGate, REGISTERED_ARMS } from "./analyze-sampled.mjs";
 import { render, validateAnalysisArtifact, validityStatuses } from "./report-sampled.mjs";
 import { REGISTERED_INPUT_PROVENANCE, REGISTERED_SCENE_IDS } from "./registered-inputs.mjs";
 import { selectionDocument } from "./sample-scenes.mjs";
@@ -56,7 +56,10 @@ assert.equal(power.homogeneousMagnitudeSignDecision.minimumPositiveResultsWhenNo
 assert.equal(power.homogeneousMagnitudeSignDecision.maxNegativeResultsPassingWorstCaseHolm, 2);
 assert(Math.abs(power.homogeneousMagnitudeSignDecision.exactPowerByPositiveSceneProbability["0.90"] - 0.8159389308936091) < 1e-12);
 
-const mockRows = readFileSync(join(R, "mock-rows.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+const mockRowsText = readFileSync(join(R, "mock-rows.jsonl"), "utf8");
+const mockRows = mockRowsText.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+const strictMockParse = parseRowsJsonl(mockRowsText);
+assert.deepEqual(strictMockParse, { rows: mockRows, errors: [] }, "strict JSONL parsing accepts the committed canonical mock rows exactly");
 assert.equal(mockRows.length, 75, "15 scenes x 5 mock arms");
 for (const row of mockRows.filter((r) => ["always-act", "always-act-blind", "always-act-state-blind"].includes(r.arm))) {
   assert.equal(row.holderCalls, 3, `${row.arm} holder consult count`);
@@ -363,7 +366,16 @@ const mustReject = (artifact, rows, model, fragment, what) => {
 // A fully internally consistent counterfeit analysis can validate against counterfeit rows, but it
 // cannot validate against the committed rows it claims to summarize. This is the strong residual
 // attack from round 12, now closed by exact row binding.
-const counterfeitRows = qwenRows.map((r) => ["always-act", "coin-act"].includes(r.arm) ? { ...r, holderSpeech: r.holderSpeech + 2 } : r);
+const counterfeitRows = qwenRows.map((r) => {
+  if (!["always-act", "coin-act"].includes(r.arm)) return r;
+  return {
+    ...r,
+    holderSpeech: r.holderSpeech + 2,
+    speech: r.speech + 2,
+    speechByAgent: { ...r.speechByAgent, [r.holder]: (r.speechByAgent[r.holder] ?? 0) + 2 },
+    eventTypes: { ...r.eventTypes, message_sent: (r.eventTypes.message_sent ?? 0) + 2 },
+  };
+});
 const counterfeitAnalysis = analyzeSampled(counterfeitRows);
 assert.equal(validateAnalysisArtifact(counterfeitAnalysis, counterfeitRows, QWEN_MODEL).conformant, true, "synthetic counterfeit rows are internally consistent as a control");
 mustReject(counterfeitAnalysis, qwenRows, QWEN_MODEL, "canonical hash", "an internally consistent counterfeit analysis bound to the wrong rows");
@@ -411,6 +423,9 @@ assert.equal(analyzeSampled(omittedRows).status, "registered-live-result-unavail
 mustReject(qwenAnalysis, omittedRows, QWEN_MODEL, "do not regenerate", "one omitted committed raw row");
 const replacementRows = structuredClone(qwenRows);
 replacementRows[0].holderSpeech += 1;
+replacementRows[0].speech += 1;
+replacementRows[0].speechByAgent[replacementRows[0].holder] += 1;
+replacementRows[0].eventTypes.message_sent = (replacementRows[0].eventTypes.message_sent ?? 0) + 1;
 mustReject(qwenAnalysis, replacementRows, QWEN_MODEL, "canonical hash", "one replaced raw-row value");
 const timestampReplacementRows = structuredClone(qwenRows);
 timestampReplacementRows[0].startedAt = "2026-12-05T00:00:00.000Z";
@@ -433,18 +448,103 @@ mustReject(qwenAnalysis, sceneSubstitutionRows, QWEN_MODEL, null, "scene-key sub
 const sceneInfo = Object.fromEntries(selection.selectedScenes.map((x) => [x.id, x]));
 const sceneA = REGISTERED_SCENE_IDS[0];
 const sceneB = REGISTERED_SCENE_IDS[REGISTERED_SCENE_IDS.length - 1];
+const renameRowAgents = (r, fromScene, toScene) => {
+  const from = sceneInfo[fromScene];
+  const to = sceneInfo[toScene];
+  const rename = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k === from.holder ? to.holder : k === from.speaker ? to.speaker : k, v]));
+  return {
+    ...r,
+    scene: toScene,
+    id: toScene,
+    holder: to.holder,
+    speaker: to.speaker,
+    speechByAgent: rename(r.speechByAgent),
+    callsByAgent: rename(r.callsByAgent),
+  };
+};
 const reversedSceneRows = qwenRows.map((r) => {
-  if (r.scene === sceneA) return { ...r, scene: sceneB, id: sceneB, holder: sceneInfo[sceneB].holder, speaker: sceneInfo[sceneB].speaker };
-  if (r.scene === sceneB) return { ...r, scene: sceneA, id: sceneA, holder: sceneInfo[sceneA].holder, speaker: sceneInfo[sceneA].speaker };
+  if (r.scene === sceneA) return renameRowAgents(r, sceneA, sceneB);
+  if (r.scene === sceneB) return renameRowAgents(r, sceneB, sceneA);
   return r;
 });
 assert.ok(rawRowProblems(reversedSceneRows).length > 0, "scene-label reversal without seed correction is malformed");
 const reseededReversedSceneRows = reversedSceneRows.map((r) => {
   const info = sceneInfo[r.scene];
-  return { ...r, holder: info.holder, speaker: info.speaker, seed: qwenRows.find((x) => x.scene === r.scene).seed };
+  const order = armOrder(REGISTERED_ARMS, r.scene, r.rep);
+  return { ...r, holder: info.holder, speaker: info.speaker, seed: qwenRows.find((x) => x.scene === r.scene).seed, armOrder: order, armPosition: order.indexOf(r.arm) };
 });
 assert.equal(rawRowProblems(reseededReversedSceneRows).length, 0, "scene-label reversal with consistent metadata is structurally well-formed");
 mustReject(qwenAnalysis, reseededReversedSceneRows, QWEN_MODEL, "canonical hash", "scene-label reversal in raw rows relative to the analysis artifact");
+
+// Round-13 hardening attacks: ambiguous JSONL lexical forms can never reach the canonical-row hash.
+const canonicalQwenJsonl = jsonl(qwenRows);
+const duplicateKeyJsonl = canonicalQwenJsonl.replace(`"model":"${QWEN_MODEL}"`, `"model":"${LLAMA_MODEL}","model":"${QWEN_MODEL}"`);
+assert.notEqual(duplicateKeyJsonl, canonicalQwenJsonl, "the duplicate-key attack changes the first row lexical bytes");
+const duplicateKeyParsed = parseRowsJsonl(duplicateKeyJsonl);
+assert.ok(duplicateKeyParsed.errors.some((e) => e.includes(`line 1 duplicate object key "model"`)), "a hidden first model value behind a duplicate key is rejected");
+assert.equal(duplicateKeyParsed.rows.length, 74, "the duplicate-key line does not enter the parsed row sequence");
+const escapedDuplicateKeyJsonl = canonicalQwenJsonl.replace(`"model":"${QWEN_MODEL}"`, `"mod\\u0065l":"${LLAMA_MODEL}","model":"${QWEN_MODEL}"`);
+assert.ok(parseRowsJsonl(escapedDuplicateKeyJsonl).errors.some((e) => e.includes(`duplicate object key "model"`)), "escape-decoded duplicate keys are rejected");
+assert.ok(parseRowsJsonl(`{"outer":{"hidden":1,"hidden":2}}\n`).errors.some((e) => e.includes(`duplicate object key "hidden"`)), "duplicate keys nested below the row root are rejected");
+const numericCollapseJsonl = canonicalQwenJsonl.replace(`"pulses":3`, `"pulses":3.000000000000000000000000000001`);
+assert.notEqual(numericCollapseJsonl, canonicalQwenJsonl, "the numeric lexical-collapse attack changes row bytes");
+const numericCollapseParsed = parseRowsJsonl(numericCollapseJsonl);
+assert.ok(numericCollapseParsed.errors.some((e) => e.includes(`line 1 noncanonical numeric lexical form "3.000000000000000000000000000001"`) && e.includes(`canonical numeric spelling is "3"`)), "a precision-collapsed numeric lexeme is rejected with its canonical spelling");
+assert.equal(numericCollapseParsed.rows.length, 74, "the noncanonical-number line does not enter the parsed row sequence");
+const duplicateLlamaKeyJsonl = jsonl(llamaRows).replace(`"model":"${LLAMA_MODEL}"`, `"model":"${QWEN_MODEL}","model":"${LLAMA_MODEL}"`);
+const duplicateKeyReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": qwenAnalysis, "analysis-llama1b.json": llamaAnalysis, "rows-qwen15.jsonl": duplicateKeyJsonl, "rows-llama1b.jsonl": duplicateLlamaKeyJsonl }));
+assert.ok(duplicateKeyReport.includes(`duplicate object key "model"`), "duplicate-key JSONL is an explicit report-side validation failure");
+assert.ok(!duplicateKeyReport.includes(CAUSAL_POSITIVE) && !duplicateKeyReport.includes(CAUSAL_NEGATIVE), "duplicate-key JSONL renders no causal verdict prose");
+for (const [lexeme, canonical] of [["1e0", "1"], ["-0", "0"], ["9007199254740993", "9007199254740992"]]) {
+  const variant = canonicalQwenJsonl.replace(`"pulses":3`, `"pulses":${lexeme}`);
+  assert.ok(parseRowsJsonl(variant).errors.some((e) => e.includes("noncanonical numeric lexical form") && e.includes(JSON.stringify(canonical))), `numeric lexical variant ${lexeme} is rejected`);
+}
+
+// Registered arm order is exact deterministic structure, not merely any row-carried permutation.
+const rotate = (xs, n) => xs.map((_, i) => xs[(i + n) % xs.length]);
+const wrongUniformOrderRows = structuredClone(qwenRows);
+for (const r of wrongUniformOrderRows) {
+  r.armOrder = rotate(r.armOrder, 1);
+  r.armPosition = r.armOrder.indexOf(r.arm);
+}
+assert.equal(rawRowProblems(wrongUniformOrderRows).filter((e) => e.includes("armOrder is not exactly the deterministic registered armOrder")).length, 75, "every wrong uniform deterministic armOrder is rejected");
+assert.equal(analyzeSampled(wrongUniformOrderRows).status, "registered-live-result-unavailable", "wrong uniform deterministic armOrder hard-refuses analysis");
+const crossInconsistentOrderRows = structuredClone(qwenRows);
+const firstOrderScene = crossInconsistentOrderRows[0].scene;
+crossInconsistentOrderRows.filter((r) => r.scene === firstOrderScene).forEach((r, index) => {
+  r.armOrder = rotate(r.armOrder, index);
+  r.armPosition = r.armOrder.indexOf(r.arm);
+});
+assert.ok(rawRowProblems(crossInconsistentOrderRows).some((e) => e.includes("armOrder is not exactly the deterministic registered armOrder")), "mutually inconsistent row-carried arm orders are rejected");
+assert.equal(analyzeSampled(crossInconsistentOrderRows).status, "registered-live-result-unavailable", "cross-row inconsistent armOrder hard-refuses analysis");
+
+// Internally implausible replacement measurements are malformed even when every individual field is
+// numeric and in range. Each expected fragment is the exact reducer invariant that rejects it.
+const derivedAttackSpecs = [
+  ["holder speech mismatch", (r) => { r.holderSpeech = (r.speechByAgent[r.holder] ?? 0) + 1; }, "holderSpeech does not exactly equal speechByAgent[holder]"],
+  ["speaker speech mismatch", (r) => { r.speakerSpeech = (r.speechByAgent[r.speaker] ?? 0) + 1; }, "speakerSpeech does not exactly equal speechByAgent[speaker]"],
+  ["holder calls mismatch", (r) => { r.holderCalls = (r.callsByAgent[r.holder] ?? 0) + 1; }, "holderCalls does not exactly equal callsByAgent[holder]"],
+  ["speaker calls mismatch", (r) => { r.speakerCalls = (r.callsByAgent[r.speaker] ?? 0) + 1; }, "speakerCalls does not exactly equal callsByAgent[speaker]"],
+  ["speech total mismatch", (r) => { r.speech += 1; }, "speech does not exactly equal the sum of speechByAgent"],
+  ["calls total mismatch", (r) => { r.calls += 1; }, "calls does not exactly equal the sum of callsByAgent"],
+  ["message event mismatch", (r) => { r.eventTypes.message_sent = (r.eventTypes.message_sent ?? 0) + 1; }, "speech does not exactly equal message_sent plus reply_sent in eventTypes"],
+  ["agent pulse mismatch", (r) => { r.agentPulses += 1; }, "agentPulses does not exactly equal pulses times the two row agents"],
+  ["provider silence inversion", (r) => { r.providerAnswers = 0; r.providerSilence = 1; }, "providerSilence exceeds providerAnswers"],
+  ["provider answers above calls", (r) => { r.providerAnswers = r.calls + 1; }, "providerAnswers exceeds calls"],
+  ["fallback below committed failure count", (r) => { r.fallbacks = 0; r.eventTypes.llm_failure = 1; }, "fallbacks is below the committed llm_failure count in eventTypes"],
+  ["signals passed above total", (r) => { r.signalsPassed = r.signalsTotal + 1; }, "signalsPassed exceeds signalsTotal"],
+  ["failed-list length mismatch", (r) => { r.failed = [...r.failed, "forged-signal"]; }, "failed length does not exactly equal signalsTotal minus signalsPassed"],
+  ["hold pass inversion", (r) => { r.holdPass = 1 - r.holdPass; }, "holdPass is not exactly the registered signalsPassed === signalsTotal && signalsTotal > 0 derivation"],
+  ["speech agent key omission", (r) => { delete r.speechByAgent[r.holder]; }, "speechByAgent keys are not exactly the row's holder and speaker"],
+  ["calls agent key omission", (r) => { delete r.callsByAgent[r.speaker]; }, "callsByAgent keys are not exactly the row's holder and speaker"],
+];
+for (const [name, mutate, fragment] of derivedAttackSpecs) {
+  const attackRows = structuredClone(qwenRows);
+  mutate(attackRows[0]);
+  const problems = rawRowProblems(attackRows);
+  assert.ok(problems.some((e) => e.includes(fragment)), `${name} is rejected by its exact derived-field invariant`);
+  assert.equal(analyzeSampled(attackRows).status, "registered-live-result-unavailable", `${name} hard-refuses analysis`);
+}
 
 // Missing or malformed committed row files close the rendering path even for an otherwise exact artifact.
 const missingRowsReport = render(virtualIo({ ...baseFiles, "analysis-qwen15.json": qwenAnalysis, "analysis-llama1b.json": llamaAnalysis }));
