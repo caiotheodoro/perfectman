@@ -19,12 +19,13 @@
     "bench:mechanism": "pnpm --filter @perfectman/eval behavior --mechanism-off inhibitions --no-drama --out \"$PWD/out/behavior-inhibitions-off.json\" && node scripts/ci/check-bench-mechanism.mjs out/behavior.json out/behavior-inhibitions-off.json",
     "bench:decision": "node scripts/ci/check-decision-gate.mjs --json out/decision-gate.json",
     "test:gate": "node scripts/audit-tests.mjs --check && node scripts/docs-lint.mjs --check && pnpm --filter @perfectman/hotel check:director",
-    "test:all": "pnpm test && pnpm test:gate",
+    "test:all": "pnpm test && pnpm test:gate && pnpm check:sampled-decision",
     "test:watch": "vitest",
     "lint": "pnpm -r typecheck",
     "video": "node packages/eval/dist/cli/video.js",
     "web": "pnpm --filter @perfectman/server web",
-    "web:dev": "pnpm --filter @perfectman/web dev"
+    "web:dev": "pnpm --filter @perfectman/web dev",
+    "check:sampled-decision": "node experiments/decision-gate/sampled/check-sampled.mjs && node experiments/decision-gate/sampled/report-sampled.mjs --check"
   },
   "devDependencies": {
     "typescript": "^5.5.0",

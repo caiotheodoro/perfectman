@@ -300,6 +300,10 @@ comparison but not gated.
   that run does not show that the signal reads the engine's decision when a
   language model writes the turn:
   [`experiments/decision-gate/hold/RESULTS.md`](experiments/decision-gate/hold/RESULTS.md).
+  Experiment 4 is the registered sampled-scene live study designed to retest
+  that narrow question with two local models and consult-equal controls; until
+  its results file says otherwise it has no confirmatory live result:
+  [`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md).
 - **Known blind spots** are listed with their reasons in
   [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):
   the scenes the floor cannot tell from zero pulses, and the engine stages

@@ -1,12 +1,13 @@
 # Experiments
 
-One folder, three experiments on the same question: is the engine's decision what holds a turn, or does whatever writes the turn hold it anyway.
+One folder, four experiments on the same question: is the engine's decision what holds a turn, or does whatever writes the turn hold it anyway.
 
 | | Protocol | Results | Verdict |
 |---|---|---|---|
 | 1. Mock, 42 scenes | [`decision-gate/PRE-REGISTRATION.md`](decision-gate/PRE-REGISTRATION.md) | [`decision-gate/RESULTS.md`](decision-gate/RESULTS.md) | Descriptive. The mock repeats the engine's rule. |
 | 2. Live, 8 scenes, knockout of the decision's view of inhibition | same file | same file | **Not established.** The registered separation depended on a harness fault and did not survive a rerun. |
-| 3. Hold scenes: mock gate, and live `always-act` and `coin-act` floors | [`decision-gate/hold/PRE-REGISTRATION.md`](decision-gate/hold/PRE-REGISTRATION.md) | [`decision-gate/hold/RESULTS.md`](decision-gate/hold/RESULTS.md) | See the results file. It does not change the verdict of experiment 2. |
+| 3. Hold scenes: mock gate, and live `always-act` and `coin-act` floors | [`decision-gate/hold/PRE-REGISTRATION.md`](decision-gate/hold/PRE-REGISTRATION.md) | [`decision-gate/hold/RESULTS.md`](decision-gate/hold/RESULTS.md) | **Not established.** One replicate; P1 and P3 were not separated. It does not change the verdict of experiment 2. |
+| 4. Sampled hold scenes, two local models, consult-equal controls | [`decision-gate/sampled/PRE-REGISTRATION.md`](decision-gate/sampled/PRE-REGISTRATION.md) | [`decision-gate/sampled/RESULTS.md`](decision-gate/sampled/RESULTS.md) | Registered; no confirmatory live result yet. |
 
 Changes after a freeze are dated entries in [`decision-gate/DECISIONS.md`](decision-gate/DECISIONS.md).
 
@@ -22,7 +23,7 @@ Changes after a freeze are dated entries in [`decision-gate/DECISIONS.md`](decis
 | Runtime | `llama-cpp-python` 0.3.38, CPU, no GPU ([`decision-gate/requirements-live.txt`](decision-gate/requirements-live.txt)) |
 | Decoding | temperature 0.7, top_p 0.95, at most 400 output tokens, JSON response format, seed = the run's seed |
 
-The server refuses to open its port when the file's sha256 differs from the one on its command line. No key and no paid service is used. The revision and checksum are those of the file experiment 3 ran on; experiment 2 recorded the same checksum in its call logs.
+The server refuses to open its port when the file's sha256 differs from the one on its command line. No key and no paid service is used. The revision and checksum above are those of the file experiment 3 ran on; experiment 2 recorded the same checksum in its call logs. Experiment 4 uses that Qwen file and a second public open-weight model, Llama-3.2-1B-Instruct Q4_K_M; its exact repository, revision, size, hash and licence are in `decision-gate/sampled/PRE-REGISTRATION.md`.
 
 ## Check what is committed (no model)
 
@@ -35,6 +36,7 @@ node experiments/decision-gate/hold/report-hold.mjs --check
 pnpm bench:decision                                   # the decision gate, about 4 CPU-seconds
 node experiments/decision-gate/hold/select-holds.mjs  # the scene selection; exits 1 if it no longer gives the committed eight
 node experiments/decision-gate/hold/kill-matrix.mjs   # which broken decision stages each gate rejects
+pnpm check:sampled-decision                          # experiment 4 selection, power, mock rows and generated report
 ```
 
 ## Run experiment 3's live part again
@@ -48,6 +50,20 @@ PYTHON=/tmp/venv/bin/python GGUF=/tmp/q15.gguf OUT=/tmp/hold-live NOT_AFTER=2099
 ```
 
 The run is resumable: start the same command again and finished runs are skipped. It writes rows, the servers' call logs (every request and raw completion) and their stderr under `OUT`. A rerun will not match the committed rows line for line: the server does not always return the same completion for the same request and seed (`decision-gate/RESULTS.md`, "Limits").
+
+## Run experiment 4's registered live part
+
+Experiment 4 uses two local models. Download the exact GGUF files named in
+[`decision-gate/sampled/PRE-REGISTRATION.md`](decision-gate/sampled/PRE-REGISTRATION.md), then:
+
+```bash
+PYTHON=/tmp/venv/bin/python NODE=$(which node) OUT=/tmp/sampled-live \
+QWEN_GGUF=/tmp/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+LLAMA_GGUF=/tmp/Llama-3.2-1B-Instruct-Q4_K_M.gguf \
+experiments/decision-gate/sampled/run-live.sh
+```
+
+The script starts one server per model at one worker thread each, appends rows one at a time, and is safe to resume with the same command. Its fixed cutoff is in the pre-registration; partial rows are checkpoint evidence only.
 
 ## What none of this is
 

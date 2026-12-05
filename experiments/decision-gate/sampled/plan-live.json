@@ -1,0 +1,76 @@
+{
+ "families": {
+  "primary": [
+   {
+    "id": "P1",
+    "arm": "always-act",
+    "reference": "engine",
+    "metric": "holderSpeech",
+    "question": "With the decision removed, does the model send messages the engine held?"
+   },
+   {
+    "id": "P2",
+    "arm": "coin-act",
+    "reference": "engine",
+    "metric": "holderSpeech",
+    "question": "Does a coin in place of the decision leak messages the engine held?"
+   },
+   {
+    "id": "P3",
+    "arm": "always-act-blind",
+    "reference": "always-act",
+    "metric": "holderSpeech",
+    "question": "With holder consults equal by construction, does hiding inhibition change speech?"
+   },
+   {
+    "id": "P4",
+    "arm": "always-act-state-blind",
+    "reference": "always-act",
+    "metric": "holderSpeech",
+    "question": "With holder consults equal by construction, does hiding all dynamic internal state change speech?"
+   }
+  ],
+  "secondary": [
+   {
+    "arm": "engine",
+    "reference": "coin-act",
+    "metric": "holdPass"
+   },
+   {
+    "arm": "engine",
+    "reference": "always-act",
+    "metric": "holdPass"
+   },
+   {
+    "arm": "always-act",
+    "reference": "engine",
+    "metric": "speakerSpeech"
+   },
+   {
+    "arm": "always-act-blind",
+    "reference": "always-act",
+    "metric": "speakerSpeech"
+   }
+  ],
+  "manipulation": [
+   {
+    "arm": "always-act",
+    "reference": "engine",
+    "metric": "holderCalls",
+    "expected": "positive: removing the decision consults the holder more often"
+   },
+   {
+    "arm": "always-act-blind",
+    "reference": "always-act",
+    "metric": "holderCalls",
+    "expected": "zero: consult count is held equal by construction"
+   },
+   {
+    "arm": "always-act-state-blind",
+    "reference": "always-act",
+    "metric": "holderCalls",
+    "expected": "zero: consult count is held equal by construction"
+   }
+  ]
+ }
+}
