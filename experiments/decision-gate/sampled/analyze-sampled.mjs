@@ -111,7 +111,78 @@ export function orderBalance(rows) {
   return Object.fromEntries(Object.entries(by).map(([k, v]) => [k, { meanPosition: mean(v), first: v.filter((x) => x === 0).length, runs: v.length }]));
 }
 
-export function analyzeSampled(allRows, plan) {
+export const REGISTERED_ARMS = ["engine", "always-act", "always-act-blind", "always-act-state-blind", "coin-act"];
+
+/**
+ * Hard registration gate. A confirmatory analysis exists only when the rows for a model are exactly
+ * the registered design: the 15 sampled scene IDs x the 5 registered arms x replicate 0, one row per
+ * cell, 75 rows, nothing else. Partial rows are checkpoint evidence, not an outcome: the gate returns
+ * `conformant: false` with counts and deviations, and analyzeSampled then refuses to compute any
+ * contrast. Extras (rows outside the registered cells, duplicate cells) are protocol deviations and
+ * also refuse the confirmatory analysis, because a result file must never silently select a subset.
+ */
+export function registrationGate(allRows, selection, arms = REGISTERED_ARMS) {
+  const scenes = selection.selectedScenes.map((s) => s.id).sort();
+  const sceneSet = new Set(scenes);
+  const armSet = new Set(arms);
+  const expectedCells = scenes.length * arms.length;
+  const deviations = [];
+  const seen = new Map();
+  const extras = [];
+  for (const r of allRows) {
+    const inDesign = sceneSet.has(r.scene) && armSet.has(r.arm) && r.rep === 0;
+    if (!inDesign) {
+      extras.push(r);
+      continue;
+    }
+    const key = `${r.arm}|${r.scene}|0`;
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
+  const duplicates = [...seen.entries()].filter(([, n]) => n > 1).map(([k, n]) => `${k} (${n} rows)`);
+  const present = new Set([...seen.keys()]);
+  const missing = [];
+  for (const s of scenes) for (const a of arms) if (!present.has(`${a}|${s}|0`)) missing.push(`${a}|${s}|0`);
+  const scenesCovered = scenes.filter((s) => arms.some((a) => present.has(`${a}|${s}|0`)));
+  const scenesComplete = scenes.filter((s) => arms.every((a) => present.has(`${a}|${s}|0`)));
+  const rowsInDesign = [...seen.values()].reduce((a, b) => a + b, 0);
+  if (extras.length) {
+    const kinds = extras.map((r) => `${r.arm}|${r.scene}|rep ${r.rep}`);
+    deviations.push(`${extras.length} row(s) outside the registered cells: ${kinds.slice(0, 10).join("; ")}${extras.length > 10 ? "; …" : ""}`);
+  }
+  if (duplicates.length) deviations.push(`duplicate rows for registered cell(s): ${duplicates.slice(0, 10).join("; ")}${duplicates.length > 10 ? "; …" : ""}`);
+  if (missing.length) deviations.push(`${missing.length} registered cell(s) missing of ${expectedCells}`);
+  const conformant = rowsInDesign === expectedCells && missing.length === 0 && extras.length === 0 && duplicates.length === 0;
+  return {
+    conformant,
+    expectedRows: expectedCells,
+    rowsRead: allRows.length,
+    rowsInRegisteredCells: rowsInDesign,
+    registeredScenes: scenes.length,
+    scenesCovered: scenesCovered.length,
+    scenesComplete: scenesComplete.length,
+    registeredArms: arms,
+    checkpointCounts: {
+      rowsPerArm: Object.fromEntries(arms.map((a) => [a, allRows.filter((r) => r.arm === a && r.rep === 0 && sceneSet.has(r.scene)).length])),
+      rowsPerScene: Object.fromEntries(scenes.map((s) => [s, allRows.filter((r) => r.scene === s && r.rep === 0 && armSet.has(r.arm)).length])),
+      extraRows: extras.length,
+      duplicateCells: duplicates.length,
+      missingCells: missing.length,
+    },
+    deviations,
+  };
+}
+
+export function analyzeSampled(allRows, plan, selection = null) {
+  if (selection) {
+    const gate = registrationGate(allRows, selection);
+    if (!gate.conformant) {
+      return {
+        status: "registered-live-result-unavailable",
+        reason: "rows are not exactly the registered 15 scenes x 5 arms x replicate 0 (75 rows); partial rows are checkpoint evidence and are not analysed as outcomes",
+        registrationGate: gate,
+      };
+    }
+  }
   const arms = [...new Set(Object.values(plan.families).flat().flatMap((c) => [c.arm, c.reference]))];
   const reps = completeReplicates(allRows, arms);
   const rows = allRows.filter((r) => reps.includes(r.rep) && arms.includes(r.arm));
@@ -134,18 +205,29 @@ export function analyzeSampled(allRows, plan) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const arg = (k) => {
+  const arg = (k, required = true) => {
     const i = process.argv.indexOf(k);
     if (i < 0) {
-      console.error("usage: analyze-sampled.mjs --rows rows.jsonl --plan plan.json --out result.json");
+      if (!required) return null;
+      console.error("usage: analyze-sampled.mjs --rows rows.jsonl --plan plan.json --out result.json [--selection selection.json]");
       process.exit(2);
     }
     return process.argv[i + 1];
   };
   const rows = readFileSync(arg("--rows"), "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
   const plan = JSON.parse(readFileSync(arg("--plan"), "utf8"));
-  const result = analyzeSampled(rows, plan);
+  // The registration gate is not optional on the command line: the committed selection is the default
+  // and a conformant confirmatory analysis is impossible without it.
+  const selectionPath = arg("--selection", false) ?? new URL("results/selection.json", import.meta.url).pathname;
+  const selection = JSON.parse(readFileSync(selectionPath, "utf8"));
+  const result = analyzeSampled(rows, plan, selection);
   writeFileSync(arg("--out"), JSON.stringify(result, null, 1) + "\n");
+  if (result.status === "registered-live-result-unavailable") {
+    const g = result.registrationGate;
+    console.error(`REFUSED: no confirmatory analysis. ${result.rowsRead ?? g.rowsRead} rows read, ${g.rowsInRegisteredCells} in registered cells, ${g.checkpointCounts.missingCells} cells missing, ${g.checkpointCounts.extraRows} extra, ${g.checkpointCounts.duplicateCells} duplicate. Status: registered-live-result-unavailable. The refusal record was still written to --out as checkpoint evidence.`);
+    for (const d of g.deviations) console.error(`deviation: ${d}`);
+    process.exit(1);
+  }
   console.log(`complete replicates ${result.completeReplicates.join(",") || "none"}; rows used ${result.rowsUsed}, left out ${result.rowsLeftOut}`);
   for (const [name, list] of Object.entries(result.families)) {
     for (const r of list) {

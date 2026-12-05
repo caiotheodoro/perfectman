@@ -91,8 +91,11 @@ jobs:
         run: |
           (cd experiments/decision-gate/results && sha256sum -c --quiet SHA256SUMS)
           (cd experiments/decision-gate/hold/results && sha256sum -c --quiet SHA256SUMS)
+          (cd experiments/decision-gate/sampled/results && sha256sum -c --quiet SHA256SUMS)
           node experiments/decision-gate/hold/report-hold.mjs --check
           node experiments/decision-gate/report.mjs && git diff --exit-code experiments/decision-gate/RESULTS.md
+          node experiments/decision-gate/sampled/check-sampled.mjs
+          node experiments/decision-gate/sampled/report-sampled.mjs --check
 
       - name: Upload behavior reports
         if: always() && hashFiles('out/behavior.json') != ''
