@@ -14,10 +14,12 @@
  *
  * Usage: node experiments/decision-gate/sampled/analyze-sampled.mjs --rows rows.jsonl --plan plan-live.json --out result.json
  */
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { bootstrapCI, holm, signFlipP } from "../analyze.mjs";
-import { assertRegisteredFileBytes, REGISTERED_INPUT_PROVENANCE, REGISTERED_PLAN, REGISTERED_SELECTION } from "./registered-inputs.mjs";
+import { hashedSeed } from "./arms-sampled.mjs";
+import { assertRegisteredFileBytes, REGISTERED_INPUT_PROVENANCE, REGISTERED_PLAN, REGISTERED_SCENE_IDS, REGISTERED_SELECTION } from "./registered-inputs.mjs";
 
 export const SAMPLED_METRICS = Object.freeze({
   holderSpeech: (r) => r.holderSpeech,
@@ -32,6 +34,142 @@ export const SAMPLED_METRICS = Object.freeze({
 });
 
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const isPlainObject = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+const nonNegativeInteger = (x) => Number.isInteger(x) && x >= 0;
+
+/** JSON with object keys sorted recursively. Array order and row order remain significant. */
+export function canonicalJson(value) {
+  if (typeof value === "number" && !Number.isFinite(value)) throw new Error("raw rows contain a non-finite number and cannot be canonically hashed");
+  if (value === null || typeof value === "number" || typeof value === "string" || typeof value === "boolean") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (isPlainObject(value)) return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(",")}}`;
+  throw new Error("raw rows contain a non-JSON value and cannot be canonically hashed");
+}
+
+/**
+ * Canonical byte form of the exact input row sequence: each row is canonical JSON, rows stay in
+ * input order, one per line. Formatting and object-key order are outside the hash; row order,
+ * duplicate rows and every row field are inside it.
+ */
+export function canonicalRowsText(rows) {
+  return rows.map(canonicalJson).join("\n") + "\n";
+}
+
+export function canonicalRowsSha256(rows) {
+  return createHash("sha256").update(canonicalRowsText(rows)).digest("hex");
+}
+
+/** Parse JSONL without letting one malformed line become an outcome. Blank lines are not rows. */
+export function parseRowsJsonl(text) {
+  const rows = [];
+  const errors = [];
+  const lines = text.split("\n");
+  lines.forEach((line, index) => {
+    if (!line.trim()) {
+      if (!(index === lines.length - 1 && line.length === 0)) errors.push(`line ${index + 1} is blank; blank lines are not JSON rows`);
+      return;
+    }
+    try {
+      const row = JSON.parse(line);
+      if (!isPlainObject(row)) {
+        errors.push(`line ${index + 1} is not a JSON object`);
+        return;
+      }
+      rows.push(row);
+    } catch (error) {
+      errors.push(`line ${index + 1} is not valid JSON: ${error.message}`);
+    }
+  });
+  return { rows, errors };
+}
+
+const sceneById = new Map(REGISTERED_SELECTION.selectedScenes.map((s) => [s.id, s]));
+const finiteNumber = (x) => typeof x === "number" && Number.isFinite(x);
+const isoTime = (x) => typeof x === "string" && Number.isFinite(Date.parse(x));
+const countObject = (x) => isPlainObject(x) && Object.values(x).every((v) => nonNegativeInteger(v));
+
+/**
+ * Structural raw-row validation. This is not a scientific filter: every row is still either the
+ * complete registered design or no confirmatory analysis exists. It fails closed when a row is too
+ * malformed for its measurements, ordering, model identity or scene metadata to be trusted.
+ */
+export function rawRowProblems(rows) {
+  const problems = [];
+  if (!Array.isArray(rows)) return ["raw rows are not an array"];
+  const jsonProblems = (value, path, seen = new Set()) => {
+    if (value === undefined || typeof value === "function" || typeof value === "symbol" || typeof value === "bigint") problems.push(`${path} is not JSON-representable`);
+    if (typeof value === "number" && !Number.isFinite(value)) problems.push(`${path} is a non-finite number`);
+    if (!value || typeof value !== "object") return;
+    if (seen.has(value)) {
+      problems.push(`${path} is a circular or shared object reference, not plain JSON data`);
+      return;
+    }
+    seen.add(value);
+    if (Array.isArray(value)) value.forEach((x, i) => jsonProblems(x, `${path}[${i}]`, seen));
+    else if (isPlainObject(value)) for (const [k, x] of Object.entries(value)) jsonProblems(x, `${path}.${k}`, seen);
+    else problems.push(`${path} is not a plain JSON object/array value`);
+  };
+  rows.forEach((r, i) => jsonProblems(r, `row ${i + 1}`));
+  const stringFields = ["arm", "id", "scene", "mode", "holder", "speaker", "startedAt", "finishedAt"];
+  const integerFields = ["rep", "seed", "pulses", "armPosition", "agentPulses", "calls", "speech", "providerAnswers", "providerSilence", "fallbacks", "signalsPassed", "signalsTotal", "holderSpeech", "speakerSpeech", "holderCalls", "speakerCalls", "holdPass"];
+  rows.forEach((r, i) => {
+    const at = `row ${i + 1}`;
+    if (!isPlainObject(r)) {
+      problems.push(`${at} is not an object`);
+      return;
+    }
+    for (const f of stringFields) if (typeof r[f] !== "string" || r[f].length === 0) problems.push(`${at}.${f} is missing or not a non-empty string`);
+    for (const f of integerFields) if (!nonNegativeInteger(r[f])) problems.push(`${at}.${f} is missing or not a non-negative integer`);
+    if (!finiteNumber(r.harnessCpuSeconds) || r.harnessCpuSeconds < 0) problems.push(`${at}.harnessCpuSeconds is missing, negative or non-finite`);
+    if (!REGISTERED_ARMS.includes(r.arm)) problems.push(`${at}.arm is not a registered arm`);
+    if (r.rep !== 0) problems.push(`${at}.rep is not exactly replicate 0`);
+    if (r.pulses !== 3) problems.push(`${at}.pulses is not exactly 3`);
+    if (!sceneById.has(r.scene)) problems.push(`${at}.scene is not a registered scene`);
+    if (sceneById.has(r.scene) && nonNegativeInteger(r.seed) && r.seed !== hashedSeed(r.scene, r.rep)) problems.push(`${at}.seed is not the registered seed for its scene and replicate`);
+    if (r.id !== r.scene) problems.push(`${at}.id does not exactly equal its scene key`);
+    const selected = sceneById.get(r.scene);
+    if (selected && (r.holder !== selected.holder || r.speaker !== selected.speaker)) problems.push(`${at} holder/speaker do not match the committed scene→holder/speaker mapping`);
+    if (!isoTime(r.startedAt) || !isoTime(r.finishedAt) || Date.parse(r.finishedAt) < Date.parse(r.startedAt)) problems.push(`${at} startedAt/finishedAt are malformed or ordered incorrectly`);
+    if (!Array.isArray(r.armOrder) || r.armOrder.length !== REGISTERED_ARMS.length || new Set(r.armOrder).size !== REGISTERED_ARMS.length || !REGISTERED_ARMS.every((a) => r.armOrder.includes(a))) problems.push(`${at}.armOrder is not a permutation of the registered arms`);
+    if (Array.isArray(r.armOrder) && nonNegativeInteger(r.armPosition) && (r.armPosition >= r.armOrder.length || r.armOrder[r.armPosition] !== r.arm)) problems.push(`${at}.armPosition does not point at its arm in armOrder`);
+    for (const f of ["callsByAgent", "speechByAgent", "eventTypes"]) if (!countObject(r[f])) problems.push(`${at}.${f} is not an object of non-negative integer counts`);
+    if (!Array.isArray(r.failed) || r.failed.some((x) => typeof x !== "string")) problems.push(`${at}.failed is not an array of strings`);
+    if (nonNegativeInteger(r.holdPass) && r.holdPass > 1) problems.push(`${at}.holdPass is not 0 or 1`);
+  });
+  const modes = [...new Set(rows.filter(isPlainObject).map((r) => r.mode))];
+  if (modes.length > 1) problems.push("raw rows mix more than one mode");
+  const mode = modes[0];
+  if (mode !== "mock" && mode !== "live") problems.push("raw rows do not have a uniform mock/live mode");
+  const models = [...new Set(rows.filter(isPlainObject).map((r) => r.model))];
+  if (mode === "live" && (models.length !== 1 || typeof models[0] !== "string" || models[0].length === 0)) problems.push("live raw rows do not carry exactly one uniform non-empty model identity");
+  if (mode === "mock" && models.some((m) => m !== undefined)) problems.push("mock raw rows carry a model identity");
+  return problems;
+}
+
+/** Authenticity-binding metadata recomputed from the exact input rows. */
+export function rawRowsBinding(rows) {
+  const mode = rows[0]?.mode;
+  const model = mode === "live"
+    ? { id: rows[0].model, mode, source: "uniform model field in the bound raw rows" }
+    : { id: "mock", mode, source: "mock rows carry no model field" };
+  const cells = rows.map((r) => `${r.arm}|${r.scene}|${r.rep}`);
+  return {
+    model,
+    canonicalization: "canonical-jsonl-v1: row order significant; object keys sorted recursively",
+    sha256: canonicalRowsSha256(rows),
+    rows: rows.length,
+    coverage: {
+      replicates: [0],
+      arms: [...REGISTERED_ARMS],
+      scenes: [...REGISTERED_SCENE_IDS],
+      uniqueCells: new Set(cells).size,
+      cells: [...cells].sort(),
+      runs: rows.map((r, index) => ({ run: index + 1, cell: `${r.arm}|${r.scene}|${r.rep}`, arm: r.arm, scene: r.scene, replicate: r.rep, id: r.id, startedAt: r.startedAt, finishedAt: r.finishedAt })),
+      rowsPerArm: Object.fromEntries(REGISTERED_ARMS.map((a) => [a, rows.filter((r) => r.arm === a).length])),
+      rowsPerScene: Object.fromEntries(REGISTERED_SCENE_IDS.map((s) => [s, rows.filter((r) => r.scene === s).length])),
+    },
+  };
+}
 
 export function completeReplicates(rows, arms) {
   const scenes = [...new Set(rows.map((r) => r.scene))];
@@ -45,22 +183,23 @@ function sceneValues(rows, arm, metric) {
   for (const r of rows) {
     if (r.arm !== arm) continue;
     if (!by.has(r.scene)) by.set(r.scene, []);
-    by.get(r.scene).push({ value: SAMPLED_METRICS[metric](r), holder: r.holder });
+    by.get(r.scene).push(SAMPLED_METRICS[metric](r));
   }
-  return new Map([...by].map(([k, v]) => [k, { value: mean(v.map((x) => x.value)), holder: v[0].holder }]));
+  return new Map([...by].map(([k, v]) => [k, mean(v)]));
 }
 
 export function contrast(rows, { arm, reference, metric }) {
   const a = sceneValues(rows, arm, metric);
   const b = sceneValues(rows, reference, metric);
   const scenes = [...a.keys()].filter((s) => b.has(s)).sort();
-  const diffs = scenes.map((s) => a.get(s).value - b.get(s).value);
+  const diffs = scenes.map((s) => a.get(s) - b.get(s));
   const [lo, hi] = bootstrapCI(diffs);
   const { p, exact } = signFlipP(diffs);
 
   const byHolder = new Map();
   scenes.forEach((s, i) => {
-    const h = a.get(s).holder;
+    // The holder grouping is the committed scene→holder mapping, never a mutable row-carried label.
+    const h = sceneById.get(s).holder;
     if (!byHolder.has(h)) byHolder.set(h, []);
     byHolder.get(h).push(diffs[i]);
   });
@@ -73,8 +212,8 @@ export function contrast(rows, { arm, reference, metric }) {
     reference,
     metric,
     scenes: scenes.length,
-    armMean: mean(scenes.map((s) => a.get(s).value)),
-    referenceMean: mean(scenes.map((s) => b.get(s).value)),
+    armMean: mean(scenes.map((s) => a.get(s))),
+    referenceMean: mean(scenes.map((s) => b.get(s))),
     difference: mean(diffs),
     ci95: [lo, hi],
     scenesHigher: diffs.filter((d) => d > 0).length,
@@ -131,6 +270,10 @@ export function registrationGate(allRows, selection, arms = REGISTERED_ARMS) {
   const seen = new Map();
   const extras = [];
   for (const r of allRows) {
+    if (!isPlainObject(r)) {
+      extras.push({ arm: "malformed", scene: "malformed", rep: "malformed" });
+      continue;
+    }
     const inDesign = sceneSet.has(r.scene) && armSet.has(r.arm) && r.rep === 0;
     if (!inDesign) {
       extras.push(r);
@@ -163,8 +306,8 @@ export function registrationGate(allRows, selection, arms = REGISTERED_ARMS) {
     scenesComplete: scenesComplete.length,
     registeredArms: arms,
     checkpointCounts: {
-      rowsPerArm: Object.fromEntries(arms.map((a) => [a, allRows.filter((r) => r.arm === a && r.rep === 0 && sceneSet.has(r.scene)).length])),
-      rowsPerScene: Object.fromEntries(scenes.map((s) => [s, allRows.filter((r) => r.scene === s && r.rep === 0 && armSet.has(r.arm)).length])),
+      rowsPerArm: Object.fromEntries(arms.map((a) => [a, allRows.filter((r) => isPlainObject(r) && r.arm === a && r.rep === 0 && sceneSet.has(r.scene)).length])),
+      rowsPerScene: Object.fromEntries(scenes.map((s) => [s, allRows.filter((r) => isPlainObject(r) && r.scene === s && r.rep === 0 && armSet.has(r.arm)).length])),
       extraRows: extras.length,
       duplicateCells: duplicates.length,
       missingCells: missing.length,
@@ -190,6 +333,14 @@ export function analyzeSampled(allRows, ...callerSuppliedInputs) {
       registeredInput,
     };
   }
+  if (!Array.isArray(allRows)) {
+    return {
+      status: "registered-live-result-unavailable",
+      reason: "raw rows are not an array; malformed rows are checkpoint evidence and are not analysed as outcomes",
+      rawRowErrors: ["raw rows are not an array"],
+      registeredInput,
+    };
+  }
   const gate = registrationGate(allRows, REGISTERED_SELECTION);
   if (!gate.conformant) {
     return {
@@ -199,6 +350,17 @@ export function analyzeSampled(allRows, ...callerSuppliedInputs) {
       registeredInput,
     };
   }
+  const rowProblems = rawRowProblems(allRows);
+  if (rowProblems.length > 0) {
+    return {
+      status: "registered-live-result-unavailable",
+      reason: "raw rows are malformed; malformed rows are checkpoint evidence and are not analysed as outcomes",
+      registrationGate: gate,
+      rawRowErrors: rowProblems.slice(0, 25),
+      registeredInput,
+    };
+  }
+  const binding = rawRowsBinding(allRows);
   const plan = REGISTERED_PLAN;
   const arms = [...new Set(Object.values(plan.families).flat().flatMap((c) => [c.arm, c.reference]))];
   const reps = completeReplicates(allRows, arms);
@@ -209,7 +371,10 @@ export function analyzeSampled(allRows, ...callerSuppliedInputs) {
     const adj = holm(res.map((r) => r.p));
     families[name] = res.map((r, i) => ({ ...r, pHolm: adj[i], separated: adj[i] < 0.05 && (r.ci95[0] > 0 || r.ci95[1] < 0) }));
   }
+  const { model, ...rawBinding } = binding;
   return {
+    model,
+    rawRowsBinding: rawBinding,
     rowsRead: allRows.length,
     rowsUsed: rows.length,
     rowsLeftOut: allRows.length - rows.length,
@@ -264,8 +429,19 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     }
   }
 
-  const rows = readFileSync(args["--rows"], "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
-  const result = analyzeSampled(rows);
+  const parsed = parseRowsJsonl(readFileSync(args["--rows"], "utf8"));
+  if (parsed.errors.length > 0) {
+    const refusal = {
+      status: "registered-live-result-unavailable",
+      reason: "the input JSONL is malformed; malformed rows are checkpoint evidence and are not analysed as outcomes",
+      parseErrors: parsed.errors.slice(0, 25),
+      registeredInput: JSON.parse(JSON.stringify(REGISTERED_INPUT_PROVENANCE)),
+    };
+    writeFileSync(args["--out"], JSON.stringify(refusal, null, 1) + "\n");
+    console.error(`REFUSED: no confirmatory analysis. ${parsed.errors.length} malformed JSONL line(s). A refusal record was written to --out.`);
+    process.exit(1);
+  }
+  const result = analyzeSampled(parsed.rows);
   writeFileSync(args["--out"], JSON.stringify(result, null, 1) + "\n");
   if (result.status === "registered-live-result-unavailable") {
     const g = result.registrationGate;
