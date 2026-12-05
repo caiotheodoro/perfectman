@@ -22,7 +22,7 @@
  *
  * Usage (after `pnpm -r build`): node scripts/ci/check-decision-gate.mjs [--reps 0-2] [--json out.json]
  */
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -88,7 +88,10 @@ async function main() {
     const role = name === "engine-blind" ? "must pass all" : "must fail some";
     console.log(`  ${name.padEnd(18)} ${String(a.passed).padStart(2)}/${a.runs} runs pass, ${a.scenesFailing}/${scenes} scenes fail   (${role})`);
   }
-  if (flag("--json")) writeFileSync(flag("--json"), JSON.stringify({ reps, scenes, ...verdict, rows }, null, 1) + "\n");
+  if (flag("--json")) {
+    mkdirSync(dirname(flag("--json")), { recursive: true });
+    writeFileSync(flag("--json"), JSON.stringify({ reps, scenes, ...verdict, rows }, null, 1) + "\n");
+  }
   if (!verdict.ok) {
     console.error("decision gate FAILED:");
     for (const p of verdict.problems) console.error(`  - ${p}`);

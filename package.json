@@ -24,7 +24,8 @@
     "lint": "pnpm -r typecheck",
     "video": "node packages/eval/dist/cli/video.js",
     "web": "pnpm --filter @perfectman/server web",
-    "web:dev": "pnpm --filter @perfectman/web dev"
+    "web:dev": "pnpm --filter @perfectman/web dev",
+    "check:sampled-decision": "node experiments/decision-gate/sampled/check-sampled.mjs && node experiments/decision-gate/sampled/report-sampled.mjs --check"
   },
   "devDependencies": {
     "typescript": "^5.5.0",

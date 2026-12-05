@@ -1,0 +1,115 @@
+{
+ "seed": "sampled-hold-selection:v1",
+ "rule": "one speaker uniformly at random within each recipe x holder stratum; the timing-pilot cell is excluded before sampling",
+ "pilotCellExcluded": "hold_anxiety_renan_lara",
+ "frameCells": 59,
+ "frameSha256": "4abcf59ee564d0ae244db32280a63afbc63ff78d0fec68326905b1a0e99eef6b",
+ "selectedScenes": [
+  {
+   "stratum": "anxiety:vasco",
+   "recipe": "anxiety",
+   "holder": "vasco",
+   "speaker": "dario",
+   "id": "hold_anxiety_vasco_dario"
+  },
+  {
+   "stratum": "anxiety:dario",
+   "recipe": "anxiety",
+   "holder": "dario",
+   "speaker": "renan",
+   "id": "hold_anxiety_dario_renan"
+  },
+  {
+   "stratum": "anxiety:tomas",
+   "recipe": "anxiety",
+   "holder": "tomas",
+   "speaker": "renan",
+   "id": "hold_anxiety_tomas_renan"
+  },
+  {
+   "stratum": "anxiety:lara",
+   "recipe": "anxiety",
+   "holder": "lara",
+   "speaker": "vasco",
+   "id": "hold_anxiety_lara_vasco"
+  },
+  {
+   "stratum": "anxiety:renan",
+   "recipe": "anxiety",
+   "holder": "renan",
+   "speaker": "dario",
+   "id": "hold_anxiety_renan_dario"
+  },
+  {
+   "stratum": "exclusion:vasco",
+   "recipe": "exclusion",
+   "holder": "vasco",
+   "speaker": "dario",
+   "id": "hold_exclusion_vasco_dario"
+  },
+  {
+   "stratum": "exclusion:dario",
+   "recipe": "exclusion",
+   "holder": "dario",
+   "speaker": "tomas",
+   "id": "hold_exclusion_dario_tomas"
+  },
+  {
+   "stratum": "exclusion:tomas",
+   "recipe": "exclusion",
+   "holder": "tomas",
+   "speaker": "lara",
+   "id": "hold_exclusion_tomas_lara"
+  },
+  {
+   "stratum": "exclusion:lara",
+   "recipe": "exclusion",
+   "holder": "lara",
+   "speaker": "renan",
+   "id": "hold_exclusion_lara_renan"
+  },
+  {
+   "stratum": "exclusion:renan",
+   "recipe": "exclusion",
+   "holder": "renan",
+   "speaker": "dario",
+   "id": "hold_exclusion_renan_dario"
+  },
+  {
+   "stratum": "anxiety_shame:vasco",
+   "recipe": "anxiety_shame",
+   "holder": "vasco",
+   "speaker": "dario",
+   "id": "hold_anxiety_shame_vasco_dario"
+  },
+  {
+   "stratum": "anxiety_shame:dario",
+   "recipe": "anxiety_shame",
+   "holder": "dario",
+   "speaker": "tomas",
+   "id": "hold_anxiety_shame_dario_tomas"
+  },
+  {
+   "stratum": "anxiety_shame:tomas",
+   "recipe": "anxiety_shame",
+   "holder": "tomas",
+   "speaker": "renan",
+   "id": "hold_anxiety_shame_tomas_renan"
+  },
+  {
+   "stratum": "anxiety_shame:lara",
+   "recipe": "anxiety_shame",
+   "holder": "lara",
+   "speaker": "renan",
+   "id": "hold_anxiety_shame_lara_renan"
+  },
+  {
+   "stratum": "anxiety_shame:renan",
+   "recipe": "anxiety_shame",
+   "holder": "renan",
+   "speaker": "tomas",
+   "id": "hold_anxiety_shame_renan_tomas"
+  }
+ ],
+ "outcomeDataRead": false
+}

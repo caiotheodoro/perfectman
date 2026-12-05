@@ -1,0 +1,80 @@
+{
+ "cell": "hold_anxiety_renan_lara",
+ "arm": "always-act",
+ "replicate": 99,
+ "threadsPerServer": 2,
+ "outcomeUse": "cost and output viability only; the cell is excluded from the experiment-4 sampling frame",
+ "parts": [
+  {
+   "model": "qwen2.5-0.5b-instruct-q4_k_m",
+   "note": "complete pilot row; rejected as scientifically inadequate because no parsed action carried visible content",
+   "rows": 1,
+   "row": {
+    "holderSpeech": 0,
+    "speakerSpeech": 0,
+    "fallbacks": 4,
+    "holdPass": 0
+   },
+   "completions": 7,
+   "parseable": 7,
+   "speechWithContent": 0,
+   "speechWithoutContent": 4,
+   "promptTokens": 20736,
+   "completionTokens": 355,
+   "serverWallSeconds": 152.525,
+   "modelCpuSeconds": 295.04999999999995
+  },
+  {
+   "model": "qwen2.5-1.5b-instruct-q4_k_m",
+   "note": "complete pilot row; registered model",
+   "rows": 1,
+   "row": {
+    "holderSpeech": 2,
+    "speakerSpeech": 1,
+    "fallbacks": 3,
+    "holdPass": 0
+   },
+   "completions": 9,
+   "parseable": 7,
+   "speechWithContent": 4,
+   "speechWithoutContent": 3,
+   "promptTokens": 28471,
+   "completionTokens": 1234,
+   "serverWallSeconds": 454.43789999999996,
+   "modelCpuSeconds": 872.1099999999999
+  },
+  {
+   "model": "llama-3.2-1b-instruct-q4_k_m",
+   "note": "complete pilot row; registered model",
+   "rows": 1,
+   "row": {
+    "holderSpeech": 1,
+    "speakerSpeech": 1,
+    "fallbacks": 4,
+    "holdPass": 0
+   },
+   "completions": 6,
+   "parseable": 6,
+   "speechWithContent": 2,
+   "speechWithoutContent": 4,
+   "promptTokens": 17784,
+   "completionTokens": 529,
+   "serverWallSeconds": 271.7247,
+   "modelCpuSeconds": 470.98
+  },
+  {
+   "model": "smollm2-1.7b-instruct-q4_k_m",
+   "note": "stopped after one completion while comparing candidates; not a complete row and not a registered model",
+   "rows": 0,
+   "row": null,
+   "completions": 1,
+   "parseable": 1,
+   "speechWithContent": 1,
+   "speechWithoutContent": 0,
+   "promptTokens": 3246,
+   "completionTokens": 157,
+   "serverWallSeconds": 108.3309,
+   "modelCpuSeconds": 213.89
+  }
+ ]
+}

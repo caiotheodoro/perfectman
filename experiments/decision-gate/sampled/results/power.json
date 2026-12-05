@@ -1,0 +1,21 @@
+{
+ "scenes": 15,
+ "primaryFamilySize": 4,
+ "alpha": 0.05,
+ "conservativeHolmIngredient": 0.0125,
+ "homogeneousMagnitudeSignDecision": {
+  "maxNegativeResultsPassingWorstCaseHolm": 2,
+  "minimumPositiveResultsWhenNoTies": 13,
+  "exactPowerByPositiveSceneProbability": {
+   "0.50": 0.003692626953125,
+   "0.60": 0.027114000777215992,
+   "0.70": 0.12682771462276293,
+   "0.80": 0.3980232092549122,
+   "0.90": 0.8159389308936091,
+   "0.95": 0.9637997613572709,
+   "1.00": 1
+  },
+  "exactPerTestTypeIAtPointNull": 0.003692626953125
+ },
+ "tiesAndMagnitudeWarning": "Ties reduce the effective sign count. Unequal magnitudes can make the registered sign-flip p differ from this sign calculation in either direction; therefore these numbers are exact only for the homogeneous-magnitude directional model named in the pre-registration."
+}
