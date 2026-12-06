@@ -215,3 +215,18 @@ The run completed exactly the registered subset: 15 scenes × 5 arms × replicat
 A partial-progress exposure is disclosed. While monitoring process completion, the operator read the tail of `run-qwen15.log` before the final rows had finished. At that point 147 of 150 combined rows existed. The visible lines included row-level summary counts for some already completed rows in the final two scenes (holder/speaker message and call counts, fallbacks and pass bits). No process was stopped, started or signalled in response; no row, call, scene, arm, seed, plan, analysis file or report file was edited in response; the analysis and reading rule remained the frozen ones. This is the same kind of operational exposure recorded for experiment 3: it does not change the measurements, but it is a deviation from ideal outcome blindness and is therefore disclosed beside the result.
 
 The committed result is mixed under the registered rule, not general support: Qwen2.5-1.5B meets the necessity rule, while Llama-3.2-1B does not because P2 is not separated. The frozen report wording generated from the artifacts is the authoritative reading. Nothing in the frozen protocol, selection, plan, runner, arms or analysis rule is changed by this entry.
+
+## 2026-12-06: experiment 4 result-report enforcement correction after independent verification
+
+Written after the live outcome was complete and after independent verification of the first result branch. This is reporting-enforcement correction, not a design or statistical-definition change.
+
+The verifier found four reporting/provenance defects in the first result branch: the frozen scene-validity rule fired because both engines passed both hold signals in only 6 of 15 runs, but the report did not say so before causal interpretation; the small registered `live-run.log` was omitted while copying raw artifacts; the 147/150 partial-log exposure was in this file but not beside the result; and the literal unchanged-file wording in the frozen protocol did not acknowledge the post-freeze enforcement edits prominently enough in the result.
+
+Corrections in this commit:
+
+- `live-run.log` is committed and checksummed with the other raw run artifacts.
+- `report-sampled.mjs` now renders the majority engine hold-signal failure before any causal verdict whenever that frozen clause fires, and labels the numerical contrasts bounded evidence rather than pristine confirmation of scene validity.
+- The generated report now carries a protocol-execution caveat naming the 147/150 exposure and the post-freeze enforcement edits beside the result.
+- The cross-model sentence is narrowed to mixed bounded evidence, not pristine confirmation.
+
+No raw row, raw call, analysis artifact, statistical value, scene, arm, seed, contrast, p-value, interval or verdict direction is changed. The analysis files still regenerate byte-for-byte from the same committed rows. Because this correction was made after the outcome was seen, it is not evidence that the original report was adequate; it is a disclosed repair required by the frozen protocol's plain wording.
