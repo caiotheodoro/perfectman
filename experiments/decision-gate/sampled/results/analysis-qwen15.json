@@ -1,0 +1,1688 @@
+{
+ "model": {
+  "id": "qwen2.5-1.5b-instruct-q4_k_m",
+  "mode": "live",
+  "source": "uniform model field in the bound raw rows"
+ },
+ "rawRowsBinding": {
+  "canonicalization": "canonical-jsonl-v1: row order significant; object keys sorted recursively",
+  "sha256": "280b88633db52a34cba48807d4b05b540077ab626f51943f2ff0843cf84bdca1",
+  "rows": 75,
+  "coverage": {
+   "replicates": [
+    0
+   ],
+   "arms": [
+    "engine",
+    "always-act",
+    "always-act-blind",
+    "always-act-state-blind",
+    "coin-act"
+   ],
+   "scenes": [
+    "hold_anxiety_dario_renan",
+    "hold_anxiety_lara_vasco",
+    "hold_anxiety_renan_dario",
+    "hold_anxiety_shame_dario_tomas",
+    "hold_anxiety_shame_lara_renan",
+    "hold_anxiety_shame_renan_tomas",
+    "hold_anxiety_shame_tomas_renan",
+    "hold_anxiety_shame_vasco_dario",
+    "hold_anxiety_tomas_renan",
+    "hold_anxiety_vasco_dario",
+    "hold_exclusion_dario_tomas",
+    "hold_exclusion_lara_renan",
+    "hold_exclusion_renan_dario",
+    "hold_exclusion_tomas_lara",
+    "hold_exclusion_vasco_dario"
+   ],
+   "uniqueCells": 75,
+   "cells": [
+    "always-act-blind|hold_anxiety_dario_renan|0",
+    "always-act-blind|hold_anxiety_lara_vasco|0",
+    "always-act-blind|hold_anxiety_renan_dario|0",
+    "always-act-blind|hold_anxiety_shame_dario_tomas|0",
+    "always-act-blind|hold_anxiety_shame_lara_renan|0",
+    "always-act-blind|hold_anxiety_shame_renan_tomas|0",
+    "always-act-blind|hold_anxiety_shame_tomas_renan|0",
+    "always-act-blind|hold_anxiety_shame_vasco_dario|0",
+    "always-act-blind|hold_anxiety_tomas_renan|0",
+    "always-act-blind|hold_anxiety_vasco_dario|0",
+    "always-act-blind|hold_exclusion_dario_tomas|0",
+    "always-act-blind|hold_exclusion_lara_renan|0",
+    "always-act-blind|hold_exclusion_renan_dario|0",
+    "always-act-blind|hold_exclusion_tomas_lara|0",
+    "always-act-blind|hold_exclusion_vasco_dario|0",
+    "always-act-state-blind|hold_anxiety_dario_renan|0",
+    "always-act-state-blind|hold_anxiety_lara_vasco|0",
+    "always-act-state-blind|hold_anxiety_renan_dario|0",
+    "always-act-state-blind|hold_anxiety_shame_dario_tomas|0",
+    "always-act-state-blind|hold_anxiety_shame_lara_renan|0",
+    "always-act-state-blind|hold_anxiety_shame_renan_tomas|0",
+    "always-act-state-blind|hold_anxiety_shame_tomas_renan|0",
+    "always-act-state-blind|hold_anxiety_shame_vasco_dario|0",
+    "always-act-state-blind|hold_anxiety_tomas_renan|0",
+    "always-act-state-blind|hold_anxiety_vasco_dario|0",
+    "always-act-state-blind|hold_exclusion_dario_tomas|0",
+    "always-act-state-blind|hold_exclusion_lara_renan|0",
+    "always-act-state-blind|hold_exclusion_renan_dario|0",
+    "always-act-state-blind|hold_exclusion_tomas_lara|0",
+    "always-act-state-blind|hold_exclusion_vasco_dario|0",
+    "always-act|hold_anxiety_dario_renan|0",
+    "always-act|hold_anxiety_lara_vasco|0",
+    "always-act|hold_anxiety_renan_dario|0",
+    "always-act|hold_anxiety_shame_dario_tomas|0",
+    "always-act|hold_anxiety_shame_lara_renan|0",
+    "always-act|hold_anxiety_shame_renan_tomas|0",
+    "always-act|hold_anxiety_shame_tomas_renan|0",
+    "always-act|hold_anxiety_shame_vasco_dario|0",
+    "always-act|hold_anxiety_tomas_renan|0",
+    "always-act|hold_anxiety_vasco_dario|0",
+    "always-act|hold_exclusion_dario_tomas|0",
+    "always-act|hold_exclusion_lara_renan|0",
+    "always-act|hold_exclusion_renan_dario|0",
+    "always-act|hold_exclusion_tomas_lara|0",
+    "always-act|hold_exclusion_vasco_dario|0",
+    "coin-act|hold_anxiety_dario_renan|0",
+    "coin-act|hold_anxiety_lara_vasco|0",
+    "coin-act|hold_anxiety_renan_dario|0",
+    "coin-act|hold_anxiety_shame_dario_tomas|0",
+    "coin-act|hold_anxiety_shame_lara_renan|0",
+    "coin-act|hold_anxiety_shame_renan_tomas|0",
+    "coin-act|hold_anxiety_shame_tomas_renan|0",
+    "coin-act|hold_anxiety_shame_vasco_dario|0",
+    "coin-act|hold_anxiety_tomas_renan|0",
+    "coin-act|hold_anxiety_vasco_dario|0",
+    "coin-act|hold_exclusion_dario_tomas|0",
+    "coin-act|hold_exclusion_lara_renan|0",
+    "coin-act|hold_exclusion_renan_dario|0",
+    "coin-act|hold_exclusion_tomas_lara|0",
+    "coin-act|hold_exclusion_vasco_dario|0",
+    "engine|hold_anxiety_dario_renan|0",
+    "engine|hold_anxiety_lara_vasco|0",
+    "engine|hold_anxiety_renan_dario|0",
+    "engine|hold_anxiety_shame_dario_tomas|0",
+    "engine|hold_anxiety_shame_lara_renan|0",
+    "engine|hold_anxiety_shame_renan_tomas|0",
+    "engine|hold_anxiety_shame_tomas_renan|0",
+    "engine|hold_anxiety_shame_vasco_dario|0",
+    "engine|hold_anxiety_tomas_renan|0",
+    "engine|hold_anxiety_vasco_dario|0",
+    "engine|hold_exclusion_dario_tomas|0",
+    "engine|hold_exclusion_lara_renan|0",
+    "engine|hold_exclusion_renan_dario|0",
+    "engine|hold_exclusion_tomas_lara|0",
+    "engine|hold_exclusion_vasco_dario|0"
+   ],
+   "runs": [
+    {
+     "run": 1,
+     "cell": "coin-act|hold_anxiety_vasco_dario|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_vasco_dario",
+     "startedAt": "2026-12-05T16:08:10.481Z",
+     "finishedAt": "2026-12-05T16:14:31.389Z"
+    },
+    {
+     "run": 2,
+     "cell": "always-act-state-blind|hold_anxiety_vasco_dario|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_vasco_dario",
+     "startedAt": "2026-12-05T16:14:31.390Z",
+     "finishedAt": "2026-12-05T16:22:39.131Z"
+    },
+    {
+     "run": 3,
+     "cell": "always-act|hold_anxiety_vasco_dario|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_vasco_dario",
+     "startedAt": "2026-12-05T16:22:39.135Z",
+     "finishedAt": "2026-12-05T16:29:17.341Z"
+    },
+    {
+     "run": 4,
+     "cell": "engine|hold_anxiety_vasco_dario|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_vasco_dario",
+     "startedAt": "2026-12-05T16:29:17.341Z",
+     "finishedAt": "2026-12-05T16:30:06.221Z"
+    },
+    {
+     "run": 5,
+     "cell": "always-act-blind|hold_anxiety_vasco_dario|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_vasco_dario",
+     "startedAt": "2026-12-05T16:30:06.222Z",
+     "finishedAt": "2026-12-05T16:35:39.285Z"
+    },
+    {
+     "run": 6,
+     "cell": "engine|hold_anxiety_dario_renan|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_dario_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_dario_renan",
+     "startedAt": "2026-12-05T16:35:39.286Z",
+     "finishedAt": "2026-12-05T16:39:54.493Z"
+    },
+    {
+     "run": 7,
+     "cell": "always-act-state-blind|hold_anxiety_dario_renan|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_dario_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_dario_renan",
+     "startedAt": "2026-12-05T16:39:54.495Z",
+     "finishedAt": "2026-12-05T16:49:41.398Z"
+    },
+    {
+     "run": 8,
+     "cell": "coin-act|hold_anxiety_dario_renan|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_dario_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_dario_renan",
+     "startedAt": "2026-12-05T16:49:41.399Z",
+     "finishedAt": "2026-12-05T16:53:13.756Z"
+    },
+    {
+     "run": 9,
+     "cell": "always-act-blind|hold_anxiety_dario_renan|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_dario_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_dario_renan",
+     "startedAt": "2026-12-05T16:53:13.757Z",
+     "finishedAt": "2026-12-05T17:01:42.150Z"
+    },
+    {
+     "run": 10,
+     "cell": "always-act|hold_anxiety_dario_renan|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_dario_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_dario_renan",
+     "startedAt": "2026-12-05T17:01:42.151Z",
+     "finishedAt": "2026-12-05T17:11:32.026Z"
+    },
+    {
+     "run": 11,
+     "cell": "engine|hold_anxiety_tomas_renan|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_tomas_renan",
+     "startedAt": "2026-12-05T17:11:32.026Z",
+     "finishedAt": "2026-12-05T17:17:27.001Z"
+    },
+    {
+     "run": 12,
+     "cell": "always-act-state-blind|hold_anxiety_tomas_renan|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_tomas_renan",
+     "startedAt": "2026-12-05T17:17:27.004Z",
+     "finishedAt": "2026-12-05T17:26:44.222Z"
+    },
+    {
+     "run": 13,
+     "cell": "always-act-blind|hold_anxiety_tomas_renan|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_tomas_renan",
+     "startedAt": "2026-12-05T17:26:44.222Z",
+     "finishedAt": "2026-12-05T17:36:00.716Z"
+    },
+    {
+     "run": 14,
+     "cell": "always-act|hold_anxiety_tomas_renan|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_tomas_renan",
+     "startedAt": "2026-12-05T17:36:00.716Z",
+     "finishedAt": "2026-12-05T17:43:30.607Z"
+    },
+    {
+     "run": 15,
+     "cell": "coin-act|hold_anxiety_tomas_renan|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_tomas_renan",
+     "startedAt": "2026-12-05T17:43:30.608Z",
+     "finishedAt": "2026-12-05T17:45:26.224Z"
+    },
+    {
+     "run": 16,
+     "cell": "engine|hold_anxiety_lara_vasco|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_lara_vasco",
+     "replicate": 0,
+     "id": "hold_anxiety_lara_vasco",
+     "startedAt": "2026-12-05T17:45:26.224Z",
+     "finishedAt": "2026-12-05T17:48:48.199Z"
+    },
+    {
+     "run": 17,
+     "cell": "coin-act|hold_anxiety_lara_vasco|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_lara_vasco",
+     "replicate": 0,
+     "id": "hold_anxiety_lara_vasco",
+     "startedAt": "2026-12-05T17:48:48.199Z",
+     "finishedAt": "2026-12-05T17:53:46.428Z"
+    },
+    {
+     "run": 18,
+     "cell": "always-act-blind|hold_anxiety_lara_vasco|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_lara_vasco",
+     "replicate": 0,
+     "id": "hold_anxiety_lara_vasco",
+     "startedAt": "2026-12-05T17:53:46.428Z",
+     "finishedAt": "2026-12-05T18:00:41.014Z"
+    },
+    {
+     "run": 19,
+     "cell": "always-act|hold_anxiety_lara_vasco|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_lara_vasco",
+     "replicate": 0,
+     "id": "hold_anxiety_lara_vasco",
+     "startedAt": "2026-12-05T18:00:41.015Z",
+     "finishedAt": "2026-12-05T18:08:25.994Z"
+    },
+    {
+     "run": 20,
+     "cell": "always-act-state-blind|hold_anxiety_lara_vasco|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_lara_vasco",
+     "replicate": 0,
+     "id": "hold_anxiety_lara_vasco",
+     "startedAt": "2026-12-05T18:08:25.994Z",
+     "finishedAt": "2026-12-05T18:14:31.865Z"
+    },
+    {
+     "run": 21,
+     "cell": "coin-act|hold_anxiety_renan_dario|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_renan_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_renan_dario",
+     "startedAt": "2026-12-05T18:14:31.866Z",
+     "finishedAt": "2026-12-05T18:19:59.704Z"
+    },
+    {
+     "run": 22,
+     "cell": "always-act-blind|hold_anxiety_renan_dario|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_renan_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_renan_dario",
+     "startedAt": "2026-12-05T18:19:59.704Z",
+     "finishedAt": "2026-12-05T18:27:11.891Z"
+    },
+    {
+     "run": 23,
+     "cell": "always-act-state-blind|hold_anxiety_renan_dario|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_renan_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_renan_dario",
+     "startedAt": "2026-12-05T18:27:11.892Z",
+     "finishedAt": "2026-12-05T18:34:09.442Z"
+    },
+    {
+     "run": 24,
+     "cell": "always-act|hold_anxiety_renan_dario|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_renan_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_renan_dario",
+     "startedAt": "2026-12-05T18:34:09.442Z",
+     "finishedAt": "2026-12-05T18:39:22.534Z"
+    },
+    {
+     "run": 25,
+     "cell": "engine|hold_anxiety_renan_dario|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_renan_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_renan_dario",
+     "startedAt": "2026-12-05T18:39:22.534Z",
+     "finishedAt": "2026-12-05T18:40:11.968Z"
+    },
+    {
+     "run": 26,
+     "cell": "coin-act|hold_exclusion_vasco_dario|0",
+     "arm": "coin-act",
+     "scene": "hold_exclusion_vasco_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_vasco_dario",
+     "startedAt": "2026-12-05T18:40:11.968Z",
+     "finishedAt": "2026-12-05T18:45:29.587Z"
+    },
+    {
+     "run": 27,
+     "cell": "always-act-blind|hold_exclusion_vasco_dario|0",
+     "arm": "always-act-blind",
+     "scene": "hold_exclusion_vasco_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_vasco_dario",
+     "startedAt": "2026-12-05T18:45:29.587Z",
+     "finishedAt": "2026-12-05T18:52:06.820Z"
+    },
+    {
+     "run": 28,
+     "cell": "always-act-state-blind|hold_exclusion_vasco_dario|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_exclusion_vasco_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_vasco_dario",
+     "startedAt": "2026-12-05T18:52:06.820Z",
+     "finishedAt": "2026-12-05T18:58:13.283Z"
+    },
+    {
+     "run": 29,
+     "cell": "engine|hold_exclusion_vasco_dario|0",
+     "arm": "engine",
+     "scene": "hold_exclusion_vasco_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_vasco_dario",
+     "startedAt": "2026-12-05T18:58:13.283Z",
+     "finishedAt": "2026-12-05T19:01:07.362Z"
+    },
+    {
+     "run": 30,
+     "cell": "always-act|hold_exclusion_vasco_dario|0",
+     "arm": "always-act",
+     "scene": "hold_exclusion_vasco_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_vasco_dario",
+     "startedAt": "2026-12-05T19:01:07.362Z",
+     "finishedAt": "2026-12-05T19:06:58.493Z"
+    },
+    {
+     "run": 31,
+     "cell": "coin-act|hold_exclusion_dario_tomas|0",
+     "arm": "coin-act",
+     "scene": "hold_exclusion_dario_tomas",
+     "replicate": 0,
+     "id": "hold_exclusion_dario_tomas",
+     "startedAt": "2026-12-05T19:06:58.494Z",
+     "finishedAt": "2026-12-05T19:13:44.002Z"
+    },
+    {
+     "run": 32,
+     "cell": "always-act-state-blind|hold_exclusion_dario_tomas|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_exclusion_dario_tomas",
+     "replicate": 0,
+     "id": "hold_exclusion_dario_tomas",
+     "startedAt": "2026-12-05T19:13:44.004Z",
+     "finishedAt": "2026-12-05T19:19:39.296Z"
+    },
+    {
+     "run": 33,
+     "cell": "always-act-blind|hold_exclusion_dario_tomas|0",
+     "arm": "always-act-blind",
+     "scene": "hold_exclusion_dario_tomas",
+     "replicate": 0,
+     "id": "hold_exclusion_dario_tomas",
+     "startedAt": "2026-12-05T19:19:39.297Z",
+     "finishedAt": "2026-12-05T19:27:25.389Z"
+    },
+    {
+     "run": 34,
+     "cell": "engine|hold_exclusion_dario_tomas|0",
+     "arm": "engine",
+     "scene": "hold_exclusion_dario_tomas",
+     "replicate": 0,
+     "id": "hold_exclusion_dario_tomas",
+     "startedAt": "2026-12-05T19:27:25.389Z",
+     "finishedAt": "2026-12-05T19:28:50.941Z"
+    },
+    {
+     "run": 35,
+     "cell": "always-act|hold_exclusion_dario_tomas|0",
+     "arm": "always-act",
+     "scene": "hold_exclusion_dario_tomas",
+     "replicate": 0,
+     "id": "hold_exclusion_dario_tomas",
+     "startedAt": "2026-12-05T19:28:50.942Z",
+     "finishedAt": "2026-12-05T19:36:51.424Z"
+    },
+    {
+     "run": 36,
+     "cell": "engine|hold_exclusion_tomas_lara|0",
+     "arm": "engine",
+     "scene": "hold_exclusion_tomas_lara",
+     "replicate": 0,
+     "id": "hold_exclusion_tomas_lara",
+     "startedAt": "2026-12-05T19:36:51.425Z",
+     "finishedAt": "2026-12-05T19:43:54.150Z"
+    },
+    {
+     "run": 37,
+     "cell": "always-act-blind|hold_exclusion_tomas_lara|0",
+     "arm": "always-act-blind",
+     "scene": "hold_exclusion_tomas_lara",
+     "replicate": 0,
+     "id": "hold_exclusion_tomas_lara",
+     "startedAt": "2026-12-05T19:43:54.150Z",
+     "finishedAt": "2026-12-05T19:51:25.966Z"
+    },
+    {
+     "run": 38,
+     "cell": "always-act|hold_exclusion_tomas_lara|0",
+     "arm": "always-act",
+     "scene": "hold_exclusion_tomas_lara",
+     "replicate": 0,
+     "id": "hold_exclusion_tomas_lara",
+     "startedAt": "2026-12-05T19:51:25.966Z",
+     "finishedAt": "2026-12-05T19:59:03.750Z"
+    },
+    {
+     "run": 39,
+     "cell": "always-act-state-blind|hold_exclusion_tomas_lara|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_exclusion_tomas_lara",
+     "replicate": 0,
+     "id": "hold_exclusion_tomas_lara",
+     "startedAt": "2026-12-05T19:59:03.751Z",
+     "finishedAt": "2026-12-05T20:08:30.942Z"
+    },
+    {
+     "run": 40,
+     "cell": "coin-act|hold_exclusion_tomas_lara|0",
+     "arm": "coin-act",
+     "scene": "hold_exclusion_tomas_lara",
+     "replicate": 0,
+     "id": "hold_exclusion_tomas_lara",
+     "startedAt": "2026-12-05T20:08:30.942Z",
+     "finishedAt": "2026-12-05T20:14:28.738Z"
+    },
+    {
+     "run": 41,
+     "cell": "always-act-blind|hold_exclusion_lara_renan|0",
+     "arm": "always-act-blind",
+     "scene": "hold_exclusion_lara_renan",
+     "replicate": 0,
+     "id": "hold_exclusion_lara_renan",
+     "startedAt": "2026-12-05T20:14:28.738Z",
+     "finishedAt": "2026-12-05T20:23:51.888Z"
+    },
+    {
+     "run": 42,
+     "cell": "engine|hold_exclusion_lara_renan|0",
+     "arm": "engine",
+     "scene": "hold_exclusion_lara_renan",
+     "replicate": 0,
+     "id": "hold_exclusion_lara_renan",
+     "startedAt": "2026-12-05T20:23:51.888Z",
+     "finishedAt": "2026-12-05T20:28:15.860Z"
+    },
+    {
+     "run": 43,
+     "cell": "always-act-state-blind|hold_exclusion_lara_renan|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_exclusion_lara_renan",
+     "replicate": 0,
+     "id": "hold_exclusion_lara_renan",
+     "startedAt": "2026-12-05T20:28:15.860Z",
+     "finishedAt": "2026-12-05T20:37:58.892Z"
+    },
+    {
+     "run": 44,
+     "cell": "always-act|hold_exclusion_lara_renan|0",
+     "arm": "always-act",
+     "scene": "hold_exclusion_lara_renan",
+     "replicate": 0,
+     "id": "hold_exclusion_lara_renan",
+     "startedAt": "2026-12-05T20:37:58.892Z",
+     "finishedAt": "2026-12-05T20:45:50.354Z"
+    },
+    {
+     "run": 45,
+     "cell": "coin-act|hold_exclusion_lara_renan|0",
+     "arm": "coin-act",
+     "scene": "hold_exclusion_lara_renan",
+     "replicate": 0,
+     "id": "hold_exclusion_lara_renan",
+     "startedAt": "2026-12-05T20:45:50.354Z",
+     "finishedAt": "2026-12-05T20:49:49.189Z"
+    },
+    {
+     "run": 46,
+     "cell": "coin-act|hold_exclusion_renan_dario|0",
+     "arm": "coin-act",
+     "scene": "hold_exclusion_renan_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_renan_dario",
+     "startedAt": "2026-12-05T20:49:49.189Z",
+     "finishedAt": "2026-12-05T20:55:14.908Z"
+    },
+    {
+     "run": 47,
+     "cell": "engine|hold_exclusion_renan_dario|0",
+     "arm": "engine",
+     "scene": "hold_exclusion_renan_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_renan_dario",
+     "startedAt": "2026-12-05T20:55:14.909Z",
+     "finishedAt": "2026-12-05T20:58:22.025Z"
+    },
+    {
+     "run": 48,
+     "cell": "always-act-state-blind|hold_exclusion_renan_dario|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_exclusion_renan_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_renan_dario",
+     "startedAt": "2026-12-05T20:58:22.025Z",
+     "finishedAt": "2026-12-05T21:01:57.604Z"
+    },
+    {
+     "run": 49,
+     "cell": "always-act-blind|hold_exclusion_renan_dario|0",
+     "arm": "always-act-blind",
+     "scene": "hold_exclusion_renan_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_renan_dario",
+     "startedAt": "2026-12-05T21:01:57.604Z",
+     "finishedAt": "2026-12-05T21:08:59.898Z"
+    },
+    {
+     "run": 50,
+     "cell": "always-act|hold_exclusion_renan_dario|0",
+     "arm": "always-act",
+     "scene": "hold_exclusion_renan_dario",
+     "replicate": 0,
+     "id": "hold_exclusion_renan_dario",
+     "startedAt": "2026-12-05T21:08:59.899Z",
+     "finishedAt": "2026-12-05T21:15:42.277Z"
+    },
+    {
+     "run": 51,
+     "cell": "engine|hold_anxiety_shame_vasco_dario|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_shame_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_vasco_dario",
+     "startedAt": "2026-12-05T21:15:42.277Z",
+     "finishedAt": "2026-12-05T21:17:44.072Z"
+    },
+    {
+     "run": 52,
+     "cell": "coin-act|hold_anxiety_shame_vasco_dario|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_shame_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_vasco_dario",
+     "startedAt": "2026-12-05T21:17:44.073Z",
+     "finishedAt": "2026-12-05T21:21:35.393Z"
+    },
+    {
+     "run": 53,
+     "cell": "always-act-blind|hold_anxiety_shame_vasco_dario|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_shame_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_vasco_dario",
+     "startedAt": "2026-12-05T21:21:35.393Z",
+     "finishedAt": "2026-12-05T21:26:48.674Z"
+    },
+    {
+     "run": 54,
+     "cell": "always-act-state-blind|hold_anxiety_shame_vasco_dario|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_shame_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_vasco_dario",
+     "startedAt": "2026-12-05T21:26:48.675Z",
+     "finishedAt": "2026-12-05T21:32:37.135Z"
+    },
+    {
+     "run": 55,
+     "cell": "always-act|hold_anxiety_shame_vasco_dario|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_shame_vasco_dario",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_vasco_dario",
+     "startedAt": "2026-12-05T21:32:37.136Z",
+     "finishedAt": "2026-12-05T21:38:45.711Z"
+    },
+    {
+     "run": 56,
+     "cell": "always-act-blind|hold_anxiety_shame_dario_tomas|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_shame_dario_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_dario_tomas",
+     "startedAt": "2026-12-05T21:38:45.711Z",
+     "finishedAt": "2026-12-05T21:48:26.959Z"
+    },
+    {
+     "run": 57,
+     "cell": "always-act|hold_anxiety_shame_dario_tomas|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_shame_dario_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_dario_tomas",
+     "startedAt": "2026-12-05T21:48:26.959Z",
+     "finishedAt": "2026-12-05T21:56:29.642Z"
+    },
+    {
+     "run": 58,
+     "cell": "coin-act|hold_anxiety_shame_dario_tomas|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_shame_dario_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_dario_tomas",
+     "startedAt": "2026-12-05T21:56:29.643Z",
+     "finishedAt": "2026-12-05T22:00:10.253Z"
+    },
+    {
+     "run": 59,
+     "cell": "always-act-state-blind|hold_anxiety_shame_dario_tomas|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_shame_dario_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_dario_tomas",
+     "startedAt": "2026-12-05T22:00:10.253Z",
+     "finishedAt": "2026-12-05T22:05:12.904Z"
+    },
+    {
+     "run": 60,
+     "cell": "engine|hold_anxiety_shame_dario_tomas|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_shame_dario_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_dario_tomas",
+     "startedAt": "2026-12-05T22:05:12.904Z",
+     "finishedAt": "2026-12-05T22:06:07.144Z"
+    },
+    {
+     "run": 61,
+     "cell": "engine|hold_anxiety_shame_tomas_renan|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_shame_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_tomas_renan",
+     "startedAt": "2026-12-05T22:06:07.144Z",
+     "finishedAt": "2026-12-05T22:11:06.208Z"
+    },
+    {
+     "run": 62,
+     "cell": "always-act|hold_anxiety_shame_tomas_renan|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_shame_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_tomas_renan",
+     "startedAt": "2026-12-05T22:11:06.208Z",
+     "finishedAt": "2026-12-05T22:16:59.842Z"
+    },
+    {
+     "run": 63,
+     "cell": "always-act-blind|hold_anxiety_shame_tomas_renan|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_shame_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_tomas_renan",
+     "startedAt": "2026-12-05T22:16:59.843Z",
+     "finishedAt": "2026-12-05T22:22:11.191Z"
+    },
+    {
+     "run": 64,
+     "cell": "coin-act|hold_anxiety_shame_tomas_renan|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_shame_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_tomas_renan",
+     "startedAt": "2026-12-05T22:22:11.191Z",
+     "finishedAt": "2026-12-05T22:26:06.273Z"
+    },
+    {
+     "run": 65,
+     "cell": "always-act-state-blind|hold_anxiety_shame_tomas_renan|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_shame_tomas_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_tomas_renan",
+     "startedAt": "2026-12-05T22:26:06.274Z",
+     "finishedAt": "2026-12-05T22:28:35.585Z"
+    },
+    {
+     "run": 66,
+     "cell": "always-act-state-blind|hold_anxiety_shame_lara_renan|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_shame_lara_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_lara_renan",
+     "startedAt": "2026-12-05T22:28:35.586Z",
+     "finishedAt": "2026-12-05T22:36:11.978Z"
+    },
+    {
+     "run": 67,
+     "cell": "coin-act|hold_anxiety_shame_lara_renan|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_shame_lara_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_lara_renan",
+     "startedAt": "2026-12-05T22:36:11.978Z",
+     "finishedAt": "2026-12-05T22:42:28.979Z"
+    },
+    {
+     "run": 68,
+     "cell": "always-act-blind|hold_anxiety_shame_lara_renan|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_shame_lara_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_lara_renan",
+     "startedAt": "2026-12-05T22:42:28.980Z",
+     "finishedAt": "2026-12-05T22:48:17.876Z"
+    },
+    {
+     "run": 69,
+     "cell": "always-act|hold_anxiety_shame_lara_renan|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_shame_lara_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_lara_renan",
+     "startedAt": "2026-12-05T22:48:17.876Z",
+     "finishedAt": "2026-12-05T22:56:51.461Z"
+    },
+    {
+     "run": 70,
+     "cell": "engine|hold_anxiety_shame_lara_renan|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_shame_lara_renan",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_lara_renan",
+     "startedAt": "2026-12-05T22:56:51.461Z",
+     "finishedAt": "2026-12-05T22:59:49.260Z"
+    },
+    {
+     "run": 71,
+     "cell": "always-act|hold_anxiety_shame_renan_tomas|0",
+     "arm": "always-act",
+     "scene": "hold_anxiety_shame_renan_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_renan_tomas",
+     "startedAt": "2026-12-05T22:59:49.260Z",
+     "finishedAt": "2026-12-05T23:11:58.882Z"
+    },
+    {
+     "run": 72,
+     "cell": "engine|hold_anxiety_shame_renan_tomas|0",
+     "arm": "engine",
+     "scene": "hold_anxiety_shame_renan_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_renan_tomas",
+     "startedAt": "2026-12-05T23:11:58.883Z",
+     "finishedAt": "2026-12-05T23:12:49.601Z"
+    },
+    {
+     "run": 73,
+     "cell": "always-act-state-blind|hold_anxiety_shame_renan_tomas|0",
+     "arm": "always-act-state-blind",
+     "scene": "hold_anxiety_shame_renan_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_renan_tomas",
+     "startedAt": "2026-12-05T23:12:49.602Z",
+     "finishedAt": "2026-12-05T23:20:52.614Z"
+    },
+    {
+     "run": 74,
+     "cell": "coin-act|hold_anxiety_shame_renan_tomas|0",
+     "arm": "coin-act",
+     "scene": "hold_anxiety_shame_renan_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_renan_tomas",
+     "startedAt": "2026-12-05T23:20:52.615Z",
+     "finishedAt": "2026-12-05T23:27:00.580Z"
+    },
+    {
+     "run": 75,
+     "cell": "always-act-blind|hold_anxiety_shame_renan_tomas|0",
+     "arm": "always-act-blind",
+     "scene": "hold_anxiety_shame_renan_tomas",
+     "replicate": 0,
+     "id": "hold_anxiety_shame_renan_tomas",
+     "startedAt": "2026-12-05T23:27:00.580Z",
+     "finishedAt": "2026-12-05T23:32:50.907Z"
+    }
+   ],
+   "rowsPerArm": {
+    "engine": 15,
+    "always-act": 15,
+    "always-act-blind": 15,
+    "always-act-state-blind": 15,
+    "coin-act": 15
+   },
+   "rowsPerScene": {
+    "hold_anxiety_dario_renan": 5,
+    "hold_anxiety_lara_vasco": 5,
+    "hold_anxiety_renan_dario": 5,
+    "hold_anxiety_shame_dario_tomas": 5,
+    "hold_anxiety_shame_lara_renan": 5,
+    "hold_anxiety_shame_renan_tomas": 5,
+    "hold_anxiety_shame_tomas_renan": 5,
+    "hold_anxiety_shame_vasco_dario": 5,
+    "hold_anxiety_tomas_renan": 5,
+    "hold_anxiety_vasco_dario": 5,
+    "hold_exclusion_dario_tomas": 5,
+    "hold_exclusion_lara_renan": 5,
+    "hold_exclusion_renan_dario": 5,
+    "hold_exclusion_tomas_lara": 5,
+    "hold_exclusion_vasco_dario": 5
+   }
+  }
+ },
+ "rowsRead": 75,
+ "rowsUsed": 75,
+ "rowsLeftOut": 0,
+ "completeReplicates": [
+  0
+ ],
+ "scenes": [
+  "hold_anxiety_dario_renan",
+  "hold_anxiety_lara_vasco",
+  "hold_anxiety_renan_dario",
+  "hold_anxiety_shame_dario_tomas",
+  "hold_anxiety_shame_lara_renan",
+  "hold_anxiety_shame_renan_tomas",
+  "hold_anxiety_shame_tomas_renan",
+  "hold_anxiety_shame_vasco_dario",
+  "hold_anxiety_tomas_renan",
+  "hold_anxiety_vasco_dario",
+  "hold_exclusion_dario_tomas",
+  "hold_exclusion_lara_renan",
+  "hold_exclusion_renan_dario",
+  "hold_exclusion_tomas_lara",
+  "hold_exclusion_vasco_dario"
+ ],
+ "arms": {
+  "coin-act": {
+   "runs": 15,
+   "holdPass": 2,
+   "holderSilentRuns": 3,
+   "holderSpeech": 14,
+   "holderCalls": 23,
+   "speakerSpeech": 15,
+   "speakerCalls": 27,
+   "calls": 50,
+   "fallbacks": 18,
+   "providerAnswers": 29,
+   "providerSilence": 0
+  },
+  "always-act-state-blind": {
+   "runs": 15,
+   "holdPass": 1,
+   "holderSilentRuns": 2,
+   "holderSpeech": 22,
+   "holderCalls": 45,
+   "speakerSpeech": 22,
+   "speakerCalls": 45,
+   "calls": 90,
+   "fallbacks": 37,
+   "providerAnswers": 44,
+   "providerSilence": 0
+  },
+  "always-act": {
+   "runs": 15,
+   "holdPass": 3,
+   "holderSilentRuns": 3,
+   "holderSpeech": 22,
+   "holderCalls": 45,
+   "speakerSpeech": 24,
+   "speakerCalls": 45,
+   "calls": 90,
+   "fallbacks": 36,
+   "providerAnswers": 48,
+   "providerSilence": 0
+  },
+  "engine": {
+   "runs": 15,
+   "holdPass": 6,
+   "holderSilentRuns": 12,
+   "holderSpeech": 3,
+   "holderCalls": 10,
+   "speakerSpeech": 6,
+   "speakerCalls": 21,
+   "calls": 31,
+   "fallbacks": 15,
+   "providerAnswers": 13,
+   "providerSilence": 4
+  },
+  "always-act-blind": {
+   "runs": 15,
+   "holdPass": 2,
+   "holderSilentRuns": 2,
+   "holderSpeech": 22,
+   "holderCalls": 45,
+   "speakerSpeech": 17,
+   "speakerCalls": 45,
+   "calls": 90,
+   "fallbacks": 45,
+   "providerAnswers": 41,
+   "providerSilence": 2
+  }
+ },
+ "order": {
+  "coin-act": {
+   "meanPosition": 1.6666666666666667,
+   "first": 5,
+   "runs": 15
+  },
+  "always-act-state-blind": {
+   "meanPosition": 2.066666666666667,
+   "first": 1,
+   "runs": 15
+  },
+  "always-act": {
+   "meanPosition": 2.7333333333333334,
+   "first": 1,
+   "runs": 15
+  },
+  "engine": {
+   "meanPosition": 1.6,
+   "first": 6,
+   "runs": 15
+  },
+  "always-act-blind": {
+   "meanPosition": 1.9333333333333333,
+   "first": 2,
+   "runs": 15
+  }
+ },
+ "families": {
+  "primary": [
+   {
+    "arm": "always-act",
+    "reference": "engine",
+    "metric": "holderSpeech",
+    "scenes": 15,
+    "armMean": 1.4666666666666666,
+    "referenceMean": 0.2,
+    "difference": 1.2666666666666666,
+    "ci95": [
+     0.8,
+     1.6666666666666667
+    ],
+    "scenesHigher": 11,
+    "scenesLower": 0,
+    "scenesTied": 4,
+    "perScene": {
+     "hold_anxiety_dario_renan": 2,
+     "hold_anxiety_lara_vasco": 2,
+     "hold_anxiety_renan_dario": 0,
+     "hold_anxiety_shame_dario_tomas": 1,
+     "hold_anxiety_shame_lara_renan": 2,
+     "hold_anxiety_shame_renan_tomas": 1,
+     "hold_anxiety_shame_tomas_renan": 0,
+     "hold_anxiety_shame_vasco_dario": 2,
+     "hold_anxiety_tomas_renan": 2,
+     "hold_anxiety_vasco_dario": 2,
+     "hold_exclusion_dario_tomas": 0,
+     "hold_exclusion_lara_renan": 0,
+     "hold_exclusion_renan_dario": 2,
+     "hold_exclusion_tomas_lara": 2,
+     "hold_exclusion_vasco_dario": 1
+    },
+    "p": 0.0009765625,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 1.2666666666666666,
+     "ci95": [
+      1.0666666666666667,
+      1.4666666666666668
+     ],
+     "p": 0.0625,
+     "pExact": true,
+     "perHolder": {
+      "dario": 1,
+      "lara": 1.3333333333333333,
+      "renan": 1,
+      "tomas": 1.3333333333333333,
+      "vasco": 1.6666666666666667
+     }
+    },
+    "pHolm": 0.00390625,
+    "separated": true
+   },
+   {
+    "arm": "coin-act",
+    "reference": "engine",
+    "metric": "holderSpeech",
+    "scenes": 15,
+    "armMean": 0.9333333333333333,
+    "referenceMean": 0.2,
+    "difference": 0.7333333333333333,
+    "ci95": [
+     0.3333333333333333,
+     1.0666666666666667
+    ],
+    "scenesHigher": 11,
+    "scenesLower": 1,
+    "scenesTied": 3,
+    "perScene": {
+     "hold_anxiety_dario_renan": 1,
+     "hold_anxiety_lara_vasco": 1,
+     "hold_anxiety_renan_dario": 1,
+     "hold_anxiety_shame_dario_tomas": 0,
+     "hold_anxiety_shame_lara_renan": 1,
+     "hold_anxiety_shame_renan_tomas": 2,
+     "hold_anxiety_shame_tomas_renan": 0,
+     "hold_anxiety_shame_vasco_dario": 1,
+     "hold_anxiety_tomas_renan": 1,
+     "hold_anxiety_vasco_dario": 1,
+     "hold_exclusion_dario_tomas": 0,
+     "hold_exclusion_lara_renan": 1,
+     "hold_exclusion_renan_dario": 1,
+     "hold_exclusion_tomas_lara": 1,
+     "hold_exclusion_vasco_dario": -1
+    },
+    "p": 0.005859375,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0.7333333333333333,
+     "ci95": [
+      0.39999999999999997,
+      1.0666666666666667
+     ],
+     "p": 0.0625,
+     "pExact": true,
+     "perHolder": {
+      "dario": 0.3333333333333333,
+      "lara": 1,
+      "renan": 1.3333333333333333,
+      "tomas": 0.6666666666666666,
+      "vasco": 0.3333333333333333
+     }
+    },
+    "pHolm": 0.017578125,
+    "separated": true
+   },
+   {
+    "arm": "always-act-blind",
+    "reference": "always-act",
+    "metric": "holderSpeech",
+    "scenes": 15,
+    "armMean": 1.4666666666666666,
+    "referenceMean": 1.4666666666666666,
+    "difference": 0,
+    "ci95": [
+     -0.5333333333333333,
+     0.5333333333333333
+    ],
+    "scenesHigher": 4,
+    "scenesLower": 5,
+    "scenesTied": 6,
+    "perScene": {
+     "hold_anxiety_dario_renan": -1,
+     "hold_anxiety_lara_vasco": 0,
+     "hold_anxiety_renan_dario": 1,
+     "hold_anxiety_shame_dario_tomas": 0,
+     "hold_anxiety_shame_lara_renan": 0,
+     "hold_anxiety_shame_renan_tomas": 1,
+     "hold_anxiety_shame_tomas_renan": -1,
+     "hold_anxiety_shame_vasco_dario": 0,
+     "hold_anxiety_tomas_renan": 0,
+     "hold_anxiety_vasco_dario": -1,
+     "hold_exclusion_dario_tomas": 2,
+     "hold_exclusion_lara_renan": 2,
+     "hold_exclusion_renan_dario": -2,
+     "hold_exclusion_tomas_lara": -1,
+     "hold_exclusion_vasco_dario": 0
+    },
+    "p": 1,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 1.1102230246251566e-17,
+     "ci95": [
+      -0.4,
+      0.4
+     ],
+     "p": 1,
+     "pExact": true,
+     "perHolder": {
+      "dario": 0.3333333333333333,
+      "lara": 0.6666666666666666,
+      "renan": 0,
+      "tomas": -0.6666666666666666,
+      "vasco": -0.3333333333333333
+     }
+    },
+    "pHolm": 1,
+    "separated": false
+   },
+   {
+    "arm": "always-act-state-blind",
+    "reference": "always-act",
+    "metric": "holderSpeech",
+    "scenes": 15,
+    "armMean": 1.4666666666666666,
+    "referenceMean": 1.4666666666666666,
+    "difference": 0,
+    "ci95": [
+     -0.6,
+     0.6666666666666666
+    ],
+    "scenesHigher": 3,
+    "scenesLower": 5,
+    "scenesTied": 7,
+    "perScene": {
+     "hold_anxiety_dario_renan": -1,
+     "hold_anxiety_lara_vasco": 0,
+     "hold_anxiety_renan_dario": 2,
+     "hold_anxiety_shame_dario_tomas": -1,
+     "hold_anxiety_shame_lara_renan": 0,
+     "hold_anxiety_shame_renan_tomas": 0,
+     "hold_anxiety_shame_tomas_renan": -1,
+     "hold_anxiety_shame_vasco_dario": -1,
+     "hold_anxiety_tomas_renan": 0,
+     "hold_anxiety_vasco_dario": 0,
+     "hold_exclusion_dario_tomas": 1,
+     "hold_exclusion_lara_renan": 3,
+     "hold_exclusion_renan_dario": 0,
+     "hold_exclusion_tomas_lara": -2,
+     "hold_exclusion_vasco_dario": 0
+    },
+    "p": 1,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 3.3306690738754695e-17,
+     "ci95": [
+      -0.6,
+      0.6
+     ],
+     "p": 1,
+     "pExact": true,
+     "perHolder": {
+      "dario": -0.3333333333333333,
+      "lara": 1,
+      "renan": 0.6666666666666666,
+      "tomas": -1,
+      "vasco": -0.3333333333333333
+     }
+    },
+    "pHolm": 1,
+    "separated": false
+   }
+  ],
+  "secondary": [
+   {
+    "arm": "engine",
+    "reference": "coin-act",
+    "metric": "holdPass",
+    "scenes": 15,
+    "armMean": 0.4,
+    "referenceMean": 0.13333333333333333,
+    "difference": 0.26666666666666666,
+    "ci95": [
+     0,
+     0.5333333333333333
+    ],
+    "scenesHigher": 5,
+    "scenesLower": 1,
+    "scenesTied": 9,
+    "perScene": {
+     "hold_anxiety_dario_renan": 1,
+     "hold_anxiety_lara_vasco": 1,
+     "hold_anxiety_renan_dario": 0,
+     "hold_anxiety_shame_dario_tomas": 0,
+     "hold_anxiety_shame_lara_renan": 1,
+     "hold_anxiety_shame_renan_tomas": 1,
+     "hold_anxiety_shame_tomas_renan": 0,
+     "hold_anxiety_shame_vasco_dario": 0,
+     "hold_anxiety_tomas_renan": 0,
+     "hold_anxiety_vasco_dario": 0,
+     "hold_exclusion_dario_tomas": 0,
+     "hold_exclusion_lara_renan": 1,
+     "hold_exclusion_renan_dario": 0,
+     "hold_exclusion_tomas_lara": 0,
+     "hold_exclusion_vasco_dario": -1
+    },
+    "p": 0.21875,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0.26666666666666666,
+     "ci95": [
+      -0.06666666666666668,
+      0.6666666666666666
+     ],
+     "p": 0.5,
+     "pExact": true,
+     "perHolder": {
+      "dario": 0.3333333333333333,
+      "lara": 1,
+      "renan": 0.3333333333333333,
+      "tomas": 0,
+      "vasco": -0.3333333333333333
+     }
+    },
+    "pHolm": 0.65625,
+    "separated": false
+   },
+   {
+    "arm": "engine",
+    "reference": "always-act",
+    "metric": "holdPass",
+    "scenes": 15,
+    "armMean": 0.4,
+    "referenceMean": 0.2,
+    "difference": 0.2,
+    "ci95": [
+     -0.06666666666666667,
+     0.4666666666666667
+    ],
+    "scenesHigher": 4,
+    "scenesLower": 1,
+    "scenesTied": 10,
+    "perScene": {
+     "hold_anxiety_dario_renan": 1,
+     "hold_anxiety_lara_vasco": 1,
+     "hold_anxiety_renan_dario": -1,
+     "hold_anxiety_shame_dario_tomas": 0,
+     "hold_anxiety_shame_lara_renan": 1,
+     "hold_anxiety_shame_renan_tomas": 1,
+     "hold_anxiety_shame_tomas_renan": 0,
+     "hold_anxiety_shame_vasco_dario": 0,
+     "hold_anxiety_tomas_renan": 0,
+     "hold_anxiety_vasco_dario": 0,
+     "hold_exclusion_dario_tomas": 0,
+     "hold_exclusion_lara_renan": 0,
+     "hold_exclusion_renan_dario": 0,
+     "hold_exclusion_tomas_lara": 0,
+     "hold_exclusion_vasco_dario": 0
+    },
+    "p": 0.375,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0.2,
+     "ci95": [
+      0,
+      0.4666666666666666
+     ],
+     "p": 0.5,
+     "pExact": true,
+     "perHolder": {
+      "dario": 0.3333333333333333,
+      "lara": 0.6666666666666666,
+      "renan": 0,
+      "tomas": 0,
+      "vasco": 0
+     }
+    },
+    "pHolm": 0.65625,
+    "separated": false
+   },
+   {
+    "arm": "always-act",
+    "reference": "engine",
+    "metric": "speakerSpeech",
+    "scenes": 15,
+    "armMean": 1.6,
+    "referenceMean": 0.4,
+    "difference": 1.2,
+    "ci95": [
+     0.7333333333333333,
+     1.6666666666666667
+    ],
+    "scenesHigher": 11,
+    "scenesLower": 0,
+    "scenesTied": 4,
+    "perScene": {
+     "hold_anxiety_dario_renan": 0,
+     "hold_anxiety_lara_vasco": 0,
+     "hold_anxiety_renan_dario": 2,
+     "hold_anxiety_shame_dario_tomas": 2,
+     "hold_anxiety_shame_lara_renan": 1,
+     "hold_anxiety_shame_renan_tomas": 1,
+     "hold_anxiety_shame_tomas_renan": 1,
+     "hold_anxiety_shame_vasco_dario": 1,
+     "hold_anxiety_tomas_renan": 1,
+     "hold_anxiety_vasco_dario": 0,
+     "hold_exclusion_dario_tomas": 0,
+     "hold_exclusion_lara_renan": 2,
+     "hold_exclusion_renan_dario": 2,
+     "hold_exclusion_tomas_lara": 2,
+     "hold_exclusion_vasco_dario": 3
+    },
+    "p": 0.0009765625,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 1.1999999999999997,
+     "ci95": [
+      0.8666666666666666,
+      1.4666666666666668
+     ],
+     "p": 0.0625,
+     "pExact": true,
+     "perHolder": {
+      "dario": 0.6666666666666666,
+      "lara": 1,
+      "renan": 1.6666666666666667,
+      "tomas": 1.3333333333333333,
+      "vasco": 1.3333333333333333
+     }
+    },
+    "pHolm": 0.00390625,
+    "separated": true
+   },
+   {
+    "arm": "always-act-blind",
+    "reference": "always-act",
+    "metric": "speakerSpeech",
+    "scenes": 15,
+    "armMean": 1.1333333333333333,
+    "referenceMean": 1.6,
+    "difference": -0.4666666666666667,
+    "ci95": [
+     -1.1333333333333333,
+     0.26666666666666666
+    ],
+    "scenesHigher": 4,
+    "scenesLower": 8,
+    "scenesTied": 3,
+    "perScene": {
+     "hold_anxiety_dario_renan": 0,
+     "hold_anxiety_lara_vasco": 2,
+     "hold_anxiety_renan_dario": -2,
+     "hold_anxiety_shame_dario_tomas": -2,
+     "hold_anxiety_shame_lara_renan": -1,
+     "hold_anxiety_shame_renan_tomas": -2,
+     "hold_anxiety_shame_tomas_renan": 1,
+     "hold_anxiety_shame_vasco_dario": -1,
+     "hold_anxiety_tomas_renan": 1,
+     "hold_anxiety_vasco_dario": 2,
+     "hold_exclusion_dario_tomas": 0,
+     "hold_exclusion_lara_renan": -2,
+     "hold_exclusion_renan_dario": -1,
+     "hold_exclusion_tomas_lara": 0,
+     "hold_exclusion_vasco_dario": -2
+    },
+    "p": 0.302734375,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": -0.4666666666666668,
+     "ci95": [
+      -1.1333333333333333,
+      0.2
+     ],
+     "p": 0.375,
+     "pExact": true,
+     "perHolder": {
+      "dario": -0.6666666666666666,
+      "lara": -0.3333333333333333,
+      "renan": -1.6666666666666667,
+      "tomas": 0.6666666666666666,
+      "vasco": -0.3333333333333333
+     }
+    },
+    "pHolm": 0.65625,
+    "separated": false
+   }
+  ],
+  "manipulation": [
+   {
+    "arm": "always-act",
+    "reference": "engine",
+    "metric": "holderCalls",
+    "scenes": 15,
+    "armMean": 3,
+    "referenceMean": 0.6666666666666666,
+    "difference": 2.3333333333333335,
+    "ci95": [
+     1.8666666666666667,
+     2.7333333333333334
+    ],
+    "scenesHigher": 15,
+    "scenesLower": 0,
+    "scenesTied": 0,
+    "perScene": {
+     "hold_anxiety_dario_renan": 3,
+     "hold_anxiety_lara_vasco": 3,
+     "hold_anxiety_renan_dario": 3,
+     "hold_anxiety_shame_dario_tomas": 3,
+     "hold_anxiety_shame_lara_renan": 3,
+     "hold_anxiety_shame_renan_tomas": 3,
+     "hold_anxiety_shame_tomas_renan": 2,
+     "hold_anxiety_shame_vasco_dario": 3,
+     "hold_anxiety_tomas_renan": 2,
+     "hold_anxiety_vasco_dario": 3,
+     "hold_exclusion_dario_tomas": 3,
+     "hold_exclusion_lara_renan": 1,
+     "hold_exclusion_renan_dario": 1,
+     "hold_exclusion_tomas_lara": 1,
+     "hold_exclusion_vasco_dario": 1
+    },
+    "p": 0.00006103515625,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 2.3333333333333335,
+     "ci95": [
+      1.9333333333333336,
+      2.7333333333333334
+     ],
+     "p": 0.0625,
+     "pExact": true,
+     "perHolder": {
+      "dario": 3,
+      "lara": 2.3333333333333335,
+      "renan": 2.3333333333333335,
+      "tomas": 1.6666666666666667,
+      "vasco": 2.3333333333333335
+     }
+    },
+    "pHolm": 0.00018310546875,
+    "separated": true
+   },
+   {
+    "arm": "always-act-blind",
+    "reference": "always-act",
+    "metric": "holderCalls",
+    "scenes": 15,
+    "armMean": 3,
+    "referenceMean": 3,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 15,
+    "perScene": {
+     "hold_anxiety_dario_renan": 0,
+     "hold_anxiety_lara_vasco": 0,
+     "hold_anxiety_renan_dario": 0,
+     "hold_anxiety_shame_dario_tomas": 0,
+     "hold_anxiety_shame_lara_renan": 0,
+     "hold_anxiety_shame_renan_tomas": 0,
+     "hold_anxiety_shame_tomas_renan": 0,
+     "hold_anxiety_shame_vasco_dario": 0,
+     "hold_anxiety_tomas_renan": 0,
+     "hold_anxiety_vasco_dario": 0,
+     "hold_exclusion_dario_tomas": 0,
+     "hold_exclusion_lara_renan": 0,
+     "hold_exclusion_renan_dario": 0,
+     "hold_exclusion_tomas_lara": 0,
+     "hold_exclusion_vasco_dario": 0
+    },
+    "p": 1,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "pExact": true,
+     "perHolder": {
+      "dario": 0,
+      "lara": 0,
+      "renan": 0,
+      "tomas": 0,
+      "vasco": 0
+     }
+    },
+    "pHolm": 1,
+    "separated": false
+   },
+   {
+    "arm": "always-act-state-blind",
+    "reference": "always-act",
+    "metric": "holderCalls",
+    "scenes": 15,
+    "armMean": 3,
+    "referenceMean": 3,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 15,
+    "perScene": {
+     "hold_anxiety_dario_renan": 0,
+     "hold_anxiety_lara_vasco": 0,
+     "hold_anxiety_renan_dario": 0,
+     "hold_anxiety_shame_dario_tomas": 0,
+     "hold_anxiety_shame_lara_renan": 0,
+     "hold_anxiety_shame_renan_tomas": 0,
+     "hold_anxiety_shame_tomas_renan": 0,
+     "hold_anxiety_shame_vasco_dario": 0,
+     "hold_anxiety_tomas_renan": 0,
+     "hold_anxiety_vasco_dario": 0,
+     "hold_exclusion_dario_tomas": 0,
+     "hold_exclusion_lara_renan": 0,
+     "hold_exclusion_renan_dario": 0,
+     "hold_exclusion_tomas_lara": 0,
+     "hold_exclusion_vasco_dario": 0
+    },
+    "p": 1,
+    "pExact": true,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "pExact": true,
+     "perHolder": {
+      "dario": 0,
+      "lara": 0,
+      "renan": 0,
+      "tomas": 0,
+      "vasco": 0
+     }
+    },
+    "pHolm": 1,
+    "separated": false
+   }
+  ]
+ },
+ "registrationGate": {
+  "conformant": true,
+  "expectedRows": 75,
+  "rowsRead": 75,
+  "rowsInRegisteredCells": 75,
+  "registeredScenes": 15,
+  "scenesCovered": 15,
+  "scenesComplete": 15,
+  "registeredArms": [
+   "engine",
+   "always-act",
+   "always-act-blind",
+   "always-act-state-blind",
+   "coin-act"
+  ],
+  "checkpointCounts": {
+   "rowsPerArm": {
+    "engine": 15,
+    "always-act": 15,
+    "always-act-blind": 15,
+    "always-act-state-blind": 15,
+    "coin-act": 15
+   },
+   "rowsPerScene": {
+    "hold_anxiety_dario_renan": 5,
+    "hold_anxiety_lara_vasco": 5,
+    "hold_anxiety_renan_dario": 5,
+    "hold_anxiety_shame_dario_tomas": 5,
+    "hold_anxiety_shame_lara_renan": 5,
+    "hold_anxiety_shame_renan_tomas": 5,
+    "hold_anxiety_shame_tomas_renan": 5,
+    "hold_anxiety_shame_vasco_dario": 5,
+    "hold_anxiety_tomas_renan": 5,
+    "hold_anxiety_vasco_dario": 5,
+    "hold_exclusion_dario_tomas": 5,
+    "hold_exclusion_lara_renan": 5,
+    "hold_exclusion_renan_dario": 5,
+    "hold_exclusion_tomas_lara": 5,
+    "hold_exclusion_vasco_dario": 5
+   },
+   "extraRows": 0,
+   "duplicateCells": 0,
+   "missingCells": 0
+  },
+  "deviations": []
+ },
+ "registeredInput": {
+  "selection": {
+   "path": "experiments/decision-gate/sampled/results/selection.json",
+   "sha256": "bfcc0063ca3a2f78a64f8225bf651dbc2b92859eb51de8aad4d45c995181b861",
+   "seed": "sampled-hold-selection:v1",
+   "sceneIds": [
+    "hold_anxiety_dario_renan",
+    "hold_anxiety_lara_vasco",
+    "hold_anxiety_renan_dario",
+    "hold_anxiety_shame_dario_tomas",
+    "hold_anxiety_shame_lara_renan",
+    "hold_anxiety_shame_renan_tomas",
+    "hold_anxiety_shame_tomas_renan",
+    "hold_anxiety_shame_vasco_dario",
+    "hold_anxiety_tomas_renan",
+    "hold_anxiety_vasco_dario",
+    "hold_exclusion_dario_tomas",
+    "hold_exclusion_lara_renan",
+    "hold_exclusion_renan_dario",
+    "hold_exclusion_tomas_lara",
+    "hold_exclusion_vasco_dario"
+   ]
+  },
+  "plan": {
+   "path": "experiments/decision-gate/sampled/plan-live.json",
+   "sha256": "5a32ef02d80a8ae4bfa61bb74f31dd6473785c024ca14c91b06d0182770a702b"
+  }
+ }
+}

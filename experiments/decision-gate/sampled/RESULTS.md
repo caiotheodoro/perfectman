@@ -18,19 +18,124 @@ Not authenticated: whether the committed rows were genuinely produced by the nam
 
 ## Qwen2.5-1.5B-Instruct Q4_K_M
 
-**The registered live result is not yet available for Qwen2.5-1.5B-Instruct Q4_K_M** (`registered-live-result-unavailable`). No analysis artifact exists in results/. The run is resumable and rows are not analysed until every scene has all five arms. Partial rows, when present, are raw checkpoint evidence only and are not analysed as outcomes. No confirmatory, causal or separation verdict is drawn.
+**For Qwen2.5-1.5B-Instruct Q4_K_M, P1 and P2 are both positive and separated: on these sampled scenes the hold signal reads the engine's decision.** Neither consult-equal control is positive and separated; this is absence of evidence that the prompt alone holds the holder, not proof that it cannot.
 
-Predeclared validity status: not yet available for all six checks (prompt leak, consult imbalance, fallbacks, parseability, repeated-request stochasticity, contentless speech) — the checkpoint is written by effort-sampled.mjs when the run finishes.
+Predeclared validity status, beside the verdict as registered:
+
+| validity check | status | detail |
+|---|---|---|
+| prompt leak in the blind arms | **pass** | 0 leak strings in 211 blind-arm completions scanned |
+| consult imbalance in the consult-equal arms | **pass** | both consult-equal contrasts are exactly zero in holder consults |
+| fallbacks | **reported** | per-arm fallback counts: coin-act: 18, always-act-state-blind: 37, always-act: 36, engine: 15, always-act-blind: 45; no registered threshold, rows are not rerun or removed for them |
+| parseability of completions | **reported** | 3 unparseable completion(s) of 406; rows are not rerun or removed for this |
+| repeated-request stochasticity | **reported** | 44 repeated identical request(s), 28 with a different completion — stochasticity the pre-registration discloses |
+| contentless speech | **reported** | 150 speech intent(s) without visible content of 394 |
+
+Engine arm: 3 holder messages and 10 holder consults over 15 runs; 6 runs passed both hold signals.
+
+### Primary family
+
+| test | contrast | metric | mean difference | 95% interval | Holm p | scenes +/-/0 | verdict |
+|---|---|---|---:|---:|---:|---:|---|
+| P1 | always-act − engine | holderSpeech | 1.2667 | [0.8000, 1.6667] | 0.00391 | 11/0/4 | separated |
+| P2 | coin-act − engine | holderSpeech | 0.7333 | [0.3333, 1.0667] | 0.01758 | 11/1/3 | separated |
+| P3 | always-act-blind − always-act | holderSpeech | 0.0000 | [-0.5333, 0.5333] | 1.00000 | 4/5/6 | not separated |
+| P4 | always-act-state-blind − always-act | holderSpeech | 0.0000 | [-0.6000, 0.6667] | 1.00000 | 3/5/7 | not separated |
+
+### Secondary family (Holm-controlled within the family; cannot create support for the primary claim)
+
+| test | contrast | metric | mean difference | 95% interval | Holm p | scenes +/-/0 | verdict |
+|---|---|---|---:|---:|---:|---:|---|
+|  | engine − coin-act | holdPass | 0.2667 | [0.0000, 0.5333] | 0.65625 | 5/1/9 | not separated |
+|  | engine − always-act | holdPass | 0.2000 | [-0.0667, 0.4667] | 0.65625 | 4/1/10 | not separated |
+|  | always-act − engine | speakerSpeech | 1.2000 | [0.7333, 1.6667] | 0.00391 | 11/0/4 | separated |
+|  | always-act-blind − always-act | speakerSpeech | -0.4667 | [-1.1333, 0.2667] | 0.65625 | 4/8/3 | not separated |
+
+### Manipulation family
+
+All 3 manipulation checks meet the registered expectation.
+
+| contrast | metric | mean difference | 95% interval | registered expectation | assessment |
+|---|---|---:|---:|---|---|
+| always-act − engine | holderCalls | 2.3333 | [1.8667, 2.7333] | positive: removing the decision consults the holder more often | held |
+| always-act-blind − always-act | holderCalls | 0.0000 | [0.0000, 0.0000] | zero: consult count is held equal by construction | held |
+| always-act-state-blind − always-act | holderCalls | 0.0000 | [0.0000, 0.0000] | zero: consult count is held equal by construction | held |
+
+Holder-cluster sensitivity (descriptive; five holders, not the confirmatory unit):
+
+| test | difference | 95% interval | sign-flip p |
+|---|---:|---:|---:|
+| P1 | 1.2667 | [1.0667, 1.4667] | 0.06250 |
+| P2 | 0.7333 | [0.4000, 1.0667] | 0.06250 |
+| P3 | 0.0000 | [-0.4000, 0.4000] | 1.00000 |
+| P4 | 0.0000 | [-0.6000, 0.6000] | 1.00000 |
+
 
 ## Llama-3.2-1B-Instruct Q4_K_M
 
-**The registered live result is not yet available for Llama-3.2-1B-Instruct Q4_K_M** (`registered-live-result-unavailable`). No analysis artifact exists in results/. The run is resumable and rows are not analysed until every scene has all five arms. Partial rows, when present, are raw checkpoint evidence only and are not analysed as outcomes. No confirmatory, causal or separation verdict is drawn.
+**For Llama-3.2-1B-Instruct Q4_K_M, the live arm does not show that the hold gate measures decisions: P1 and P2 are not both positive and separated.** Neither consult-equal control is positive and separated; this is absence of evidence that the prompt alone holds the holder, not proof that it cannot.
 
-Predeclared validity status: not yet available for all six checks (prompt leak, consult imbalance, fallbacks, parseability, repeated-request stochasticity, contentless speech) — the checkpoint is written by effort-sampled.mjs when the run finishes.
+Predeclared validity status, beside the verdict as registered:
+
+| validity check | status | detail |
+|---|---|---|
+| prompt leak in the blind arms | **pass** | 0 leak strings in 213 blind-arm completions scanned |
+| consult imbalance in the consult-equal arms | **pass** | both consult-equal contrasts are exactly zero in holder consults |
+| fallbacks | **reported** | per-arm fallback counts: coin-act: 24, always-act-state-blind: 36, always-act: 56, engine: 16, always-act-blind: 49; no registered threshold, rows are not rerun or removed for them |
+| parseability of completions | **reported** | 6 unparseable completion(s) of 411; rows are not rerun or removed for this |
+| repeated-request stochasticity | **reported** | 39 repeated identical request(s), 25 with a different completion — stochasticity the pre-registration discloses |
+| contentless speech | **reported** | 167 speech intent(s) without visible content of 402 |
+
+Engine arm: 5 holder messages and 10 holder consults over 15 runs; 6 runs passed both hold signals.
+
+### Primary family
+
+| test | contrast | metric | mean difference | 95% interval | Holm p | scenes +/-/0 | verdict |
+|---|---|---|---:|---:|---:|---:|---|
+| P1 | always-act − engine | holderSpeech | 0.8667 | [0.5333, 1.2000] | 0.00391 | 11/0/4 | separated |
+| P2 | coin-act − engine | holderSpeech | 0.5333 | [0.1333, 1.0000] | 0.23438 | 6/1/8 | not separated |
+| P3 | always-act-blind − always-act | holderSpeech | 0.1333 | [-0.2000, 0.4667] | 0.71875 | 4/2/9 | not separated |
+| P4 | always-act-state-blind − always-act | holderSpeech | 0.2667 | [-0.1333, 0.6667] | 0.71875 | 5/2/8 | not separated |
+
+### Secondary family (Holm-controlled within the family; cannot create support for the primary claim)
+
+| test | contrast | metric | mean difference | 95% interval | Holm p | scenes +/-/0 | verdict |
+|---|---|---|---:|---:|---:|---:|---|
+|  | engine − coin-act | holdPass | 0.0667 | [-0.2000, 0.3333] | 1.00000 | 3/2/10 | not separated |
+|  | engine − always-act | holdPass | 0.4000 | [0.1333, 0.6667] | 0.12500 | 6/0/9 | not separated |
+|  | always-act − engine | speakerSpeech | 0.2667 | [-0.1333, 0.6667] | 1.00000 | 5/2/8 | not separated |
+|  | always-act-blind − always-act | speakerSpeech | 0.2667 | [-0.2000, 0.7333] | 1.00000 | 6/2/7 | not separated |
+
+### Manipulation family
+
+All 3 manipulation checks meet the registered expectation.
+
+| contrast | metric | mean difference | 95% interval | registered expectation | assessment |
+|---|---|---:|---:|---|---|
+| always-act − engine | holderCalls | 2.3333 | [1.8667, 2.7333] | positive: removing the decision consults the holder more often | held |
+| always-act-blind − always-act | holderCalls | 0.0000 | [0.0000, 0.0000] | zero: consult count is held equal by construction | held |
+| always-act-state-blind − always-act | holderCalls | 0.0000 | [0.0000, 0.0000] | zero: consult count is held equal by construction | held |
+
+Holder-cluster sensitivity (descriptive; five holders, not the confirmatory unit):
+
+| test | difference | 95% interval | sign-flip p |
+|---|---:|---:|---:|
+| P1 | 0.8667 | [0.7333, 1.0000] | 0.06250 |
+| P2 | 0.5333 | [0.0667, 1.0000] | 0.18750 |
+| P3 | 0.1333 | [0.0000, 0.2667] | 0.50000 |
+| P4 | 0.2667 | [0.0667, 0.4667] | 0.25000 |
+
 
 ## Across the two measured models
 
-No cross-model reading exists: a cross-model reading requires the conformant confirmatory analysis of both models, and at least one model is registered-live-result-unavailable. This is not a negative result and not support; it is the absence of a registered result.
+The two measured models disagree under the registered rule. The claim is mixed evidence, not model-general support. No cross-model pooled p-value is computed.
+
+## Effort and validity
+
+| llama1b | 75 | 411 | 1237984 | 31570 | 22248.4 | 24169.5 | 6.69 |
+| qwen15 | 75 | 406 | 1209149 | 31041 | 24744.3 | 26651.1 | 7.15 |
+
+Columns: model, rows, completions, prompt tokens, completion tokens, model CPU seconds, model wall seconds summed over the server, harness CPU seconds. GPU seconds, USD and human labels are zero. The per-check validity verdicts stand beside each model's verdict above; the underlying measurements are in results/live-validity.json.
 
 ## Fixed limits
 
