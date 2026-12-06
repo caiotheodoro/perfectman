@@ -14,6 +14,7 @@ import type {
 import type { LLMConfig } from "../../llm/llm-config.js";
 import type { LLMProvider } from "../../llm/llm-provider.js";
 import { llmBudget } from "../../llm/llm-budget.js";
+import { nonLocalProviderEgress } from "../../llm/provider-egress.js";
 import { IntentParser, type TargetResolutionContext } from "../intent-parser.js";
 import {
   DEFAULT_REPETITION_MAX_RETRIES,
@@ -213,22 +214,8 @@ export function targetRetryCorrectionNote(
   return `IMPORTANT: you set "${field}" to "${badHandle || "(empty)"}", which is not one of the event handles shown in <events>. The only valid handles this turn are: ${valid}. Either set "${field}" to exactly one of those handles, or — if this was not actually a reply/reaction to one specific message — set "intentType" to "send_message" and omit "${field}".`;
 }
 
-/**
- * Only a loopback provider is treated as local inference. RFC1918 and container-host aliases
- * are network egress. This is a conservative boundary heuristic, not custody proof: a loopback
- * service can itself proxy prompts off-machine, and `localhost` is trusted by name without DNS
- * resolution or service-custody verification.
- */
-export function nonLocalProviderEgress(llmConfig: LLMConfig): boolean {
-  if (llmConfig.providerType === "mock") return false;
-  if (!llmConfig.baseUrl) return true;
-  try {
-    const host = new URL(llmConfig.baseUrl).hostname.toLowerCase().replace(/^\[|\]$/g, "");
-    return !(host === "localhost" || host === "127.0.0.1" || host === "::1");
-  } catch {
-    return true;
-  }
-}
+// Kept as part of this surface's testable contract; the implementation lives with the provider types.
+export { nonLocalProviderEgress };
 
 function provenanceIdentityProblem(ctx: StepRunContext): string | undefined {
   const provenance = ctx.profile.provenance;

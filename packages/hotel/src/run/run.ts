@@ -49,6 +49,8 @@ import type { ModelTier } from "../llm/chain-config.js";
 import { pickTier, pricesWithPick, withPickedModel } from "../llm/run-model.js";
 import type { PickedModel } from "../llm/run-model.js";
 import { LlmMeter } from "../llm/meter.js";
+import { personaChainEgressAuthorizer } from "../llm/provenance-egress.js";
+import { HOUSE_RULES_VERSION } from "../llm/guards.js";
 import { chebyshev, tileKey } from "../space/geometry.js";
 import { SAY_CLEAR_TILES } from "../space/hearing.js";
 import type { HotelSpaceMirror } from "../space/space-mirror.js";
@@ -336,7 +338,7 @@ export class Run {
     this.meter = new LlmMeter(this.prices);
     const links = withPickedModel(linksOf(d.hotel.llm), params.model);
     this.chain = links.length > 0
-      ? new LlmChain({ links, clock: d.clock, runId: params.run, simulationId: `hotel-run-${params.run}`, governor: d.governor, prices: this.prices, logger: d.logger, onCap: (cap, style) => this.setPromptCap(cap, style), addressed: (id) => this.waitingOn.has(id), rebuild: (req) => this.rebuildPrompt(req) })
+      ? new LlmChain({ links, clock: d.clock, runId: params.run, simulationId: `hotel-run-${params.run}`, governor: d.governor, prices: this.prices, logger: d.logger, onCap: (cap, style) => this.setPromptCap(cap, style), addressed: (id) => this.waitingOn.has(id), rebuild: (req) => this.rebuildPrompt(req), authorizeLink: personaChainEgressAuthorizer((id) => this.registry?.getPromptProfile?.(id)) })
       : undefined;
     this.frames = new FrameLogRecorder(d.clock);
     this.dramaSink = new DramaBody({
@@ -1874,6 +1876,7 @@ export class Run {
   private llmManifest(chain: LlmChain): NonNullable<ReplayManifest["llm"]> {
     return {
       ...(this.pickNote ? { picked_model: this.pickNote.model, picked_tier: this.pickNote.tier, picked_actors: this.pickNote.actors } : {}),
+      house_rules: HOUSE_RULES_VERSION,
       links: Object.fromEntries(chain.snapshot().links.map((l) => [l.name, { model: l.model, tier: l.tier }])),
     };
   }

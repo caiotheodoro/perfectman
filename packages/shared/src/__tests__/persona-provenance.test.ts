@@ -122,6 +122,32 @@ describe("persona provenance use gates", () => {
     }
   });
 
+  it("rejects not_applicable consent on inherently human-derived source kinds even when self-labeled synthetic", () => {
+    for (const kind of ["interview", "peer_description", "chat_history"] as const) {
+      const p: PersonaProvenance = {
+        ...base(),
+        originKind: "synthetic_composite",
+        sourceRefs: [{ kind, ref: `${kind}-claims-no-data-subject`, consentScope: "deployment", consentStatus: "not_applicable" }],
+      };
+      expect(validatePersonaProvenance(p).problems).toEqual([
+        expect.objectContaining({ path: "sourceRefs[0].consentStatus", message: expect.stringContaining("internally inconsistent") }),
+      ]);
+      for (const mode of ["published", "human_deployment", "provider_egress"] as const) {
+        expect(personaProvenanceUseProblem(p, mode, { nonLocalProvider: mode === "provider_egress" })).toContain("derived input");
+      }
+    }
+  });
+
+  it("does not let consentScope none launder a human-derived source kind as not applicable", () => {
+    const p: PersonaProvenance = {
+      ...base(),
+      originKind: "synthetic_composite",
+      sourceRefs: [{ kind: "interview", ref: "interview-claims-none", consentScope: "none", consentStatus: "not_applicable" }],
+    };
+    expect(validatePersonaProvenance(p).problems).not.toEqual([]);
+    expect(personaProvenanceUseProblem(p, "provider_egress", { nonLocalProvider: true })).toContain("derived input");
+  });
+
   it("every canonical pack carries a structurally valid ledger that matches its id and conservatively bars publication/deployment", () => {
     for (const pack of ALL_PERSONA_PACKS) {
       const parsed = validatePersonaProvenance(pack.provenance);

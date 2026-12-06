@@ -75,6 +75,8 @@ const CONSENT_USES: readonly PersonaConsentUse[] = ["research_local", "publicati
 const CONSENT_SCOPES: readonly NonNullable<PersonaSourceRef["consentScope"]>[] = ["none", ...CONSENT_USES];
 const CONSENT_STATUSES: readonly NonNullable<PersonaSourceRef["consentStatus"]>[] = ["not_applicable", "documented", "withdrawn", "unknown"];
 const TRANSFORMS: readonly PersonaProvenance["transformation"]["method"][] = ["none", "rename_only", "synthetic_rewrite", "composite_rewrite", "licensed_adaptation"];
+/** Source kinds that are human-derived by construction; `not_applicable` consent is internally inconsistent for them. */
+const HUMAN_DERIVED_SOURCE_KINDS: readonly PersonaSourceRef["kind"][] = ["interview", "peer_description", "chat_history"];
 
 const rec = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
@@ -106,6 +108,9 @@ export function validatePersonaProvenance(raw: unknown): { value?: PersonaProven
       else if (s["consentScope"] === "none" && s["consentUses"].length > 0) bad(`${path}.consentUses`, "cannot add uses to consentScope none");
     }
     if (s["consentStatus"] !== undefined && !CONSENT_STATUSES.includes(s["consentStatus"] as never)) bad(`${path}.consentStatus`, "unknown consent status");
+    if (HUMAN_DERIVED_SOURCE_KINDS.includes(s["kind"] as PersonaSourceRef["kind"]) && s["consentStatus"] === "not_applicable") {
+      bad(`${path}.consentStatus`, "not_applicable is internally inconsistent for a human-derived source kind");
+    }
   });
   const transformation = raw["transformation"];
   if (!rec(transformation)) bad("transformation", "must be an object");
@@ -171,8 +176,9 @@ function sourceGrantedUses(s: PersonaSourceRef): Set<PersonaConsentUse> {
 
 function sourceConsentProblem(s: PersonaSourceRef, index: number, required: PersonaConsentUse, useLabel: string): string | undefined {
   if (s.kind === "none") return undefined;
-  if (s.consentScope === "none" && s.consentStatus === "not_applicable" && (s.consentUses?.length ?? 0) === 0) return undefined;
-  const terminal = s.consentStatus === "documented" || s.consentStatus === "not_applicable";
+  const humanDerived = HUMAN_DERIVED_SOURCE_KINDS.includes(s.kind);
+  if (!humanDerived && s.consentScope === "none" && s.consentStatus === "not_applicable" && (s.consentUses?.length ?? 0) === 0) return undefined;
+  const terminal = s.consentStatus === "documented" || (s.consentStatus === "not_applicable" && !humanDerived);
   if (s.consentScope === undefined || !terminal) {
     return `${useLabel} requires every derived input to have documented or not-applicable consent; sourceRefs[${index}] is unresolved`;
   }

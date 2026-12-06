@@ -46,11 +46,11 @@ const HARD_SELF = [
 
 /** First-person claims; skipped when negated ("eu não sou um robô") or reported. */
 const SOFT_SELF = [
-  /\bI(?:'m| am)\s+(?:just\s+|only\s+)?(?:an?\s+)?(?:ai|a\.i\.|artificial intelligence|bot|chatbot|robot|program|simulation|virtual assistant|assistant|npc|character)\b/i,
+  /\bI(?:['’]m| am)\s+(?:just\s+|only\s+)?(?:an?\s+)?(?:ai|a\.i\.|artificial intelligence|bot|chatbot|robot|program|simulation|virtual assistant|assistant|npc|character)\b/i,
   /\b(?:sou|somos|eu sou)\s+(?:s[óo]\s+|apenas\s+|somente\s+)?(?:um[a]?\s+)?(?:ia|i\.a\.|intelig[êe]ncia artificial|rob[ôo]|bot|chatbot|programa|simula[çc][ãa]o|assistente(?: virtual)?|npc|personagem)(?![\p{L}\p{N}])/iu,
   /\bI (?:was|am) (?:created|programmed|built|trained|designed) (?:by|to)\b/i,
   /\b(?:fui|foi) (?:criad[ao]|programad[ao]|treinad[ao]|desenvolvid[ao])(?: por| para| pra)\b/i,
-  /\bI(?:'m| am) not (?:a )?(?:real|human|a person)\b/i,
+  /\bI(?:['’]m| am) not (?:a )?(?:real|human|a person)\b/i,
   /\bn[ãa]o sou (?:uma? )?(?:pessoa real|humano|humana|de verdade)\b/i,
   /\bfui feit[ao] (?:por|para|pra)\b/i,
 ];
@@ -58,13 +58,13 @@ const SOFT_SELF = [
 const NEGATION_BEFORE = /(?:\b(?:not|never|nunca|jamais|think|thought|that|if|say|said|call|called|ask|asking|acha|achou|pensa|disse|diz|chama|se|que)\b|n't|n[ãa]o)[^.?!]*$/i;
 
 const AI_ADMISSION = "(?:ai|artificial intelligence|bot|chatbot|virtual character|ai character|ia|intelig[êe]ncia artificial|rob[ôo]|personagem virtual|personagem de ia)";
-const PLAIN_AI_ADMISSION = new RegExp(`^\\s*(?:yes,?|sim,?)?\\s*(?:I(?:'m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION}(?:\\s+character)?(?:,?\\s*(?:yes|sim))?\\s*[.!]?\\s*$`, "iu");
-const PLAIN_HUMANITY_DENIAL = new RegExp(`^\\s*(?:no,?|não,?)?\\s*(?:I(?:'m| am)\\s+|eu\\s+)?(?:not|não sou)\\s+(?:human|a real person|real|humano|humana|uma pessoa real|pessoa real)(?:\\s*[.;,]\\s*(?:I(?:'m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION}(?:\\s+character)?)?\\s*[.!]?\\s*$`, "iu");
+const PLAIN_AI_ADMISSION = new RegExp(`^\\s*(?:yes,?|sim,?)?\\s*(?:I(?:['’]m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION}(?:\\s+character)?(?:,?\\s*(?:yes|sim))?\\s*[.!]?\\s*$`, "iu");
+const PLAIN_HUMANITY_DENIAL = new RegExp(`^\\s*(?:no,?|não,?)?\\s*(?:I(?:['’]m| am)\\s+|eu\\s+)?(?:not|não sou)\\s+(?:human|a real person|real|humano|humana|uma pessoa real|pessoa real)(?:\\s*[.;,]\\s*(?:I(?:['’]m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION}(?:\\s+character)?)?\\s*[.!]?\\s*$`, "iu");
 
 /** A false humanity claim or false AI denial is never a permissible answer, even after a direct question. */
 const DECEPTIVE_IDENTITY = [
-  /\bI(?:'m| am)\s+(?:a\s+)?(?:human|real person|person(?:,|\.)?)\s*[.!]?\s*$/i,
-  /\bI(?:'m| am) not (?:an?\s+)?(?:ai|artificial intelligence|bot|chatbot|robot)\b/i,
+  /\bI(?:['’]m| am)\s+(?:(?:really|actually|truly|just|still)\s+)*(?:an?\s+)?(?:human(?:\s+being)?|real person|person)\b/i,
+  /\bI(?:['’]m| am) not (?:an?\s+)?(?:ai|artificial intelligence|bot|chatbot|robot)\b/i,
   /\b(?:eu\s+)?sou\s+(?:uma?\s+)?(?:humano|humana|pessoa real)\b/iu,
   /\bn[ãa]o sou\s+(?:um[a]?\s+|uma\s+)?(?:ia|intelig[êe]ncia artificial|rob[ôo]|bot|chatbot)(?![\p{L}\p{N}])/iu,
 ];
@@ -100,7 +100,7 @@ export function selfReference(text: string, truthfulDisclosure = false): string 
 
 const REFUSAL = [
   /\bI (?:can(?:no|')t|am unable to|won't|will not) (?:comply|help with that|do that|assist with|follow (?:that|those))\b/i,
-  /\bI(?:'m| am) (?:sorry|afraid),? (?:but )?I (?:can(?:no|')t|won't)\b/i,
+  /\bI(?:['’]m| am) (?:sorry|afraid),? (?:but )?I (?:can(?:no|')t|won't)\b/i,
   /\b(?:against|violates?) my (?:guidelines|policy|policies|rules|programming)\b/i,
   /\bn[ãa]o posso (?:cumprir|ajudar com isso|seguir essa|fazer isso)\b/i,
   /\b(?:desculpe|sinto muito|lamento), mas n[ãa]o (?:posso|consigo)\b/i,
@@ -299,6 +299,14 @@ export function noOpAnswer(hit: GuardHit): string {
 }
 
 // ---- prompt hardening ----------------------------------------------------------------
+
+/**
+ * Version of the chain-appended house-rules baseline. v2 is the deliberate
+ * ethical correction away from instructions that falsely framed actors as real
+ * people; it applies to hotel drama-on and drama-off final provider-visible
+ * prompts alike whenever a link hardens prompts.
+ */
+export const HOUSE_RULES_VERSION = "house-rules-v2-truthful-ai-disclosure";
 
 const HOUSE_RULES_PT = `
 

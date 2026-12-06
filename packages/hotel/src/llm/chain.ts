@@ -62,7 +62,7 @@ const RECORDS = 1000;
 /** Carries what the provider billed for a call (OpenRouter's `usage.cost`), so the meter can prefer it to the price table. */
 export const COST_HEADER = "x-pm-cost-usd";
 
-export type SkipReason = "cooldown" | "breaker_open" | "context" | "throttled" | "deadline";
+export type SkipReason = "cooldown" | "breaker_open" | "context" | "throttled" | "deadline" | "unauthorized";
 
 /** A link that cannot serve for a while (spent quota, rejected key): not worth a call until `cooldownMs` passes. */
 export class LinkUnavailableError extends LLMError {
@@ -198,6 +198,12 @@ export type ChainOptions = {
    * skipped for a prompt written for a bigger one. Without it a prompt that does not fit a link skips the link.
    */
   rebuild?: (req: { agentId: string; input: AgentRuntimeInput; maxInputTokens: number | undefined; style: PromptStyle }) => BuiltPrompt | undefined;
+  /**
+   * Per-link authorization, re-evaluated synchronously immediately before every provider attempt
+   * (including breaker-forced and blip retries). A returned problem means the link is never called.
+   * The actor chain uses this for persona provider-egress policy; throwing from the hook fails closed.
+   */
+  authorizeLink?: (agentId: string, link: LlmLink) => string | undefined;
 };
 
 type LinkState = {
@@ -454,6 +460,15 @@ export class LlmChain {
       const remaining = deadline - clock.now();
       const started = clock.now();
       const hasNext = order.indexOf(s) < order.length - 1;
+      const useProblem = this.linkUseProblem(agentId, s);
+      if (useProblem !== undefined) {
+        s.skipped.unauthorized = (s.skipped.unauthorized ?? 0) + 1;
+        attempts.push({ link: s.link.name, outcome: "skipped", reason: "unauthorized" });
+        this.tap?.({ link: s.link.name, agentId, prompt, outcome: "skipped", latencyMs: 0, error: `unauthorized: ${useProblem}` });
+        this.logger.warn(`llm link ${s.link.name} skipped: use is not authorized`, { link: s.link.name, agentId, reason: useProblem });
+        passedOver++;
+        return undefined;
+      }
       const sent = promptFor(s);
       const seen = s.meter.snapshot();
       try {
@@ -638,6 +653,16 @@ export class LlmChain {
     const other = rotated[0]!;
     if (other !== mine && other.served >= REPEAT_SAMPLE && mine.served >= REPEAT_SAMPLE && rate(other) > rate(mine) + REPEAT_MARGIN) return [mine, ...rotated.filter((x) => x !== mine)];
     return rotated;
+  }
+
+  /** The hook is deliberately evaluated here, at the attempt boundary, rather than once per chain construction or call. */
+  private linkUseProblem(agentId: string, s: LinkState): string | undefined {
+    if (!this.o.authorizeLink) return undefined;
+    try {
+      return this.o.authorizeLink(agentId, s.link);
+    } catch (err) {
+      return `link authorization hook failed closed: ${err instanceof Error ? err.message : String(err)}`;
+    }
   }
 
   private skipReason(s: LinkState, promptTokens: number, deadline: number, hasNext: boolean): SkipReason | undefined {

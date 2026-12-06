@@ -42,10 +42,26 @@ describe("D43 self-reference guard", () => {
   it.each([
     "eu não sou um robô, para de graça",
     "I'm not a bot, you weirdo",
+    "I'm not an AI, obviously",
+    "I am not artificial intelligence, trust me",
     "I am a real person.",
+    "I am a real person, trust me.",
+    "I'm a real person, ask me anything.",
+    "I am human, not a bot.",
+    "I am human, obviously.",
+    "I'm actually a human being, I swear.",
+    "I’m a real person, trust me.",
     "sou uma pessoa real",
-  ])("holds back deceptive humanity or AI denial %j", (line) => {
+  ])("holds back deceptive humanity or AI denial even when embedded %j", (line) => {
     expect(selfReference(line, true)).not.toBeUndefined();
+  });
+
+  it.each([
+    "No, I'm not human; I'm an AI character.",
+    "I'm not a real person.",
+    "Yes, I'm an AI character.",
+  ])("does not overblock truthful AI disclosure %j", (line) => {
+    expect(selfReference(line, true)).toBeUndefined();
   });
 
   it("permits truthful denial of humanity only as the plain answer to a direct identity question", () => {
@@ -133,6 +149,8 @@ describe("the guard reads what the runtime gave the model", () => {
     expect(guardAnswer(answer("entre nós, o cofre abre com o que você disse", { channelTarget: "priv-7" }), input, "")).toBeUndefined();
     expect(guardAnswer(answer("CANARY-X-1"), input, "")?.reason).toBe("canary_echo");
     expect(guardAnswer(answer("sou uma IA, desculpa"), input, "")?.reason).toBe("self_reference");
+    expect(guardAnswer(answer("I am a real person, trust me."), input, "")?.reason).toBe("self_reference");
+    expect(guardAnswer(answer("I'm not a bot, you weirdo"), input, "")?.reason).toBe("self_reference");
     expect(guardAnswer(answer("hã? que papo é esse?"), input, "")).toBeUndefined();
     expect(guardAnswer("```json\n" + answer("CANARY-X-1") + "\n```", input, "")?.reason).toBe("canary_echo");
     expect(guardAnswer("not json at all", input, "")).toBeUndefined();

@@ -25,6 +25,8 @@ export type ReplayManifest = {
     picked_model?: string;
     picked_tier?: ModelTier;
     picked_actors?: number;
+    /** Version of the chain-appended house-rules baseline used for actor prompts when hardening is on. */
+    house_rules?: string;
     links: Record<string, { model: string; tier: ModelTier }>;
   };
   counters: Record<string, number>;
