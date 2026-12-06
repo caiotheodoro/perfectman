@@ -90,6 +90,9 @@ export function vetoWriterGate({ arm, record }) {
       generatedIntent: runtimeOutput.intent,
       fallbackApplied: runtimeOutput.fallbackApplied,
       providerFailed: runtimeOutput.providerFailed === true,
+      latencyMs: runtimeOutput.latencyMs,
+      llmUsage: runtimeOutput.llmUsage,
+      operatorEvents: runtimeOutput.operatorEvents ?? [],
       measurement: stepResult.measurement,
     });
     return vetoed ? null : runtimeOutput;
@@ -135,7 +138,9 @@ export function oneAttemptProvider(provider, { rowCellId, record } = {}) {
       attempts.set(key, attemptIndex);
       const measurement = { ...(input.measurement ?? {}), rowCellId: base, agentId: input.agentId, pulseIndex: context.pulseIndex, attemptIndex };
       const llmCallId = `call_${sha(JSON.stringify(measurement)).slice(0, 24)}`;
-      record?.({ ...measurement, llmCallId, direction: "request", requestSha256: sha(JSON.stringify({ input, context, promptVersion: prompt.version })) });
+      const promptText = JSON.stringify(prompt);
+      const promptScanHits = ["rowCellId", "engine-veto-full", "release-full", "release-inhibition-blind", "release-state-blind", "veto experiment", "inhibition-blind", "state-blind"].filter((term) => promptText.includes(term));
+      record?.({ ...measurement, llmCallId, direction: "request", requestSha256: sha(JSON.stringify({ input, context, promptVersion: prompt.version })), promptSha256: sha(promptText), promptScanHits });
       const started = Date.now();
       try {
         const out = await provider.generateIntent({ ...input, measurement }, context, prompt);

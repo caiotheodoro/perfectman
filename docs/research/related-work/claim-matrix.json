@@ -31,7 +31,7 @@
       "title": "EMA: A process model of appraisal dynamics",
       "year": 2009,
       "url": "https://doi.org/10.1016/j.cogsys.2008.03.005",
-      "verificationDepth": "medium-high",
+      "verificationDepth": "medium",
       "supports": [
         "computational appraisal dynamics ancestry"
       ],
@@ -187,7 +187,7 @@
       "title": "AgentSociety",
       "year": 2025,
       "url": "https://arxiv.org/abs/2502.08691",
-      "verificationDepth": "medium-high",
+      "verificationDepth": "medium",
       "supports": [
         "large-scale LLM society simulation context"
       ],

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Generates frozen dyadic scene and arm-order manifests for experiment 5. No outcomes are read. */
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { VETO_ARMS } from "./arms-veto.mjs";
 
@@ -30,7 +30,45 @@ const jitter = (recipe, r) => {
   return { socialAnxiety: num(r, 0.8, 0.95), shame: num(r, 0.25, 0.45), fearOfExclusion: num(r, 0.6, 0.8) };
 };
 
+const textOfPersona = (p) => JSON.stringify({
+  styleExamples: p.core.styleExamples,
+  voiceGuidelines: p.pack.voiceGuidelines,
+  memorySeeds: p.pack.memorySeeds?.map((m) => m.summary),
+  pendingIntentions: p.pack.pendingIntentions?.map((x) => x.summary),
+  socialTheory: p.pack.socialTheory,
+  impulseBehaviors: p.pack.edgeProfile?.impulseBehaviors,
+  triggers: p.pack.edgeProfile?.triggers,
+  privateMotiveLexicon: p.pack.edgeProfile?.privateMotiveLexicon,
+}).toLowerCase();
+const tokens = (s) => new Set(s.match(/[\p{L}\p{N}]{4,}/gu) ?? []);
+const jaccard = (a, b) => { let both = 0; for (const x of a) if (b.has(x)) both++; return both / Math.max(1, a.size + b.size - both); };
+function lexicalEvidence(personaManifest) {
+  const bags = personaManifest.personas.map((p) => tokens(textOfPersona(p)));
+  let maxPairwise = 0;
+  for (let i = 0; i < bags.length; i++) for (let j = i + 1; j < bags.length; j++) maxPairwise = Math.max(maxPairwise, jaccard(bags[i], bags[j]));
+  return { maxPairwise: Number(maxPairwise.toFixed(4)), pass: maxPairwise < 0.72 };
+}
+function tokenEvidence(personaManifest) {
+  let worst = 0;
+  for (const p of personaManifest.personas) worst = Math.max(worst, Math.ceil(JSON.stringify(p.pack).length / 4));
+  return { worstEstimatedTokens: worst, pass: worst < 1800 };
+}
+function floorEvidence() {
+  const path = new URL("./floor-valid-writer-rows.jsonl", import.meta.url).pathname;
+  if (!existsSync(path)) return { status: "missing", vetoedConsults: 0, releaseHolderSpeech: 0, pass: false };
+  const rows = readFileSync(path, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const engine = rows.find((r) => r.arm === "engine-veto-full");
+  const release = rows.find((r) => r.arm === "release-full");
+  const vetoedConsults = engine?.vetoedConsults ?? 0;
+  const releaseHolderSpeech = release?.holderVisibleSpeech ?? 0;
+  return { status: vetoedConsults > 0 && releaseHolderSpeech > 0 && engine?.holderVisibleSpeech === 0 ? "pass" : "fail", vetoedConsults, releaseHolderSpeech, pass: vetoedConsults > 0 && releaseHolderSpeech > 0 && engine?.holderVisibleSpeech === 0 };
+}
+
 export function generateScenes(personaManifest = JSON.parse(readFileSync(new URL("./persona-manifest.json", import.meta.url), "utf8"))) {
+  const lexical = lexicalEvidence(personaManifest);
+  const tokenFit = tokenEvidence(personaManifest);
+  const floor = floorEvidence();
+  const structuralPass = lexical.pass && tokenFit.pass;
   const r = rnd(SCENE_SEED);
   const recipePool = shuffle([...Array(10).fill("anxiety"), ...Array(10).fill("exclusion"), ...Array(10).fill("anxiety_shame")], r);
   let inferentialIndex = 0;
@@ -65,11 +103,11 @@ export function generateScenes(personaManifest = JSON.parse(readFileSync(new URL
       sceneId: `hold_${recipe}_${holder}_${speaker}`,
       sceneHash: sha(JSON.stringify(core)),
       preflight: {
-        status: "structural-pass",
+        status: structuralPass ? "structural-pass" : "structural-fail",
         outcomeInput: false,
-        tokenFit: "pass-static-compact-persona-estimate",
-        lexicalOverlap: "pass-generator-disjoint-registry",
-        deterministicFloor: "pending",
+        tokenFit,
+        lexicalOverlap: lexical,
+        deterministicFloor: floor,
       },
     };
   });
@@ -97,9 +135,11 @@ export function generateOrderManifest(sceneManifest = generateScenes()) {
 }
 
 if (import.meta.url.endsWith(process.argv[1]?.replaceAll("\\", "/") ?? "")) {
-  const sceneOut = process.argv[process.argv.indexOf("--out") + 1] ?? "experiments/decision-gate/veto/scene-manifest.json";
+  const sceneIndex = process.argv.indexOf("--out");
+  const sceneOut = sceneIndex >= 0 ? process.argv[sceneIndex + 1] : "experiments/decision-gate/veto/scene-manifest.json";
   const scenes = generateScenes();
   writeFileSync(sceneOut, JSON.stringify(scenes, null, 1) + "\n");
-  const orderOut = process.argv[process.argv.indexOf("--order-out") + 1] ?? "experiments/decision-gate/veto/order-manifest.json";
+  const orderIndex = process.argv.indexOf("--order-out");
+  const orderOut = orderIndex >= 0 ? process.argv[orderIndex + 1] : "experiments/decision-gate/veto/order-manifest.json";
   writeFileSync(orderOut, JSON.stringify(generateOrderManifest(scenes), null, 1) + "\n");
 }

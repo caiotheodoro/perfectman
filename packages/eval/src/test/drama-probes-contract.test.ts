@@ -122,10 +122,10 @@ describe("human-untouched-without-take (HUM-1, CHIP-6)", () => {
     expect(humanUntouchedWithoutTake(input([...killed, take("p", 4_000)])).measured).toBe(0);
   });
 
-  it("judges only physical acts aimed at a human: an insult, a glare, a hug and an act on an actor are not its business", () => {
+  it("judges contact acts aimed at a human: an insult, a glare and an act on an actor are not its business, while a hug is", () => {
     const events = ["insult", "glare", "hug"].flatMap((verb, i) => [started(`v${i}`, i * 10_000, "a", verb, { with: "h:9" }), beat(`v${i}`, i * 10_000 + 300), done(`v${i}`, i * 10_000 + 3_300)]);
     events.push(started("actor", 50_000, "a", "slap", { with: "b" }), beat("actor", 50_300), done("actor", 53_300));
-    expect(humanUntouchedWithoutTake(input(events))).toMatchObject({ measured: 0, judged: 0 });
+    expect(humanUntouchedWithoutTake(input(events))).toMatchObject({ measured: 1, judged: 1 });
   });
 
   it("does not flag a physical act on a human that never reached contact: aborted, or dodged at the chip", () => {

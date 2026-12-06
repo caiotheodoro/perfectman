@@ -19,8 +19,21 @@ for (const [i, row] of (matrix.rows ?? []).entries()) {
     if (row[key] === undefined) { console.error(`claim matrix row ${i} missing ${key}`); bad = true; }
   }
   if (!/^https:\/\//.test(row.url ?? "")) { console.error(`claim matrix row ${row.title}: missing primary-source https URL`); bad = true; }
+  if (!["high", "medium", "low"].includes(row.verificationDepth)) { console.error(`claim matrix row ${row.title}: verificationDepth must be high/medium/low`); bad = true; }
   if (!Array.isArray(row.supports) || row.supports.length === 0 || !Array.isArray(row.doesNotSupport) || row.doesNotSupport.length === 0) {
     console.error(`claim matrix row ${row.title}: support/non-support scopes must be non-empty`); bad = true;
+  }
+  if ((row.supports ?? []).some((s) => typeof s !== "string" || s.length < 12) || (row.doesNotSupport ?? []).some((s) => typeof s !== "string" || s.length < 12)) {
+    console.error(`claim matrix row ${row.title}: support scopes must be explicit bounded phrases`); bad = true;
+  }
+  if (!doc.includes(row.url)) { console.error(`claim matrix row ${row.title}: URL is not linked in docs/related-work.md`); bad = true; }
+}
+// Negative entries are scope exclusions, not claims that a source affirmatively
+// proves a negative. The checker therefore rejects matrix rows that pretend a
+// source validates Perfectman or establishes universal novelty.
+for (const row of matrix.rows ?? []) {
+  if ((row.supports ?? []).some((s) => /validat|correct|human-like|novel/i.test(s))) {
+    console.error(`claim matrix row ${row.title}: support scope overclaims validation/correctness/novelty`); bad = true;
   }
 }
 for (const line of tableRows) {

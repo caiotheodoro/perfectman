@@ -5851,8 +5851,7 @@
       "contact": true,
       "target": "required",
       "target_kinds": [
-        "actor",
-        "human"
+        "actor"
       ],
       "text": false,
       "gates": {
@@ -6249,7 +6248,7 @@
       "rung": null,
       "family": "affection",
       "violent": false,
-      "contact": false,
+      "contact": true,
       "target": "required",
       "target_kinds": [
         "actor",
@@ -6258,7 +6257,7 @@
       "text": false,
       "gates": {
         "calm_blocks": false,
-        "consent": null,
+        "consent": "affection_chip",
         "budget": null,
         "cooldown": false,
         "scenario": "free_ok",

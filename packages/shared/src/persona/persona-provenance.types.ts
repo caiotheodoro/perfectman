@@ -133,25 +133,30 @@ export function personaProvenanceUseProblem(p: PersonaProvenance | undefined, mo
   if (!p) return mode === "local_mock" ? undefined : "persona provenance is missing";
   if (mode === "local_mock") return undefined;
   if (p.status !== "active") return `persona provenance status is ${p.status}`;
+  const unresolvedConsent = p.sourceRefs.some((s) => s.consentStatus === "unknown" || s.consentStatus === "withdrawn");
+  const documentedDeployment = p.sourceRefs.some((s) => s.consentScope === "deployment" && s.consentStatus === "documented");
+  const withdrawn = p.sourceRefs.some((s) => s.consentStatus === "withdrawn");
   if (mode === "published") {
     if (!p.permissions.mayUseInPublishedArtifacts) return "persona is not cleared for published artifacts";
     if (!["synthetic_original", "synthetic_composite", "licensed_fictional"].includes(p.originKind)) return "published artifacts require synthetic or licensed fictional provenance";
+    if (unresolvedConsent) return "published artifacts require every derived input to have documented or not-applicable consent";
     return undefined;
   }
   if (mode === "human_deployment") {
     if (!p.permissions.mayUseInHumanDeployment) return "persona is not cleared for human deployment";
+    if (unresolvedConsent) return "human deployment requires every derived input to have documented or not-applicable consent";
     if (p.originKind === "real_person_derived") {
-      const documented = p.sourceRefs.some((s) => s.consentScope === "deployment" && s.consentStatus === "documented");
-      const withdrawn = p.sourceRefs.some((s) => s.consentStatus === "withdrawn");
-      if (!documented || withdrawn) return "real-person-derived deployment requires documented deployment consent and no withdrawal";
+      if (!documentedDeployment || withdrawn) return "real-person-derived deployment requires documented deployment consent and no withdrawal";
     } else if (!["synthetic_original", "synthetic_composite", "licensed_fictional"].includes(p.originKind)) {
       return "human deployment requires known synthetic/licensed provenance";
     }
     return undefined;
   }
   if (mode === "provider_egress" && opts.nonLocalProvider === true) {
-    if (p.originKind === "unknown" || (p.status as PersonaProvenanceStatus) === "quarantined") return "unknown or quarantined provenance may not be sent to a non-local provider";
-    if (p.originKind === "real_person_derived" && !p.permissions.mayUseInHumanDeployment) return "real-person-derived material may not leave the machine without deployment clearance";
+    if (p.originKind === "unknown") return "unknown provenance may not be sent to a non-local provider";
+    if (!p.permissions.mayUseInHumanDeployment) return "persona is not cleared to leave the machine through a non-local provider";
+    if (unresolvedConsent) return "provider egress requires every derived input to have documented or not-applicable consent";
+    if (p.originKind === "real_person_derived" && (!documentedDeployment || withdrawn)) return "real-person-derived material may not leave the machine without documented deployment consent and no withdrawal";
   }
   return undefined;
 }

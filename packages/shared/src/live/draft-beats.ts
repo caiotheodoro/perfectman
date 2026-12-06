@@ -31,7 +31,7 @@ const LATEST_S = 3500;
 /** How long after a death the cut that ends the scene comes, when the draft wrote none. */
 const CUT_AFTER_DEATH_S = 30;
 /** Verbs that touch the other person: both must start standing, side by side. */
-export const CONTACT_VERBS: readonly ActVerb[] = [...PHYSICAL_VERBS, "hug", "kiss", "restrain"];
+export const CONTACT_VERBS: readonly ActVerb[] = [...PHYSICAL_VERBS, "hug", "kiss", "restrain", "grab", "push_away", "tend_fallen"];
 /** A death: `kill` (the target dies) or `die` (the actor does). */
 const DEATH_VERBS: readonly ActVerb[] = ["kill", "die"];
 

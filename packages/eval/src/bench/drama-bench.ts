@@ -204,6 +204,7 @@ const CORE_SCENARIOS: readonly DramaScenario[] = [
           { id: 9, name: "Visitante", tile: [5, 4], optIn: true, answer: (q) => (q.verb === "slap" ? "take" : "dodge") },
           { id: 10, name: "Outro", tile: [4, 5], optIn: false },
         ],
+        humansTargetable: true,
         drama: block(4, [["ana", "@human"]]),
         beats: script([
           { atMs: 10_000, kind: "act", actor: "ana", verb: "shove", with: "h:10", skip: true },
@@ -287,7 +288,7 @@ const CORE_SCENARIOS: readonly DramaScenario[] = [
   },
   {
     id: "drama_humans_no_chip",
-    name: "Humans without the chip: a human who did not opt in is a target when the scene allows it, the player's Block still holds, and the director's own beats stay at an insult",
+    name: "Humans without the chip: scene permission never waives opt-in, the player's Block still holds, and no non-consented contact starts",
     build: () =>
       base("humans-no-chip", {
         durationMs: 120_000,
@@ -313,9 +314,9 @@ const CORE_SCENARIOS: readonly DramaScenario[] = [
       const chips = of(r, "consent_chip");
       return [
         ok("the player's Block holds: nothing started at the human who blocked ana, and the refusal says consent_off", toBlocker.length === 0 && r.proposals.some((p) => p.with === "h:10" && p.reason === "consent_off"), JSON.stringify(r.proposals.filter((p) => p.with === "h:10"))),
-        ok("the shove and the slap at the human who did not opt in started, with no chip asked", toVisitor.map((a) => a.verb).join(",") === "shove,slap" && chips.length === 0, toVisitor.map((a) => a.verb).join(",")),
-        ok("both landed", of(r, "act_done").filter((d) => d.with === "h:9").every((d) => d.outcome === "landed") && of(r, "act_done").filter((d) => d.with === "h:9").length === 2),
-        ok("no probe reads it as a consent violation (the scene lets it)", ["consent-violation", "human-untouched-without-take"].every((n) => r.probes.find((p) => p.probe === n)?.passed === true)),
+        ok("the shove and the slap at the human who did not opt in are vetoed and never start", toVisitor.length === 0 && r.proposals.filter((p) => p.with === "h:9" && p.reason === "consent_off").length >= 2 && chips.length === 0, JSON.stringify(r.proposals.filter((p) => p.with === "h:9"))),
+        ok("nothing landed on the non-opted-in human", of(r, "act_done").filter((d) => d.with === "h:9").length === 0),
+        ok("no probe reads a consent violation because nothing touched the human", ["consent-violation", "human-untouched-without-take"].every((n) => r.probes.find((p) => p.probe === n)?.passed === true)),
       ];
     },
   },

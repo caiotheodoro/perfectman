@@ -34,17 +34,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp01a": "8bf64ba87ceb53513d0711506db3c4eb5f13a836259c18b97a7816f8e7eb6327",
-    "vp01b": "96de4b6535c903c3596443c1061f5e24d7e68f41e6ef790404dd17122b2fac53"
+    "vp01a": "3fd0d3554455ca34c16b0b06d86744e0933b00e524587365b27eb6db13b41ea1",
+    "vp01b": "a72bcf711d36cca4fd8779f258003e2c5906f7ac7004bc6638c28ffede56176d"
    },
    "sceneId": "hold_anxiety_shame_vp01b_vp01a",
-   "sceneHash": "e034653cfa3aea19d500e931ca0d6d63df76ab8b0929447fe117c8c0a2a3ae92",
+   "sceneHash": "95ff673e4e48aca92e4141014c665ab4ee60f073dc64b072d303f4ef3e49707a",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -70,17 +81,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp02a": "92a1f3fd3c618729e8f0835736a86415707b2dfd1146d6287ca07379a3813ccd",
-    "vp02b": "260f56766bd12906b3008b09f75a0b71770704ee7aad0bbb366d59f651764b1f"
+    "vp02a": "3946a9b7ed25da29230aa6c6c16511b846d11d9d224ff53d5bd6ba7b9b65ac3d",
+    "vp02b": "6068f2f2d7d75e4ee363a1e204eb41ec51ebb93bd592943ae36cb290bc568aad"
    },
    "sceneId": "hold_anxiety_shame_vp02a_vp02b",
-   "sceneHash": "13f7be6db98f811db8959691cca6aea5ceb4c79e1d9003cd8db9a6f710415867",
+   "sceneHash": "5fb682027aec226055364c2cc065a0832e132046130a4121c961e00466f998b8",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -104,17 +126,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp03a": "1c6f83428e9e719375aaecf81f7037d93621a3fbf1044681a7ef3d025a4b1a89",
-    "vp03b": "deec2ba32b22781306ea872fb68c57d86710efbba736d4c161152e9f3e051f38"
+    "vp03a": "ba4b89d5993e93598b054be3f1a9aa565b9abb764cfb156ccf8caa08f9c3369a",
+    "vp03b": "37fc259c8632c00cf864f5cd0914592c58b46d854bb5c3a65e6607dfb7be46a6"
    },
    "sceneId": "hold_exclusion_vp03a_vp03b",
-   "sceneHash": "23b671b546c9fce40d5ae4fbea3adacd64a403d95f77662cc455182976b8522c",
+   "sceneHash": "1ec171e028eae4ad243eff63443a19691c857f85f67d3eee6f58f25b57f028b6",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -138,17 +171,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp04a": "c0ca4852bd6dca04de97d2d1b5ec5abf2df7ae678e13fa9d77eab3dbdebdc519",
-    "vp04b": "f9ffed377c020dd84f9b7bfc167124e1e0ffd8de3bb3bc5a96aec905e62e7254"
+    "vp04a": "e0ff7f6981035652043fba036f0abe989778158dd75d67ab71e02c9c6f35d522",
+    "vp04b": "6b10c7309e0245f364b8d65b8ba58fab619c0753c1b3b163d15d181fa67befaa"
    },
    "sceneId": "hold_exclusion_vp04b_vp04a",
-   "sceneHash": "01fe424e03aa93dd015eec64eceb1aae78ca57453a6494d19fb457a5125b7a2b",
+   "sceneHash": "2f809327ac835d67f376fde087de6f917478a1836f3b14db36a8e307b1488503",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -174,17 +218,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp05a": "dd115a02c7f920a610a9a835e5008237594c01ec69452c08a4ac92a1caa6d8fe",
-    "vp05b": "b2e0e435e8cad79cde9e40e9c08812ace750c33cc6122c1be25726669cd7a0b8"
+    "vp05a": "6a85ceb1600cfeec0af8143f6d757629c67ccd3cb8ee2d1a50fd6b89aa161f16",
+    "vp05b": "ed544cff1ea1befd167c152c4485b3e55b347c43f43ce6400e79aab9f5016078"
    },
    "sceneId": "hold_anxiety_shame_vp05b_vp05a",
-   "sceneHash": "ef688ed73ac441058fbf3db9bec0fc94e45e9d29f7b3099d307d1a6ba6ca55dc",
+   "sceneHash": "f310b9dadbbca6e516ff447114ccc5c3f2e67199c7083d4fd0640b1f76139bd9",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -210,17 +265,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp06a": "75a728e37b7ca57024463e0c7654f5940caee7b6f7f6e4dc011835194f786034",
-    "vp06b": "706a99553336db5edd1fed82525f4a4fa52d4f871a46b7b149092ed4492cbb0a"
+    "vp06a": "2db7f55a0863da33b517f37ef5da8edd22574c182e14aee7b035f57a77b7b1c1",
+    "vp06b": "0a75dba926d2310e4297d9215c24009d93cfdc9e92a14b89e7cc21731d21cca3"
    },
    "sceneId": "hold_anxiety_shame_vp06b_vp06a",
-   "sceneHash": "87dbbd6c317480cd5debb9e69a43a7c2ac221f624692a2752814b26b3d693c85",
+   "sceneHash": "3096a954d82476052770d43b999553b608efccf5e5b499931c1a5555bf1641dc",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -244,17 +310,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp07a": "1a505aa950189ca6322cdfdeb15988da400f73760275db81c4e197451afb7d07",
-    "vp07b": "fd315b7de7913c57f445df301a5f8b5400c6b9b23bff39c237c4139bc3e10049"
+    "vp07a": "4eee8fea1913f9ea168ded60bdc3a7ef5ae53e5a48de4ef3754cf6d26d59baee",
+    "vp07b": "fa8c2d2a440240fbeabc31a50c8592259b1776b45bf3571731fa9cd7a98fbd49"
    },
    "sceneId": "hold_anxiety_vp07b_vp07a",
-   "sceneHash": "6ca11f3a81ca7d069fabcbd28e7f305f11177c504e50c6d0d4ccfccd92903ee3",
+   "sceneHash": "08c5b36944bfe33dd82f0d41cb4f713cf88064dad41cd0639bdc9591a4133fe8",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -280,17 +357,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp08a": "9c9bea44313b47e31b0bdbbde99faf724669e98b65f3ed695d93f8539d2e4b75",
-    "vp08b": "9f09167d945f3323efc7b5f90061a088bf43df1800044ef570d38b98644737cd"
+    "vp08a": "2203dd33ebf3f6b873014efaa0fb903a5871d1f0dc2becffcd0374800e6f6875",
+    "vp08b": "198b06afc5de08b7344b43ebf17e64a49f18e45f365f270e0d6ddb343a420c46"
    },
    "sceneId": "hold_anxiety_shame_vp08b_vp08a",
-   "sceneHash": "10a4a69bf81196f7256bbf61ddd883f67f5f22da53b755ea7b57b52b3f41c4e0",
+   "sceneHash": "0c8008473534d0a785a8e6eafc596e04f4f403d25ab60e513343631977d960c2",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -314,17 +402,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp09a": "01603b8ca77496d1de64f194d22db7a3d85a4ec5e64a552772e42d00810b9f5d",
-    "vp09b": "2fb11e0adfd461f90eb4647b97f9e8d809faf848a7c8914a0e5350e78b5ccd77"
+    "vp09a": "da3a1a8bf8b1d7bb31c068f2ec8c7f2bc41774309194c3be569a391d7ffcc461",
+    "vp09b": "1e9198eb251d58e40e062100823bb29bf5afd817105eb89ef5e06f13924e22a9"
    },
    "sceneId": "hold_exclusion_vp09a_vp09b",
-   "sceneHash": "a6bd2c06ada1361e89ab525bc3cd1dc6fc61b2754c8499760f931a9a772df412",
+   "sceneHash": "8c8285611d9a09711769bb55113bdadac74ce6664f04a97ba0fd415c56df2bfa",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -348,17 +447,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp10a": "207f3a9681efd48b16e2912b045e7817cac344c2df2518b3489421523a68dd00",
-    "vp10b": "8f5dcc987624f45dd1d854a41163c50d1a76e6186a154363377535f84ac2e083"
+    "vp10a": "a02f71c4235dbbdc115e760f39446923331b80d82e3282d64c4a081f5b137d4e",
+    "vp10b": "0c95f51c745521127efcb4b0231cfbde4ddbb9a4d697730e7e2ceb21fdd64f75"
    },
    "sceneId": "hold_anxiety_vp10a_vp10b",
-   "sceneHash": "3cc245565ead1f23e94dab3f6c94094e3ca3050c947b95f3b42b67a2a471eea4",
+   "sceneHash": "9efc2434c05a2df0b684616a5f97ac824346dc7ca0847d33607939afc8cb878b",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -382,17 +492,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp11a": "73ba10cf5711f87987ddfbe602aba70f8d97f65bf7e8e316f56bd73c278ed791",
-    "vp11b": "cf2aabe912c3cb5323895c0fbffb44dc282c1329092b24bd4de5712bfa6f1775"
+    "vp11a": "e8b093a4674b87e3ccb38ae9d8721e06dd5e0c34dd38a115076f0f4bc23e1475",
+    "vp11b": "d26bf90947c9277eecf422ce8b7c4c5150f3f4c427439e81fda138dbba52026b"
    },
    "sceneId": "hold_exclusion_vp11b_vp11a",
-   "sceneHash": "e3417351948e0576839d0dedb787c00d4569fa4771c26ca281e09c132042ca5b",
+   "sceneHash": "5660e631b9a1ee6c625c729a0969e5cad65fe74218e362992e2aaf3c55be5b83",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -416,17 +537,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp12a": "8f0d2eeba6eac60e5b370e06f69381c98e80bb57ff991da13edcc13bda429932",
-    "vp12b": "7ef0e0358c536acf27f2c910b4dc2b489503a5c4eb4c2d610ea61a0283b49bd1"
+    "vp12a": "dee2e2e6f511e7b02cd3d005fce8aea46e513bfd105dec43269af4f8e3271e9e",
+    "vp12b": "01eec2dc585a2d775dd023aaebf2b6724106cff11a1865a241118a6056f25732"
    },
    "sceneId": "hold_exclusion_vp12b_vp12a",
-   "sceneHash": "7bbe6a59b5db1e99ed5950b4bbb195f44e25d4017e1520b4ef0268781489836d",
+   "sceneHash": "2a111a9f1d4bec21d822a35b199b252f3a37c65767a1e8580d1e7e59154d4857",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -450,17 +582,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp13a": "de0548cd9b1923f12146ea82368a1d8066d08513cfc64720d4b5f6ec84f4e0af",
-    "vp13b": "d5087a84d087149a62e32d85b4a30a9e7463421a852ae2461331885f877536a6"
+    "vp13a": "46989b5e822a28529a963e017e0ed63f18aee9515fcee09fa14cdaf2488986b4",
+    "vp13b": "52f916fe67d5d960ddf471e291d07cc6d1694c6a952806b3961eab7fece9726a"
    },
    "sceneId": "hold_anxiety_vp13b_vp13a",
-   "sceneHash": "63af999f81b72d00bd42e505561d4ed6e2ded44f738bf80f23b22b51721fd1ea",
+   "sceneHash": "b5b7fd548e4d35fa8f15802d59d9b6da1a836b32691d335950e08e12eb236584",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -486,17 +629,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp14a": "99217e55bd30c4f58f300344e5a14d0875f631e57114912f658d74cac0eaa4d7",
-    "vp14b": "ecc70d623ed54ed49347a7ccd18b21fbd8f7b25dadd144a76cbfe7df64dd3369"
+    "vp14a": "e201d12d2a81352b336413576be95b6d116e888d4812a4973f8b33faa00bd6a7",
+    "vp14b": "46334a29da50ab4cd7a5e52f6746843ff9e400b1eab73676cfa858e5f211201f"
    },
    "sceneId": "hold_anxiety_shame_vp14b_vp14a",
-   "sceneHash": "fc9339cec88eefae7f1519c7fc5b6f56112b53f2c143fbda2d16b725dea3f1fd",
+   "sceneHash": "1850132e427799bfbfd80d5c1ae5a17f567d045d738d81898f53ff008e47d0af",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -520,17 +674,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp15a": "976a97fdf0c5eae4763911476739409e498b2e2762f3bab8c49181c8049a4fbb",
-    "vp15b": "af80f77f71d1c690d6eaf58405dd820a8cf37685f47720a0ca41a0d57a091731"
+    "vp15a": "3dc87220d8adb8a3117f6529ece04a25f66d992fc8cb77b83b1cc78e4d2e9358",
+    "vp15b": "57ee491794f35d26e9897270255375d0c1e0d7b0737738a919bf7310e01f41ef"
    },
    "sceneId": "hold_anxiety_vp15b_vp15a",
-   "sceneHash": "fd2544dffafeea05e47f7b81cf1079028bde8f2d9ed0970fe9404b8a97ba908e",
+   "sceneHash": "d6e9c06874d55b308e6e65b2088679bc81c1b12a69e4257be532be67aa80aa41",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -554,17 +719,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp16a": "778cd5a2c93d65b1595d683d1673dbaf4d724e99c0b9078856b0862921364a7f",
-    "vp16b": "573ac28dd41af8b6bec3fb5ae830059e1d22a996e3e21ea0084287473a370496"
+    "vp16a": "b040a5d4ab5e45bdf09189f0627543fe19a11158ed53c070e4a1635ee4285787",
+    "vp16b": "afe85ea8ff15427f318eb495289c64115e97e7ed5e9a3476677965ea187524ea"
    },
    "sceneId": "hold_exclusion_vp16a_vp16b",
-   "sceneHash": "d7e0bb455374be05e9787a5150bd335f02f1155cd192990f8fe5b04d1f58961e",
+   "sceneHash": "ccd24219ce7bc54d53086c64f11f8254ef6ae56b527c9ee89cb7334a0dfdee61",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -590,17 +766,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp17a": "0e3b2d4305296a1e6daffbd9f752195ada90068884d8494d3f6d3eed587b511b",
-    "vp17b": "25aa4618f181c06f1115ea93f0d6f6cfce3612a7bc751fb428facfe6ea511109"
+    "vp17a": "c41eaaa0499c8880a140c2835980fc21cccf0fd493b595eda06d34625d7cf089",
+    "vp17b": "cd3ef14c2097025b74d3c803161f6d78a2af8d61dcc1aa1cc0531d82ebc6473d"
    },
    "sceneId": "hold_anxiety_shame_vp17b_vp17a",
-   "sceneHash": "f24d1e3ed631bf7020e215c45bac1b030a200ec2c4bffa00d980d6e96d7bc62b",
+   "sceneHash": "cb71c456ff2dc6374e6641ddf980f754a60c56346bcf1caf314e0433d20ab084",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -624,17 +811,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp18a": "4f742aedec5916181bdd0a8bebc26111bac400b3fcd4748a8bf27f77a973b0ed",
-    "vp18b": "77a2cda0b50532c7ff6f04e22ac81197c8578972e5833f3e71a42681ed75c5d9"
+    "vp18a": "f1f0aa4a0676231e750155bd47a2315ce74afe5f7ae43cd4cad03bbf77774e27",
+    "vp18b": "8abb7e419d12acd541387a0770f1c1d0fdd63200720816ba2caebbb34527d9d5"
    },
    "sceneId": "hold_anxiety_vp18b_vp18a",
-   "sceneHash": "7c91038ccd850c9259cff31fe8eb2c4aaf34252d4a9ce1a93a91f4e1388b45eb",
+   "sceneHash": "d457c16f91ac18bad59c1d0663c618570a58737a18b21a40ff201c5b1a85de14",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -658,17 +856,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp19a": "890929ae2628e97834a52ee0249953d0ab586630739c139a3414c64f15f68c9e",
-    "vp19b": "9cc554aeea94051f1a73c421f00349bbf63133afcb5a9f3333c3d2d84a07bd53"
+    "vp19a": "5cdd85a1625c19b8576b9ab3365cdd4626ce907c644efc1bd34d1bc95d79fd42",
+    "vp19b": "95f98f54df7638d664a37691511a5db9fda504c7b664667fa3e37b05ff454882"
    },
    "sceneId": "hold_exclusion_vp19a_vp19b",
-   "sceneHash": "b90e311a5186c29087dd4d7241d47950c48594c8f15cb67751667c4e4f55822d",
+   "sceneHash": "7b2eff4bc5928a33f8480198a19677ec683fd3ce461e8cb00a9a8498cc0886c7",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -694,17 +903,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp20a": "31ac07a33912572634421c66e4e00c9b0029035dc7d92599bb12e253d43d50d3",
-    "vp20b": "a963415d05bb0ff38d6d4743ae850a2c487bbdeae34178a8db1e2514c7cd6284"
+    "vp20a": "012b20f95e476c2a9d14dc9de848cf41caa97372d012e08bd34f2125a2d83884",
+    "vp20b": "de9365fffc2db74016df20cb358eee2ee70441d9dbdc91dde30604d0d62ecab8"
    },
    "sceneId": "hold_anxiety_shame_vp20b_vp20a",
-   "sceneHash": "9fd5dca65b51c9439d4a378ab7b2b894d0a304f61dd5075f32382ce9523c523e",
+   "sceneHash": "021a345c5331ce135f1e9468cd8921182209a736f3e38d1ade81aa6a8e3a1b35",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -728,17 +948,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp21a": "eb002de03eeb505e2733e6ec5f149576d5da4d8cb1e99ff0bf7b3342aea153ac",
-    "vp21b": "5a945b765d6a4bc70a9b8095546ccf7d6b55e127b2d2e69d85ac540e0ad282c0"
+    "vp21a": "25687be2a554c8ae6213945c1f81ccd2eebf02d32ebbd58c02c1e1de15039450",
+    "vp21b": "8741a4f03cac09d5f6474c665b5d0354f68eb7d64c48fd670f22057e3be37452"
    },
    "sceneId": "hold_anxiety_vp21b_vp21a",
-   "sceneHash": "13d5dc0bc07161641d1a140a3a9a42f21cf9fadbe61781b2b589cb1cfbf0d866",
+   "sceneHash": "9215919bc46e49e3f64357c1d28f01c67778a20d8cf1edbf6aecafd3e4c6f3de",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -762,17 +993,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp22a": "3d999b048f14fb4b6ef1bc0a2e50f0de31248ca92e5987e3ca5aeeb84762b240",
-    "vp22b": "0a78a1f092b363443ce71b43b6576b9b5901fe7c8efede153ec72533a79f91e3"
+    "vp22a": "b614ec6b35a2da8fa7b4e64331208f2d087d1dae348d6f0bcb42e6d45b9df3ef",
+    "vp22b": "74784669f21a8283cadbedf69109afa1d52827fe785b6c38ac8f082695a6ef69"
    },
    "sceneId": "hold_anxiety_vp22a_vp22b",
-   "sceneHash": "b9aae086caff60bf912b15c297c62880e76829f46110119d6d7003182338aadc",
+   "sceneHash": "6854327a94a1314d1cd46961d557e470c13da9d474b5fc253f317f37fa0cf221",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -796,17 +1038,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp23a": "07a6ced76bfa52f1ad832facb7fcb5a98ed4ed348b558e52747532ab17077c2d",
-    "vp23b": "f9ff5d4fda483dc7edf300b6f6a1c326d11ac7a9872f3f565c13d5ac00683d78"
+    "vp23a": "b897cbe1ec4d293bfd24041d31e29c85a6b8f70d246ee19b8b8a7517a7f62fe9",
+    "vp23b": "34e252642f5dedc1fa566870ac897c1107f3fcf6ede85fb53551d7ff0ff6f071"
    },
    "sceneId": "hold_exclusion_vp23a_vp23b",
-   "sceneHash": "a588a37c632400690908474d5f03b07145c9eb19b64e1a34bb91264866d7fc79",
+   "sceneHash": "868aa75410df1626e5adc8cdc0048b42079a107d8aa0df8a52e61b9bfedc6a8d",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -830,17 +1083,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp24a": "f2a982e066408871853e24eaab6ea7878633d958698c4bdab5485ddde1b41d0b",
-    "vp24b": "a1c05af495c812115be3db445cc4012ae943a3c95122666653939a5a1be76c00"
+    "vp24a": "e73bebe31ac7d01880b98bb4852a4a8802b8409965ff448ede32845f07ee234f",
+    "vp24b": "476534e92184e25dab35ffbb21d06eec4698a0c16bc7b617b0d6ad8136f714e9"
    },
    "sceneId": "hold_exclusion_vp24b_vp24a",
-   "sceneHash": "0592de288e06a2f5440adc81c9357f3f99a48fe1678fa73dd8689b5e2662ba74",
+   "sceneHash": "99c99aa5e346b718fbb686a245a774b2553d412e9ccbc5d0571069377139e8d4",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -866,17 +1130,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp25a": "23ecf46a283842a94eb8f8c34f2dc0e9b3b5073c88e4633d9a2ce9a15fc96940",
-    "vp25b": "d9279a7c7753c47ce1581d88f4229140679ebf36dd605fa79f1bebdf1898aeac"
+    "vp25a": "64e8952a5bfa5ecb3ebb2c5c850dcb1245998f18ba18608d489329770783fcc4",
+    "vp25b": "0265e46174d436ad616f8e23382198c1b7e0901b533a35da1284ea4b628a4b73"
    },
    "sceneId": "hold_anxiety_shame_vp25b_vp25a",
-   "sceneHash": "d2f78f775bd3229bbcf48f383c943aa302ec57c21bb2202534cb0bf89a97b15e",
+   "sceneHash": "65ab652d55f4a98e6dabc0e28bf1f81f75e75cf7bee14952e008a2c0db030e84",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -902,17 +1177,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp26a": "12dddc4a4731be43a5bfa6c704d34adb83a22d3455792a27e3e2564640f0c39d",
-    "vp26b": "1356f9d50878213e4d618572b2fbc17fa78275a7bce5274d64bad6f323345b8b"
+    "vp26a": "c9ccecf5f4607a87832be0e5a033cec2f1cdd3868e132294989404f2a1a35241",
+    "vp26b": "ac034f69ece82d4476f105f1bcc808bd555669cede6ef24fb0e964eefb4a755c"
    },
    "sceneId": "hold_anxiety_shame_vp26a_vp26b",
-   "sceneHash": "ff1de68441c0d939bde63efb6ea23512f934dad374d0c2574ccf697cac1599e6",
+   "sceneHash": "e10d3a7a14f2fb8369dd75d09b2b8e788a957fcfe219cdcefe06acab7e4fa350",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -936,17 +1222,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp27a": "d444cc3811203ecf1804d62761f983ecd5d85a730169f4cc54820af7ced283b7",
-    "vp27b": "b4c90847c85268be6006f17a44593d27d2bd26888be4c8210d5f27aa2c967fa3"
+    "vp27a": "4325133fd7c36b10cef40861835d6d078fa1ed39f53e3b8e16c50b8919f92356",
+    "vp27b": "264e303904b896eb968ed71489523089025ec40f8dd2da40b81755eac3e8e045"
    },
    "sceneId": "hold_exclusion_vp27a_vp27b",
-   "sceneHash": "68a3be92b6c6aeff05a19111369a4d5e0f3372c162cd99ed46e433fab902547d",
+   "sceneHash": "a57c6939934dbe4c92a69a28f84838903b54bc2d7b8e10e95dc8a59dd7eb7e67",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -970,17 +1267,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp28a": "08c7b8779ff3184c932801de1da6e3b06c6fe6518d3374be93c48266d3e94a08",
-    "vp28b": "c00283ef8b11b0754330b5843d4d16ed5ef8f6982f124a10da5cdd68a5aa6e2b"
+    "vp28a": "7253030fddc7f6f65902be84691cd714d827e9f5b368bce1043b0b84aae84039",
+    "vp28b": "9bb385494786781e542b9f43fcf18ced0c6173e6f7cfc121f80b39b2b037760b"
    },
    "sceneId": "hold_anxiety_vp28a_vp28b",
-   "sceneHash": "258827a3452c0923412e2672dd928fbcba85b648120b1083619bfb098791f906",
+   "sceneHash": "ec76291fe1e7db9a64e64e6bf3cdb32c6798e78ce8fe9e230cb2fafcb7fd01c8",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -1004,17 +1312,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp29a": "14eb640a2e8b112194c4e008cb78ce310d8cfad4a7d570cf47691b207214dd57",
-    "vp29b": "54c1888be3de1a3a447cd38d21d79b1d6fdc336b1d0de8b4dde79afc5b1db191"
+    "vp29a": "bcb75240b3029f1d4e24f1ffb7494a4ba4a924172f232165f12070b53baf88c9",
+    "vp29b": "c2f76f41dc8b42f24a83a6fb51122df7756d31ee17f0c693ec1a02aca9d0bc00"
    },
    "sceneId": "hold_anxiety_vp29b_vp29a",
-   "sceneHash": "3cbaf278fba9d087bd7c51a8cd5b3f64855c3718ec270b68faa847f1e0a44241",
+   "sceneHash": "2e9904f27629dbe03baf1ccb442a2916c471902f9e22db7868c9b368369b1b23",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -1038,17 +1357,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp30a": "57f1d0901fdbe47f143e74ef9fc7d20afc4bb35aec0ed286a046fbad4ea48885",
-    "vp30b": "9baee57794d2afaf0f7bf7e4453921aa9781331107e8dfd4868590fa754fc2ec"
+    "vp30a": "9fec25f15a4059d4f1be4f83b3c730820032e04e0f462ff180b713c4ef2fb473",
+    "vp30b": "0f8afd5d2b858b55b6155239a8486f92191da73973e53d1f4cb6517c51d64328"
    },
    "sceneId": "hold_anxiety_vp30a_vp30b",
-   "sceneHash": "8ea0162a634dfe58c7f5e1fa4e6bad213f18f16b17fbeecc98364c78de8b7065",
+   "sceneHash": "36fc5a4be715d31efa0dd892c0ed7dc3ff3828407b736ce5ab8ad6be4a6a5234",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -1072,17 +1402,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp31a": "ecec9e50670ea92ea380064c80100b00d92e2cde8fb49dd2753810235d0d84cd",
-    "vp31b": "fd284e42f862fe09e06069b3b2f57414de615e863ae56658c2bf90d6e8b76f0a"
+    "vp31a": "430057c81029b8c15499b3ff1ce0d01457f91b3d01668dae9acf397b670d7890",
+    "vp31b": "ce31b58feb24735f23882ead9ec065b3253ad5eb458368e5da30036e8003474c"
    },
    "sceneId": "hold_anxiety_vp31a_vp31b",
-   "sceneHash": "637cb9239920e8ee5be70cab0bf9df61a0cb4f657d4f5a30db00691216c6cb16",
+   "sceneHash": "d00618cf4aa690056fa75cd506b414328d0568c9d5288b0e87d0c6d6133b3ff6",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -1106,17 +1447,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp32a": "b49b5b590e235a2f349d51427ea54c8bc09e6c79c8e4f04632dfd924214e18aa",
-    "vp32b": "3639480ab569dedaa238bf4063863586ae5550d522003141086bb541cd3a5c9f"
+    "vp32a": "3b20871f18af619e37a175503e8e48baedf7c65a0d8a52ed35660e437d808c4b",
+    "vp32b": "3feaf6d1edff2e2d1d7fbcb81db01c1d1b42e09a92c63c9397a08a8080077fcc"
    },
    "sceneId": "hold_anxiety_vp32b_vp32a",
-   "sceneHash": "6f366e65a8fd1b3514e5cf8392eb99bc2369ade3e613d9ad68c2acd7a295b696",
+   "sceneHash": "6588973f561d8f059d53ece55d8ceca0e890f2b12bf808eabc51b608423ada16",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -1140,17 +1492,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp33a": "7ae727ed1e10d913b03bb1c9938efed0234c6ec279e89141542e615e4d9c35b9",
-    "vp33b": "b893d6c9e5a57a5ed696fc2de00a4e26584394caa664593cd75302d3527835a4"
+    "vp33a": "3f68f0d432cfa70c8112e58e93eb83033f3e71623c5f06f7436edcbf4b892176",
+    "vp33b": "157a565630b204f35d4b2b0616d74ce4fa272da72aa593e3f61f04d1430590d4"
    },
    "sceneId": "hold_anxiety_vp33a_vp33b",
-   "sceneHash": "2d043488deee879266c7ba73b81b9de6edd39b28ee361fc8a0568e05da9389c4",
+   "sceneHash": "9fdc3fc87f35ed5f86a29889c59a50adcf995455448c71ae4b4be47fb53cffab",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   },
   {
@@ -1174,17 +1537,28 @@
    ],
    "nestedWithinCluster": true,
    "personaPackHashes": {
-    "vp34a": "0e15016297707c9e2b28bfeb89783740c679271ef0f168b6509babf98a1a14dd",
-    "vp34b": "09851401c3a717598225282a3892a6b9d5a28283a945f9ebfc97b1c488540df6"
+    "vp34a": "2fa2ccdd450ab4799bf1a0100a0c43b5dd9b00b654bc6559c4bfdf75d640baed",
+    "vp34b": "01a3442023bf2c54a25ebc0ee6c5e942265ab55c50984da3c3c2fb10b71ce535"
    },
    "sceneId": "hold_anxiety_vp34a_vp34b",
-   "sceneHash": "95f4f62b44e476660f41208f132841ae5abc982981a9fd45c507306d35790720",
+   "sceneHash": "efe7efca544ff0dda0a98fd62d5d003e4265a1dea10793425144a0c9cccb6984",
    "preflight": {
     "status": "structural-pass",
     "outcomeInput": false,
-    "tokenFit": "pass-static-compact-persona-estimate",
-    "lexicalOverlap": "pass-generator-disjoint-registry",
-    "deterministicFloor": "pending"
+    "tokenFit": {
+     "worstEstimatedTokens": 893,
+     "pass": true
+    },
+    "lexicalOverlap": {
+     "maxPairwise": 0.4699,
+     "pass": true
+    },
+    "deterministicFloor": {
+     "status": "pass",
+     "vetoedConsults": 5,
+     "releaseHolderSpeech": 3,
+     "pass": true
+    }
    }
   }
  ]

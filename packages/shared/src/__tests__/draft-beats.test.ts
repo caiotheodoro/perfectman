@@ -122,6 +122,9 @@ describe("roomFiles writes the script into the scenario", () => {
     expect(personas[0]!.text).toContain("Fala depressa, perde a frase no meio");
     expect(personas[0]!.text).toContain("Quando acha o chão");
     expect(personas[0]!.text).toContain('trigger: "Ele vira as costas"');
-    expect(personas[0]!.text).not.toMatch(/status|tactic|standing/i);
+    // `status` is now required provenance metadata in frontmatter; the original
+    // no-label assertion applies to the persona body an actor is shown.
+    const body = personas[0]!.text.replace(/^---\n[\s\S]*?\n---\n/, "");
+    expect(body).not.toMatch(/status|tactic|standing/i);
   });
 });

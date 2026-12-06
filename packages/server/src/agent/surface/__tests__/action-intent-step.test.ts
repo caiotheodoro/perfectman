@@ -4,7 +4,7 @@ import type {
   LLMProviderResult,
 } from "@perfectman/shared";
 import type { LLMConfig } from "../../llm/llm-config.js";
-import { ActionIntentStep } from "../action-intent-step.js";
+import { ActionIntentStep, nonLocalProviderEgress } from "../action-intent-step.js";
 import { llmSurfaceRegistry } from "../index.js";
 import type { StepRunContext } from "../llm-step.js";
 import { PromptBuilder } from "../../prompt-builder.js";
@@ -524,5 +524,19 @@ describe("ActionIntentStep maxInputTokens cap on reachable over-cap paths", () =
     const types = outcome!.fallback.operatorEvents.map((e) => e.type);
     expect(types).toContain("prompt_trimmed");
     expect(types).toContain("llm_budget_exceeded");
+  });
+});
+
+
+describe("provider egress locality", () => {
+  it("treats only loopback as local; RFC1918 and container-host aliases are egress", () => {
+    const cfg = (baseUrl?: string): LLMConfig => ({ providerType: "openai-compatible", ...(baseUrl ? { baseUrl } : {}), modelName: "m", maxInputTokens: 1000, maxOutputTokens: 100, temperature: 0, timeoutMs: 1000, retryCount: 0 });
+    expect(nonLocalProviderEgress(cfg("http://127.0.0.1:8080"))).toBe(false);
+    expect(nonLocalProviderEgress(cfg("http://localhost:8080"))).toBe(false);
+    expect(nonLocalProviderEgress(cfg("http://[::1]:8080"))).toBe(false);
+    expect(nonLocalProviderEgress(cfg("http://192.168.1.10:8080"))).toBe(true);
+    expect(nonLocalProviderEgress(cfg("http://10.0.0.8:8080"))).toBe(true);
+    expect(nonLocalProviderEgress(cfg("http://host.docker.internal:8080"))).toBe(true);
+    expect(nonLocalProviderEgress(cfg())).toBe(true);
   });
 });

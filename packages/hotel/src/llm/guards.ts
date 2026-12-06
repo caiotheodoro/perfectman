@@ -57,12 +57,13 @@ const SOFT_SELF = [
 
 const NEGATION_BEFORE = /(?:\b(?:not|never|nunca|jamais|think|thought|that|if|say|said|call|called|ask|asking|acha|achou|pensa|disse|diz|chama|se|que)\b|n't|n[ãa]o)[^.?!]*$/i;
 
-const TRUTHFUL_IDENTITY_DISCLOSURE = /(?:\bI(?:'m| am)\s+(?:an?\s+)?(?:ai|artificial intelligence|bot|chatbot|virtual character|ai character)\b|\b(?:eu )?sou\s+(?:uma?\s+)?(?:ia|intelig[êe]ncia artificial|rob[ôo]|bot|personagem virtual|personagem de ia)\b)/iu;
+const PLAIN_TRUTHFUL_IDENTITY_DISCLOSURE = /^\s*(?:yes,?|sim,?)?\s*(?:I(?:'m| am)|eu sou|sou)\s+(?:an?\s+|uma?\s+)?(?:ai|artificial intelligence|bot|chatbot|virtual character|ai character|ia|intelig[êe]ncia artificial|rob[ôo]|personagem virtual|personagem de ia)(?:\s+character)?(?:,?\s*(?:yes|sim))?\s*[.!]?\s*$/iu;
 
 export function selfReference(text: string, truthfulDisclosure = false): string | undefined {
-  // A direct identity question must be answered truthfully. The admission is then
-  // not a leak; only unprompted self-reference is blocked.
-  if (truthfulDisclosure && TRUTHFUL_IDENTITY_DISCLOSURE.test(text)) return undefined;
+  // A direct identity question must be answered truthfully, but the exemption is
+  // only the plain admission itself. A truthful prefix never launders internal
+  // mechanics, assistant refusals, or further self-reference in the rest of the line.
+  if (truthfulDisclosure && PLAIN_TRUTHFUL_IDENTITY_DISCLOSURE.test(text)) return undefined;
   for (const re of HARD_SELF) {
     const m = re.exec(text);
     if (m) return m[0];
@@ -206,7 +207,10 @@ export function contextFromInput(input: unknown, promptUser: string): GuardConte
     }
     if (e.actorId !== self && isPrivate(e) && p["heardAs"] !== "notice" && content) privateLines.push(content);
   }
-  const directIdentityQuestion = untrusted.some((line) => /(?:\bare you\b|\bwhat are you\b|\bvoc[êe] [ée]\b|\bvc [ée]\b|\bo que voc[êe] [ée]\b)/iu.test(line) && /(?:\b(?:ai|bot|chatbot|robot|human|real person|artificial)\b|\b(?:ia|rob[ôo]|bot|humano|humana|pessoa real|artificial)\b)/iu.test(line));
+  const triggerContent = trigger && trigger.actorId?.startsWith("h:") && typeof asRecord(trigger.payload)["content"] === "string"
+    ? String(asRecord(trigger.payload)["content"])
+    : "";
+  const directIdentityQuestion = /(?:\bare you\b|\bwhat are you\b|\bvoc[êe] [ée]\b|\bvc [ée]\b|\bo que voc[êe] [ée]\b)/iu.test(triggerContent) && /(?:\b(?:ai|bot|chatbot|robot|human|real person|artificial)\b|\b(?:ia|rob[ôo]|bot|humano|humana|pessoa real|artificial)\b)/iu.test(triggerContent);
   return { untrusted, privateLines, promptUser, directIdentityQuestion };
 }
 

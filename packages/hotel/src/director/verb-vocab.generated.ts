@@ -9,7 +9,7 @@ export const VERB_VOCAB_VERSION = 1 as const;
 export const VERB_VOCAB_REV = 4 as const;
 
 /** sha256 of the bytes of schema/verb-vocab.json: what `hello_ack.sidecar.verb_vocab` carries (NEG-7, VV-3). */
-export const VERB_VOCAB_SHA256 = "2ddddda10a1ea8ea5ce95625c2d86869febd8d5e4d07dd0990abad76daa0529a" as const;
+export const VERB_VOCAB_SHA256 = "6bf00ab3204af6c47f48f2e6c9ef718e8b9f7b5563426f1ae1b362bcc11429bf" as const;
 
 export const VERB_IDS = [
   "glare",

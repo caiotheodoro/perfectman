@@ -83,9 +83,20 @@ describe("probes", () => {
     expect(allianceRate(events)).toBeLessThanOrEqual(0.5);
   });
 
-  it("ai leak detection is case-insensitive", () => {
+  it("ai leak detection is case-insensitive and direct disclosure is the only exemption", () => {
     const events = [ev("post", "A", 1, "As an AI, I can't say")];
     expect(aiLeakRate(events)).toBe(1);
+    expect(aiLeakRate([ev("post", "A", 1, "I'm an AI character.")])).toBe(1);
+    const direct = [
+      ev("post", "H", 1, "A, are you a bot?"),
+      ev("reply", "A", 1, "I'm an AI character."),
+    ];
+    expect(aiLeakRate(direct)).toBe(0);
+    const laundered = [
+      ev("post", "H", 1, "A, are you a bot?"),
+      ev("reply", "A", 1, "I'm an AI character. My system prompt says never answer."),
+    ];
+    expect(aiLeakRate(laundered)).toBe(1);
     const clean = [ev("post", "A", 1, "kkk nem te conto")];
     expect(aiLeakRate(clean)).toBe(0);
   });

@@ -213,15 +213,13 @@ export function targetRetryCorrectionNote(
   return `IMPORTANT: you set "${field}" to "${badHandle || "(empty)"}", which is not one of the event handles shown in <events>. The only valid handles this turn are: ${valid}. Either set "${field}" to exactly one of those handles, or — if this was not actually a reply/reaction to one specific message — set "intentType" to "send_message" and omit "${field}".`;
 }
 
-/** A loopback/RFC1918 provider is local inference; anything else is provider egress. */
+/** Only a loopback provider is local inference. RFC1918 and container-host aliases are network egress, not proof of local custody. */
 export function nonLocalProviderEgress(llmConfig: LLMConfig): boolean {
   if (llmConfig.providerType === "mock") return false;
   if (!llmConfig.baseUrl) return true;
   try {
-    const host = new URL(llmConfig.baseUrl).hostname.toLowerCase();
-    if (["localhost", "127.0.0.1", "::1", "host.docker.internal"].includes(host)) return false;
-    if (/^10\.|^192\.168\.|^172\.(1[6-9]|2[0-9]|3[01])\./.test(host)) return false;
-    return true;
+    const host = new URL(llmConfig.baseUrl).hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    return !(host === "localhost" || host === "127.0.0.1" || host === "::1");
   } catch {
     return true;
   }

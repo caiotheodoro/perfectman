@@ -230,9 +230,9 @@ export const VERB_GATES: Readonly<Record<ActVerb, VerbGate>> = {
   tableau: { calmBlocks: false, consent: null, budget: null, cooldown: false, scenario: "free_ok", maxDist: null, still: false },
   restrain: { calmBlocks: true, consent: "violent_chip", budget: null, cooldown: true, scenario: "free_ok", maxDist: 1, still: true },
   faint: { calmBlocks: false, consent: null, budget: null, cooldown: false, scenario: "free_ok", maxDist: null, still: false },
-  tend_fallen: { calmBlocks: false, consent: null, budget: null, cooldown: false, scenario: "free_ok", maxDist: 1, still: false },
+  tend_fallen: { calmBlocks: false, consent: "affection_chip", budget: null, cooldown: false, scenario: "free_ok", maxDist: 1, still: false },
   // The verbs of the cinematic revamp (verb table rev 4: point, grab, push_away, slump, kneel, flee, plead). None is on the ladder and none needs the scenario's block; every verb that
-  // physically controls or touches a human target is held to a consent chip. In particular `restrain` is coercive physical control, not a neutral care gesture, and uses the violent chip.
+  // physically controls or touches a human target is held to a consent chip. In particular `restrain` is coercive physical control and is actor-only; `tend_fallen` is close-range care contact and uses the affection chip.
   // `drama-vocab.test.ts` checks every row against the table.
   point: { calmBlocks: false, consent: null, budget: null, cooldown: true, scenario: "free_ok", maxDist: 8, still: false },
   grab: { calmBlocks: true, consent: "violent_chip", budget: null, cooldown: true, scenario: "free_ok", maxDist: 1, still: true },

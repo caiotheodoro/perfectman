@@ -196,7 +196,7 @@ export const DARIO_PACK: PersonaPack = {
     },
     "permissions": {
       "mayUseInLocalResearch": true,
-      "mayUseInPublishedArtifacts": true,
+      "mayUseInPublishedArtifacts": false,
       "mayUseInHumanDeployment": false
     },
     "supersedes": [

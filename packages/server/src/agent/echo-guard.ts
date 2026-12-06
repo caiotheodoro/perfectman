@@ -262,7 +262,7 @@ const NO_NAMES: ReadonlySet<string> = new Set();
 /** Function words `STOP` leaves out, so the topic words of a short line are the ones that name something. */
 const MORE_STOP = new Set(
   ("pode podem quer quero faz fazer disse diz tudo nada algo todo toda todos todas cada outro outra qualquer mesmo mesma tanto entre sobre desde pois porque num numa pro nem dele dela deles delas " +
-    "nosso nossa voces vcs sei sabe tinha tinham havia seja sido pelo pela pelos pelas aquilo ate dar deu dei vem vim vir ficar fica ficou ver vejo veja olha olhe vou vai vamos ir fui " +
+    "nosso nossa voces vcs sei sabe tinha tinham havia seja sido pelo pela pelos pelas aquilo aquele aquela ate dar deu dei vem vim vir ficar fica ficou ver vejo veja olha olhe vou vai vamos ir fui every " +
     "mim ti si comigo contigo consigo dois ainda depois antes agora hoje seu sua seus suas").split(" "),
 );
 

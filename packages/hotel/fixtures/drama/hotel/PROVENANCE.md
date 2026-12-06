@@ -11,7 +11,7 @@ sha256 below. To refresh, copy the files again from the hotel and update this ta
 
 | File | sha256 | Written by |
 |---|---|---|
-| `hello-offer.jsonl` | `32f97ed08f38d1c777c38ff53a79a442a5388d3407a65768ad7ffd35a7c6f849` | H1, contract-derived (hotel's view: `in` is null, `expect` is the hotel's `hello`); refreshed for verb table rev 4 (see below) |
+| `hello-offer.jsonl` | `ab1217ec05ae50528310cc592ddefc6fbf0ea66e2b9c72670990a8079fe3c62d` | H1, contract-derived (hotel's view: `in` is null, `expect` is the hotel's `hello`); refreshed for verb table rev 4 (see below) |
 | `act-validation.jsonl` | `e3559b67c2347eceea7caaa00ca69edc71b68140b9ad448ef8bde52e862314ea` | H1, contract-derived |
 | `blocked-all-reasons.jsonl` | `a23b3b5291696fd37727da2dbf0a5368585b71d619fbe7f8e3bc5addd92bc9ee` | H1, contract-derived |
 | `slap-human-take.jsonl` | `18a23711e43fa1f2ab4d155fe5b3f2ebdb2efe7dc31a47bc60a17518bd27d487` | H2, recorded from the sequencer (test `fixtures_slap_human_take`) |
@@ -27,3 +27,5 @@ sha256 below. To refresh, copy the files again from the hotel and update this ta
 `PROVENANCE.md` is ours and is not pinned.
 
 For verb table `rev` 4 (habbo `integ/cine`, 25 verbs, no emotion cues) the same two values in `hello.drama.verb_vocab` were edited by hand: `rev` 3 to 4 and the sha256 `36dce043...` to `d5e0def0...`. The rest of the file is still the older two-row form (a runtime switch); the hotel has since made drama always on (one row, `drama.enabled: true`), which this sidecar does not need yet.
+
+Corrective update (2026-12-06): `hello-offer.jsonl` hash refreshed after the vendored verb-table correction for actor-only `restrain` and contact `tend_fallen`; no scenario rows were otherwise rewritten.

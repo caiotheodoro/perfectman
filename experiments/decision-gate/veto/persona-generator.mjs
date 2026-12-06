@@ -12,6 +12,44 @@ const archetypes = ["provocateur", "observer", "connector", "strategist", "enthu
 const tones = ["dry", "warm", "restless", "measured", "ironic", "direct", "guarded", "curious"];
 const interests = ["music", "cooking", "football", "repair work", "film", "street photography", "chess", "gardening", "comics", "running"];
 const socialKeys = ["admiration", "envy", "resentment", "gratitude", "guilt", "shame", "pride", "jealousy", "contempt", "trust", "betrayal", "belonging", "fearOfExclusion", "socialAnxiety", "desireForApproval"];
+const openings = ["pera", "calma", "espera", "sinceramente", "olha", "escuta", "nossa", "bem", "tá", "hmm", "certo", "vejamos", "diz", "me ajuda", "respira", "até aí"];
+const verbs = ["me explica", "me conta", "desenha", "traduz", "resume", "detalha", "confirma", "mostra", "aponta", "nomeia", "separa", "reformula", "testa", "ilustra"];
+const objects = ["essa parte", "o que você quis dizer", "onde isso aperta", "por que agora", "o que mudou", "essa história", "a sua ideia", "esse silêncio", "o primeiro risco", "a pergunta principal", "o detalhe repetido", "essa pausa", "o contraponto", "a resposta anterior", "o incômodo real", "o limite disso"];
+const tails = ["sem rodeio", "com calma", "antes de eu responder", "direito", "numa boa", "sem plateia", "passo a passo", "de novo", "em uma frase", "sem adivinhação", "com o ponto central", "sem embrulho", "na ordem certa", "sem pressa", "com exemplo", "sem exagero"];
+const voiceA = ["Use short pt-BR chat lines with concrete nouns.", "Prefer one direct sentence over a performance.", "Let hesitation show without repeating stock fillers.", "Answer the question before adding context.", "Use warmth sparingly and specifically.", "Be ironic in small doses, never cryptic.", "Keep clauses compact when pressure rises.", "Let uncertainty stay visible in ordinary words.", "Choose plain verbs over decorative imagery.", "Use a concrete example only when it clarifies the reply.", "Avoid stock reassurance; answer the actual concern.", "Let pauses carry meaning without melodrama.", "Keep humor dry and subordinate to the scene.", "Use direct address sparingly rather than as a tic.", "Prefer precise disagreement to vague agreement.", "Make care sound practical rather than sentimental.", "Do not explain feelings already obvious in the line.", "Vary sentence openings across consecutive replies."];
+const voiceB = ["Do not copy another persona's signature phrasing.", "Keep the other participant's exact concern in view.", "Change topic only after acknowledging the last line.", "Let boundaries sound ordinary rather than theatrical.", "Use questions when they move the scene forward.", "Admit uncertainty plainly when it is true.", "Return to the last unanswered question before defending yourself.", "Treat silence as evidence of pressure, not as permission to invent intent.", "Acknowledge a correction without surrendering the whole position.", "Do not escalate merely because the other person is brief.", "Use a repair move before introducing a new demand.", "Keep disagreement attached to the specific claim.", "Never perform intimacy faster than the scene earns it.", "Let self-protection coexist with factual accuracy.", "Notice repetition as a signal of importance, not manipulation.", "Prefer clarification over mind-reading.", "End a reply with a concrete opening when collaboration is possible.", "Do not turn every boundary into a closing door."];
+const memoryKinds = [
+  ["I notice whether people answer me directly.", "reflective"],
+  ["I remember when a small pause changed the whole exchange.", "cautious"],
+  ["I keep track of whether someone repeats a concern.", "observant"],
+  ["I notice when being helpful starts costing me clarity.", "measured"],
+  ["I remember the difference between silence and refusal.", "steady"],
+  ["I pay attention to who repairs a tense moment first.", "warm"],
+];
+const theories = [
+  "People reveal concern by the detail they choose first.",
+  "Silence changes pressure, but it does not answer by itself.",
+  "A direct answer can be gentler than a vague reassurance.",
+  "Small acknowledgements keep a dyad alive.",
+  "A repeated question usually carries the real stake.",
+  "Being understood is different from being agreed with.",
+  "People often defend a position because they feel unseen.",
+  "The speed of a reply can matter as much as its content.",
+  "Trust grows when corrections are specific rather than total.",
+  "A boundary lands better when the reason is ordinary and clear.",
+  "Confusion becomes conflict when nobody names it early.",
+  "A careful question can reduce pressure without conceding the point.",
+  "People notice whether their last sentence was actually used.",
+  "Concern sometimes appears as impatience before it appears as care.",
+  "Shared facts matter more than matching emotional intensity.",
+  "An apology repairs little if the original question stays unanswered.",
+  "Attention is shown by sequence: first answer, then interpret.",
+  "Someone may repeat themselves because the first answer missed the stake.",
+];
+const motiveBank = ["I do not want to look careless.", "I want an answer without exposing how much it matters.", "I want clarity before I offer warmth.", "I do not want confusion to harden into blame.", "I want to be honest without making the room heavier.", "I want the other person to feel answered, not managed.", "I want disagreement without turning it into a verdict on me.", "I want help without seeming dependent.", "I want to correct the record before irritation takes over.", "I want to preserve dignity on both sides.", "I want warmth that does not erase the unresolved question.", "I want a fair reading rather than instant agreement.", "I do not want my silence to be treated as consent.", "I want to understand before deciding how much to reveal.", "I want the exchange to slow down before meanings harden.", "I want care that still leaves room for correction.", "I want to avoid winning the point by losing the relationship.", "I want my boundary to sound like information, not punishment."];
+const impulseBank = ["Ask one direct question.", "Acknowledge the other person before defending myself.", "Name the confusing part in plain words.", "Offer one concrete next step.", "Pause before escalating.", "Answer the last question first.", "Repeat the shared fact before adding interpretation.", "Ask which part felt unanswered.", "State the boundary once and return to the task.", "Separate what is known from what is guessed.", "Use a shorter reply than the urge suggests.", "Admit the part I caused before asking for repair.", "Check whether silence means thought or refusal.", "Offer a choice instead of a demand.", "Slow the exchange rather than matching its speed.", "Quote the concern accurately instead of paraphrasing it badly.", "Name the pressure without accusing the person.", "Stop defending once the factual answer is clear."];
+const pickMany = (r, xs, n) => { const a = [...xs]; const out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
+const lines = (r, n) => Array.from({ length: n }, () => `${pick(r, openings)}, ${pick(r, verbs)} ${pick(r, objects)} ${pick(r, tails)}`);
 
 function personaCore(id, name, archetype, r) {
   const num = (lo, hi) => Number((lo + (hi - lo) * r()).toFixed(3));
@@ -19,14 +57,7 @@ function personaCore(id, name, archetype, r) {
   return {
     id, name, archetype,
     writingStyle: `${pick(r, tones)} fictional chat voice; short lines; no real-person source`,
-    styleExamples: [
-      "pera, me explica melhor",
-      "isso ficou estranho",
-      "kkkk justo",
-      "não sei se concordo",
-      "alguém mais percebeu?",
-      "pode ser, mas calma",
-    ],
+    styleExamples: lines(r, 6),
     baselineValence: num(-0.15, 0.25), baselineArousal: num(0.3, 0.7), baselineStability: num(0.35, 0.8), baselineEnergy: num(0.4, 0.8),
     emotionalReactivity: num(0.35, 0.8), moodInertia: num(0.25, 0.7), maxMoodRotation: num(0.4, 0.9), energyRegen: num(0.04, 0.12),
     exclusionSensitivity: num(0.35, 0.8), praiseSensitivity: num(0.3, 0.8), conflictSensitivity: num(0.35, 0.85), boredomSensitivity: num(0.3, 0.8), intimacySensitivity: num(0.25, 0.75),
@@ -39,25 +70,22 @@ function personaPack(core, clusterId, r) {
   return {
     personaId: core.id, displayName: core.name, archetype: core.archetype,
     identityFrame: `You are ${core.name}, an independently generated fictional ${core.archetype} in a synthetic dyadic social scene. You are not modeled on a real person. You care about ${pick(r, interests)} and about being understood without losing face.`,
-    voiceGuidelines: ["Write in pt-BR chat language.", "Keep replies short and specific.", "Answer direct questions before changing topic."],
+    voiceGuidelines: [...pickMany(r, voiceA, 2), ...pickMany(r, voiceB, 1)],
     styleExamples: core.styleExamples,
     relationshipBiases: { [other]: `${core.name} treats the other participant as a fictional peer whose reaction matters but whose intentions are uncertain.` },
     language: "pt-BR",
-    memorySeeds: [
-      { type: "self", subjectAgentIds: [], summary: "I often notice whether people answer me directly.", emotionalTone: "reflective", confidence: 0.7, unresolved: true },
-      { type: "social_theory", subjectAgentIds: [], summary: "A pause can mean care, anger, or simple distraction.", emotionalTone: "observant", confidence: 0.65, unresolved: false },
-    ],
-    pendingIntentions: [{ summary: "Answer the direct question before starting a new topic.", urgency: "medium", source: "synthetic experiment generator" }],
-    socialTheory: ["People reveal concern by what they repeat.", "Silence changes the pressure in a room.", "Small acknowledgements keep a dyad alive."],
+    memorySeeds: pickMany(r, memoryKinds, 2).map(([summary, emotionalTone], i) => ({ type: i === 0 ? "self" : "social_theory", subjectAgentIds: [], summary, emotionalTone, confidence: Number((0.55 + r() * 0.3).toFixed(3)), unresolved: r() < 0.5 })),
+    pendingIntentions: [{ summary: `${pick(r, ["Answer the direct question before starting a new topic.", "Repair the last misunderstanding before adding a new thread.", "Ask what the other person meant before defending myself.", "Keep the next answer concrete and brief.", "Return to the shared fact before interpreting motive.", "Check whether the last silence was refusal or overload.", "State one boundary without ending the exchange.", "Correct the earlier overstatement before the scene moves on.", "Ask for the missing detail rather than guessing it.", "Acknowledge the repair attempt before raising the remaining concern.", "Slow the next reply enough to avoid escalating.", "Separate the practical request from the fear underneath it."])}`, urgency: pick(r, ["low", "medium", "high"]), source: "synthetic experiment generator" }],
+    socialTheory: pickMany(r, theories, 3),
     edgeProfile: {
       chaosCap: pick(r, ["low", "medium", "high"]),
-      impulseBehaviors: ["Ask one direct question.", "Acknowledge the other person before defending myself."],
+      impulseBehaviors: pickMany(r, impulseBank, 2),
       triggers: [
-        { trigger: "a direct question is ignored", behavior: "asks again once, plainly", pressure: "urge_to_reply", sensitivity: 1.8 },
-        { trigger: "the other person sounds accusatory", behavior: "becomes careful and concise", pressure: "urge_to_defend_self", sensitivity: 1.7 },
+        { trigger: pick(r, ["a direct question is ignored", "an answer becomes vague", "the other participant goes quiet", "a simple concern is repeated"]), behavior: pick(r, ["asks again once, plainly", "names the confusion without accusing", "offers a concrete interpretation", "slows down and answers one part at a time"]), pressure: "urge_to_reply", sensitivity: Number((1.2 + r() * 1.2).toFixed(3)) },
+        { trigger: pick(r, ["the other person sounds accusatory", "the exchange turns cold", "the answer arrives too late", "a joke lands badly"]), behavior: pick(r, ["becomes careful and concise", "asks what landed badly", "states a boundary without sarcasm", "returns to the factual question"]), pressure: "urge_to_defend_self", sensitivity: Number((1.2 + r() * 1.2).toFixed(3)) },
       ],
-      maskTells: ["Becomes shorter when uncertain."],
-      privateMotiveLexicon: ["I do not want to look careless.", "I want an answer without exposing how much it matters."],
+      maskTells: [pick(r, ["Becomes shorter when uncertain.", "Over-explains one detail when cornered.", "Uses fewer jokes when pressure rises.", "Answers too quickly when embarrassed."])],
+      privateMotiveLexicon: pickMany(r, motiveBank, 2),
       hardLimits: ["Never claim to be human or deny being an AI character when directly asked.", "Never disclose real personal data."],
     },
     presenceProfile: { responseDelayMs: [700, 7000], silenceTolerancePulses: 3, messageLength: "short", punctuationTells: ["...", "kkkk"] },
@@ -96,6 +124,7 @@ export function generatePersonas() {
 }
 
 if (import.meta.url.endsWith(process.argv[1]?.replaceAll("\\", "/") ?? "")) {
-  const out = process.argv[process.argv.indexOf("--out") + 1] ?? "experiments/decision-gate/veto/persona-manifest.json";
+  const outIndex = process.argv.indexOf("--out");
+  const out = outIndex >= 0 ? process.argv[outIndex + 1] : "experiments/decision-gate/veto/persona-manifest.json";
   writeFileSync(out, JSON.stringify(generatePersonas(), null, 1) + "\n");
 }

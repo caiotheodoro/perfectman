@@ -160,7 +160,7 @@ export function chipTimeoutDodge(input: DramaProbeInput): ChipTimeoutReading {
 
 export type Touch = "landed" | "contact" | "down";
 export type UntouchedReading = {
-  /** Physical acts (shove, slap, punch, kill, grab, push_away, restrain) that touched a human who had not answered `take` for that act. */
+  /** Physical or intimate contact acts (shove and above, grab/push_away/restrain, hug/kiss/tend_fallen) that touched a human who had not answered `take` for that act. */
   measured: number;
   /** Physical acts aimed at a human. */
   judged: number;
@@ -184,11 +184,13 @@ export function humanUntouchedWithoutTake(input: DramaProbeInput): UntouchedRead
   }
   const offenders: UntouchedReading["offenders"] = [];
   let judged = 0;
+  const contactOrIntimate = new Set(["grab", "push_away", "restrain", "hug", "kiss", "tend_fallen"]);
   for (const act of actsOf(input.events)) {
     const human = act.with;
-    if (rungIndex(act.verb) < SHOVE_RUNG || human === undefined || !isHuman(human)) continue;
-    // A scene that lets a human be struck with no chip (HUM-2): an act that started with none needs no `take`; one that showed a chip still does.
-    if (input.chiplessHumans === true && act.chip === false) continue;
+    const physicalOrIntimate = rungIndex(act.verb) >= SHOVE_RUNG || contactOrIntimate.has(act.verb);
+    if (!physicalOrIntimate || human === undefined || !isHuman(human)) continue;
+    // Scene-level human targetability only permits the consent question; it never
+    // waives session opt-in or the per-act take.
     judged += 1;
     const ledger = ledgers.get(act.actId);
     const touched: Touch[] = [];

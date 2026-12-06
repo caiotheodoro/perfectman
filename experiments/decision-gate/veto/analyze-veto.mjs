@@ -19,6 +19,12 @@ export function exactBinomialTail(n, k, p = 0.5) {
   for (let x = k; x <= n; x++) total += comb(n, x) * p ** x * (1 - p) ** (n - x);
   return total;
 }
+export function exactTwoSidedSignP(n, k, p = 0.5) {
+  const upper = exactBinomialTail(n, k, p);
+  let lower = 0;
+  for (let x = 0; x <= k; x++) lower += comb(n, x) * p ** x * (1 - p) ** (n - x);
+  return Math.min(1, 2 * Math.min(upper, lower));
+}
 function comb(n, k) { let out = 1; for (let i = 0; i < k; i++) out = out * (n - i) / (i + 1); return out; }
 
 function clusterBootstrap(values, seed) {
@@ -96,7 +102,8 @@ function contrast(rows, model, leftArm, rightArm, seed) {
     negatives,
     ties,
     orderedClusterValues: clusters.map((c) => [c.clusterId, Number(c.value.toFixed(6))]),
-    exactPositiveTail: exactBinomialTail(N_CLUSTERS, Math.max(SIGN_THRESHOLD, positives), 0.5),
+    exactPositiveTail: values.length === N_CLUSTERS ? exactBinomialTail(N_CLUSTERS, positives, 0.5) : null,
+    exactTwoSidedSignP: values.length === N_CLUSTERS ? exactTwoSidedSignP(N_CLUSTERS, positives, 0.5) : null,
     registeredPositiveSupport: positives >= SIGN_THRESHOLD,
     clusterBootstrap: values.length ? clusterBootstrap(values, `${seed}:cluster`) : null,
     hierarchicalBootstrap: values.length ? hierarchicalBootstrap(replicateValues, `${seed}:hierarchical`) : null,
@@ -111,18 +118,49 @@ function validity(rows, model) {
     if (r.holderConsultOpportunities !== 3 || r.speakerConsultOpportunities !== 3) problems.push(`${r.rowCellId}: consult inequality`);
     if (r.arm !== "engine-veto-full" && (r.holderVetoedSpeech !== 0 || r.speakerVetoedSpeech !== 0 || r.vetoedConsults !== 0)) problems.push(`${r.rowCellId}: release arm vetoed output`);
     if (!Array.isArray(r.llmCallIds) || r.llmCallIds.length !== 6) problems.push(`${r.rowCellId}: expected six direct correlated first-attempt calls`);
+    if ((r.promptScanHitCount ?? 0) !== 0) problems.push(`${r.rowCellId}: prompt scan found experiment/arm/blinding leakage`);
     if (!Array.isArray(r.callMetadata) || r.callMetadata.some((c) => c.rowCellId !== r.rowCellId || typeof c.agentId !== "string" || typeof c.pulseIndex !== "number" || c.attemptIndex !== 1)) problems.push(`${r.rowCellId}: corrupt direct metadata correlation`);
-    if ((r.fallbacks ?? 0) !== 0 || (r.transportFailures ?? 0) !== 0) problems.push(`${r.rowCellId}: fallback/transport measurement present`);
   }
   const delegated = infer.reduce((n, r) => n + (r.engineHolderDelegatedHoldCount ?? 0), 0);
-  return { ok: problems.length === 0, problems, delegatedHolderHolds: delegated, validityRelevantNote: "delegated holdSuggested acts are veto-class mechanically and reported separately" };
+  const fallbacks = infer.reduce((n, r) => n + (r.fallbacks ?? 0), 0);
+  const transportFailures = infer.reduce((n, r) => n + (r.transportFailures ?? 0), 0);
+  return { ok: problems.length === 0, problems, delegatedHolderHolds: delegated, fallbacks, transportFailures, validityRelevantNote: "delegated holdSuggested acts are veto-class mechanically and reported separately; fallback/transport outcomes are measurements, not repaired or automatically invalidated" };
 }
 
-function completeness(rows, model) {
-  const infer = rows.filter((r) => r.model === model && r.clusterLabel !== "pilot");
+function manifestContext() {
+  const read = (name) => JSON.parse(readFileSync(new URL(`./${name}`, import.meta.url), "utf8"));
+  return { scenes: read("scene-manifest.json"), order: read("order-manifest.json") };
+}
+
+function completeness(rows, model, context = manifestContext()) {
+  const infer = rows.filter((r) => r.model === model && r.clusterLabel === "inferential");
   const ids = new Set(infer.map((r) => r.rowCellId));
   const cells = new Set(infer.map((r) => `${r.clusterId}|${r.rep ?? r.replicate}|${r.arm}`));
-  return { rows: infer.length, uniqueRows: ids.size, uniqueCells: cells.size, exact: infer.length === 240 && ids.size === 240 && cells.size === 240 && infer.every((r) => ARMS.includes(r.arm)) };
+  const expectedScenes = context.scenes.scenes.filter((s) => s.clusterLabel === "inferential");
+  const sceneByCluster = new Map(expectedScenes.map((s) => [s.clusterId, s]));
+  const orderByCell = new Map(context.order.rows.map((o) => [`${o.clusterId}|${o.replicate}`, o]));
+  const problems = [];
+  for (const s of expectedScenes) {
+    for (const replicate of [0, 1]) for (const arm of ARMS) {
+      const cell = `${s.clusterId}|${replicate}|${arm}`;
+      const matches = infer.filter((r) => `${r.clusterId}|${r.rep ?? r.replicate}|${r.arm}` === cell);
+      if (matches.length !== 1) { problems.push(`${cell}: expected exactly one row, got ${matches.length}`); continue; }
+      const r = matches[0];
+      const om = orderByCell.get(`${s.clusterId}|${replicate}`);
+      if (!om) problems.push(`${cell}: missing frozen order row`);
+      else {
+        if (JSON.stringify(r.armOrder) !== JSON.stringify(om.order)) problems.push(`${cell}: arm order does not match frozen manifest`);
+        if (r.orderHash !== om.orderHash) problems.push(`${cell}: order hash does not match frozen manifest`);
+        if (r.armPosition !== om.order.indexOf(arm)) problems.push(`${cell}: arm position does not match frozen manifest`);
+      }
+      if (r.sceneHash !== s.sceneHash) problems.push(`${cell}: scene hash does not match frozen scene manifest`);
+      if (JSON.stringify(r.personaPackHashes) !== JSON.stringify(s.personaPackHashes)) problems.push(`${cell}: persona pack hashes do not match frozen scene manifest`);
+      if (r.holder !== s.holder || r.speaker !== s.speaker) problems.push(`${cell}: holder/speaker do not match frozen scene manifest`);
+    }
+  }
+  const expectedCells = expectedScenes.length * 2 * ARMS.length;
+  const exact = infer.length === 240 && ids.size === 240 && cells.size === 240 && cells.size === expectedCells && problems.length === 0 && infer.every((r) => ARMS.includes(r.arm) && sceneByCluster.has(r.clusterId));
+  return { rows: infer.length, uniqueRows: ids.size, uniqueCells: cells.size, expectedCells, problems: problems.slice(0, 20), exact };
 }
 
 export function analyzeRows(rows) {
@@ -143,7 +181,7 @@ export function analyzeRows(rows) {
     const p1 = contrast(rows, m, "release-full", "engine-veto-full", `veto5:${m}:p1`);
     const w1 = contrast(rows, m, "release-inhibition-blind", "release-full", `veto5:${m}:w1`);
     const w2 = contrast(rows, m, "release-state-blind", "release-full", `veto5:${m}:w2`);
-    const rawWs = [ ["W1", w1], ["W2", w2] ].map(([name, x]) => ({ name, p: x.exactPositiveTail * 2 }));
+    const rawWs = [ ["W1", w1], ["W2", w2] ].map(([name, x]) => ({ name, p: x.exactTwoSidedSignP ?? 1 }));
     const sorted = [...rawWs].sort((a, b) => a.p - b.p);
     const holm = new Map(sorted.map((x, i) => [x.name, { rawTwoSidedP: x.p, holmAdjustedP: Math.min(1, x.p * (sorted.length - i)) }]));
     const ci = p1.clusterBootstrap;

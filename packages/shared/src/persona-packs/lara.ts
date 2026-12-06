@@ -195,7 +195,7 @@ export const LARA_PACK: PersonaPack = {
     },
     "permissions": {
       "mayUseInLocalResearch": true,
-      "mayUseInPublishedArtifacts": true,
+      "mayUseInPublishedArtifacts": false,
       "mayUseInHumanDeployment": false
     },
     "supersedes": [

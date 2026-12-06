@@ -22,8 +22,8 @@ async function markdownInputs() {
       {
         filename: "dario.persona.md",
         text: persona
-          .replace("personaId: iris", "personaId: dario")
-          .replace("displayName: Íris", "displayName: Dario"),
+          .replace(/personaId: iris/g, "personaId: dario")
+          .replace(/displayName: Íris/g, "displayName: Dario"),
       },
     ],
     scenario: { filename: "dinner.scenario.md", text: scenario },

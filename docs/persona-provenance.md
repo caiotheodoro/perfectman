@@ -9,9 +9,9 @@ The historical rename chain (`goulart→vasco`, `caio→tomas`, `mariana→lara`
 Schema and gates are implemented in `packages/shared/src/persona/persona-provenance.types.ts`:
 
 - publish/deployable uses fail closed on missing provenance;
-- published artifacts require synthetic or licensed fictional provenance;
-- human deployment requires explicit permission and, for real-person-derived material, documented deployment consent with no withdrawal;
-- non-local provider egress refuses unknown/quarantined provenance and uncleared real-person-derived material;
+- published artifacts require synthetic or licensed fictional provenance, explicit publication permission, and documented/not-applicable consent for every derived input; an unknown-consent input cannot be laundered into a publishable "synthetic composite";
+- human deployment requires explicit permission, documented/not-applicable consent for every derived input and, for real-person-derived material, documented deployment consent with no withdrawal;
+- non-local provider egress requires explicit machine-leaving permission and the same input-consent closure; only loopback URLs count as local, while RFC1918 and `host.docker.internal` are network egress;
 - local mock/eval use may inspect quarantined material only for remediation.
 
 The schema intentionally stores references and envelope hashes, never raw interviews, names, transcripts, or sensitive source text.

@@ -197,7 +197,7 @@ export const VASCO_PACK: PersonaPack = {
     },
     "permissions": {
       "mayUseInLocalResearch": true,
-      "mayUseInPublishedArtifacts": true,
+      "mayUseInPublishedArtifacts": false,
       "mayUseInHumanDeployment": false
     },
     "supersedes": [
