@@ -1,6 +1,6 @@
 /**
  * `may_target_humans` on the wire to the hotel. Verb table rev 4 gave the hotel's `DramaBlock` the flag (off when absent), so the compile writes it out
- * explicitly: on unless the scene (`drama.may_target_humans: false`) or the process (`PERFECTMAN_HUMAN_TARGETS=0`) turns it off. The sidecar's own
+ * explicitly: off unless the scene explicitly allows it and exact `PERFECTMAN_HUMAN_TARGETS=1` permits it. The sidecar's own
  * read (`drama_ext`, `resolveRunDrama`) must agree with what the hotel was told.
  */
 import { describe, expect, it } from "vitest";
@@ -19,14 +19,19 @@ const source = (drama?: unknown): string =>
 const svc = (env: Record<string, string> = {}): AuthoringService => new AuthoringService({ llm, apiKey: undefined, env: (n) => env[n], sheet: { mode: "off" } });
 const wireOf = (s: string, env?: Record<string, string>): object => JSON.parse(JSON.stringify(svc(env).compile({ source: s }).body)) as object;
 
-describe("the compiled body tells the hotel whether a human can be the target without a chip", () => {
-  it("writes may_target_humans: true into the default block, and the hotel's strict read takes it", () => {
+describe("the compiled body tells the hotel whether a human is eligible to be asked through the mandatory chip", () => {
+  it("writes may_target_humans: false into the default block, and the hotel's strict read takes it", () => {
     const wire = wireOf(source());
-    expect(hotelReadsBlock(wire)).toMatchObject({ kind: "valid", may_target_humans: true });
+    expect(hotelReadsBlock(wire)).toMatchObject({ kind: "valid", may_target_humans: false });
   });
 
-  it("writes it into an authored block too, and into free play plus skips ({})", () => {
-    for (const drama of [{}, { max_rung: "slap", may_target: [["Ana Clara", "Duda"]] }]) expect(hotelReadsBlock(wireOf(source(drama))), JSON.stringify(drama)).toMatchObject({ kind: "valid", may_target_humans: true });
+  it("writes true only when the scene opts in and the exact process gate is set", () => {
+    expect(hotelReadsBlock(wireOf(source({ may_target_humans: true }), { PERFECTMAN_HUMAN_TARGETS: "1" }))).toMatchObject({ kind: "valid", may_target_humans: true });
+    expect(hotelReadsBlock(wireOf(source({ may_target_humans: true }), { PERFECTMAN_HUMAN_TARGETS: "yes" }))).toMatchObject({ kind: "valid", may_target_humans: false });
+  });
+
+  it("writes false into an authored block too, and into free play plus skips ({})", () => {
+    for (const drama of [{}, { max_rung: "slap", may_target: [["Ana Clara", "Duda"]] }]) expect(hotelReadsBlock(wireOf(source(drama))), JSON.stringify(drama)).toMatchObject({ kind: "valid", may_target_humans: false });
   });
 
   it("the scene's drama.may_target_humans: false is written as false, and the sidecar reads the same", () => {
@@ -49,10 +54,11 @@ describe("the compiled body tells the hotel whether a human can be the target wi
   it("the sidecar's strict read keeps the block as the four keys, and a block that says false is never read looser by the ext", () => {
     const on = parseScenarioBody(wireOf(source()));
     expect(on.ok && on.body.drama).not.toHaveProperty("may_target_humans");
-    expect(on.ok && resolveRunDrama(on.body, {}).humansTargetable).toBe(true);
+    expect(on.ok && resolveRunDrama(on.body, {}).humansTargetable).toBe(false);
     const wire = { ...(wireOf(source()) as { drama: object }) };
-    const looser = parseScenarioBody({ ...wire, drama: { ...wire.drama, may_target_humans: false }, drama_ext: { may_target_humans: true } });
-    expect(looser.ok && resolveRunDrama(looser.body, {}).humansTargetable).toBe(false);
+    const stricter = parseScenarioBody({ ...wire, drama: { ...wire.drama, may_target_humans: true }, drama_ext: { may_target_humans: true } });
+    expect(stricter.ok && resolveRunDrama(stricter.body, {}).humansTargetable).toBe(false);
+    expect(stricter.ok && resolveRunDrama(stricter.body, { PERFECTMAN_HUMAN_TARGETS: "1" }).humansTargetable).toBe(true);
   });
 
   it("a block with a may_target_humans that is not a boolean is not a block (free play), as the hotel reads it", () => {

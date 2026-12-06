@@ -26,7 +26,7 @@ const LLM: LLMConfig = {
 const DARIO = IRIS.replace("personaId: iris", "personaId: dario").replace(
   "displayName: Íris",
   "displayName: Dario",
-);
+).replace(/personaId: iris/g, "personaId: dario").replace(/displayName: Íris/g, "displayName: Dario");
 
 function markdown(): RunInputs {
   return {
@@ -57,6 +57,14 @@ describe("compileRunInputs — the summary the preview panel reads", () => {
   it("resolves a cast member that names a persona by pack id", () => {
     const { summary } = compile();
     expect(summary?.agents.find((a) => a.id === "dario")?.personaFile).toBe("dario.persona.md");
+  });
+
+  it("preserves validated persona provenance through compile and config validation instead of dropping or re-keying it to calibration", () => {
+    const { config } = compile();
+    const iris = config?.agents.find((a) => a.id === "iris");
+    expect(iris?.persona.id).toBe("tomas");
+    expect(iris?.promptProfile.personaId).toBe("iris");
+    expect(iris?.promptProfile.provenance).toMatchObject({ personaId: "iris", originKind: "synthetic_original", status: "active" });
   });
 
   it("keys the language table by the same filename the agents point at", () => {

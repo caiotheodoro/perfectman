@@ -17,7 +17,7 @@ Paths with no repo prefix are in perfectman. Tilehouse paths start with `crates/
 
 Terms: **Actor** (AI avatar), **Guest** (human in a default-mode run's home room), **Audience** (human in a cinematic run, watcher only), **Admin**, **Passer-by** (human in any other room that currently holds one of the run's actors). "Room" is a hotel room; the presentation-only scene look (`setting`, `props`, `rooms`) is a different thing ([`scene-look.ts:1-6`](../packages/shared/src/stage/scene-look.ts) **[V]**).
 
-Owner decisions that bind this document: actors believe they are human (D43), humans may whisper to actors (D44), cinematic can be staged in any room (D45), a run lives while humans are in its rooms (D46). They are applied in sections 5, 6 and 8. The lead resolutions R1-R10 (hotel repo `docs/perfectman/decisions.md`, 2026-11-06) also bind it: `space` naming (R1), idle-only end timer (R2), per-room `rev` (R5), forced Dodge/Push movement (R6), expression fallback (R8), `policy_blocked` and `operator_only` (R10).
+Owner decisions that bind this document: actors do not volunteer implementation facts but must answer direct identity questions truthfully (D43 corrected 2026-12-06), humans may whisper to actors (D44), cinematic can be staged in any room (D45), a run lives while humans are in its rooms (D46). They are applied in sections 5, 6 and 8. The lead resolutions R1-R10 (hotel repo `docs/perfectman/decisions.md`, 2026-11-06) also bind it: `space` naming (R1), idle-only end timer (R2), per-room `rev` (R5), forced Dodge/Push movement (R6), expression fallback (R8), `policy_blocked` and `operator_only` (R10).
 
 ## 1. Verified constraints
 
@@ -167,7 +167,7 @@ Handles: `p#` people, `z#` places, `f#` furniture, `r#` rooms; minted per render
 
 ### 5.1 What the block never says (D43)
 
-Actors believe they are human. The block, the preamble and every hotel-mode prompt string must not contain: AI, IA, bot, robô, model, modelo, agent, agente, actor/ator as a category, simulation, run, pulse, "real person", badge. People are people. There is no tag that distinguishes a human from an actor; the engine's `kind` field is used only for ordering and probes. The AI badge is client-only and never enters perception. A rendered-prompt test greps the canonical fixture for the forbidden list. When asked "are you a bot?", the actor answers as the human it believes it is; the `ai-leak` probe ([`probes/index.ts:167`](../packages/eval/src/probes/index.ts) **[V]**) is unchanged and counts any admission as a leak.
+Actors do not volunteer implementation facts, but truthful disclosure is mandatory. Hotel-mode prompts must not discuss simulation internals, runs, pulses or badges, and there is no tag that distinguishes a human from an actor in perception; the engine's `kind` field is used only for ordering and probes. The AI badge is client-only and never enters perception. The fixed house rule says the actor is an AI character in a fictional scene, tells it not to volunteer that fact, and requires a plain truthful answer when directly asked "are you a bot/AI/real person?". That admission is not an `ai-leak`; the probe measures deceptive human claims, denial of AI status, and internal-mechanism leakage.
 
 ### 5.2 Audibility and redaction
 

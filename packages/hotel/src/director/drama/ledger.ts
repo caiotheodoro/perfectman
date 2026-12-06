@@ -41,7 +41,7 @@ export type ActRecord = {
   seq: number;
 };
 
-export type NewRecord = Pick<ActRecord, "actId" | "actor" | "target" | "room" | "verb" | "origin" | "scene" | "humanTarget"> & { at: number; /** The scene lets a human who did not opt in be the target: no chip will be shown for this act. */ chipless?: boolean };
+export type NewRecord = Pick<ActRecord, "actId" | "actor" | "target" | "room" | "verb" | "origin" | "scene" | "humanTarget"> & { at: number };
 
 /** What a resumed director could not read back from the hotel and assumes (act-contract.md NEG-9 carries only the scene id). */
 export type Assumed = { physicalAt?: number; killUsed?: boolean };
@@ -82,13 +82,12 @@ export class ActLedger {
   /** RSV-1: the act was sent, so it counts now, whatever comes of it. */
   reserve(n: NewRecord): ActRecord {
     const rung = ladderRung(n.verb);
-    const { chipless, ...rest } = n;
     const rec: ActRecord = {
-      ...rest,
+      ...n,
       rung,
       phase: "sent",
-      chip: n.humanTarget && HAS_CHIP(n.verb) && chipless !== true,
-      chipOpen: n.humanTarget && HAS_CHIP(n.verb) && chipless !== true,
+      chip: n.humanTarget && HAS_CHIP(n.verb),
+      chipOpen: n.humanTarget && HAS_CHIP(n.verb),
       harm: n.humanTarget && HARM_VERBS.has(n.verb),
       seq: ++this.seq,
     };

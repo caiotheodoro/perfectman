@@ -74,19 +74,16 @@ describe("the hostility word list on ordinary talk", () => {
     ]);
   });
 
-  it("the persona packs' style examples: no threat, blackmail, accusation or reported speech; the older list reads two laughs and two affectionate English swears", () => {
+  it("the synthetic persona packs' style examples: no hostility-list hit at all", () => {
     const flagged = styleExamples().flatMap(({ pack, line }) => {
       const r = readHostility(line);
       return r.own || r.reported ? [{ pack, line, ...r }] : [];
     });
     expect(flagged.filter((f) => f.own === "threat" || (f.own !== undefined && NEW_KINDS.has(f.own)) || f.reported !== undefined)).toEqual([]);
-    // Pinned: "shut up" and "bastard" in the English friends' pack (the older insult list), two short laughs.
-    expect(flagged.map((f) => [f.own, f.pack])).toEqual([
-      ["mockery", "residencial-aurora/tavo"],
-      ["mockery", "studio-partners/iris"],
-      ["insult", "the-group/tomas"],
-      ["insult", "the-group/vasco"],
-    ]);
+    // The round-17 synthetic rewrite intentionally removed the older packs' affectionate
+    // swears and laugh markers, so the pinned false-positive set is now empty rather than
+    // merely re-labelled.
+    expect(flagged).toEqual([]);
   });
 
   it("false-positive rate on ordinary lines for the kinds P8 added (blackmail, accusation, reported speech): 0", () => {

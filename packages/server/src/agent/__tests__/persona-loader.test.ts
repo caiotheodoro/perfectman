@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { PersonaLoader, personaPackToProfile } from "../persona-loader.js";
-import { getPersonaPackById } from "@perfectman/shared";
+import { getPersonaPackById, personaProvenanceUseProblem } from "@perfectman/shared";
 import { GENERIC_PROMPT_PROFILE } from "../persona-prompt-profile.js";
 
 describe("PersonaLoader", () => {
@@ -47,6 +47,15 @@ describe("PersonaLoader", () => {
     expect(profile.personaId).toBe("real-person-id");
     expect(profile.displayName).toBe("Real-person-id");
     expect(profile.identityFrame).toContain("standard chat room participant");
+  });
+
+  it("unknown fallback provenance is unknown and fail-closed rather than inheriting the generic synthetic ledger", () => {
+    const profile = PersonaLoader.getProfile("definitely-unknown-persona");
+    expect(profile.provenance?.personaId).toBe("definitely-unknown-persona");
+    expect(profile.provenance?.originKind).toBe("unknown");
+    expect(personaProvenanceUseProblem(profile.provenance, "provider_egress", { nonLocalProvider: true })).toBeDefined();
+    expect(personaProvenanceUseProblem(profile.provenance, "human_deployment")).toBeDefined();
+    expect(personaProvenanceUseProblem(profile.provenance, "published")).toBeDefined();
   });
 
   it("should default LLMConfig to mock settings", () => {
@@ -129,10 +138,9 @@ describe("personaPackToProfile — scenario re-skin", () => {
       castDisplayNames: { vic: "Vic", bea: "Bea", dudu: "Dudu", kai: "Kai", renan: "Renan" },
     });
     expect(Object.keys(profile.relationshipBiases).sort()).toEqual(["bea", "dudu", "kai", "vic"]);
-    // The prose is re-skinned too: the pack says "Vasco is the best thing
-    // in the chat"; the band member is Vic. A real read had Renan calling Bea
+    // The prose is re-skinned too: the pack says "Vasco gives instant material"; the band member is Vic. A real read had Renan calling Bea
     // "lara" and Kai "tomas" before this.
-    expect(profile.relationshipBiases["vic"]?.view).toContain("Vic is the best thing");
+    expect(profile.relationshipBiases["vic"]?.view).toContain("Vic gives instant material");
     expect(profile.relationshipBiases["vic"]?.view).not.toMatch(/\bVasco\b/);
     expect(profile.relationshipBiases["bea"]?.view).toMatch(/^Bea /);
     expect(profile.relationshipBiases["bea"]?.view).not.toMatch(/\bLara\b/);

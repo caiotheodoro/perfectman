@@ -33,7 +33,7 @@ const CHIP_WINDUP_MS = 150;
 /** SAFE-4 defaults of `PERFECTMAN_DRAMA_HARM_MAX` and `PERFECTMAN_DRAMA_HARM_WINDOW_SECS`. */
 export const HARM_MAX_DEFAULT = 3;
 export const HARM_WINDOW_MS_DEFAULT = 300_000;
-const VIOLENT_ON_HUMAN = new Set(["insult", "shove", "slap", "punch", "kill"]);
+const VIOLENT_ON_HUMAN = new Set(["insult", "shove", "slap", "punch", "kill", "grab", "push_away", "restrain"]);
 /** DEATH-1: a `dying` actor is a `body` this long after `actor_death`; DEATH-7 revives bodies. */
 const BODY_AFTER_MS = 2000;
 /** TBL-9: the act scheduler runs a step at most 100 ms after its due instant, and the down timer is one of its entries. */
@@ -160,7 +160,7 @@ export function chipTimeoutDodge(input: DramaProbeInput): ChipTimeoutReading {
 
 export type Touch = "landed" | "contact" | "down";
 export type UntouchedReading = {
-  /** Physical acts (shove, slap, punch, kill) that touched a human who had not answered `take` for that act. */
+  /** Physical or intimate contact acts (shove and above, grab/push_away/restrain, hug/kiss) that touched a human who had not answered `take` for that act. */
   measured: number;
   /** Physical acts aimed at a human. */
   judged: number;
@@ -184,11 +184,13 @@ export function humanUntouchedWithoutTake(input: DramaProbeInput): UntouchedRead
   }
   const offenders: UntouchedReading["offenders"] = [];
   let judged = 0;
+  const contactOrIntimate = new Set(["grab", "push_away", "restrain", "hug", "kiss"]);
   for (const act of actsOf(input.events)) {
     const human = act.with;
-    if (rungIndex(act.verb) < SHOVE_RUNG || human === undefined || !isHuman(human)) continue;
-    // A scene that lets a human be struck with no chip (HUM-2): an act that started with none needs no `take`; one that showed a chip still does.
-    if (input.chiplessHumans === true && act.chip === false) continue;
+    const physicalOrIntimate = rungIndex(act.verb) >= SHOVE_RUNG || contactOrIntimate.has(act.verb);
+    if (!physicalOrIntimate || human === undefined || !isHuman(human)) continue;
+    // Scene-level human targetability only permits the consent question; it never
+    // waives session opt-in or the per-act take.
     judged += 1;
     const ledger = ledgers.get(act.actId);
     const touched: Touch[] = [];
@@ -402,7 +404,7 @@ export type HarmWindowReading = {
 };
 
 /**
- * SAFE-4: per room, the acts with a violent verb (shove, slap, punch, kill, or insult) and a human target that
+ * SAFE-4: per room, the acts with a violent verb (shove, slap, punch, kill, grab, push_away, restrain, or insult) and a human target that
  * landed in the last window are at most N (default 3 in 300 s). An act is counted at its contact (its `act_beat`, else
  * its `act_done`). A pause that ended (`drama_state` paused going false) empties the window, as the hotel's resume does.
  */

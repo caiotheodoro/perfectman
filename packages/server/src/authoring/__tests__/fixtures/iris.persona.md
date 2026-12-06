@@ -16,6 +16,37 @@ presence:
   silenceTolerancePulses: 2
   messageLength: short
   punctuationTells: ["kk", "..."]
+provenance:
+  schemaVersion: 1
+  personaId: iris
+  displayName: Íris
+  originKind: synthetic_original
+  status: active
+  authoredBy: test fixture
+  createdAt: "2026-12-06T00:00:00.000Z"
+  updatedAt: "2026-12-06T00:00:00.000Z"
+  sourceRefs:
+    - kind: none
+      ref: test-fixture
+      consentScope: none
+      consentStatus: not_applicable
+  transformation:
+    method: none
+    identifiersRemoved: true
+    incidentsRemovedOrFictionalized: true
+    relationshipGraphFictionalized: true
+    styleParaphrased: true
+  sensitivity:
+    psychologicalInferences: false
+    relationshipInferences: false
+    incidentReferences: false
+    directStyleEvidence: false
+  permissions:
+    mayUseInLocalResearch: true
+    mayUseInPublishedArtifacts: true
+    mayUseInHumanDeployment: true
+  decisionRefs:
+    - test-fixture
 ---
 
 ## Identity

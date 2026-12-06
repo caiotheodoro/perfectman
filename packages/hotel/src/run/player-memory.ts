@@ -27,6 +27,13 @@ const SEEDED_NOTES = 3;
 /** One line a person says is worth a note at most this often per character, so chatter does not rotate out the rest. */
 const NOTE_GAP_MS = 20_000;
 const LOAD_BATCH = 25;
+
+/** Round-17 migration scrub: legacy rows sometimes quoted a player verbatim. Persistence keeps only the fact of speech, never the words. */
+function scrubLegacyQuote(text: string): string {
+  return /^(.{1,40}) said «[\s\S]*»$/.test(text) ? `${/^(.{1,40}) said /.exec(text)?.[1] ?? "they"} spoke in the room` : text;
+}
+/** Round-17 default retention: player memory expires after 30 days of no interaction. */
+export const PLAYER_MEMORY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const MEMORY_ID_PREFIX = "pm_player_";
 
 export type Lang = "pt-BR" | "en";
@@ -44,6 +51,8 @@ export type PlayerMemoryBody = {
 export interface MemoryStore {
   getMemory(scenario: number, users: number[]): Promise<unknown>;
   putMemory(scenario: number, user: number, character: string, body: unknown): Promise<unknown>;
+  /** DELETE is optional only for legacy in-memory/test stores; production HTTP implements it. */
+  deleteMemory?(scenario: number, user: number, character: string): Promise<unknown>;
 }
 
 export type MemoryRow = { user: number; character: string; body: PlayerMemoryBody };
@@ -71,7 +80,7 @@ export function parseBody(raw: unknown): PlayerMemoryBody | undefined {
   const rel = (o["relationship"] ?? {}) as Record<string, unknown>;
   const last = (o["last_interaction"] ?? {}) as Record<string, unknown>;
   const strings = (x: unknown, max: number, chars: number): string[] =>
-    (Array.isArray(x) ? x : []).filter((s): s is string => typeof s === "string").map((s) => sanitizeText(s, chars)).filter((s) => s.length > 0).slice(-max);
+    (Array.isArray(x) ? x : []).filter((s): s is string => typeof s === "string").map((s) => scrubLegacyQuote(sanitizeText(s, chars))).filter((s) => s.length > 0).slice(-max);
   const num = (x: unknown, fallback: number): number => (typeof x === "number" && Number.isFinite(x) ? x : fallback);
   return {
     v: 1,
@@ -223,6 +232,15 @@ export class PlayerMemory {
         for (const u of batch) this.known.add(u);
         for (const row of rows) {
           if (!batch.includes(row.user) || !this.d.characters.has(row.character) || this.wiped.has(row.user) || this.allWiped) continue;
+          if (this.d.clock.now() - row.body.last_interaction.at > PLAYER_MEMORY_TTL_MS) {
+            // Retention is deletion, not merely non-use: an expired row is removed at the read boundary so a later
+            // reconnect or manual inspection cannot resurrect it. Deletion failure is logged and never seeds the row.
+            if (this.d.store.deleteMemory) {
+              try { await this.d.store.deleteMemory(this.d.scenario, row.user, row.character); }
+              catch (err) { this.log.warn("expired player memory not deleted", { run: this.d.run, user: row.user, character: row.character, error: err instanceof Error ? err.message : String(err) }); }
+            }
+            continue;
+          }
           this.entries.set(this.key(row.user, row.character), { body: row.body, dirty: false, lastNoteAt: 0, persisted: true });
           this.stats.loaded++;
           await this.d.seed(row.character, row.user, memoriesFromBody(row.body, { character: row.character, simulationId: this.d.simulationId, user: row.user, lang: this.d.lang, createdAt: this.d.pulse() }));
@@ -287,7 +305,7 @@ export class PlayerMemory {
       b.last_interaction = { at: now, run: this.d.run, summary: b.last_interaction.summary };
       if (said.length >= 12 && now - e.lastNoteAt >= NOTE_GAP_MS) {
         e.lastNoteAt = now;
-        const note = `${name} said «${said}»`;
+        const note = l.addressed.includes(character) ? `${name} spoke to me` : `${name} spoke in the room`;
         b.notes = [...b.notes, note].slice(-MAX_NOTES);
         b.last_interaction.summary = sanitizeText(note, NOTE_CHARS);
       }

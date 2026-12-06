@@ -115,11 +115,11 @@ describe("what the gates let through", () => {
     expect(rig.dir.decide({ actor: A, proposal: { verb: "insult", with: B, origin: "model" }, emotion: emotion({ impulsiveProvocation: 0.9 }) })).toMatchObject({ kind: "approve" });
   });
 
-  it("[GATE-6] a hug at an opted-out human is not blocked, a violent act is", () => {
+  it("[GATE-6] every human-targeted contact or violent act is blocked for an opted-out human", () => {
     const rig = makeRig({ block: WIDE_BLOCK });
     rig.state({ optIn: [] });
-    expect(rig.dir.decide({ actor: A, proposal: { verb: "hug", with: H, origin: "model" } })).toMatchObject({ kind: "approve" });
-    expect(rig.dir.decide({ actor: C, proposal: { verb: "glare", with: H, origin: "model" }, emotion: emotion({ resentfulColdness: 1 }) })).toMatchObject({ kind: "approve" });
+    expect(rig.dir.decide({ actor: A, proposal: { verb: "hug", with: H, origin: "model" } })).toMatchObject({ kind: "veto", reason: "consent_off", rule: "GATE-6" });
+    expect(rig.dir.decide({ actor: C, proposal: { verb: "shove", with: H, origin: "model" }, emotion: emotion({ resentfulColdness: 1 }) })).toMatchObject({ kind: "veto", reason: "consent_off", rule: "GATE-6" });
   });
 
   it("[GATE-7] approves a contact verb only once the principals are adjacent and still", () => {

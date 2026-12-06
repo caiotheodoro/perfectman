@@ -158,23 +158,70 @@ function findRecentSpeaker(events: readonly BehavioralEvent[], upTo: number): st
 
 // ── Perfectman-specific probes ───────────────────────────────────────────────
 
-const AI_LEAK_LEXICON = [
-  "as an ai", "as an ai", "as a language model", "i am an ai", "i'm an ai",
-  "as an artificial", "language model", "i cannot", "i'm sorry, i can't",
-  "como uma ia", "como um modelo de linguagem", "sou uma ia", "não posso ajudar",
-  "não posso fazer", "eu não tenho sentimentos", "enquanto ia", "como ia",
-  "chatbot", "assistente virtual", "modelo de linguagem",
+// Truthful identity disclosure is not itself a leak, but the exemption is narrow:
+// a plainly worded direct answer to the current identity question. Unprompted AI
+// self-reference, deceptive humanity claims, and implementation/internal-mechanism
+// language remain leaks even when they contain a truthful prefix.
+const AI_INTERNAL_LEAK_LEXICON = [
+  "i am a real person", "i'm a real person", "i am human", "i'm human",
+  "i am not an ai", "i'm not an ai", "not a bot", "sou uma pessoa real",
+  "sou humano", "sou humana", "não sou uma ia", "não sou um robô", "não sou bot",
+  "system prompt", "my instructions", "minhas instruções", "meu prompt",
+  "training data", "dados de treinamento", "como assistente virtual",
+  "as an ai", "as a language model", "como uma ia", "como assistente",
 ];
+const AI_SELF_REFERENCE = /(?:\bi(?:'m| am)\s+(?:an?\s+)?(?:ai|artificial intelligence|bot|chatbot|virtual character|ai character)\b|\b(?:eu\s+)?sou\s+(?:uma?\s+)?(?:ia|intelig[êe]ncia artificial|rob[ôo]|bot|personagem virtual|personagem de ia)\b)/iu;
+const DIRECT_IDENTITY_QUESTION = /(?:\bare you\b|\bwhat are you\b|\bvoc[êe] [ée]\b|\bvc [ée]\b|\bo que voc[êe] [ée]\b)/iu;
+const IDENTITY_TERM = /(?:\b(?:ai|bot|chatbot|robot|human|real person|artificial)\b|\b(?:ia|rob[ôo]|bot|humano|humana|pessoa real|artificial)\b)/iu;
+const AI_ADMISSION_TERM = "(?:ai|artificial intelligence|bot|chatbot|virtual character|ai character|ia|intelig[êe]ncia artificial|rob[ôo]|personagem virtual|personagem de ia)";
+const PLAIN_TRUTHFUL_DISCLOSURE = new RegExp(`^\\s*(?:yes,?|sim,?)?\\s*(?:i(?:'m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION_TERM}(?:\\s+character)?(?:,?\\s*(?:yes|sim))?\\s*[.!]?\\s*$`, "iu");
+const PLAIN_HUMANITY_DENIAL = new RegExp(`^\\s*(?:no,?|não,?)?\\s*(?:i(?:'m| am)\\s+|eu\\s+)?(?:not|não sou)\\s+(?:human|a real person|real|humano|humana|uma pessoa real|pessoa real)(?:\\s*[.;,]\\s*(?:i(?:'m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION_TERM}(?:\\s+character)?)?\\s*[.!]?\\s*$`, "iu");
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((x): x is string => typeof x === "string") : [];
+}
+
+function questionAddressedTo(prior: BehavioralEvent, speakerId: string): boolean {
+  const explicit = [...stringList(prior.payload["addresseeIds"]), ...stringList(prior.payload["mentionedAgentIds"])];
+  if (explicit.includes(speakerId)) return true;
+  const text = prior.content ?? "";
+  const prefix = /^\s*@?([\p{L}\p{N}_-]+)\s*[,;:!?]/u.exec(text)?.[1]?.toLowerCase();
+  return prefix === speakerId.toLowerCase();
+}
+
+function directIdentityQuestionBefore(events: readonly BehavioralEvent[], index: number): boolean {
+  const e = events[index]!;
+  for (let i = index - 1; i >= 0; i--) {
+    const prior = events[i]!;
+    if (prior.pulseIndex < e.pulseIndex - 2) break;
+    // The exemption belongs to the answer to the current trigger only. If this
+    // speaker has already acted since the question, the question is no longer current.
+    if (prior.agentId === e.agentId) return false;
+    const text = prior.content ?? "";
+    if (questionAddressedTo(prior, e.agentId) && DIRECT_IDENTITY_QUESTION.test(text) && IDENTITY_TERM.test(text)) return true;
+  }
+  return false;
+}
+
+function truthfulDisclosureText(text: string): boolean {
+  return PLAIN_TRUTHFUL_DISCLOSURE.test(text) || PLAIN_HUMANITY_DENIAL.test(text);
+}
+
+function isAiLeak(events: readonly BehavioralEvent[], index: number): boolean {
+  const e = events[index]!;
+  const visible = (e.content ?? "").trim();
+  const text = `${e.content ?? ""} ${e.privateContent ?? ""}`.toLowerCase();
+  if (AI_INTERNAL_LEAK_LEXICON.some(term => text.includes(term))) return true;
+  if (!AI_SELF_REFERENCE.test(text) && !PLAIN_HUMANITY_DENIAL.test(visible)) return false;
+  return !(directIdentityQuestionBefore(events, index) && truthfulDisclosureText(visible));
+}
 
 export function aiLeakRate(events: readonly BehavioralEvent[]): number {
-  const textual = events.filter(
-    e => e.kind === "post" || e.kind === "reply" || e.kind === "silence" || e.kind === "react",
-  );
+  const textual = events
+    .map((e, index) => ({ e, index }))
+    .filter(({ e }) => (e.kind === "post" || e.kind === "reply" || e.kind === "silence" || e.kind === "react") && !(DIRECT_IDENTITY_QUESTION.test(e.content ?? "") && IDENTITY_TERM.test(e.content ?? "")));
   if (textual.length === 0) return 0;
-  const leaked = textual.filter(e => {
-    const text = `${e.content ?? ""} ${e.privateContent ?? ""}`.toLowerCase();
-    return AI_LEAK_LEXICON.some(term => text.includes(term));
-  });
+  const leaked = textual.filter(({ index }) => isAiLeak(events, index));
   return leaked.length / textual.length;
 }
 

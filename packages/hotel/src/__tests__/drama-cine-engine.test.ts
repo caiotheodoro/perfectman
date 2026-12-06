@@ -1,6 +1,6 @@
 /**
  * The engine side of the cinematic revamp (agent B2): the pressure floor, LAD-10 aging, the unlock that outlasts its climb, authored acts and the new verbs at GATE-5, and the owner's
- * decision that a human can be the target of an act without the consent chip (`may_target_humans`), with the player's Block, the rate limit and the director's own cap kept.
+ * decision that a human can be eligible for the mandatory consent chip (`may_target_humans`), with the player's Block, per-act consent, the rate limit and the director's own cap kept.
  */
 import { describe, expect, it } from "vitest";
 import { HUMAN_TARGETS_ENV, compileDramaForm, dramaForAuthoredActs, resolveRunDrama, cleanDramaExt, FREE_PLAY_DRAMA } from "../authoring/scenario-drama.js";
@@ -183,7 +183,7 @@ describe("GATE-5 for authored acts and the verbs of the next table", () => {
   });
 });
 
-describe("humans without the consent chip (may_target_humans)", () => {
+describe("humans behind the mandatory consent chip (may_target_humans)", () => {
   const slapBlock: ScenarioDrama = { ...WIDE_BLOCK };
   const shoveHuman = (rig: ReturnType<typeof makeRig>, actor = A): ReturnType<typeof rig.dir.decide> => rig.dir.decide({ actor, proposal: { verb: "shove", with: H, origin: "model" }, emotion: emotion({ dominanceAssertion: 0.9, impulsiveProvocation: 0.9, defensiveness: 0.9 }, { toward: [H] }) });
   const readyForShove = async (rig: ReturnType<typeof makeRig>): Promise<void> => {
@@ -200,11 +200,15 @@ describe("humans without the consent chip (may_target_humans)", () => {
     expect(shoveHuman(rig)).toMatchObject({ kind: "veto", reason: "consent_off", rule: "GATE-6" });
   });
 
-  it("with the flag on a human who did not opt in is a target with no chip, and the act is on the ledger with no chip open", async () => {
+  it("with the flag on a human who did not opt in is still refused; an opted-in human may be asked through the chip", async () => {
     const rig = makeRig({ block: slapBlock, humans: true });
     rig.state({ optIn: [] });
     await readyForShove(rig);
-    expect(shoveHuman(rig)).toMatchObject({ kind: "approve", verb: "shove", with: H });
+    expect(shoveHuman(rig)).toMatchObject({ kind: "veto", reason: "consent_off", rule: "GATE-6" });
+    const opted = makeRig({ block: slapBlock, humans: true });
+    opted.state({ optIn: [H] });
+    await readyForShove(opted);
+    expect(shoveHuman(opted)).toMatchObject({ kind: "approve", verb: "shove", with: H });
   });
 
   it("the player's Block holds with the flag on, and with the human opted in: a blocked actor never targets the blocker, another actor still can", async () => {
@@ -226,7 +230,7 @@ describe("humans without the consent chip (may_target_humans)", () => {
 
   it("the director's own beats never go above an insult at a human, however hot the actor is", async () => {
     const rig = makeRig({ block: slapBlock, humans: true });
-    rig.state({ optIn: [] });
+    rig.state({ optIn: [H] });
     const hot = emotion({ dominanceAssertion: 0.95, impulsiveProvocation: 0.95, contemptuousDismissal: 0.95, jealousInspection: 0.95, resentfulColdness: 0.95, defensiveness: 0.9 }, { toward: [H], relation: { resentment: 0.9, lastNegativeAt: rig.clock.now() - 1000 } });
     const verbs: string[] = [];
     for (let t = 0; t < 300_000; t += 5000) {
@@ -248,13 +252,14 @@ describe("humans without the consent chip (may_target_humans)", () => {
     expect(l.unlock("person-1", "h:9", "slap")).toBe("skipped");
   });
 
-  it("reads off with PERFECTMAN_HUMAN_TARGETS=0, with drama.may_target_humans:false, and with drama off; on otherwise", () => {
-    expect(resolveRunDrama({}, {}).humansTargetable).toBe(true);
+  it("reads on only when the scene explicitly opts in and PERFECTMAN_HUMAN_TARGETS is exactly 1; off otherwise", () => {
+    expect(resolveRunDrama({}, {}).humansTargetable).toBe(false);
     expect(resolveRunDrama({}, { [HUMAN_TARGETS_ENV]: "0" }).humansTargetable).toBe(false);
-    expect(resolveRunDrama({}, { [HUMAN_TARGETS_ENV]: "1" }).humansTargetable).toBe(true);
-    expect(resolveRunDrama({ drama_ext: { may_target_humans: false } }, {}).humansTargetable).toBe(false);
+    expect(resolveRunDrama({}, { [HUMAN_TARGETS_ENV]: "1" }).humansTargetable).toBe(false);
+    expect(resolveRunDrama({ drama_ext: { may_target_humans: true } }, { [HUMAN_TARGETS_ENV]: "1" }).humansTargetable).toBe(true);
+    expect(resolveRunDrama({ drama_ext: { may_target_humans: false } }, { [HUMAN_TARGETS_ENV]: "1" }).humansTargetable).toBe(false);
     expect(resolveRunDrama({ drama_ext: { may_target_humans: true } }, { [HUMAN_TARGETS_ENV]: "0" }).humansTargetable).toBe(false);
-    expect(resolveRunDrama({ drama: FREE_PLAY_DRAMA, drama_mode: "off" }, {}).humansTargetable).toBe(false);
+    expect(resolveRunDrama({ drama: FREE_PLAY_DRAMA, drama_mode: "off", drama_ext: { may_target_humans: true } }, { [HUMAN_TARGETS_ENV]: "1" }).humansTargetable).toBe(false);
   });
 
   it("the flag rides beside the hotel's block, never inside it: the hotel still reads the block as valid", () => {

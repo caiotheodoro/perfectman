@@ -103,6 +103,7 @@ export * from "./fixtures/index.js";
 
 // Persona packs (authored persona definitions)
 export * from "./persona/persona-pack.types.js";
+export * from "./persona/persona-provenance.types.js";
 export * from "./persona-packs/index.js";
 
 // Scenario library contracts

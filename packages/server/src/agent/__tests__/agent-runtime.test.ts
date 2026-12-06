@@ -107,9 +107,10 @@ describe("AgentRuntime Orchestration", () => {
     expect(output.llmUsage!.simulationId).toBe("sim-123");
     expect(output.llmUsage!.pulseIndex).toBe(42);
     expect(output.llmUsage!.callType).toBe("cognition");
-    expect(output.operatorEvents).toHaveLength(1);
-    expect(output.operatorEvents[0]!.type).toBe("pulse_metrics");
-    expect(output.operatorEvents[0]!.data!.model).toBe("mock-model");
+    const semanticEvents = output.operatorEvents.filter((e) => e.type !== "prompt_trimmed");
+    expect(semanticEvents).toHaveLength(1);
+    expect(semanticEvents[0]!.type).toBe("pulse_metrics");
+    expect(semanticEvents[0]!.data!.model).toBe("mock-model");
 
     // Intent checks
     expect(output.intent.actorId).toBe("example-character");
@@ -149,10 +150,11 @@ describe("AgentRuntime Orchestration", () => {
     expect(output.llmUsage).toBeNull();
     expect(output.intent.intentType).toBe("no_op");
     expect(output.intent.privateMotiveSummary).toContain("LLM budget exceeded");
-    expect(output.operatorEvents).toHaveLength(1);
-    expect(output.operatorEvents[0]!.type).toBe("llm_budget_exceeded");
-    expect(output.operatorEvents[0]!.agentId).toBe("example-character");
-    expect(output.operatorEvents[0]!.pulseIndex).toBe(42);
+    const semanticEvents = output.operatorEvents.filter((e) => e.type !== "prompt_trimmed");
+    expect(semanticEvents).toHaveLength(1);
+    expect(semanticEvents[0]!.type).toBe("llm_budget_exceeded");
+    expect(semanticEvents[0]!.agentId).toBe("example-character");
+    expect(semanticEvents[0]!.pulseIndex).toBe(42);
   });
 
   it("should catch provider errors and return a fallback intent and failure operator event", async () => {
@@ -171,9 +173,10 @@ describe("AgentRuntime Orchestration", () => {
     expect(output.llmUsage).toBeNull();
     expect(output.intent.intentType).toBe("no_op");
     expect(output.intent.privateMotiveSummary).toContain("Provider failed");
-    expect(output.operatorEvents).toHaveLength(1);
-    expect(output.operatorEvents[0]!.type).toBe("llm_failure");
-    expect(output.operatorEvents[0]!.detail).toContain("Missing baseUrl");
+    const semanticEvents = output.operatorEvents.filter((e) => e.type !== "prompt_trimmed");
+    expect(semanticEvents).toHaveLength(1);
+    expect(semanticEvents[0]!.type).toBe("llm_failure");
+    expect(semanticEvents[0]!.detail).toContain("Missing baseUrl");
   });
 
   it("should record token usage and emit an operator event when provider succeeds but parsing/validation fails", async () => {
@@ -205,11 +208,12 @@ describe("AgentRuntime Orchestration", () => {
     expect(output.llmUsage!.outputTokens).toBe(10);
     expect(output.intent.intentType).toBe("no_op");
     expect(output.intent.privateMotiveSummary).toContain("Fallback applied: No JSON object found in response");
-    expect(output.operatorEvents).toHaveLength(2);
-    expect(output.operatorEvents[0]!.type).toBe("pulse_metrics");
-    expect(output.operatorEvents[1]!.type).toBe("llm_failure");
-    expect(output.operatorEvents[1]!.detail).toContain("LLM parsing or target constraint validation failed");
-    expect(output.operatorEvents[1]!.data!.errorDetail).toContain("No JSON object found in response");
+    const semanticEvents = output.operatorEvents.filter((e) => e.type !== "prompt_trimmed");
+    expect(semanticEvents).toHaveLength(2);
+    expect(semanticEvents[0]!.type).toBe("pulse_metrics");
+    expect(semanticEvents[1]!.type).toBe("llm_failure");
+    expect(semanticEvents[1]!.detail).toContain("LLM parsing or target constraint validation failed");
+    expect(semanticEvents[1]!.data!.errorDetail).toContain("No JSON object found in response");
   });
 
   describe("repetition guard retry", () => {

@@ -115,10 +115,10 @@ export function assembleSimulationConfig(input: AssembleInput): AssembleResult {
       replacesMemories: seeded.length > 0,
     });
     const persona = configPersona(member, compiled, bag);
-    // The validator requires `persona.id === promptProfile.personaId`; the
-    // persona id is the calibration key, so the profile follows it rather than
-    // the other way round.
-    promptProfile = { ...promptProfile, personaId: persona.id, scenarioContext };
+    // `persona.id` is only the engine-calibration key. The prompt profile keeps
+    // the authored persona id so its provenance ledger continues to name the
+    // runtime persona rather than the calibration donor.
+    promptProfile = { ...promptProfile, scenarioContext };
     if (member.hiddenObjective) {
       promptProfile = { ...promptProfile, hiddenObjective: member.hiddenObjective };
     }
