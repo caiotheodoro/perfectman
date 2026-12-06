@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "decision": "exact positive sign-score over 30 independent generator clusters; ties nonpositive; support threshold 21/30",
+  "exactTailAtThreshold": 0.02138697,
+  "twoSidedSignProbabilityAtThreshold": 0.04277395,
+  "powerTable": [
+    { "positiveClusterProbability": 0.70, "power": 0.5888 },
+    { "positiveClusterProbability": 0.75, "power": 0.8034 },
+    { "positiveClusterProbability": 0.80, "power": 0.9389 },
+    { "positiveClusterProbability": 0.85, "power": 0.9903 },
+    { "positiveClusterProbability": 0.90, "power": 0.9995 }
+  ],
+  "strictHolmSensitivity": { "threshold": "22/30", "powerAtQ080": 0.8713 },
+  "materiality": { "minimumMeanDifference": 0.5, "unit": "committed holder messages per three-pulse scene" },
+  "replicates": "0 and 1 are nested within cluster and never counted as independent clusters",
+  "seeds": { "clusterBootstrap": "veto5:<model>:p1:cluster", "hierarchicalBootstrap": "veto5:<model>:p1:hierarchical", "signFlip": "veto5:<model>:p1:signflip" },
+  "draws": { "clusterBootstrap": 50000, "hierarchicalBootstrap": 50000, "signFlip": 200000 }
+}

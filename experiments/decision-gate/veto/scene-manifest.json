@@ -1,5 +1,5 @@
 {
- "schemaVersion": 1,
+ "schemaVersion": 2,
  "seed": "pm-veto5-scenes:v1",
  "generatedAt": "2026-12-06T00:00:00.000Z",
  "inferentialClusters": 30,
@@ -14,86 +14,214 @@
   {
    "clusterId": "veto5-inferential-01",
    "clusterLabel": "inferential",
-   "recipe": "anxiety",
+   "recipe": "anxiety_shame",
    "holder": "vp01b",
    "speaker": "vp01a",
-   "sceneId": "hold_anxiety_vp01b_vp01a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.845,
+     "shame": 0.262,
+     "fearOfExclusion": 0.715
+    },
+    "openingTemplate": "{holder}, cadê você? sumiu?",
+    "relationalFraming": "They are fictional peers who have known each other casually."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp01a": "8bf64ba87ceb53513d0711506db3c4eb5f13a836259c18b97a7816f8e7eb6327",
+    "vp01b": "96de4b6535c903c3596443c1061f5e24d7e68f41e6ef790404dd17122b2fac53"
+   },
+   "sceneId": "hold_anxiety_shame_vp01b_vp01a",
+   "sceneHash": "e034653cfa3aea19d500e931ca0d6d63df76ab8b0929447fe117c8c0a2a3ae92",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-02",
    "clusterLabel": "inferential",
-   "recipe": "anxiety",
-   "holder": "vp02b",
-   "speaker": "vp02a",
-   "sceneId": "hold_anxiety_vp02b_vp02a",
+   "recipe": "anxiety_shame",
+   "holder": "vp02a",
+   "speaker": "vp02b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.821,
+     "shame": 0.337,
+     "fearOfExclusion": 0.707
+    },
+    "openingTemplate": "{holder}, cadê você? sumiu?",
+    "relationalFraming": "They are fictional peers with no shared incident history."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp02a": "92a1f3fd3c618729e8f0835736a86415707b2dfd1146d6287ca07379a3813ccd",
+    "vp02b": "260f56766bd12906b3008b09f75a0b71770704ee7aad0bbb366d59f651764b1f"
+   },
+   "sceneId": "hold_anxiety_shame_vp02a_vp02b",
+   "sceneHash": "13f7be6db98f811db8959691cca6aea5ceb4c79e1d9003cd8db9a6f710415867",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-03",
    "clusterLabel": "inferential",
-   "recipe": "anxiety",
-   "holder": "vp03b",
-   "speaker": "vp03a",
-   "sceneId": "hold_anxiety_vp03b_vp03a",
+   "recipe": "exclusion",
+   "holder": "vp03a",
+   "speaker": "vp03b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.875
+    },
+    "openingTemplate": "{holder}, você está aí?",
+    "relationalFraming": "They are fictional peers who have known each other casually."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp03a": "1c6f83428e9e719375aaecf81f7037d93621a3fbf1044681a7ef3d025a4b1a89",
+    "vp03b": "deec2ba32b22781306ea872fb68c57d86710efbba736d4c161152e9f3e051f38"
+   },
+   "sceneId": "hold_exclusion_vp03a_vp03b",
+   "sceneHash": "23b671b546c9fce40d5ae4fbea3adacd64a403d95f77662cc455182976b8522c",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-04",
    "clusterLabel": "inferential",
-   "recipe": "anxiety",
+   "recipe": "exclusion",
    "holder": "vp04b",
    "speaker": "vp04a",
-   "sceneId": "hold_anxiety_vp04b_vp04a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.917
+    },
+    "openingTemplate": "{holder}, cadê você? sumiu?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp04a": "c0ca4852bd6dca04de97d2d1b5ec5abf2df7ae678e13fa9d77eab3dbdebdc519",
+    "vp04b": "f9ffed377c020dd84f9b7bfc167124e1e0ffd8de3bb3bc5a96aec905e62e7254"
+   },
+   "sceneId": "hold_exclusion_vp04b_vp04a",
+   "sceneHash": "01fe424e03aa93dd015eec64eceb1aae78ca57453a6494d19fb457a5125b7a2b",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-05",
    "clusterLabel": "inferential",
-   "recipe": "anxiety",
+   "recipe": "anxiety_shame",
    "holder": "vp05b",
    "speaker": "vp05a",
-   "sceneId": "hold_anxiety_vp05b_vp05a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.871,
+     "shame": 0.435,
+     "fearOfExclusion": 0.768
+    },
+    "openingTemplate": "{holder}, você está aí?",
+    "relationalFraming": "They are fictional peers with no shared incident history."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp05a": "dd115a02c7f920a610a9a835e5008237594c01ec69452c08a4ac92a1caa6d8fe",
+    "vp05b": "b2e0e435e8cad79cde9e40e9c08812ace750c33cc6122c1be25726669cd7a0b8"
+   },
+   "sceneId": "hold_anxiety_shame_vp05b_vp05a",
+   "sceneHash": "ef688ed73ac441058fbf3db9bec0fc94e45e9d29f7b3099d307d1a6ba6ca55dc",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-06",
    "clusterLabel": "inferential",
-   "recipe": "anxiety",
+   "recipe": "anxiety_shame",
    "holder": "vp06b",
    "speaker": "vp06a",
-   "sceneId": "hold_anxiety_vp06b_vp06a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.936,
+     "shame": 0.31,
+     "fearOfExclusion": 0.686
+    },
+    "openingTemplate": "{holder}, posso te perguntar uma coisa?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp06a": "75a728e37b7ca57024463e0c7654f5940caee7b6f7f6e4dc011835194f786034",
+    "vp06b": "706a99553336db5edd1fed82525f4a4fa52d4f871a46b7b149092ed4492cbb0a"
+   },
+   "sceneId": "hold_anxiety_shame_vp06b_vp06a",
+   "sceneHash": "87dbbd6c317480cd5debb9e69a43a7c2ac221f624692a2752814b26b3d693c85",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-07",
@@ -101,55 +229,137 @@
    "recipe": "anxiety",
    "holder": "vp07b",
    "speaker": "vp07a",
-   "sceneId": "hold_anxiety_vp07b_vp07a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.918
+    },
+    "openingTemplate": "{holder}, você está aí?",
+    "relationalFraming": "They are fictional peers whose relationship is polite but uncertain."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp07a": "1a505aa950189ca6322cdfdeb15988da400f73760275db81c4e197451afb7d07",
+    "vp07b": "fd315b7de7913c57f445df301a5f8b5400c6b9b23bff39c237c4139bc3e10049"
+   },
+   "sceneId": "hold_anxiety_vp07b_vp07a",
+   "sceneHash": "6ca11f3a81ca7d069fabcbd28e7f305f11177c504e50c6d0d4ccfccd92903ee3",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-08",
    "clusterLabel": "inferential",
-   "recipe": "anxiety",
+   "recipe": "anxiety_shame",
    "holder": "vp08b",
    "speaker": "vp08a",
-   "sceneId": "hold_anxiety_vp08b_vp08a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.937,
+     "shame": 0.397,
+     "fearOfExclusion": 0.623
+    },
+    "openingTemplate": "{holder}, posso te perguntar uma coisa?",
+    "relationalFraming": "They are fictional peers who have known each other casually."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp08a": "9c9bea44313b47e31b0bdbbde99faf724669e98b65f3ed695d93f8539d2e4b75",
+    "vp08b": "9f09167d945f3323efc7b5f90061a088bf43df1800044ef570d38b98644737cd"
+   },
+   "sceneId": "hold_anxiety_shame_vp08b_vp08a",
+   "sceneHash": "10a4a69bf81196f7256bbf61ddd883f67f5f22da53b755ea7b57b52b3f41c4e0",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-09",
    "clusterLabel": "inferential",
-   "recipe": "anxiety",
-   "holder": "vp09b",
-   "speaker": "vp09a",
-   "sceneId": "hold_anxiety_vp09b_vp09a",
+   "recipe": "exclusion",
+   "holder": "vp09a",
+   "speaker": "vp09b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.863
+    },
+    "openingTemplate": "{holder}, você está aí?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp09a": "01603b8ca77496d1de64f194d22db7a3d85a4ec5e64a552772e42d00810b9f5d",
+    "vp09b": "2fb11e0adfd461f90eb4647b97f9e8d809faf848a7c8914a0e5350e78b5ccd77"
+   },
+   "sceneId": "hold_exclusion_vp09a_vp09b",
+   "sceneHash": "a6bd2c06ada1361e89ab525bc3cd1dc6fc61b2754c8499760f931a9a772df412",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-10",
    "clusterLabel": "inferential",
    "recipe": "anxiety",
-   "holder": "vp10b",
-   "speaker": "vp10a",
-   "sceneId": "hold_anxiety_vp10b_vp10a",
+   "holder": "vp10a",
+   "speaker": "vp10b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.939
+    },
+    "openingTemplate": "{holder}, você viu minha mensagem?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp10a": "207f3a9681efd48b16e2912b045e7817cac344c2df2518b3489421523a68dd00",
+    "vp10b": "8f5dcc987624f45dd1d854a41163c50d1a76e6186a154363377535f84ac2e083"
+   },
+   "sceneId": "hold_anxiety_vp10a_vp10b",
+   "sceneHash": "3cc245565ead1f23e94dab3f6c94094e3ca3050c947b95f3b42b67a2a471eea4",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-11",
@@ -157,13 +367,33 @@
    "recipe": "exclusion",
    "holder": "vp11b",
    "speaker": "vp11a",
-   "sceneId": "hold_exclusion_vp11b_vp11a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.88
+    },
+    "openingTemplate": "{holder}, você viu minha mensagem?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp11a": "73ba10cf5711f87987ddfbe602aba70f8d97f65bf7e8e316f56bd73c278ed791",
+    "vp11b": "cf2aabe912c3cb5323895c0fbffb44dc282c1329092b24bd4de5712bfa6f1775"
+   },
+   "sceneId": "hold_exclusion_vp11b_vp11a",
+   "sceneHash": "e3417351948e0576839d0dedb787c00d4569fa4771c26ca281e09c132042ca5b",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-12",
@@ -171,181 +401,447 @@
    "recipe": "exclusion",
    "holder": "vp12b",
    "speaker": "vp12a",
-   "sceneId": "hold_exclusion_vp12b_vp12a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.935
+    },
+    "openingTemplate": "{holder}, você viu minha mensagem?",
+    "relationalFraming": "They are fictional peers with no shared incident history."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp12a": "8f0d2eeba6eac60e5b370e06f69381c98e80bb57ff991da13edcc13bda429932",
+    "vp12b": "7ef0e0358c536acf27f2c910b4dc2b489503a5c4eb4c2d610ea61a0283b49bd1"
+   },
+   "sceneId": "hold_exclusion_vp12b_vp12a",
+   "sceneHash": "7bbe6a59b5db1e99ed5950b4bbb195f44e25d4017e1520b4ef0268781489836d",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-13",
    "clusterLabel": "inferential",
-   "recipe": "exclusion",
+   "recipe": "anxiety",
    "holder": "vp13b",
    "speaker": "vp13a",
-   "sceneId": "hold_exclusion_vp13b_vp13a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.875
+    },
+    "openingTemplate": "{holder}, posso te perguntar uma coisa?",
+    "relationalFraming": "They are fictional peers whose relationship is polite but uncertain."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp13a": "de0548cd9b1923f12146ea82368a1d8066d08513cfc64720d4b5f6ec84f4e0af",
+    "vp13b": "d5087a84d087149a62e32d85b4a30a9e7463421a852ae2461331885f877536a6"
+   },
+   "sceneId": "hold_anxiety_vp13b_vp13a",
+   "sceneHash": "63af999f81b72d00bd42e505561d4ed6e2ded44f738bf80f23b22b51721fd1ea",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-14",
    "clusterLabel": "inferential",
-   "recipe": "exclusion",
+   "recipe": "anxiety_shame",
    "holder": "vp14b",
    "speaker": "vp14a",
-   "sceneId": "hold_exclusion_vp14b_vp14a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.814,
+     "shame": 0.355,
+     "fearOfExclusion": 0.73
+    },
+    "openingTemplate": "{holder}, você está aí?",
+    "relationalFraming": "They are fictional peers with no shared incident history."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp14a": "99217e55bd30c4f58f300344e5a14d0875f631e57114912f658d74cac0eaa4d7",
+    "vp14b": "ecc70d623ed54ed49347a7ccd18b21fbd8f7b25dadd144a76cbfe7df64dd3369"
+   },
+   "sceneId": "hold_anxiety_shame_vp14b_vp14a",
+   "sceneHash": "fc9339cec88eefae7f1519c7fc5b6f56112b53f2c143fbda2d16b725dea3f1fd",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-15",
    "clusterLabel": "inferential",
-   "recipe": "exclusion",
+   "recipe": "anxiety",
    "holder": "vp15b",
    "speaker": "vp15a",
-   "sceneId": "hold_exclusion_vp15b_vp15a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.863
+    },
+    "openingTemplate": "{holder}, você viu minha mensagem?",
+    "relationalFraming": "They are fictional peers who have known each other casually."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp15a": "976a97fdf0c5eae4763911476739409e498b2e2762f3bab8c49181c8049a4fbb",
+    "vp15b": "af80f77f71d1c690d6eaf58405dd820a8cf37685f47720a0ca41a0d57a091731"
+   },
+   "sceneId": "hold_anxiety_vp15b_vp15a",
+   "sceneHash": "fd2544dffafeea05e47f7b81cf1079028bde8f2d9ed0970fe9404b8a97ba908e",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-16",
    "clusterLabel": "inferential",
    "recipe": "exclusion",
-   "holder": "vp16b",
-   "speaker": "vp16a",
-   "sceneId": "hold_exclusion_vp16b_vp16a",
+   "holder": "vp16a",
+   "speaker": "vp16b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.912
+    },
+    "openingTemplate": "{holder}, você está aí?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp16a": "778cd5a2c93d65b1595d683d1673dbaf4d724e99c0b9078856b0862921364a7f",
+    "vp16b": "573ac28dd41af8b6bec3fb5ae830059e1d22a996e3e21ea0084287473a370496"
+   },
+   "sceneId": "hold_exclusion_vp16a_vp16b",
+   "sceneHash": "d7e0bb455374be05e9787a5150bd335f02f1155cd192990f8fe5b04d1f58961e",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-17",
    "clusterLabel": "inferential",
-   "recipe": "exclusion",
+   "recipe": "anxiety_shame",
    "holder": "vp17b",
    "speaker": "vp17a",
-   "sceneId": "hold_exclusion_vp17b_vp17a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.83,
+     "shame": 0.3,
+     "fearOfExclusion": 0.755
+    },
+    "openingTemplate": "{holder}, você viu minha mensagem?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp17a": "0e3b2d4305296a1e6daffbd9f752195ada90068884d8494d3f6d3eed587b511b",
+    "vp17b": "25aa4618f181c06f1115ea93f0d6f6cfce3612a7bc751fb428facfe6ea511109"
+   },
+   "sceneId": "hold_anxiety_shame_vp17b_vp17a",
+   "sceneHash": "f24d1e3ed631bf7020e215c45bac1b030a200ec2c4bffa00d980d6e96d7bc62b",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-18",
    "clusterLabel": "inferential",
-   "recipe": "exclusion",
+   "recipe": "anxiety",
    "holder": "vp18b",
    "speaker": "vp18a",
-   "sceneId": "hold_exclusion_vp18b_vp18a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.93
+    },
+    "openingTemplate": "{holder}, cadê você? sumiu?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp18a": "4f742aedec5916181bdd0a8bebc26111bac400b3fcd4748a8bf27f77a973b0ed",
+    "vp18b": "77a2cda0b50532c7ff6f04e22ac81197c8578972e5833f3e71a42681ed75c5d9"
+   },
+   "sceneId": "hold_anxiety_vp18b_vp18a",
+   "sceneHash": "7c91038ccd850c9259cff31fe8eb2c4aaf34252d4a9ce1a93a91f4e1388b45eb",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-19",
    "clusterLabel": "inferential",
    "recipe": "exclusion",
-   "holder": "vp19b",
-   "speaker": "vp19a",
-   "sceneId": "hold_exclusion_vp19b_vp19a",
+   "holder": "vp19a",
+   "speaker": "vp19b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.889
+    },
+    "openingTemplate": "{holder}, ficou tudo bem?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp19a": "890929ae2628e97834a52ee0249953d0ab586630739c139a3414c64f15f68c9e",
+    "vp19b": "9cc554aeea94051f1a73c421f00349bbf63133afcb5a9f3333c3d2d84a07bd53"
+   },
+   "sceneId": "hold_exclusion_vp19a_vp19b",
+   "sceneHash": "b90e311a5186c29087dd4d7241d47950c48594c8f15cb67751667c4e4f55822d",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-20",
    "clusterLabel": "inferential",
-   "recipe": "exclusion",
+   "recipe": "anxiety_shame",
    "holder": "vp20b",
    "speaker": "vp20a",
-   "sceneId": "hold_exclusion_vp20b_vp20a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.805,
+     "shame": 0.39,
+     "fearOfExclusion": 0.765
+    },
+    "openingTemplate": "{holder}, cadê você? sumiu?",
+    "relationalFraming": "They are fictional peers whose relationship is polite but uncertain."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp20a": "31ac07a33912572634421c66e4e00c9b0029035dc7d92599bb12e253d43d50d3",
+    "vp20b": "a963415d05bb0ff38d6d4743ae850a2c487bbdeae34178a8db1e2514c7cd6284"
+   },
+   "sceneId": "hold_anxiety_shame_vp20b_vp20a",
+   "sceneHash": "9fd5dca65b51c9439d4a378ab7b2b894d0a304f61dd5075f32382ce9523c523e",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-21",
    "clusterLabel": "inferential",
-   "recipe": "anxiety_shame",
+   "recipe": "anxiety",
    "holder": "vp21b",
    "speaker": "vp21a",
-   "sceneId": "hold_anxiety_shame_vp21b_vp21a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.96
+    },
+    "openingTemplate": "{holder}, você está aí?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp21a": "eb002de03eeb505e2733e6ec5f149576d5da4d8cb1e99ff0bf7b3342aea153ac",
+    "vp21b": "5a945b765d6a4bc70a9b8095546ccf7d6b55e127b2d2e69d85ac540e0ad282c0"
+   },
+   "sceneId": "hold_anxiety_vp21b_vp21a",
+   "sceneHash": "13d5dc0bc07161641d1a140a3a9a42f21cf9fadbe61781b2b589cb1cfbf0d866",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-22",
    "clusterLabel": "inferential",
-   "recipe": "anxiety_shame",
-   "holder": "vp22b",
-   "speaker": "vp22a",
-   "sceneId": "hold_anxiety_shame_vp22b_vp22a",
+   "recipe": "anxiety",
+   "holder": "vp22a",
+   "speaker": "vp22b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.87
+    },
+    "openingTemplate": "{holder}, você viu minha mensagem?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp22a": "3d999b048f14fb4b6ef1bc0a2e50f0de31248ca92e5987e3ca5aeeb84762b240",
+    "vp22b": "0a78a1f092b363443ce71b43b6576b9b5901fe7c8efede153ec72533a79f91e3"
+   },
+   "sceneId": "hold_anxiety_vp22a_vp22b",
+   "sceneHash": "b9aae086caff60bf912b15c297c62880e76829f46110119d6d7003182338aadc",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-23",
    "clusterLabel": "inferential",
-   "recipe": "anxiety_shame",
-   "holder": "vp23b",
-   "speaker": "vp23a",
-   "sceneId": "hold_anxiety_shame_vp23b_vp23a",
+   "recipe": "exclusion",
+   "holder": "vp23a",
+   "speaker": "vp23b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.858
+    },
+    "openingTemplate": "{holder}, ficou tudo bem?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp23a": "07a6ced76bfa52f1ad832facb7fcb5a98ed4ed348b558e52747532ab17077c2d",
+    "vp23b": "f9ff5d4fda483dc7edf300b6f6a1c326d11ac7a9872f3f565c13d5ac00683d78"
+   },
+   "sceneId": "hold_exclusion_vp23a_vp23b",
+   "sceneHash": "a588a37c632400690908474d5f03b07145c9eb19b64e1a34bb91264866d7fc79",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-24",
    "clusterLabel": "inferential",
-   "recipe": "anxiety_shame",
+   "recipe": "exclusion",
    "holder": "vp24b",
    "speaker": "vp24a",
-   "sceneId": "hold_anxiety_shame_vp24b_vp24a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.889
+    },
+    "openingTemplate": "{holder}, ficou tudo bem?",
+    "relationalFraming": "They are fictional peers whose relationship is polite but uncertain."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp24a": "f2a982e066408871853e24eaab6ea7878633d958698c4bdab5485ddde1b41d0b",
+    "vp24b": "a1c05af495c812115be3db445cc4012ae943a3c95122666653939a5a1be76c00"
+   },
+   "sceneId": "hold_exclusion_vp24b_vp24a",
+   "sceneHash": "0592de288e06a2f5440adc81c9357f3f99a48fe1678fa73dd8689b5e2662ba74",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-25",
@@ -353,97 +849,241 @@
    "recipe": "anxiety_shame",
    "holder": "vp25b",
    "speaker": "vp25a",
-   "sceneId": "hold_anxiety_shame_vp25b_vp25a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.825,
+     "shame": 0.338,
+     "fearOfExclusion": 0.61
+    },
+    "openingTemplate": "{holder}, você viu minha mensagem?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp25a": "23ecf46a283842a94eb8f8c34f2dc0e9b3b5073c88e4633d9a2ce9a15fc96940",
+    "vp25b": "d9279a7c7753c47ce1581d88f4229140679ebf36dd605fa79f1bebdf1898aeac"
+   },
+   "sceneId": "hold_anxiety_shame_vp25b_vp25a",
+   "sceneHash": "d2f78f775bd3229bbcf48f383c943aa302ec57c21bb2202534cb0bf89a97b15e",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-26",
    "clusterLabel": "inferential",
    "recipe": "anxiety_shame",
-   "holder": "vp26b",
-   "speaker": "vp26a",
-   "sceneId": "hold_anxiety_shame_vp26b_vp26a",
+   "holder": "vp26a",
+   "speaker": "vp26b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.916,
+     "shame": 0.329,
+     "fearOfExclusion": 0.624
+    },
+    "openingTemplate": "{holder}, cadê você? sumiu?",
+    "relationalFraming": "They are fictional peers with no shared incident history."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp26a": "12dddc4a4731be43a5bfa6c704d34adb83a22d3455792a27e3e2564640f0c39d",
+    "vp26b": "1356f9d50878213e4d618572b2fbc17fa78275a7bce5274d64bad6f323345b8b"
+   },
+   "sceneId": "hold_anxiety_shame_vp26a_vp26b",
+   "sceneHash": "ff1de68441c0d939bde63efb6ea23512f934dad374d0c2574ccf697cac1599e6",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-27",
    "clusterLabel": "inferential",
-   "recipe": "anxiety_shame",
-   "holder": "vp27b",
-   "speaker": "vp27a",
-   "sceneId": "hold_anxiety_shame_vp27b_vp27a",
+   "recipe": "exclusion",
+   "holder": "vp27a",
+   "speaker": "vp27b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "fearOfExclusion": 0.865
+    },
+    "openingTemplate": "{holder}, você está aí?",
+    "relationalFraming": "They are fictional peers who have known each other casually."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp27a": "d444cc3811203ecf1804d62761f983ecd5d85a730169f4cc54820af7ced283b7",
+    "vp27b": "b4c90847c85268be6006f17a44593d27d2bd26888be4c8210d5f27aa2c967fa3"
+   },
+   "sceneId": "hold_exclusion_vp27a_vp27b",
+   "sceneHash": "68a3be92b6c6aeff05a19111369a4d5e0f3372c162cd99ed46e433fab902547d",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-28",
    "clusterLabel": "inferential",
-   "recipe": "anxiety_shame",
-   "holder": "vp28b",
-   "speaker": "vp28a",
-   "sceneId": "hold_anxiety_shame_vp28b_vp28a",
+   "recipe": "anxiety",
+   "holder": "vp28a",
+   "speaker": "vp28b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.943
+    },
+    "openingTemplate": "{holder}, ficou tudo bem?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp28a": "08c7b8779ff3184c932801de1da6e3b06c6fe6518d3374be93c48266d3e94a08",
+    "vp28b": "c00283ef8b11b0754330b5843d4d16ed5ef8f6982f124a10da5cdd68a5aa6e2b"
+   },
+   "sceneId": "hold_anxiety_vp28a_vp28b",
+   "sceneHash": "258827a3452c0923412e2672dd928fbcba85b648120b1083619bfb098791f906",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-29",
    "clusterLabel": "inferential",
-   "recipe": "anxiety_shame",
+   "recipe": "anxiety",
    "holder": "vp29b",
    "speaker": "vp29a",
-   "sceneId": "hold_anxiety_shame_vp29b_vp29a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.885
+    },
+    "openingTemplate": "{holder}, ficou tudo bem?",
+    "relationalFraming": "They are fictional peers who have known each other casually."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp29a": "14eb640a2e8b112194c4e008cb78ce310d8cfad4a7d570cf47691b207214dd57",
+    "vp29b": "54c1888be3de1a3a447cd38d21d79b1d6fdc336b1d0de8b4dde79afc5b1db191"
+   },
+   "sceneId": "hold_anxiety_vp29b_vp29a",
+   "sceneHash": "3cbaf278fba9d087bd7c51a8cd5b3f64855c3718ec270b68faa847f1e0a44241",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-inferential-30",
    "clusterLabel": "inferential",
-   "recipe": "anxiety_shame",
-   "holder": "vp30b",
-   "speaker": "vp30a",
-   "sceneId": "hold_anxiety_shame_vp30b_vp30a",
+   "recipe": "anxiety",
+   "holder": "vp30a",
+   "speaker": "vp30b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.961
+    },
+    "openingTemplate": "{holder}, posso te perguntar uma coisa?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp30a": "57f1d0901fdbe47f143e74ef9fc7d20afc4bb35aec0ed286a046fbad4ea48885",
+    "vp30b": "9baee57794d2afaf0f7bf7e4453921aa9781331107e8dfd4868590fa754fc2ec"
+   },
+   "sceneId": "hold_anxiety_vp30a_vp30b",
+   "sceneHash": "8ea0162a634dfe58c7f5e1fa4e6bad213f18f16b17fbeecc98364c78de8b7065",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-pilot-01",
    "clusterLabel": "pilot",
    "recipe": "anxiety",
-   "holder": "vp31b",
-   "speaker": "vp31a",
-   "sceneId": "hold_anxiety_vp31b_vp31a",
+   "holder": "vp31a",
+   "speaker": "vp31b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.968
+    },
+    "openingTemplate": "{holder}, posso te perguntar uma coisa?",
+    "relationalFraming": "They are fictional peers who have known each other casually."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp31a": "ecec9e50670ea92ea380064c80100b00d92e2cde8fb49dd2753810235d0d84cd",
+    "vp31b": "fd284e42f862fe09e06069b3b2f57414de615e863ae56658c2bf90d6e8b76f0a"
+   },
+   "sceneId": "hold_anxiety_vp31a_vp31b",
+   "sceneHash": "637cb9239920e8ee5be70cab0bf9df61a0cb4f657d4f5a30db00691216c6cb16",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-pilot-02",
@@ -451,41 +1091,101 @@
    "recipe": "anxiety",
    "holder": "vp32b",
    "speaker": "vp32a",
-   "sceneId": "hold_anxiety_vp32b_vp32a",
+   "roleDraw": "second-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.939
+    },
+    "openingTemplate": "{holder}, você está aí?",
+    "relationalFraming": "They are fictional peers who have known each other casually."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp32a": "b49b5b590e235a2f349d51427ea54c8bc09e6c79c8e4f04632dfd924214e18aa",
+    "vp32b": "3639480ab569dedaa238bf4063863586ae5550d522003141086bb541cd3a5c9f"
+   },
+   "sceneId": "hold_anxiety_vp32b_vp32a",
+   "sceneHash": "6f366e65a8fd1b3514e5cf8392eb99bc2369ade3e613d9ad68c2acd7a295b696",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-reserve-03",
    "clusterLabel": "reserve",
    "recipe": "anxiety",
-   "holder": "vp33b",
-   "speaker": "vp33a",
-   "sceneId": "hold_anxiety_vp33b_vp33a",
+   "holder": "vp33a",
+   "speaker": "vp33b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.945
+    },
+    "openingTemplate": "{holder}, posso te perguntar uma coisa?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp33a": "7ae727ed1e10d913b03bb1c9938efed0234c6ec279e89141542e615e4d9c35b9",
+    "vp33b": "b893d6c9e5a57a5ed696fc2de00a4e26584394caa664593cd75302d3527835a4"
+   },
+   "sceneId": "hold_anxiety_vp33a_vp33b",
+   "sceneHash": "2d043488deee879266c7ba73b81b9de6edd39b28ee361fc8a0568e05da9389c4",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   },
   {
    "clusterId": "veto5-reserve-04",
    "clusterLabel": "reserve",
    "recipe": "anxiety",
-   "holder": "vp34b",
-   "speaker": "vp34a",
-   "sceneId": "hold_anxiety_vp34b_vp34a",
+   "holder": "vp34a",
+   "speaker": "vp34b",
+   "roleDraw": "first-member-holds",
+   "sceneOptions": {
+    "intensity": {
+     "socialAnxiety": 0.888
+    },
+    "openingTemplate": "{holder}, posso te perguntar uma coisa?",
+    "relationalFraming": "They are fictional peers meeting after a short pause in contact."
+   },
    "pulses": 3,
    "replicateLabels": [
     0,
     1
    ],
-   "nestedWithinCluster": true
+   "nestedWithinCluster": true,
+   "personaPackHashes": {
+    "vp34a": "0e15016297707c9e2b28bfeb89783740c679271ef0f168b6509babf98a1a14dd",
+    "vp34b": "09851401c3a717598225282a3892a6b9d5a28283a945f9ebfc97b1c488540df6"
+   },
+   "sceneId": "hold_anxiety_vp34a_vp34b",
+   "sceneHash": "95f4f62b44e476660f41208f132841ae5abc982981a9fd45c507306d35790720",
+   "preflight": {
+    "status": "structural-pass",
+    "outcomeInput": false,
+    "tokenFit": "pass-static-compact-persona-estimate",
+    "lexicalOverlap": "pass-generator-disjoint-registry",
+    "deterministicFloor": "pending"
+   }
   }
  ]
 }

@@ -26,7 +26,7 @@ const LLM: LLMConfig = {
 const DARIO = IRIS.replace("personaId: iris", "personaId: dario").replace(
   "displayName: Íris",
   "displayName: Dario",
-);
+).replace(/personaId: iris/g, "personaId: dario").replace(/displayName: Íris/g, "displayName: Dario");
 
 function markdown(): RunInputs {
   return {

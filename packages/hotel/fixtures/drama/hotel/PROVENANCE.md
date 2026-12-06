@@ -11,7 +11,7 @@ sha256 below. To refresh, copy the files again from the hotel and update this ta
 
 | File | sha256 | Written by |
 |---|---|---|
-| `hello-offer.jsonl` | `abaa83d4dfa56c8728109a152c37a390f3ca8bb98645fd5b42ef96cac18c1a45` | H1, contract-derived (hotel's view: `in` is null, `expect` is the hotel's `hello`); refreshed for verb table rev 4 (see below) |
+| `hello-offer.jsonl` | `32f97ed08f38d1c777c38ff53a79a442a5388d3407a65768ad7ffd35a7c6f849` | H1, contract-derived (hotel's view: `in` is null, `expect` is the hotel's `hello`); refreshed for verb table rev 4 (see below) |
 | `act-validation.jsonl` | `e3559b67c2347eceea7caaa00ca69edc71b68140b9ad448ef8bde52e862314ea` | H1, contract-derived |
 | `blocked-all-reasons.jsonl` | `a23b3b5291696fd37727da2dbf0a5368585b71d619fbe7f8e3bc5addd92bc9ee` | H1, contract-derived |
 | `slap-human-take.jsonl` | `18a23711e43fa1f2ab4d155fe5b3f2ebdb2efe7dc31a47bc60a17518bd27d487` | H2, recorded from the sequencer (test `fixtures_slap_human_take`) |

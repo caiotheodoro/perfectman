@@ -230,6 +230,8 @@ export type BuildConfiguredSimulationOptions = {
    * the engine with one stage switched off; absent, nothing about the build changes.
    */
   stepResolver?: SimulationRuntimeConfig["stepResolver"];
+  /** Measurement-only post-generation writer gate. Production callers leave this unset. */
+  writerOutcomeGate?: SimulationRuntimeConfig["writerOutcomeGate"];
   /** Restart resume: attach to an existing simulations row instead of
    *  inserting (a fixed-id create against a surviving row without this flag
    *  keeps the loud PK failure). */
@@ -553,6 +555,7 @@ export async function buildConfiguredSimulation(
     llmBudget: budget,
     repositories: persistence.repositories,
     ...(options.stepResolver ? { stepResolver: options.stepResolver } : {}),
+    ...(options.writerOutcomeGate ? { writerOutcomeGate: options.writerOutcomeGate } : {}),
   });
 
   const goalLayer = config.goalLayer?.enabled

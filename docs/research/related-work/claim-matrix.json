@@ -1,1 +1,199 @@
-{"schemaVersion":1,"rows":[{"title":"The Role of Emotion in Believable Agents","year":1994,"verificationDepth":"lane-reviewed bibliographic/contextual","supports":["affective believable-agent ancestry"],"doesNotSupport":["perfectman validation","novelty in all respects"]},{"title":"Generative Agents","year":2023,"verificationDepth":"lane-reviewed bibliographic/contextual","supports":["LLM social simulation context"],"doesNotSupport":["decision-veto causal isolation"]},{"title":"Concordia","year":2023,"verificationDepth":"lane-reviewed bibliographic/contextual","supports":["social simulation framework context"],"doesNotSupport":["human-like silence"]},{"title":"SOTOPIA","year":2024,"verificationDepth":"lane-reviewed bibliographic/contextual","supports":["social evaluation context"],"doesNotSupport":["engine mechanism causality"]}]}
+{
+  "schemaVersion": 2,
+  "coverageRule": "every row in docs/related-work.md must have a primary-source URL and a claim-matrix row; supports entries are the only permitted positioning uses",
+  "rows": [
+    {
+      "title": "The Role of Emotion in Believable Agents",
+      "year": 1994,
+      "url": "https://doi.org/10.1145/176789.176803",
+      "verificationDepth": "high",
+      "supports": [
+        "affective believable-agent ancestry"
+      ],
+      "doesNotSupport": [
+        "perfectman validation",
+        "novelty in all respects"
+      ]
+    },
+    {
+      "title": "A circumplex model of affect",
+      "year": 1980,
+      "url": "https://doi.org/10.1037/h0077714",
+      "verificationDepth": "high",
+      "supports": [
+        "valence/arousal affect representation ancestry"
+      ],
+      "doesNotSupport": [
+        "validation of this implementation"
+      ]
+    },
+    {
+      "title": "EMA: A process model of appraisal dynamics",
+      "year": 2009,
+      "url": "https://doi.org/10.1016/j.cogsys.2008.03.005",
+      "verificationDepth": "medium-high",
+      "supports": [
+        "computational appraisal dynamics ancestry"
+      ],
+      "doesNotSupport": [
+        "Perfectman pressure/inhibition theory validation"
+      ]
+    },
+    {
+      "title": "FAtiMA Modular",
+      "year": 2014,
+      "url": "https://link.springer.com/chapter/10.1007/978-3-319-12973-0_3",
+      "verificationDepth": "high",
+      "supports": [
+        "modular affective-agent architecture ancestry"
+      ],
+      "doesNotSupport": [
+        "Perfectman causal novelty"
+      ]
+    },
+    {
+      "title": "Creating adaptive affective autonomous NPCs",
+      "year": 2012,
+      "url": "https://link.springer.com/article/10.1007/s10458-010-9161-2",
+      "verificationDepth": "high",
+      "supports": [
+        "game NPC affect/memory/planning context"
+      ],
+      "doesNotSupport": [
+        "human-like silence"
+      ]
+    },
+    {
+      "title": "Social Simulacra",
+      "year": 2022,
+      "url": "https://arxiv.org/abs/2208.04024",
+      "verificationDepth": "high",
+      "supports": [
+        "populated generative social prototypes and human plausibility evaluation"
+      ],
+      "doesNotSupport": [
+        "deterministic consult-equal gate comparison"
+      ]
+    },
+    {
+      "title": "Human-level play in the game of Diplomacy",
+      "year": 2022,
+      "url": "https://doi.org/10.1126/science.ade9097",
+      "verificationDepth": "high",
+      "supports": [
+        "language plus strategic social reasoning with human participants"
+      ],
+      "doesNotSupport": [
+        "open-ended believable presence validation"
+      ]
+    },
+    {
+      "title": "Generative Agents",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2304.03442",
+      "verificationDepth": "high",
+      "supports": [
+        "LLM memory/reflection/planning social simulation context"
+      ],
+      "doesNotSupport": [
+        "isolation of a pre-action decision gate"
+      ]
+    },
+    {
+      "title": "Concordia",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2312.03664",
+      "verificationDepth": "high",
+      "supports": [
+        "general LLM agent-based social simulation framework context"
+      ],
+      "doesNotSupport": [
+        "Perfectman-specific deterministic action gating"
+      ]
+    },
+    {
+      "title": "Humanoid Agents",
+      "year": 2023,
+      "url": "https://aclanthology.org/2023.emnlp-demo.15/",
+      "verificationDepth": "high",
+      "supports": [
+        "needs/emotion/relationship-conditioned generative agents and small annotation effort"
+      ],
+      "doesNotSupport": [
+        "persona validity or human-likeness here"
+      ]
+    },
+    {
+      "title": "CAMEL",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2303.17760",
+      "verificationDepth": "high",
+      "supports": [
+        "multi-agent LLM cooperation context"
+      ],
+      "doesNotSupport": [
+        "decision-veto replication"
+      ]
+    },
+    {
+      "title": "Voyager",
+      "year": 2023,
+      "url": "https://arxiv.org/abs/2305.16291",
+      "verificationDepth": "high",
+      "supports": [
+        "embodied task agent memory/planning context"
+      ],
+      "doesNotSupport": [
+        "social presence validation"
+      ]
+    },
+    {
+      "title": "AgentBench",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2308.03688",
+      "verificationDepth": "high",
+      "supports": [
+        "general interactive agent benchmark context"
+      ],
+      "doesNotSupport": [
+        "measurement of this mechanism"
+      ]
+    },
+    {
+      "title": "SOTOPIA",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/2310.11667",
+      "verificationDepth": "high",
+      "supports": [
+        "interactive multidimensional social evaluation context"
+      ],
+      "doesNotSupport": [
+        "social correctness of silence"
+      ]
+    },
+    {
+      "title": "SocialIQA",
+      "year": 2019,
+      "url": "https://arxiv.org/abs/1904.09728",
+      "verificationDepth": "high",
+      "supports": [
+        "social commonsense evaluation context"
+      ],
+      "doesNotSupport": [
+        "interactive causal replication"
+      ]
+    },
+    {
+      "title": "AgentSociety",
+      "year": 2025,
+      "url": "https://arxiv.org/abs/2502.08691",
+      "verificationDepth": "medium-high",
+      "supports": [
+        "large-scale LLM society simulation context"
+      ],
+      "doesNotSupport": [
+        "novelty in all respects"
+      ]
+    }
+  ]
+}

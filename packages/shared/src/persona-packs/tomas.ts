@@ -168,6 +168,13 @@ export const TOMAS_PACK: PersonaPack = {
     "sourceRefs": [
       {
         "kind": "author_notes",
+        "ref": "pre-round17-derived-persona-source",
+        "sha256": "997931ea1b28dd8379ca93a03e51270db83f31dab13bca413fbf056883fbb245",
+        "consentScope": "research_local",
+        "consentStatus": "unknown"
+      },
+      {
+        "kind": "author_notes",
         "ref": "round17-synthetic-archetype-table",
         "consentScope": "none",
         "consentStatus": "not_applicable"

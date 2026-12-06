@@ -169,6 +169,13 @@ export const RENAN_PACK: PersonaPack = {
     "sourceRefs": [
       {
         "kind": "author_notes",
+        "ref": "pre-round17-derived-persona-source",
+        "sha256": "e17547270720efa28d6a3a5adc5b10e392766c656814578789249d384270aa37",
+        "consentScope": "research_local",
+        "consentStatus": "unknown"
+      },
+      {
+        "kind": "author_notes",
         "ref": "round17-synthetic-archetype-table",
         "consentScope": "none",
         "consentStatus": "not_applicable"

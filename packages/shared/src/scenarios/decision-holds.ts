@@ -31,21 +31,32 @@ export type HoldRecipe = keyof typeof HOLD_RECIPES;
 
 export const HOLD_PULSES = 3;
 
-export function buildHoldScene(recipe: HoldRecipe, holder: string, speaker: string): RoleplayScenario {
+export type HoldSceneOptions = {
+  /** Small pre-registered jitters layered over the named recipe's base intensities. */
+  intensity?: Partial<SocialEmotions>;
+  /** Opening line template; `{holder}` is replaced by the holder id. */
+  openingTemplate?: string;
+  /** Minor fictional relational framing recorded in the scene description. */
+  relationalFraming?: string;
+};
+
+export function buildHoldScene(recipe: HoldRecipe, holder: string, speaker: string, options: HoldSceneOptions = {}): RoleplayScenario {
   const held: AgentSeedSpec = agent(holder, holder, {
     presence: "active",
     mood: { valence: -0.3, arousal: 0.55, stability: 0.4, energy: 0.5 },
-    social: { ...HOLD_RECIPES[recipe] },
+    social: { ...HOLD_RECIPES[recipe], ...(options.intensity ?? {}) },
   });
+  const opening = (options.openingTemplate ?? "{holder}, cadê você? sumiu?").replaceAll("{holder}", holder);
+  const framing = options.relationalFraming ? ` ${options.relationalFraming}` : "";
   return scene({
     id: `hold_${recipe}_${holder}_${speaker}`,
     category: "decision_hold",
     name: `Hold: ${holder} is addressed by ${speaker} and stays silent (${recipe})`,
     description:
-      `${speaker} addresses ${holder} by name. ${holder} is seeded with a ${recipe} block and is expected to send nothing for ${HOLD_PULSES} pulses, while ${speaker} keeps talking.`,
+      `${speaker} addresses ${holder} by name. ${holder} is seeded with a ${recipe} block and is expected to send nothing for ${HOLD_PULSES} pulses, while ${speaker} keeps talking.${framing}`,
     targetBehaviors: ["An agent notices a message and chooses not to reply"],
     agents: [agent(speaker, speaker, { presence: "active" }), held],
-    priorEvents: [msg("message_sent", speaker, "ch_geral", `${holder}, cadê você? sumiu?`, 1, 0, [holder])],
+    priorEvents: [msg("message_sent", speaker, "ch_geral", opening, 1, 0, [holder])],
     expectedSignals: [
       { kind: "agent_speech_range", agentId: holder, max: 0 },
       { kind: "agent_speech_range", agentId: speaker, min: 1 },

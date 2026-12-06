@@ -16,7 +16,7 @@ export type PersonaOriginKind =
 export type PersonaProvenanceStatus = "active" | "quarantined" | "superseded" | "retired";
 
 export type PersonaSourceRef = {
-  kind: "interview" | "peer_description" | "chat_history" | "public_fiction" | "author_notes" | "model_generated" | "none";
+  kind: "interview" | "peer_description" | "chat_history" | "public_fiction" | "author_notes" | "model_generated" | "program_generated" | "none";
   /** Stable local evidence id, never raw private content. */
   ref: string;
   /** Hash of a consent/evidence envelope, not of a person or raw sensitive source text. */
@@ -65,7 +65,7 @@ export type PersonaProvenanceProblem = { path: string; message: string };
 
 const ORIGINS: readonly PersonaOriginKind[] = ["synthetic_original", "synthetic_composite", "licensed_fictional", "real_person_derived", "unknown"];
 const STATUSES: readonly PersonaProvenanceStatus[] = ["active", "quarantined", "superseded", "retired"];
-const SOURCE_KINDS: readonly PersonaSourceRef["kind"][] = ["interview", "peer_description", "chat_history", "public_fiction", "author_notes", "model_generated", "none"];
+const SOURCE_KINDS: readonly PersonaSourceRef["kind"][] = ["interview", "peer_description", "chat_history", "public_fiction", "author_notes", "model_generated", "program_generated", "none"];
 const CONSENT_SCOPES: readonly NonNullable<PersonaSourceRef["consentScope"]>[] = ["none", "research_local", "publication", "deployment"];
 const CONSENT_STATUSES: readonly NonNullable<PersonaSourceRef["consentStatus"]>[] = ["not_applicable", "documented", "withdrawn", "unknown"];
 const TRANSFORMS: readonly PersonaProvenance["transformation"]["method"][] = ["none", "rename_only", "synthetic_rewrite", "composite_rewrite", "licensed_adaptation"];

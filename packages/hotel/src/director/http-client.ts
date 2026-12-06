@@ -60,6 +60,10 @@ export class HotelHttpClient {
     return this.request("PUT", `/internal/v1/memory/${scenario}/${user}/${encodeURIComponent(character)}`, body);
   }
 
+  deleteMemory(scenario: number, user: number, character: string): Promise<unknown> {
+    return this.request("DELETE", `/internal/v1/memory/${scenario}/${user}/${encodeURIComponent(character)}`);
+  }
+
   registerArtifacts(run: number, artifacts: ArtifactRegistration): Promise<unknown> {
     return this.request("POST", `/internal/v1/runs/${run}/artifacts`, artifacts);
   }
@@ -68,7 +72,7 @@ export class HotelHttpClient {
     return this.request("GET", "/internal/v1/figures");
   }
 
-  private async request(method: "GET" | "POST" | "PUT", path: string, body?: unknown): Promise<unknown> {
+  private async request(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<unknown> {
     const attempts = method === "POST" ? 1 : this.retries + 1;
     let last: unknown;
     for (let i = 0; i < attempts; i++) {

@@ -1,4 +1,4 @@
-import type { AgentObjective, LengthTarget, ScenarioContextBlock } from "@perfectman/shared";
+import type { AgentObjective, LengthTarget, PersonaProvenance, ScenarioContextBlock } from "@perfectman/shared";
 
 // Re-exported for existing consumers (e.g. packages/server/src/__e2e__/4-persona-scenario.ts)
 // — the canonical definition now lives in @perfectman/shared so scenario
@@ -72,6 +72,8 @@ export type PersonaPromptProfile = {
     notesPath?: string;
     lastCompiledAt: string;
   };
+  /** Compile-time provenance ledger. Runtime/provider egress gates read this; it is never rendered into prompts. */
+  provenance?: PersonaProvenance;
 };
 
 export const GENERIC_PROMPT_PROFILE: PersonaPromptProfile = {
@@ -140,6 +142,21 @@ export const GENERIC_PROMPT_PROFILE: PersonaPromptProfile = {
   sourceRefs: {
     assessmentIds: [],
     lastCompiledAt: "generic-default"
+  },
+  provenance: {
+    schemaVersion: 1,
+    personaId: "generic",
+    displayName: "Participant",
+    originKind: "synthetic_original",
+    status: "active",
+    authoredBy: "perfectman maintainers",
+    createdAt: "2026-12-06T00:00:00.000Z",
+    updatedAt: "2026-12-06T00:00:00.000Z",
+    sourceRefs: [{ kind: "none", ref: "generic-synthetic-default", consentScope: "none", consentStatus: "not_applicable" }],
+    transformation: { method: "none", identifiersRemoved: true, incidentsRemovedOrFictionalized: true, relationshipGraphFictionalized: true, styleParaphrased: true, reviewRef: "round17-provenance" },
+    sensitivity: { psychologicalInferences: false, relationshipInferences: false, incidentReferences: false, directStyleEvidence: false },
+    permissions: { mayUseInLocalResearch: true, mayUseInPublishedArtifacts: true, mayUseInHumanDeployment: true },
+    decisionRefs: ["round17-provenance"]
   }
 };
 

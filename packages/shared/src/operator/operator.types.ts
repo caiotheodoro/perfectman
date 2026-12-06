@@ -32,6 +32,7 @@ export const OPERATOR_EVENT_TYPES = [
   "llm_circuit_closed",
   "intent_blocked",
   "intent_delayed",
+  "persona_provenance_blocked",
   "prompt_trimmed",
   "target_resolution_floored",
   "stagnation_warning",

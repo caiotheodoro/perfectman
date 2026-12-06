@@ -175,5 +175,6 @@ export function personaPackToProfile(pack: PersonaPack, reskin?: PersonaReskin):
       assessmentIds: [],
       lastCompiledAt: new Date().toISOString(),
     },
+    ...(pack.provenance ? { provenance: pack.provenance } : {}),
   };
 }

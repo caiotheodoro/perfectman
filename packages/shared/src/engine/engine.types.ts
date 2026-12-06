@@ -89,6 +89,11 @@ export type EngineStepResult = {
   memoryProposals: MemoryWriteProposal[];
   noOpRecord: NoOpRecord | null;
   operatorMetrics: OperatorMetrics;
+  /**
+   * Measurement-only correlation metadata copied into AgentRuntimeInput when a
+   * consult is forced by an experiment harness. Production leaves it absent.
+   */
+  measurement?: { rowCellId?: string; attemptIndex?: number; [key: string]: unknown };
 };
 
 /** Type alias for the primary engine entry point */

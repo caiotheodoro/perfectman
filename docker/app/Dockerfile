@@ -14,7 +14,9 @@ FROM node:22-bookworm AS build
 
 WORKDIR /work
 
-RUN npm install -g pnpm@10
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
@@ -46,9 +48,10 @@ COPY --from=build /work/package.json /work/pnpm-lock.yaml /work/pnpm-workspace.y
 COPY --from=build /work/packages/shared/package.json packages/shared/
 COPY --from=build /work/packages/engine/package.json packages/engine/
 COPY --from=build /work/packages/server/package.json packages/server/
-COPY --from=build /work/packages/eval/package.json packages/eval/
 
-RUN npm install -g pnpm@10 \
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate \
   && pnpm install --frozen-lockfile --prod --filter "@perfectman/server..."
 
 COPY --from=build /work/packages/shared/dist packages/shared/dist

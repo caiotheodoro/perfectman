@@ -64,7 +64,7 @@ function personaPack(core, clusterId, r) {
     sampling: { temperature: 0.7, repetitionPenalty: 1.15, topP: 0.95, maxTokens: 240 },
     provenance: {
       schemaVersion: 1, personaId: core.id, displayName: core.name, originKind: "synthetic_original", status: "active", authoredBy: "pm-veto5-personas:v1 deterministic generator", createdAt: "2026-12-06T00:00:00.000Z", updatedAt: "2026-12-06T00:00:00.000Z",
-      sourceRefs: [{ kind: "model_generated", ref: "pm-veto5-personas:v1", consentScope: "none", consentStatus: "not_applicable" }],
+      sourceRefs: [{ kind: "program_generated", ref: "pm-veto5-personas:v1", consentScope: "none", consentStatus: "not_applicable" }],
       transformation: { method: "none", identifiersRemoved: true, incidentsRemovedOrFictionalized: true, relationshipGraphFictionalized: true, styleParaphrased: true, reviewRef: "round17-veto-generator" },
       sensitivity: { psychologicalInferences: false, relationshipInferences: false, incidentReferences: false, directStyleEvidence: false },
       permissions: { mayUseInLocalResearch: true, mayUseInPublishedArtifacts: true, mayUseInHumanDeployment: false },

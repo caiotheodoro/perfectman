@@ -84,7 +84,7 @@ describe("the authored script inside a run", () => {
     await waitFor(() => acts(hotel).length >= 1, "the authored act on the wire");
     expect(acts(hotel)).toHaveLength(1);
     const done = await summary(hotel, cfg);
-    expect(done.drama).toEqual({ source: "default", max_rung: 4, may_target_pairs: 6, may_die: 0, permadeath: false });
+    expect(done.drama).toEqual({ source: "default", max_rung: 4, may_target_pairs: 6, may_die: 0, permadeath: false, humans_targetable: false });
     expect(done.counters).toMatchObject({ beats_played: 1, beats_dropped: 1, beats_dropped_may_die: 1 });
   });
 

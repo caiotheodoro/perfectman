@@ -4,6 +4,7 @@ import type {
   OperatorEvent,
   TargetResolutionFlooredData,
 } from "@perfectman/shared";
+import { personaProvenanceUseProblem } from "@perfectman/shared";
 import type {
   AgentRuntimeContext,
   AgentRuntimeOutput,
@@ -212,6 +213,20 @@ export function targetRetryCorrectionNote(
   return `IMPORTANT: you set "${field}" to "${badHandle || "(empty)"}", which is not one of the event handles shown in <events>. The only valid handles this turn are: ${valid}. Either set "${field}" to exactly one of those handles, or — if this was not actually a reply/reaction to one specific message — set "intentType" to "send_message" and omit "${field}".`;
 }
 
+/** A loopback/RFC1918 provider is local inference; anything else is provider egress. */
+export function nonLocalProviderEgress(llmConfig: LLMConfig): boolean {
+  if (llmConfig.providerType === "mock") return false;
+  if (!llmConfig.baseUrl) return true;
+  try {
+    const host = new URL(llmConfig.baseUrl).hostname.toLowerCase();
+    if (["localhost", "127.0.0.1", "::1", "host.docker.internal"].includes(host)) return false;
+    if (/^10\.|^192\.168\.|^172\.(1[6-9]|2[0-9]|3[01])\./.test(host)) return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
 /**
  * The `action_intent` LLM surface as a typed step. This is the canonical
  * implementation of the project's "engine owns structure, model owns language"
@@ -291,6 +306,36 @@ export class ActionIntentStep implements LLMStep<AgentRuntimeInput, AgentRuntime
     const runtimeContext: AgentRuntimeContext = { pulseIndex: ctx.pulseIndex, now: ctx.now };
     const { agentId, simulationId } = input;
     const startTime = Date.now();
+
+    if (llmConfig.providerType !== "mock" && nonLocalProviderEgress(llmConfig)) {
+      // Loopback/private-model inference never leaves the machine and is not provider egress.
+      // A hosted/OpenAI-compatible endpoint is an egress boundary and fails closed here.
+      const egressProblem = personaProvenanceUseProblem(ctx.profile.provenance, "provider_egress", {
+        nonLocalProvider: true,
+      });
+      if (egressProblem) {
+        const opEvent: OperatorEvent = {
+          type: "persona_provenance_blocked",
+          simulationId,
+          agentId,
+          pulseIndex: ctx.pulseIndex,
+          detail: `Persona provenance gate blocked provider call for agent ${agentId}: ${egressProblem}`,
+          createdAt: Date.now(),
+          data: { providerType: llmConfig.providerType, reason: egressProblem },
+        };
+        return {
+          ok: false,
+          gateBlocked: true,
+          fallback: {
+            intent: IntentParser.createFallback(agentId, "no_op", `Persona provenance blocked provider egress: ${egressProblem}`),
+            llmUsage: null,
+            latencyMs: 0,
+            fallbackApplied: true,
+            operatorEvents: [opEvent],
+          },
+        };
+      }
+    }
 
     const trimEvent = this.promptTrimEvent(prompt, simulationId, agentId, ctx.pulseIndex, ctx.now);
 

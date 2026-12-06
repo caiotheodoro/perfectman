@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "status": "frozen-plan-no-inference-in-round17",
+  "models": [
+    {
+      "role": "primary",
+      "id": "Qwen2.5-3B-Instruct-Q4_K_M-GGUF",
+      "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+      "revision": "7dabda4d13d513e3e842b20f0d435c732f172cbe",
+      "file": "qwen2.5-3b-instruct-q4_k_m.gguf",
+      "sizeBytes": 2104932768,
+      "sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+      "licenseMetadata": "qwen-research"
+    },
+    {
+      "role": "secondary-cross-family",
+      "id": "Llama-3.2-3B-Instruct-Q4_K_M-GGUF",
+      "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+      "revision": "5ab33fa94d1d04e903623ae72c95d1696f09f9e8",
+      "file": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "sizeBytes": 2019377696,
+      "sha256": "6c1a2b41161032677be168d354123594c0e6e67d2b9227c84f296ad037c728ff",
+      "licenseMetadata": "llama3.2"
+    }
+  ],
+  "runtimeSettings": {
+    "nCtx": 4096,
+    "maxCharacterContextsPerServer": 2,
+    "temperature": 0.7,
+    "topP": 0.95,
+    "maxOutputTokens": 400,
+    "seedRule": "row/scene/replicate seed",
+    "timeoutSeconds": 900,
+    "transportRetries": 0,
+    "guardRetries": 0,
+    "bind": "127.0.0.1",
+    "workerThreadsPerModelServer": 4,
+    "nice": 10,
+    "networkDuringInference": "disabled after hash-verified download"
+  },
+  "budget": {
+    "rowsPerModel": 240,
+    "firstAttemptConsultOpportunitiesPerModel": 1440,
+    "conservativeCompletionBudgetPerModel": 1666,
+    "pilotRowsPerModel": 4,
+    "pilotConsultOpportunitiesPerModel": 24,
+    "pilotGate": {
+      "minimumParsedFirstAttempts": "18/24",
+      "minimumReleaseOutwardSpeech": "4/12",
+      "maximumMeanModelCpuSecondsPerCompletion": 170,
+      "projectedWallHourCeilingPerModelAtFourThreads": 19.7,
+      "maximumProjectedOrObservedPeakRssGiB": 24
+    },
+    "confirmatoryHardCutoff": {
+      "noNewRowAfterHoursFromT0": 28,
+      "hardStopAfterHoursFromT0": 30,
+      "extensionPermitted": false
+    },
+    "costAnchor": {
+      "experiment4CompletionsPerConsult": 1.157,
+      "qwen15bCpuSecondsPerCompletion": 60.95,
+      "estimated3bMultiplierHours": [
+        { "multiplier": 2.0, "cpuHoursPerModel": 56.5, "wallHoursPerModelAt4Threads": 14.1 },
+        { "multiplier": 2.5, "cpuHoursPerModel": 70.3, "wallHoursPerModelAt4Threads": 17.6 },
+        { "multiplier": 3.0, "cpuHoursPerModel": 84.4, "wallHoursPerModelAt4Threads": 21.1 }
+      ],
+      "feasibilityVerdict": "marginal-feasible-on-8-cpu-cores; pilot failure is RESOURCE_INFEASIBLE or MODEL_NOT_MEASURABLE, never quiet sample reduction"
+    }
+  },
+  "stoppingAndCrashRules": {
+    "completedRowsNeverRerun": true,
+    "incompleteRowsResumedBeforeOutcomeInspection": true,
+    "maximumRestartsPerRow": 2,
+    "terminalStates": ["COMPLETE", "CUTOFF_INCOMPLETE", "GATE_FAILED", "CRASH_INCOMPLETE"],
+    "providerTimeoutsInsideCompletedRowsAreMeasurements": true,
+    "noOutcomeDependentExtensionReplacementOrModelAddition": true
+  },
+  "cacheAndLeakageControls": {
+    "prefixReuseAcrossRows": "disabled unless a preflight probe committed before inference shows no semantic carryover",
+    "cacheHitsMissesEvictions": "recorded in effort.json when available",
+    "promptScan": "raw requests scanned for rowCellId, arm names, experiment labels, veto metadata, and forbidden blind-arm state text before analysis"
+  },
+  "correlation": {
+    "metadataFields": ["rowCellId", "agentId", "pulseIndex", "attemptIndex"],
+    "carriedOutsidePrompt": true,
+    "attemptIndexMustBeOneUnderNoRetryDesign": true,
+    "fullRequestAndCompletionHashesRequired": true
+  }
+}

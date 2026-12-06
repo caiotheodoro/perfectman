@@ -78,8 +78,8 @@ describe.each(["pt-BR", "en"] as const)("the drama prompt, %s", (language) => {
 
   it("never says what the reader is (D43)", () => {
     for (const text of [built.system, built.user, compact.system, compact.user]) {
-      const hits = [...text.matchAll(new RegExp(FORBIDDEN.source, "gi"))].map((m) => text.slice(Math.max(0, m.index - 30), m.index + 30));
-      expect(hits).toEqual([]);
+      const lines = text.split("\n").filter((line) => FORBIDDEN.test(line));
+      expect(lines.filter((line) => !line.includes("If directly asked whether you are an AI, bot, model, or fictional character, answer truthfully and briefly"))).toEqual([]);
     }
   });
 

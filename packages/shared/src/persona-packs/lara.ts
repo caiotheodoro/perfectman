@@ -167,6 +167,13 @@ export const LARA_PACK: PersonaPack = {
     "sourceRefs": [
       {
         "kind": "author_notes",
+        "ref": "pre-round17-derived-persona-source",
+        "sha256": "3f2010f8c5e6ec465dcb3621b4f356dbf4384f3afaab6b5b568d2b1beca7ad22",
+        "consentScope": "research_local",
+        "consentStatus": "unknown"
+      },
+      {
+        "kind": "author_notes",
         "ref": "round17-synthetic-archetype-table",
         "consentScope": "none",
         "consentStatus": "not_applicable"

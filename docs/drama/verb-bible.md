@@ -160,7 +160,7 @@ Settled decisions (section 1.2) win over any source. Where two sources disagree 
 | Tier | Verbs | Gate when the target is a human | Gate when the target is an actor |
 |---|---|---|---|
 | **A, Affection** | contact: `hug, kiss, rush_embrace, comfort_pat`; non-contact: `blow_kiss, dance_with` | Contact verbs: the existing chip only (S4). Non-contact: none. | Relationship gate. Existing: `pairAllowed` needs `attraction >= 0.4` and `comfort >= 0.4`. |
-| **C, Conflict** | non-contact: `glare, square_up, insult, point_accuse`; contact: `restrain` (actor to actor only), `grab, shove, slap, punch, splash, pie` | Contact: drama opt-in on, then the 4 s chip, timeout = Dodge (S3). Non-contact: see Q1. | Ladder (section 5) plus a motive gate (section 4.5) plus scenario permission (Q3). |
+| **C, Conflict** | non-contact: `glare, square_up, insult, point_accuse`; contact: `restrain` (actor or human target; human use requires the violent consent chip), `grab, shove, slap, punch, splash, pie` | Contact: drama opt-in on, then the 4 s chip, timeout = Dodge (S3). Non-contact: see Q1. | Ladder (section 5) plus a motive gate (section 4.5) plus scenario permission (Q3). |
 | **X, Climax** | `kill, die, faint, fake_faint, tableau, ghost_voice, slap_kiss` | `kill` only: opt-in, chip, then the victim lies for a few seconds (S5). Nothing else forces a human's body. | Scenario marks who may die (S5). The rest are scenario or director authored. |
 | **Solo** | the 11 body-language verbs of 3.4, plus `point_accuse` (listed under Conflict) | none (self only; the optional `with` is a facing target) | none |
 
@@ -302,7 +302,7 @@ Priority: **must** = needed for the ladder and the reaction contract; **should**
 - Beats `[I]`: A 200 / C sign shown / R 400 / Rec 5000 (the sign lasts 5000 ms `[F]`).
 - Render (a): `Face{target}`, `Sign` style 13 (exclamation, `[F]`), `Chat shout`. A sign reads as "!" not "you", so the face and the line carry the target; risk 4.
 
-**`restrain`** (C, contact, de-escalation), v1 **should**, risk 3
+**`restrain`** (C, coercive contact sometimes used for de-escalation), v1 **should**, risk 3; it is treated as violent physical control for human consent, never as consent-free care
 - Meaning: a witness steps in and pulls the aggressor one tile away from the victim. Actor to actor only in v1.
 - Drive: `act.comfortSeeking` or `act.repairImpulse` toward the victim, `rel.affection` and `rel.trust` toward the victim, `act.strategicPatience`; role "rescuer" `[I]` `[R02]`.
 - Obligations: the aggressor reacts within 1.5 s (struggle: two `Turn` jolts, `Expression angry`). Resets the aggressor's `rung_cur` to at most 2 for 20 s (section 5).

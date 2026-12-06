@@ -149,7 +149,7 @@ describe("PulseScheduler", () => {
   let intentResolver: IntentResolver;
   let engineEventBuilder: EngineEventBuilder;
 
-  function buildScheduler(stepResolver?: (snap: import("@perfectman/shared").EngineSnapshot) => import("@perfectman/shared").EngineStepResult, agents: AgentContext[] = [AGENT]): PulseScheduler {
+  function buildScheduler(stepResolver?: (snap: import("@perfectman/shared").EngineSnapshot) => import("@perfectman/shared").EngineStepResult, agents: AgentContext[] = [AGENT], extra: Partial<ConstructorParameters<typeof PulseScheduler>[0]> = {}): PulseScheduler {
     return new PulseScheduler({
       simulation: SIM,
       agents,
@@ -168,6 +168,7 @@ describe("PulseScheduler", () => {
       llmBudget: mockLLMBudget,
       pulseIntervalMs: SETTINGS.pulseIntervalMs,
       ...(stepResolver ? { stepResolver } : {}),
+      ...extra,
     });
   }
   const AGENT: AgentContext = {
@@ -259,6 +260,67 @@ describe("PulseScheduler", () => {
   it("start and stop do not throw", () => {
     expect(() => scheduler.start()).not.toThrow();
     expect(() => scheduler.stop()).not.toThrow();
+  });
+
+  it("writerOutcomeGate runs after generation and before resolver/event side effects", async () => {
+    const order: string[] = [];
+    const step = makeCannedStep();
+    step.decision = { ...step.decision, outcome: "act", needsLLM: true, initiativeProceed: true, privateMotiveSeed: "speak" };
+    step.noOpRecord = undefined;
+    step.availableActions = [{ intentType: "send_message", channelTargets: ["ch_public"], personTargets: [], blocked: false }];
+    const runtime: AgentRuntime = {
+      generateIntent: vi.fn().mockImplementation(async () => {
+        order.push("generated");
+        return {
+          intent: { ...makeNoOpIntent("agent_1"), intentType: "send_message", visibleContent: "hello", channelTarget: "ch_public" },
+          llmUsage: null,
+          latencyMs: 1,
+          fallbackApplied: false,
+          operatorEvents: [],
+        };
+      }),
+    };
+    const originalAppend = eventRepo.append.bind(eventRepo);
+    vi.spyOn(eventRepo, "append").mockImplementation(async (simulationId, events) => {
+      order.push("resolver-side-effect");
+      return originalAppend(simulationId, events);
+    });
+    const sched = buildScheduler(() => step, [AGENT], {
+      agentRuntime: runtime,
+      writerOutcomeGate: ({ runtimeOutput }) => {
+        order.push(runtimeOutput ? "writer-gate" : "writer-gate-null");
+        return runtimeOutput;
+      },
+    });
+    await sched.runPulse();
+    expect(order.slice(0, 3)).toEqual(["generated", "writer-gate", "resolver-side-effect"]);
+    const events = await eventRepo.getAfter("sim_test");
+    expect(events.some((e) => e.type === "message_sent" && e.payload["content"] === "hello")).toBe(true);
+  });
+
+  it("writerOutcomeGate null vetoes before any resolver side effect", async () => {
+    const step = makeCannedStep();
+    step.decision = { ...step.decision, outcome: "act", needsLLM: true, initiativeProceed: true, privateMotiveSeed: "speak" };
+    step.noOpRecord = undefined;
+    step.availableActions = [{ intentType: "send_message", channelTargets: ["ch_public"], personTargets: [], blocked: false }];
+    const runtime: AgentRuntime = {
+      generateIntent: vi.fn().mockResolvedValue({
+        intent: { ...makeNoOpIntent("agent_1"), intentType: "send_message", visibleContent: "held", channelTarget: "ch_public" },
+        llmUsage: null,
+        latencyMs: 1,
+        fallbackApplied: false,
+        operatorEvents: [],
+      }),
+    };
+    const appendSpy = vi.spyOn(eventRepo, "append");
+    const sched = buildScheduler(() => step, [AGENT], {
+      agentRuntime: runtime,
+      writerOutcomeGate: () => null,
+    });
+    await sched.runPulse();
+    expect(runtime.generateIntent).toHaveBeenCalledTimes(1);
+    expect(appendSpy).not.toHaveBeenCalled();
+    expect((await eventRepo.getAfter("sim_test")).some((e) => e.type === "message_sent")).toBe(false);
   });
 
   it("commits memory_written through the real scheduler when a canned step proposes memory", async () => {

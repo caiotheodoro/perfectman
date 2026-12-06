@@ -169,6 +169,13 @@ export const VASCO_PACK: PersonaPack = {
     "sourceRefs": [
       {
         "kind": "author_notes",
+        "ref": "pre-round17-derived-persona-source",
+        "sha256": "f064e61e55b0c0fbd005d606d0861a90f5b9829f42e2adb17c3dbc8e89c9ff30",
+        "consentScope": "research_local",
+        "consentStatus": "unknown"
+      },
+      {
+        "kind": "author_notes",
         "ref": "round17-synthetic-archetype-table",
         "consentScope": "none",
         "consentStatus": "not_applicable"

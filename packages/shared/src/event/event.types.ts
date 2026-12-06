@@ -12,6 +12,7 @@ export type EventType =
   | "agent_left"
   | "presence_changed"
   | "intent_delayed"
+  | "persona_provenance_blocked"
   | "intent_blocked"
   | "memory_written"
   | "no_op_recorded"

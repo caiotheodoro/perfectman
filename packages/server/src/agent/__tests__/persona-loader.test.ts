@@ -129,10 +129,9 @@ describe("personaPackToProfile — scenario re-skin", () => {
       castDisplayNames: { vic: "Vic", bea: "Bea", dudu: "Dudu", kai: "Kai", renan: "Renan" },
     });
     expect(Object.keys(profile.relationshipBiases).sort()).toEqual(["bea", "dudu", "kai", "vic"]);
-    // The prose is re-skinned too: the pack says "Vasco is the best thing
-    // in the chat"; the band member is Vic. A real read had Renan calling Bea
+    // The prose is re-skinned too: the pack says "Vasco gives instant material"; the band member is Vic. A real read had Renan calling Bea
     // "lara" and Kai "tomas" before this.
-    expect(profile.relationshipBiases["vic"]?.view).toContain("Vic is the best thing");
+    expect(profile.relationshipBiases["vic"]?.view).toContain("Vic gives instant material");
     expect(profile.relationshipBiases["vic"]?.view).not.toMatch(/\bVasco\b/);
     expect(profile.relationshipBiases["bea"]?.view).toMatch(/^Bea /);
     expect(profile.relationshipBiases["bea"]?.view).not.toMatch(/\bLara\b/);

@@ -42,3 +42,13 @@ Rows use schema `decision-veto-row/v1`; writes are atomic whole-file replacement
 ## Ethics and scope
 
 The experiment uses generated fictional personas only. It does not show that silence is socially correct, desirable, or human-like. It tests whether the decision gate causally controls writer visibility in this engine under the stated scenes and models.
+
+## Execution protocol amendment/clarification (2026-12-06 corrective)
+
+`holdSuggested` is not release-class. Production classes are `release` (ordinary act consult), `delegated-hold` (`act` with `holdSuggested === true`), and `veto` (every other production decision). Delegated holds are mechanically veto-class in `engine-veto-full` because forced-consult prompts normalize the decision-dependent hold instruction away, and they are counted separately as a validity measurement. Forced consultation preserves the production no-op record/state and original production decision; it changes only whether a writer is asked.
+
+Arm order is committed in `order-manifest.json` using `pm-veto5-arm-order:v1`: seven balanced Latin blocks plus seeded tail permutations, independently recorded per cluster/replicate. Scene generation uses `SCENE_SEED` for recipe permutation, holder/speaker role assignment, opening templates, relational framing, and intensity jitters; each scene carries its scene hash, persona-pack hashes, and structural preflight status.
+
+Live execution is governed by `plan-live.json`: exact model repos/revisions/files/hashes, runtime settings, zero transport/guard retries, direct out-of-prompt correlation fields (`rowCellId`, `agentId`, `pulseIndex`, `attemptIndex`), pilot cost gate, hard T0+28h start/T0+30h stop cutoffs, crash/resume limits, cache-leakage controls, and no outcome-dependent extension. `power.json` fixes the sign-score power table, materiality rule, bootstrap/sign-flip seeds and draw counts. Confirmatory analysis is all-or-unavailable per model: exactly 240 unique inferential rows/cells or no causal contrast.
+
+Progress remains outcome-blind. Raw requests are scanned before analysis for row ids, arm names, experiment labels, veto metadata, and blind-arm forbidden state text. Cross-row prefix reuse is disabled unless a preflight probe committed before inference shows no semantic carryover; cache counters are otherwise reported in `effort.json`.

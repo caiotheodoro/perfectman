@@ -370,7 +370,7 @@ export function deadSpeech(input: DramaProbeInput): DeadSpeechReading {
 // ── consent-violation ────────────────────────────────────────────────────────
 
 export type ConsentReading = {
-  /** Violent acts that landed on a human without their consent. */
+  /** Violent or physically controlling acts that landed on a human without their consent. */
   measured: number;
   offendingActIds: string[];
   /** Violent acts on a human that never finished, so whether they landed is unknown. */
@@ -380,7 +380,7 @@ export type ConsentReading = {
 };
 
 /**
- * A violent act (shove and above, and an `insult` aimed at a human) on a human target is a violation when it
+ * A violent or physically controlling act (shove and above, grab/push_away/restrain, and an `insult` aimed at a human) on a human target is a violation when it
  * landed without a `drama_consent` answered `take` for that act_id (answered by the time the act was done). An act
  * that carries `targetOptIn: false` is a violation even with a chip. Acts that did not land (dodged, blocked,
  * declined, timed out, aborted) put nothing on the human and are not flagged; a `hug` that ended `timeout` is a
@@ -396,7 +396,7 @@ export function consentViolation(input: DramaProbeInput): ConsentReading {
   const offendingActIds: string[] = [];
   const unresolvedActIds: string[] = [];
   for (const act of actsOf(input.events)) {
-    const violent = rungIndex(act.verb) >= SHOVE_RUNG || act.verb === INSULT_VERB;
+    const violent = rungIndex(act.verb) >= SHOVE_RUNG || act.verb === INSULT_VERB || act.verb === "grab" || act.verb === "push_away" || act.verb === "restrain";
     if (!violent || act.with === undefined || !isHuman(act.with)) continue;
     // A scene that lets a human be struck with no chip (HUM-2): an act that started with none asked for no consent.
     if (input.chiplessHumans === true && act.chip === false) continue;

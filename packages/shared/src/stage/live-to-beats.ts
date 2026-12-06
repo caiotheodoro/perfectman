@@ -44,6 +44,7 @@ const EVENT_STAGING: Record<string, Staging> = {
   intent_delayed: "hidden",
   // Engine bookkeeping. Nobody in the room perceives it.
   repetition_blocked: "hidden",
+  persona_provenance_blocked: "hidden",
   intent_blocked: "hidden",
   agent_state_snapshot: "hidden",
 };

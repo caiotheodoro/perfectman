@@ -128,7 +128,16 @@ export function roomFiles(draft: RoomDraft): RoomFiles {
     const speed = person.speed && REPLY_DELAY_MS[person.speed];
     return { filename: `${ids[index]}.persona.md`, text: header({ personaId: ids[index], displayName: name,
       archetype: person.role, language: draft.language ?? "en", ...(spite ? {} : { calibrationFrom: role.calibration }), writingStyle: voice,
-      presence: { messageLength: person.messageLength ?? "short", ...(speed ? { responseDelayMs: speed } : {}) } }) +
+      presence: { messageLength: person.messageLength ?? "short", ...(speed ? { responseDelayMs: speed } : {}) },
+      provenance: {
+        schemaVersion: 1, personaId: ids[index], displayName: name, originKind: "synthetic_original", status: "active",
+        authoredBy: "room drafting form", createdAt: "2026-12-06T00:00:00.000Z", updatedAt: "2026-12-06T00:00:00.000Z",
+        sourceRefs: [{ kind: "program_generated", ref: "roomFiles:v1", consentScope: "none", consentStatus: "not_applicable" }],
+        transformation: { method: "none", identifiersRemoved: true, incidentsRemovedOrFictionalized: true, relationshipGraphFictionalized: true, styleParaphrased: true },
+        sensitivity: { psychologicalInferences: false, relationshipInferences: false, incidentReferences: false, directStyleEvidence: false },
+        permissions: { mayUseInLocalResearch: true, mayUseInPublishedArtifacts: true, mayUseInHumanDeployment: true },
+        decisionRefs: ["round17-generated-persona-provenance"],
+      } }) +
       `\n## Identity\n${words.identity} ${name}. ${identity ? `${identity} ` : ""}${voice}\n\n## Voice\n${[voice, ...carriage].map(line => `- ${line}`).join("\n")}\n\n## Style Examples\n${lines.map(line => `- ${line}`).join("\n")}\n\n## Private Motives\n- ${prose(person.goal)}\n` +
       (triggers.length ? `\n## Triggers\n\n\`\`\`yaml\n${triggers.map(t => `- trigger: ${JSON.stringify(t.trigger)}\n  behavior: ${JSON.stringify(t.behavior)}`).join("\n")}\n\`\`\`\n` : "") };
   });

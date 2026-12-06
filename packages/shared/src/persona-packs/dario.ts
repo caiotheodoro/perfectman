@@ -168,6 +168,13 @@ export const DARIO_PACK: PersonaPack = {
     "sourceRefs": [
       {
         "kind": "author_notes",
+        "ref": "pre-round17-derived-persona-source",
+        "sha256": "0ad70b88148c93102af0dcdb94551a6d2e049f8b0d0ab345291c16432b4c9ff3",
+        "consentScope": "research_local",
+        "consentStatus": "unknown"
+      },
+      {
+        "kind": "author_notes",
         "ref": "round17-synthetic-archetype-table",
         "consentScope": "none",
         "consentStatus": "not_applicable"

@@ -134,7 +134,7 @@ Target modes (`target` in the table). **`required`** (11): glare, insult, shove,
 
 ### 2.2 With a target, without a target
 
-- **With a target** (the 11 `required` verbs). `with` names another avatar in the room. The target kind is checked against the verb's `target_kinds` (`restrain` takes actors only). A human target engages the consent rules of section 6. `tend_fallen` additionally requires a fallen target (DOWN-1). `turn_back` has a target (it turns its back on someone) but owes no reaction and has no consent profile.
+- **With a target** (the 11 `required` verbs). `with` names another avatar in the room. The target kind is checked against the verb's `target_kinds` (`restrain` may target actors or humans). A human target engages the consent rules of section 6; for `restrain` that consent is the mandatory violent chip because physical restraint is coercive contact even when intended as de-escalation. `tend_fallen` additionally requires a fallen target (DOWN-1). `turn_back` has a target (it turns its back on someone) but owes no reaction and has no consent profile.
 - **Without a target** (the 7 `none` verbs). Nothing relative to anyone else is played by a standalone act: `recoil` shows the expression, cue and sound, `freeze_gasp` stops a walk and shows the face, `storm_off` walks to the door, `die` falls where it stands, `tableau` is centred on the actor. The table steps that name `source` (the avatar that caused the reaction) run only when the verb is nested as a reaction under another act (TBL-6), where `source` is that act's actor.
 - **Self-directed verbs never touch anyone else's avatar and never put a chip in front of anyone.**
 
@@ -152,7 +152,7 @@ Validation runs in this order and stops at the first failure. The order follows 
 | ACT-6 | `verb` not in the 18 | `unknown_verb` (new) | the verb as sent, cut to 40 chars |
 | ACT-7 | Target mode: `required` verb without `with` | `target_required` (new) | the verb |
 | ACT-8 | Target mode: `none` verb (every solo verb) with `with` | `target_forbidden` (new) | the verb |
-| ACT-9 | `with` equals the actor, is a narrator, or is a Tilehouse bot; or the target kind is not allowed (`restrain` on a human); or `tend_fallen` target is not fallen | `bad_target` (new) | `self`, `narrator`, `bot`, `kind` or `not_fallen` |
+| ACT-9 | `with` equals the actor, is a narrator, or is a Tilehouse bot; or the target kind is not allowed; or `tend_fallen` target is not fallen | `bad_target` (new) | `self`, `narrator`, `bot`, `kind` or `not_fallen` |
 | ACT-10 | `with` is not an avatar in the actor's room | `target_gone` (existing) | the id |
 | ACT-11 | The actor is `dying` or `body` | `actor_dead` (new) | the actor's death `act_id` if known |
 | ACT-12 | The actor is busy: it is the initiator of an open act, is inside one of its own reaction or hold steps, is a locked target (TGT-1), or is under the no-reward lock (LAD-8) | `act_busy` (new) | the busy `act_id`, or `no_reward` |
@@ -506,7 +506,7 @@ Generated from the JSON (`contact_at_ms` is the wind-up before contact for an un
 | `cry` | - | solo | none | - | 0 | - | - | no | `shake` | `sob` | - |
 | `storm_off` | - | solo | none | - | 400 | - | - | no | `shake` | - | - |
 | `tableau` | - | director | none | - | 0 | - | - | no | - | - | - |
-| `restrain` | - | conflict_contact | required | - | 200 | L | 1500 | no | `hit_stop`, `lunge` | `whoosh_short` | - |
+| `restrain` | - | conflict_contact | required | violent_chip | 200 | L | 1500 | no | `hit_stop`, `lunge` | `whoosh_short` | - |
 | `faint` | - | climax | none | - | 800 | - | - | yes | `fall`, `shake` | `thud` | tableau |
 | `tend_fallen` | - | affection | required | - | 0 | - | - | no | - | - | - |
 
@@ -529,7 +529,7 @@ Generated from the JSON (`contact_at_ms` is the wind-up before contact for an un
 | `cry` | no | - | `free_ok` | - | no | - | no | no | stand/sit/lay |
 | `storm_off` | no | - | `free_ok` | - | no | - | no | no | stand/sit |
 | `tableau` | no | - | `free_ok` | - | no | - | no | no | stand/sit/lay |
-| `restrain` | yes | - | `free_ok` | 1 | yes | - | no | yes | stand/sit |
+| `restrain` | yes | violent_chip + opt-in | `free_ok` | 1 | yes | - | yes | yes | stand/sit |
 | `faint` | no | - | `free_ok` | - | no | - | no | no | stand/sit |
 | `tend_fallen` | no | - | `free_ok` | 1 | no | - | no | needs fallen | stand/sit |
 
@@ -769,7 +769,7 @@ Naming: the hotel test is `drama::<id>` with the id lower-cased and `-` as `_` (
 | ACT-6 | Verb `bite` answers `unknown_verb`. | `BodyIntentSchema` rejects a verb outside the 18; the generated union equals `enums.verbs`. |
 | ACT-7 | `shove` without `with` answers `target_required`. | Body validator drops the `act` (not the block) of a required-target verb with no `target`. |
 | ACT-8 | `cry` with `with`, and every other solo verb with `with`, answer `target_forbidden`. | Body validator drops the `act` of a `none` verb that has a `target`. |
-| ACT-9 | `with` equal to self, narrator, a Tilehouse bot, `restrain` on a human, `tend_fallen` on a standing actor each answer `bad_target` with the detail. | Director never targets itself or a human with `restrain`. |
+| ACT-9 | `with` equal to self, narrator, a Tilehouse bot, or `tend_fallen` on a standing actor each answer `bad_target` with the detail; `restrain` on a human is schema-valid but requires opt-in and the violent consent chip. | Director never targets itself, and never sends `restrain` to a human without the consent path open. |
 | ACT-10 | `with` in another room answers `target_gone`. | Director re-checks the mirror room before sending. |
 | ACT-11 | A dying actor sending an act answers `actor_dead`. | Dead ids are filtered from commands. |
 | ACT-12 | A principal sending `walk` during its act, a contact verb's actor target during the wind-up, and a killer's `dance` within 5 s answer `act_busy`; `chat` is accepted. | Planner holds body commands for ids in `act_started` until `act_done`. |

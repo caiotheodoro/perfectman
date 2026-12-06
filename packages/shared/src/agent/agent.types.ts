@@ -102,4 +102,13 @@ export type AgentRuntimeInput = {
   holdSuggested?: boolean;
   /** The scene's wall clock this pulse (e.g. "11:52pm"); absent when the scene sets none. */
   storyClock?: string;
+  /**
+   * Measurement-only transport correlation metadata. It is carried as runtime
+   * data outside the rendered prompt; prompt builders must not read it.
+   */
+  measurement?: {
+    rowCellId?: string;
+    attemptIndex?: number;
+    [key: string]: unknown;
+  };
 };

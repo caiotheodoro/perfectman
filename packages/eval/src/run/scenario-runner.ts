@@ -389,9 +389,9 @@ export function scenarioToConfig(scenario: RoleplayScenario, llmMode: "mock" | "
   const agents: AgentConfig[] = scenario.agents.map(spec => {
     const injected = personas?.get(spec.personaId);
     const canonical = getPersonaById(spec.personaId);
-    if (!injected && !canonical && strictPersonas) throw new Error(`unknown persona id in explicit registry: ${spec.personaId}`);
-    const persona = injected?.persona ?? canonical ?? ALL_PERSONAS[0]!;
-    const pack = injected?.pack ?? (injected ? undefined : getPersonaPackById(spec.personaId));
+    if (strictPersonas && !injected) throw new Error(`unknown persona id in explicit strict registry: ${spec.personaId}`);
+    const persona = strictPersonas ? injected!.persona : injected?.persona ?? canonical ?? ALL_PERSONAS[0]!;
+    const pack = strictPersonas ? injected!.pack : injected?.pack ?? (injected ? undefined : getPersonaPackById(spec.personaId));
     const mood = fullMood(spec, persona);
     const social = fullSocial(spec);
     // Re-skin the pack onto the scene: scene name wins, pack peers survive
@@ -702,8 +702,8 @@ function buildRelationalStates(
 function buildAgentState(spec: AgentSeedSpec, scenario: RoleplayScenario, personas?: ReadonlyMap<string, { persona: import("@perfectman/shared").PersonaConfig; pack?: import("@perfectman/shared").PersonaPack }>, strictPersonas = false): AgentState {
   const injected = personas?.get(spec.personaId);
   const canonical = getPersonaById(spec.personaId);
-  if (!injected && !canonical && strictPersonas) throw new Error(`unknown persona id in explicit registry: ${spec.personaId}`);
-  const persona = injected?.persona ?? canonical ?? ALL_PERSONAS[0]!;
+  if (strictPersonas && !injected) throw new Error(`unknown persona id in explicit strict registry: ${spec.personaId}`);
+  const persona = strictPersonas ? injected!.persona : injected?.persona ?? canonical ?? ALL_PERSONAS[0]!;
   const now = Date.now();
   const relationalStates = new Map(Object.entries(buildRelationalStates(spec)));
   const memories: Memory[] = (spec.memories ?? []).map((m, i) => ({

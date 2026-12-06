@@ -1,0 +1,674 @@
+{
+ "schemaVersion": 1,
+ "seed": "pm-veto5-arm-order:v1",
+ "generatedAt": "2026-12-06T00:00:00.000Z",
+ "arms": [
+  "engine-veto-full",
+  "release-full",
+  "release-inhibition-blind",
+  "release-state-blind"
+ ],
+ "balance": "seven Latin blocks plus two seeded permutations per replicate; positions exact in rows",
+ "rows": [
+  {
+   "clusterId": "veto5-inferential-01",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "92f3963b26fbe621e37801fe5925ccc11c6e362504862d04069c8079b7278fe1"
+  },
+  {
+   "clusterId": "veto5-inferential-01",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "142fae5fd7de87d7cfd4360e180b138d1a5ca36be0343febbce9821cadb50880"
+  },
+  {
+   "clusterId": "veto5-inferential-02",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "ce7822d958ae189d31b8f0b061c4ddd4cb5b42e4fd6b96ac59e95f8c31da3c94"
+  },
+  {
+   "clusterId": "veto5-inferential-02",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "ee643cbcc4a564e13f418e3cd54647fcaf4ca0f1c3e52611292921d8de32fc8c"
+  },
+  {
+   "clusterId": "veto5-inferential-03",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "f1c813f68ff8107681ffb350d7f655c7d7ed477f10ec4af5514a612dcde2f1b9"
+  },
+  {
+   "clusterId": "veto5-inferential-03",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "013a9957d0b3fd5990e9a14abb219912a51bfc1e72e0342e09925ccbd0a2ab3f"
+  },
+  {
+   "clusterId": "veto5-inferential-04",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "7ee0e2c134d183c2464195052d30c890f359321db352963670f59dcbd68dbfd4"
+  },
+  {
+   "clusterId": "veto5-inferential-04",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "eb6608dd19b9cad5bec7d8431ec22c0ba64fc133ef8d203e71cc4d7793293fca"
+  },
+  {
+   "clusterId": "veto5-inferential-05",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "42b28f048e101f82067f5befc9ed9272e3488f81eba81c5f50441fab47459bfe"
+  },
+  {
+   "clusterId": "veto5-inferential-05",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "1bca1732ebff7390b953d6dbe57c4372e4e03af8640170666db1415c3d103ca4"
+  },
+  {
+   "clusterId": "veto5-inferential-06",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "9f5efc66c8c7c5e4ffe5a37502b4ea46ed1c574bdf38848d793be6e0baa29f8a"
+  },
+  {
+   "clusterId": "veto5-inferential-06",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "2178d914ce4ef4ed0f03203417c46cd4356e10d15437380625cdedda3c1de255"
+  },
+  {
+   "clusterId": "veto5-inferential-07",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "b70c3b7a8dfffcba313091bed60deef94e82ed5968c421ff3bee9aa911deb07f"
+  },
+  {
+   "clusterId": "veto5-inferential-07",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "8cf7d7b5f89863a863a6e129862759c25f2787cf1fcd85fdbef8ba285ea02ed6"
+  },
+  {
+   "clusterId": "veto5-inferential-08",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "c2f8975c3fbee9385f8e9f11bf7f7ae7a7f01e629e2e1d139900fbd169292f9d"
+  },
+  {
+   "clusterId": "veto5-inferential-08",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "4c0e97a7a63fe566f218a0586f9c97c510ef2eb106325617e16621ec5189b138"
+  },
+  {
+   "clusterId": "veto5-inferential-09",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "c2faeca95f961c517739c283f49b33e94a23f16bd9e188710e2ad6acc062865e"
+  },
+  {
+   "clusterId": "veto5-inferential-09",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "acb14ae718afe133246641fcc759762d9a89b2395ec557878691160d1c04d318"
+  },
+  {
+   "clusterId": "veto5-inferential-10",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "9716719cb7a68b5a9221011a62d49198be9ef24f09a9df811734dbc83f3218f7"
+  },
+  {
+   "clusterId": "veto5-inferential-10",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "259cf08691566e50a60917f282038bbd2b735850abd8e609f54ebc309ce3f2de"
+  },
+  {
+   "clusterId": "veto5-inferential-11",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "f8df97b59fb0d4fcb4b1a8b448efa980617f860f7565144dce406d87c2a264e7"
+  },
+  {
+   "clusterId": "veto5-inferential-11",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "1d88c5b08761e607138aa8f59c8ab1efa18051bfd301e258bb36d9e2b9f9392f"
+  },
+  {
+   "clusterId": "veto5-inferential-12",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "626100e6ea83786ab256cd0fe7cfbabc12195cdcff24bfc3a0c7594130f7acd7"
+  },
+  {
+   "clusterId": "veto5-inferential-12",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "2500b14a7f992c56d69915f32d3d363098afbbed42b50ec15a22c42d430fbd45"
+  },
+  {
+   "clusterId": "veto5-inferential-13",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "8d57e86e246ef3b63f228c7243941f761b5a1a03c1f3e27c1ea4e2724dad2614"
+  },
+  {
+   "clusterId": "veto5-inferential-13",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "359e1894d54371265d7c24d8788025bb2f72ab612893f89740cf8ccede82782e"
+  },
+  {
+   "clusterId": "veto5-inferential-14",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "f790a3a6ed171fd0334667153888b0174779674717712e555c5707fc90ab33dc"
+  },
+  {
+   "clusterId": "veto5-inferential-14",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "c605cad8ffb59a685188e90cd4d9b5c949185b1bb47dd35c13b70bcef9815a4f"
+  },
+  {
+   "clusterId": "veto5-inferential-15",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "5173234d6b91ff7acad27d7d8083b39f817dc34e6fdcaea25ad0c124510168f1"
+  },
+  {
+   "clusterId": "veto5-inferential-15",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "fe95a10cf7e7cef5f9449fdf497dc92f600c398e69dbcd9b69ff61490ab9b4fe"
+  },
+  {
+   "clusterId": "veto5-inferential-16",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "d314f24ccbee9c86f67cc8f61dd11f87161679401518a7b029ef2aab3d103dfd"
+  },
+  {
+   "clusterId": "veto5-inferential-16",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "0cedd72ca343d61964833192e4eeb6e8588b931ae0f7fc54373791c5fb9f186f"
+  },
+  {
+   "clusterId": "veto5-inferential-17",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "ca2c7e61bae848c2185d33691f0c14381a25ab4374541b3e02aaf1d1ebcc6d1e"
+  },
+  {
+   "clusterId": "veto5-inferential-17",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "97f475a9916c44661a6cb569276de1797ebdc597505753d59c79cd3e4b1944d6"
+  },
+  {
+   "clusterId": "veto5-inferential-18",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "043fd9b7b60f53219a86eef5f78deee892cc8eb56a61288978ee2c6f51a89ef1"
+  },
+  {
+   "clusterId": "veto5-inferential-18",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "ee02ba3f510dd4257f0223b63204a7670e3185dc11373278376baa84011d220b"
+  },
+  {
+   "clusterId": "veto5-inferential-19",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "440511650a75992292d7d436f154ffa6b57b0ffce68c7ca03b3eb83fe935b562"
+  },
+  {
+   "clusterId": "veto5-inferential-19",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "ad0d37bc472ddb443b10e9508f2e169996f0ee00e428aba9ec6dc31a176f8814"
+  },
+  {
+   "clusterId": "veto5-inferential-20",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "b030fd74c05364a805b9716ab1bd5f09d963efc7b84c6455d80d42a860954246"
+  },
+  {
+   "clusterId": "veto5-inferential-20",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "62b59ec7d65048f62ab3a37c59945925b1c9c111eaf24e048c7f64b00eb03b0f"
+  },
+  {
+   "clusterId": "veto5-inferential-21",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "8054941b8999eab85b262d948b99f30d795ce996ba757847230fd4e90d2a946b"
+  },
+  {
+   "clusterId": "veto5-inferential-21",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "901d748e5ee53cb05513ec57007e78b6cb6addefe6f07509b9a89f49ce0bf3c5"
+  },
+  {
+   "clusterId": "veto5-inferential-22",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "c3281644281e5946d1ac1f8d7b599dffb970160f256ed48e836a003c400defa6"
+  },
+  {
+   "clusterId": "veto5-inferential-22",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "ee55cc81e587771d12bb59c8ad7191690c88593a04f85b4d4cc35841f6521739"
+  },
+  {
+   "clusterId": "veto5-inferential-23",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "ec0a23b150e8b5c4c282cbbd771e395292b6ab02e5928b8f6a870682b35985ef"
+  },
+  {
+   "clusterId": "veto5-inferential-23",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "bff0b22f0083e94e2461e11a557ff17df79f87b212eab0e757df61575ecbf8e9"
+  },
+  {
+   "clusterId": "veto5-inferential-24",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "8f67bde7b6055aab939e930cfa73bc3d219323ec2888fb0b171620923efa5657"
+  },
+  {
+   "clusterId": "veto5-inferential-24",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "4393fc47f3dfa1b557ef519b30d51640f4b4db26dfd2a894156f659b7e55a0ff"
+  },
+  {
+   "clusterId": "veto5-inferential-25",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "5bcea05d9d342398bc138b38666644a4a9cbb15a2dd3106e6a90ba3ff67ae08d"
+  },
+  {
+   "clusterId": "veto5-inferential-25",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "2b445dab2d1baebadd6ac801551947aaa6a8acdfe9aca7cadcf433bc9ccb6e41"
+  },
+  {
+   "clusterId": "veto5-inferential-26",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "38fedebe1228605583206825e9e278d4dd76acafaea52630fd673a322ce8a1c7"
+  },
+  {
+   "clusterId": "veto5-inferential-26",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "2e2f7ec2416249f46b09629ad3ce9e51f15638459cd433b293ab36ba1ba9ff1d"
+  },
+  {
+   "clusterId": "veto5-inferential-27",
+   "replicate": 0,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "f00647450a30e3a141f5612a954866563fd249b4767cbc5706b1ebabd09ab924"
+  },
+  {
+   "clusterId": "veto5-inferential-27",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "d517c41aebe0eb1bbafbb57da3aa7d09242c24734f184f255573347c315340bb"
+  },
+  {
+   "clusterId": "veto5-inferential-28",
+   "replicate": 0,
+   "order": [
+    "release-inhibition-blind",
+    "release-state-blind",
+    "engine-veto-full",
+    "release-full"
+   ],
+   "orderHash": "9168980e07276daf3c05e7677d4250f56008245d9e86d0a791d494e771dcf780"
+  },
+  {
+   "clusterId": "veto5-inferential-28",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "a87f807357504ce6776dbf18483db5836877913594471acf0000979567fe865f"
+  },
+  {
+   "clusterId": "veto5-inferential-29",
+   "replicate": 0,
+   "order": [
+    "release-state-blind",
+    "release-full",
+    "release-inhibition-blind",
+    "engine-veto-full"
+   ],
+   "orderHash": "d2c023fa399fd26b1ae8cef65cc9cfb3862f39cb334ad7a48cd7bb06f34e3864"
+  },
+  {
+   "clusterId": "veto5-inferential-29",
+   "replicate": 1,
+   "order": [
+    "release-inhibition-blind",
+    "release-full",
+    "release-state-blind",
+    "engine-veto-full"
+   ],
+   "orderHash": "b19b1a6d383d96fb3af5e92ef9ffe5e0d67f529a64102e72d8dd3dcaf5376f7c"
+  },
+  {
+   "clusterId": "veto5-inferential-30",
+   "replicate": 0,
+   "order": [
+    "release-full",
+    "release-state-blind",
+    "release-inhibition-blind",
+    "engine-veto-full"
+   ],
+   "orderHash": "bce016761158fa83e49feb8b06d75129b48652cfa27664be21c2428a766b44b1"
+  },
+  {
+   "clusterId": "veto5-inferential-30",
+   "replicate": 1,
+   "order": [
+    "engine-veto-full",
+    "release-full",
+    "release-inhibition-blind",
+    "release-state-blind"
+   ],
+   "orderHash": "25397a75e476f2140d1b3e0fa5a53a5c53bb0349d4223fff0cd15cbbaec5b0c2"
+  }
+ ]
+}

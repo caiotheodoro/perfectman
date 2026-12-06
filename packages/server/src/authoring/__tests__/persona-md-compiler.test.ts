@@ -6,7 +6,17 @@ import type { Diagnostic } from "../diagnostics.js";
 
 const FIXTURE = readFileSync(join(__dirname, "fixtures/iris.persona.md"), "utf8");
 
+function provenanceYaml(personaId: string): string {
+  return `provenance:\n  schemaVersion: 1\n  personaId: ${personaId}\n  displayName: Test Persona\n  originKind: synthetic_original\n  status: active\n  authoredBy: compiler test\n  createdAt: "2026-12-06T00:00:00.000Z"\n  updatedAt: "2026-12-06T00:00:00.000Z"\n  sourceRefs:\n    - kind: none\n      ref: compiler-test\n      consentScope: none\n      consentStatus: not_applicable\n  transformation:\n    method: none\n    identifiersRemoved: true\n    incidentsRemovedOrFictionalized: true\n    relationshipGraphFictionalized: true\n    styleParaphrased: true\n  sensitivity:\n    psychologicalInferences: false\n    relationshipInferences: false\n    incidentReferences: false\n    directStyleEvidence: false\n  permissions:\n    mayUseInLocalResearch: true\n    mayUseInPublishedArtifacts: true\n    mayUseInHumanDeployment: true\n  decisionRefs:\n    - compiler-test\n`;
+}
+
 function compile(text: string, file = "iris.persona.md") {
+  // Test documents are synthetic and otherwise exercise unrelated fields; inject
+  // provenance here so production compilation remains fail-closed.
+  if (text.startsWith("---") && !text.includes("provenance:")) {
+    const id = /(?:personaId|id):\s*"?([\w-]+)"?/.exec(text)?.[1] ?? "a";
+    text = text.replace(/\n---\n/, `\n${provenanceYaml(id)}---\n`);
+  }
   return compilePersonaMarkdown(text, file);
 }
 
@@ -138,6 +148,14 @@ describe("compilePersonaMarkdown — required fields", () => {
     const result = compile("---\nid: [unclosed\n---\n");
     expect(result.pack).toBeNull();
     expect(messages(result.diagnostics, "error").join(" ")).toContain("not valid YAML");
+  });
+});
+
+describe("compilePersonaMarkdown — provenance fail-closed", () => {
+  it("errors when a persona has no provenance ledger", () => {
+    const raw = "---\npersonaId: a\ndisplayName: A\narchetype: x\n---\n## Identity\ni\n## Voice\n- v\n## Style Examples\n- 1\n- 2\n- 3";
+    const result = compilePersonaMarkdown(raw, "raw.persona.md");
+    expect(result.diagnostics.filter((d) => d.level === "error").map((d) => d.message).join(" ")).toContain("no frontmatter `provenance`");
   });
 });
 
