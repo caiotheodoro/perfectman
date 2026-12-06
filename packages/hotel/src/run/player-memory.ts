@@ -27,6 +27,8 @@ const SEEDED_NOTES = 3;
 /** One line a person says is worth a note at most this often per character, so chatter does not rotate out the rest. */
 const NOTE_GAP_MS = 20_000;
 const LOAD_BATCH = 25;
+/** Round-17 default retention: player memory expires after 30 days of no interaction. */
+export const PLAYER_MEMORY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const MEMORY_ID_PREFIX = "pm_player_";
 
 export type Lang = "pt-BR" | "en";
@@ -223,6 +225,7 @@ export class PlayerMemory {
         for (const u of batch) this.known.add(u);
         for (const row of rows) {
           if (!batch.includes(row.user) || !this.d.characters.has(row.character) || this.wiped.has(row.user) || this.allWiped) continue;
+          if (this.d.clock.now() - row.body.last_interaction.at > PLAYER_MEMORY_TTL_MS) continue;
           this.entries.set(this.key(row.user, row.character), { body: row.body, dirty: false, lastNoteAt: 0, persisted: true });
           this.stats.loaded++;
           await this.d.seed(row.character, row.user, memoriesFromBody(row.body, { character: row.character, simulationId: this.d.simulationId, user: row.user, lang: this.d.lang, createdAt: this.d.pulse() }));
@@ -287,7 +290,7 @@ export class PlayerMemory {
       b.last_interaction = { at: now, run: this.d.run, summary: b.last_interaction.summary };
       if (said.length >= 12 && now - e.lastNoteAt >= NOTE_GAP_MS) {
         e.lastNoteAt = now;
-        const note = `${name} said «${said}»`;
+        const note = l.addressed.includes(character) ? `${name} spoke to me` : `${name} spoke in the room`;
         b.notes = [...b.notes, note].slice(-MAX_NOTES);
         b.last_interaction.summary = sanitizeText(note, NOTE_CHARS);
       }

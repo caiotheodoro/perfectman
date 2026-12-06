@@ -51,6 +51,8 @@ export type SimulationRuntimeConfig = {
   repositories?: SimulationRuntimeRepositories;
   /** Passed to every scheduler as its `stepResolver`; absent, the scheduler calls `runEngineStep`. */
   stepResolver?: PulseSchedulerConfig["stepResolver"];
+  /** Measurement-only post-generation writer gate, passed to every scheduler. Production leaves it unset. */
+  writerOutcomeGate?: PulseSchedulerConfig["writerOutcomeGate"];
 };
 
 export type SimulationRuntimeRepositories = {
@@ -175,6 +177,7 @@ export class SimulationRuntime implements GuestIngest, HotelRuntimeApi {
       llmBudget: this.config.llmBudget,
       pulseIntervalMs: params.settings.pulseIntervalMs,
       ...(this.config.stepResolver ? { stepResolver: this.config.stepResolver } : {}),
+      ...(this.config.writerOutcomeGate ? { writerOutcomeGate: this.config.writerOutcomeGate } : {}),
       ...(params.goalLayer ? { goalLayer: params.goalLayer } : {}),
       ...(params.storyClock ? { storyClock: params.storyClock } : {}),
       ...(hotel

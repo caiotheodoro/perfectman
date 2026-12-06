@@ -15,7 +15,7 @@ ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 # Pinned to what the repo installs with. Corepack otherwise fetches the newest
 # pnpm, which refuses a lockfile whose build-script approvals it does not share.
-RUN corepack enable && corepack prepare pnpm@10.33.4 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 
 # Manifests first, so a dependency layer survives a source-only change.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
@@ -23,6 +23,8 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/engine/package.json packages/engine/
 COPY packages/server/package.json packages/server/
 COPY packages/eval/package.json packages/eval/
+COPY packages/hotel/package.json packages/hotel/
+COPY packages/kb/package.json packages/kb/
 COPY packages/web/package.json packages/web/
 RUN pnpm install --frozen-lockfile
 
@@ -40,7 +42,7 @@ ENV NODE_ENV=production
 
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-RUN corepack enable && corepack prepare pnpm@10.33.4 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 
 COPY --from=build /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
 COPY --from=build /app/packages/shared/package.json packages/shared/

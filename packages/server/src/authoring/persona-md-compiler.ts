@@ -12,6 +12,7 @@
  * is no bespoke mini-grammar to guess at.
  */
 import { parse as parseYaml } from "yaml";
+import { validatePersonaProvenance } from "@perfectman/shared";
 import type {
   ChaosCap,
   EdgeProfile,
@@ -162,6 +163,17 @@ export function compilePersonaMarkdown(
   );
   const edgeProfile = parseEdgeProfile(doc, fm, bag);
 
+  let provenance: PersonaPack["provenance"];
+  if (fm["provenance"] !== undefined) {
+    const parsed = validatePersonaProvenance(fm["provenance"]);
+    if (parsed.value) {
+      if (parsed.value.personaId !== personaId) bag.error("provenance.personaId does not match the persona frontmatter id.", { path: "provenance.personaId" });
+      else provenance = parsed.value;
+    } else {
+      for (const problem of parsed.problems.slice(0, 5)) bag.error(`Invalid persona provenance at ${problem.path}: ${problem.message}`, { path: `provenance.${problem.path}` });
+    }
+  }
+
   const pack: PersonaPack = {
     personaId,
     displayName,
@@ -176,6 +188,7 @@ export function compilePersonaMarkdown(
     socialTheory: sectionBullets(findSection(doc, "social theory")).map((b) => b.text),
     edgeProfile,
     presenceProfile: parsePresence(fm, bag),
+    ...(provenance ? { provenance } : {}),
     sampling: parseSampling(fm, bag),
   };
 

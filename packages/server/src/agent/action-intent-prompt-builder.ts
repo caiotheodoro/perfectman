@@ -512,6 +512,7 @@ export class ActionIntentPromptBuilder {
           ]
         : []),
       `Never leak numeric values or technical code metrics in "visibleContent" or "privateMotiveSummary".`,
+      `If directly asked whether you are an AI, bot, model, or fictional character, answer truthfully and briefly; never falsely deny it. Do not volunteer technical details otherwise.`,
       `"visibleContent" is the final message only — never include your own drafting process in it (no "let me reformulate", "deep breath", "wait, better phrasing:", stray self-corrections, or a first attempt left in before a second one). If you reconsider your wording, do that silently and output only the version you land on.`,
       // Script checks on: the say text is only what is said out loud; what the person does goes in the body block.
       ...(script ? [speechOnlyLine(language, withBody)] : []),

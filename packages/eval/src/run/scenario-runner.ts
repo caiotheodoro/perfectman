@@ -53,6 +53,11 @@ export type RunnerOpts = {
   repetition?: import("@perfectman/server").RepetitionPolicy;
   /** Sampling seed for local-mode LLM calls; defaults to `benchSeed()` (PERFECTMAN_LLM_SEED or 42). */
   seed?: number;
+  /** Explicit experiment persona registry. When `strictPersonas` is set, unknown ids fail instead of silently falling back to the first canonical persona. */
+  personas?: ReadonlyMap<string, { persona: import("@perfectman/shared").PersonaConfig; pack?: import("@perfectman/shared").PersonaPack }>;
+  strictPersonas?: boolean;
+  /** Measurement-only post-generation writer gate; experiment 5 uses it. */
+  writerOutcomeGate?: (args: { simulationId: string; agentId: string; pulseIndex: number; stepResult: EngineStepResult; runtimeOutput: import("@perfectman/server").AgentRuntimeOutput }) => Promise<import("@perfectman/server").AgentRuntimeOutput | null> | import("@perfectman/server").AgentRuntimeOutput | null;
 };
 
 export type ScenarioRunArtifact = {
@@ -192,7 +197,7 @@ export class ScenarioRunner {
     const providerFactory =
       opts.providerFactory ?? (opts.llmMode === "local" ? undefined : personaAwareProviderFactory(packs, scenario.seed));
     const handle = await buildConfiguredSimulation(
-      scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed),
+      scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed, opts.personas, opts.strictPersonas === true),
       {
         agentRuntimeFactory: (registry) => {
           tracking = new TrackingRuntime(registry, providerFactory, opts.repetition);
@@ -206,6 +211,7 @@ export class ScenarioRunner {
               },
             }
           : {}),
+        ...(opts.writerOutcomeGate ? { writerOutcomeGate: opts.writerOutcomeGate } : {}),
       },
     );
 
@@ -217,7 +223,7 @@ export class ScenarioRunner {
     // the final value with the raw seed: prior events are appended below but applied by no pulse.
     const initialSocial = new Map<string, import("@perfectman/shared").SocialEmotions>();
     for (const spec of scenario.agents) {
-      const state = buildAgentState(spec, scenario);
+      const state = buildAgentState(spec, scenario, opts.personas, opts.strictPersonas === true);
       initialSocial.set(spec.agentId, { ...state.socialEmotions });
       await handle.repositories.agentStateRepo.upsert(state);
     }
@@ -379,10 +385,13 @@ export function countFallbacks(
 // Exported for tests: proves an AgentSeedSpec.hiddenObjective (and
 // .scenarioContext) actually reach the agent's promptProfile, not just
 // scenario metadata.
-export function scenarioToConfig(scenario: RoleplayScenario, llmMode: "mock" | "local", seed?: number): SimulationAppConfig {
+export function scenarioToConfig(scenario: RoleplayScenario, llmMode: "mock" | "local", seed?: number, personas?: ReadonlyMap<string, { persona: import("@perfectman/shared").PersonaConfig; pack?: import("@perfectman/shared").PersonaPack }>, strictPersonas = false): SimulationAppConfig {
   const agents: AgentConfig[] = scenario.agents.map(spec => {
-    const persona = getPersonaById(spec.personaId) ?? ALL_PERSONAS[0]!;
-    const pack = getPersonaPackById(spec.personaId);
+    const injected = personas?.get(spec.personaId);
+    const canonical = getPersonaById(spec.personaId);
+    if (!injected && !canonical && strictPersonas) throw new Error(`unknown persona id in explicit registry: ${spec.personaId}`);
+    const persona = injected?.persona ?? canonical ?? ALL_PERSONAS[0]!;
+    const pack = injected?.pack ?? (injected ? undefined : getPersonaPackById(spec.personaId));
     const mood = fullMood(spec, persona);
     const social = fullSocial(spec);
     // Re-skin the pack onto the scene: scene name wins, pack peers survive
@@ -391,7 +400,7 @@ export function scenarioToConfig(scenario: RoleplayScenario, llmMode: "mock" | "
     const castDisplayNames = Object.fromEntries(
       scenario.agents.map(a => [
         a.agentId,
-        a.scenarioContext?.displayName ?? getPersonaPackById(a.personaId)?.displayName ?? a.agentId,
+        a.scenarioContext?.displayName ?? personas?.get(a.personaId)?.pack?.displayName ?? getPersonaPackById(a.personaId)?.displayName ?? a.agentId,
       ]),
     );
     const basePromptProfile = pack
@@ -690,8 +699,11 @@ function buildRelationalStates(
   return out;
 }
 
-function buildAgentState(spec: AgentSeedSpec, scenario: RoleplayScenario): AgentState {
-  const persona = getPersonaById(spec.personaId) ?? ALL_PERSONAS[0]!;
+function buildAgentState(spec: AgentSeedSpec, scenario: RoleplayScenario, personas?: ReadonlyMap<string, { persona: import("@perfectman/shared").PersonaConfig; pack?: import("@perfectman/shared").PersonaPack }>, strictPersonas = false): AgentState {
+  const injected = personas?.get(spec.personaId);
+  const canonical = getPersonaById(spec.personaId);
+  if (!injected && !canonical && strictPersonas) throw new Error(`unknown persona id in explicit registry: ${spec.personaId}`);
+  const persona = injected?.persona ?? canonical ?? ALL_PERSONAS[0]!;
   const now = Date.now();
   const relationalStates = new Map(Object.entries(buildRelationalStates(spec)));
   const memories: Memory[] = (spec.memories ?? []).map((m, i) => ({

@@ -124,6 +124,10 @@ export type PulseSchedulerConfig = {
   /** Testability seam: defaults to runEngineStep(snapshot). Inject to drive the
    *  commit-ordering pipeline with a known step result without the LLM. */
   stepResolver?: (snapshot: EngineSnapshot) => EngineStepResult;
+  /** Measurement-only post-generation gate: receives the complete writer output before any commit.
+   * Returning null vetoes it entirely (no resolve, outward action, memory write, reaction, or channel side effect).
+   * Production leaves this unset. */
+  writerOutcomeGate?: (args: { simulationId: string; agentId: string; pulseIndex: number; stepResult: EngineStepResult; runtimeOutput: AgentRuntimeOutput }) => Promise<AgentRuntimeOutput | null> | AgentRuntimeOutput | null;
   /** Optional end-of-pulse world review (goal layer); off when absent. */
   goalLayer?: GoalLayerRuntime;
   /** World-layer ending seam: fired when the review delivers an ending offer. */
@@ -831,7 +835,11 @@ export class PulseScheduler {
       now: frame.now,
     });
     const guarded = deadlineMs === undefined ? call : this.withDeadline(call, deadlineMs);
-    return guarded.catch(async (err) => {
+    const gated = guarded.then(async (output) => {
+      if (output === null || !this.config.writerOutcomeGate) return output;
+      return this.config.writerOutcomeGate({ simulationId: sim.id, agentId: agent.id, pulseIndex: frame.pulseIndex, stepResult, runtimeOutput: output });
+    });
+    return gated.catch(async (err) => {
       const failureEvent = this.llmFailureEvent(agent.id, channelAnchorId, err, frame.pulseIndex);
       frame.counters.eventsCommitted += (
         await this.appendAndProject([failureEvent], frame.channels, frame.membership)

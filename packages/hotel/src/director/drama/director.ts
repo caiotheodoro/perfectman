@@ -536,7 +536,7 @@ export class DramaDirector implements DramaDecisionPort, DramaFrameSink {
     const room = this.d.world.roomOf(actor);
     const target = cmd.with ?? undefined;
     this.startedAt.set(`${actor}|${cmd.verb}`, now);
-    this.ledger.reserve({ actId: cmd.act_id, actor, target, room, verb: cmd.verb, origin: cmd.origin ?? "director", scene: this.ledger.sceneId, humanTarget: target !== undefined && target > 0, chipless: target !== undefined && target > 0 && this.d.scenario.humansTargetable && !this.roomState(actor).optIn.has(target), at: now });
+    this.ledger.reserve({ actId: cmd.act_id, actor, target, room, verb: cmd.verb, origin: cmd.origin ?? "director", scene: this.ledger.sceneId, humanTarget: target !== undefined && target > 0, chipless: false, at: now });
     this.d.record?.("out", room === undefined ? undefined : String(room), "actor_cmd", { actor: this.d.world.refOf(actor) ?? String(actor), cmd: cmd as unknown as Record<string, unknown> });
     const approval: DramaApproval = {
       kind,

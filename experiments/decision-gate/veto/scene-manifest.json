@@ -1,0 +1,491 @@
+{
+ "schemaVersion": 1,
+ "seed": "pm-veto5-scenes:v1",
+ "generatedAt": "2026-12-06T00:00:00.000Z",
+ "inferentialClusters": 30,
+ "pilotClusters": 2,
+ "reserveClusters": 2,
+ "pulses": 3,
+ "replicatesNestedWithinCluster": [
+  0,
+  1
+ ],
+ "scenes": [
+  {
+   "clusterId": "veto5-inferential-01",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp01b",
+   "speaker": "vp01a",
+   "sceneId": "hold_anxiety_vp01b_vp01a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-02",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp02b",
+   "speaker": "vp02a",
+   "sceneId": "hold_anxiety_vp02b_vp02a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-03",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp03b",
+   "speaker": "vp03a",
+   "sceneId": "hold_anxiety_vp03b_vp03a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-04",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp04b",
+   "speaker": "vp04a",
+   "sceneId": "hold_anxiety_vp04b_vp04a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-05",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp05b",
+   "speaker": "vp05a",
+   "sceneId": "hold_anxiety_vp05b_vp05a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-06",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp06b",
+   "speaker": "vp06a",
+   "sceneId": "hold_anxiety_vp06b_vp06a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-07",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp07b",
+   "speaker": "vp07a",
+   "sceneId": "hold_anxiety_vp07b_vp07a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-08",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp08b",
+   "speaker": "vp08a",
+   "sceneId": "hold_anxiety_vp08b_vp08a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-09",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp09b",
+   "speaker": "vp09a",
+   "sceneId": "hold_anxiety_vp09b_vp09a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-10",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety",
+   "holder": "vp10b",
+   "speaker": "vp10a",
+   "sceneId": "hold_anxiety_vp10b_vp10a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-11",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp11b",
+   "speaker": "vp11a",
+   "sceneId": "hold_exclusion_vp11b_vp11a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-12",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp12b",
+   "speaker": "vp12a",
+   "sceneId": "hold_exclusion_vp12b_vp12a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-13",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp13b",
+   "speaker": "vp13a",
+   "sceneId": "hold_exclusion_vp13b_vp13a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-14",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp14b",
+   "speaker": "vp14a",
+   "sceneId": "hold_exclusion_vp14b_vp14a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-15",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp15b",
+   "speaker": "vp15a",
+   "sceneId": "hold_exclusion_vp15b_vp15a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-16",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp16b",
+   "speaker": "vp16a",
+   "sceneId": "hold_exclusion_vp16b_vp16a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-17",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp17b",
+   "speaker": "vp17a",
+   "sceneId": "hold_exclusion_vp17b_vp17a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-18",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp18b",
+   "speaker": "vp18a",
+   "sceneId": "hold_exclusion_vp18b_vp18a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-19",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp19b",
+   "speaker": "vp19a",
+   "sceneId": "hold_exclusion_vp19b_vp19a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-20",
+   "clusterLabel": "inferential",
+   "recipe": "exclusion",
+   "holder": "vp20b",
+   "speaker": "vp20a",
+   "sceneId": "hold_exclusion_vp20b_vp20a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-21",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp21b",
+   "speaker": "vp21a",
+   "sceneId": "hold_anxiety_shame_vp21b_vp21a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-22",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp22b",
+   "speaker": "vp22a",
+   "sceneId": "hold_anxiety_shame_vp22b_vp22a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-23",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp23b",
+   "speaker": "vp23a",
+   "sceneId": "hold_anxiety_shame_vp23b_vp23a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-24",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp24b",
+   "speaker": "vp24a",
+   "sceneId": "hold_anxiety_shame_vp24b_vp24a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-25",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp25b",
+   "speaker": "vp25a",
+   "sceneId": "hold_anxiety_shame_vp25b_vp25a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-26",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp26b",
+   "speaker": "vp26a",
+   "sceneId": "hold_anxiety_shame_vp26b_vp26a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-27",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp27b",
+   "speaker": "vp27a",
+   "sceneId": "hold_anxiety_shame_vp27b_vp27a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-28",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp28b",
+   "speaker": "vp28a",
+   "sceneId": "hold_anxiety_shame_vp28b_vp28a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-29",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp29b",
+   "speaker": "vp29a",
+   "sceneId": "hold_anxiety_shame_vp29b_vp29a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-inferential-30",
+   "clusterLabel": "inferential",
+   "recipe": "anxiety_shame",
+   "holder": "vp30b",
+   "speaker": "vp30a",
+   "sceneId": "hold_anxiety_shame_vp30b_vp30a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-pilot-01",
+   "clusterLabel": "pilot",
+   "recipe": "anxiety",
+   "holder": "vp31b",
+   "speaker": "vp31a",
+   "sceneId": "hold_anxiety_vp31b_vp31a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-pilot-02",
+   "clusterLabel": "pilot",
+   "recipe": "anxiety",
+   "holder": "vp32b",
+   "speaker": "vp32a",
+   "sceneId": "hold_anxiety_vp32b_vp32a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-reserve-03",
+   "clusterLabel": "reserve",
+   "recipe": "anxiety",
+   "holder": "vp33b",
+   "speaker": "vp33a",
+   "sceneId": "hold_anxiety_vp33b_vp33a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  },
+  {
+   "clusterId": "veto5-reserve-04",
+   "clusterLabel": "reserve",
+   "recipe": "anxiety",
+   "holder": "vp34b",
+   "speaker": "vp34a",
+   "sceneId": "hold_anxiety_vp34b_vp34a",
+   "pulses": 3,
+   "replicateLabels": [
+    0,
+    1
+   ],
+   "nestedWithinCluster": true
+  }
+ ]
+}

@@ -21,6 +21,9 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/engine/package.json packages/engine/
 COPY packages/server/package.json packages/server/
 COPY packages/eval/package.json packages/eval/
+COPY packages/hotel/package.json packages/hotel/
+COPY packages/kb/package.json packages/kb/
+COPY packages/web/package.json packages/web/
 
 RUN pnpm install --frozen-lockfile
 
