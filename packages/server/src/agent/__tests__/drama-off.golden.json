@@ -1,16 +1,16 @@
 {
   "prompts": {
     "pt-BR/full/quiet": {
-      "system": "4a895a8388dce6fb9076a31647dadb79059e80adb213235fad6cdeabd2209733",
+      "system": "fcd729edc9a392579c3d392e7fef14e5c01c9ed0995066f646238cd5b90a4c59",
       "user": "17290249b4c251badd6e4ac21fb36725f2b67acc9725f5e9c6558aa2358cd7f6",
-      "templateVersion": "16svmlg",
-      "tokens": 2883
+      "templateVersion": "1dkl6l2",
+      "tokens": 2838
     },
     "pt-BR/full/busy": {
-      "system": "8454f85a092d74c1a4fae5e7eaba7ec07742b5723460ea08a9a0a8f5c8f7707c",
+      "system": "dcc33995647c77bbf137247d669ed4d45d39f63b43e115af5f86c24cdb38e1a6",
       "user": "611f51f1bccf004b5db168d6326a1f80cf31635df9149e5483967ac8e630cf22",
-      "templateVersion": "16svmlg",
-      "tokens": 3119
+      "templateVersion": "1dkl6l2",
+      "tokens": 3074
     },
     "pt-BR/compact/quiet": {
       "system": "3a90f17e256d19682d80df5de6c0d41a1271c7a16016f7973521487daa1f85eb",
@@ -25,16 +25,16 @@
       "tokens": 1238
     },
     "en/full/quiet": {
-      "system": "48f518c0dbf314e393072754a9d280a98239611550b80c3e123cecd758be201a",
+      "system": "918687e7eef890b6a1c6f55e507fd08c0ec9ce4d73f428fa326a8fe6d4539b8e",
       "user": "451f83dbe3e06896b5965c95cd76311e7644fa7c645686a8aee156f6a956b538",
-      "templateVersion": "16svmlg",
-      "tokens": 2807
+      "templateVersion": "1dkl6l2",
+      "tokens": 2762
     },
     "en/full/busy": {
-      "system": "8863777b7bd8b6c2c38e3fe13284025859d41044ce3b46159fa36bd3bbd41045",
+      "system": "1a9f396c6aaed5b827762adb0673f3cc47a521d1131b7659d4fce92aa35a991c",
       "user": "7bb41e5ca8ed3c043851d1601a3fe56c46314c5c00670cc872ec9c7efdb8bafe",
-      "templateVersion": "16svmlg",
-      "tokens": 3045
+      "templateVersion": "1dkl6l2",
+      "tokens": 3000
     },
     "en/compact/quiet": {
       "system": "9f6b7987853bec231070419a056b20c63f10aa39dcc8942354f52223776c22f2",
@@ -49,9 +49,9 @@
       "tokens": 1208
     },
     "non-hotel": {
-      "system": "0133957990a52bd6172906331c955fe17bf9eaad1f9ea212034e29f33410cea4",
+      "system": "caf224135536e45e4f273e9556fed1ac4af462e683950ac748b7d3776504e19b",
       "user": "935e1f86ef46848b18da8c018f4abb3150f28bc5dd08a1c5e982c91133baa242",
-      "templateVersion": "12cz4c7"
+      "templateVersion": "fjq17d"
     }
   },
   "grammar": {

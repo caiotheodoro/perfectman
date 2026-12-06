@@ -193,6 +193,13 @@ describe("humans behind the mandatory consent chip (may_target_humans)", () => {
     await rig.clock.advance(30_000);
   };
 
+  it("the rig inherits production's fail-closed human-target default when `humans` is omitted", async () => {
+    const rig = makeRig({ block: slapBlock });
+    rig.state({ optIn: [H] });
+    await readyForShove(rig);
+    expect(shoveHuman(rig)).toMatchObject({ kind: "veto", reason: "consent_off", rule: "GATE-6" });
+  });
+
   it("the chip gate is still the default of a scene that turns the flag off: a human who did not opt in is refused (consent_off)", async () => {
     const rig = makeRig({ block: slapBlock, humans: false });
     rig.state({ optIn: [] });

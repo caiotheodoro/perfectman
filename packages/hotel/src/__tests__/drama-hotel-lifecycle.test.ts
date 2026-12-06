@@ -21,7 +21,7 @@ const punch = (rig: Rig, actor: number, target: number) => rig.dir.decide({ acto
 
 describe("the director reads the hotel's recorded lifecycles", () => {
   it("[FRM-1] [LAD-3] a slap the human takes: the actor is busy until act_done, then the pair stands on rung 4 and the 20 s spacing of physical beats holds", () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     feed(rig, "slap-human-take", (f) => f["t"] === "act_beat");
     expect(rig.dir.busyActId(A)).toBe("s1");
     feed(rig, "slap-human-take");
@@ -30,20 +30,20 @@ describe("the director reads the hotel's recorded lifecycles", () => {
   });
 
   it("[CHIP-9] a slap the human lands leaves no chip cooldown: a hug by someone else is not blocked for it", () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     feed(rig, "slap-human-take");
     expect(hug(rig, C, H)).not.toMatchObject({ reason: "cooldown" });
   });
 
   it("[CHIP-9] a chip nobody answers ends dodged by timeout and leaves the human alone for a minute, for every actor", () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     feed(rig, "slap-human-timeout");
     expect(rig.dir.busyActId(A)).toBeUndefined();
     expect(hug(rig, C, H)).toMatchObject({ kind: "veto", reason: "cooldown", detail: "chip_cooldown" });
   });
 
   it("[DEATH-1] [SCENE-3] a kill makes the target a body, and the scene cut that revives it starts the ladder over", async () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     feed(rig, "kill-actor-revive", (f) => f["t"] === "act_done");
     expect(slap(rig, A, B)).toMatchObject({ kind: "veto", reason: "dead_target" });
     feed(rig, "kill-actor-revive");
@@ -52,7 +52,7 @@ describe("the director reads the hotel's recorded lifecycles", () => {
   });
 
   it("[DOWN-1] [DOWN-3] a killed human is down until human_up, and the abort of the act in between does not stand them up", () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     feed(rig, "down-human-abort", (f) => f["t"] === "act_done");
     expect(rig.dir.busyActId(A)).toBeUndefined();
     expect(hug(rig, A, H)).toMatchObject({ kind: "veto", reason: "dead_target" });

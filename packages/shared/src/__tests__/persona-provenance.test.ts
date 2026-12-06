@@ -34,15 +34,74 @@ describe("persona provenance use gates", () => {
     }
   });
 
-  it("enforces machine-leaving permission and documented deployment consent for real-person-derived egress", () => {
+  it("enforces machine-leaving permission and fails real-person-derived egress closed without reviewer-attested authorization", () => {
     const noPermission = base();
     noPermission.permissions.mayUseInHumanDeployment = false;
     expect(personaProvenanceUseProblem(noPermission, "provider_egress", { nonLocalProvider: true })).toContain("not cleared");
 
     const realUnknown: PersonaProvenance = { ...base(), originKind: "real_person_derived", sourceRefs: [{ kind: "interview", ref: "envelope", consentScope: "deployment", consentStatus: "unknown" }] };
-    expect(personaProvenanceUseProblem(realUnknown, "provider_egress", { nonLocalProvider: true })).toContain("derived input");
+    expect(personaProvenanceUseProblem(realUnknown, "provider_egress", { nonLocalProvider: true })).toContain("reviewer-attested");
     const realDocumented: PersonaProvenance = { ...realUnknown, sourceRefs: [{ kind: "interview", ref: "envelope", consentScope: "deployment", consentStatus: "documented" }] };
-    expect(personaProvenanceUseProblem(realDocumented, "provider_egress", { nonLocalProvider: true })).toBeUndefined();
+    for (const mode of ["published", "human_deployment", "provider_egress"] as const) {
+      expect(personaProvenanceUseProblem(realDocumented, mode, { nonLocalProvider: mode === "provider_egress" })).toContain("reviewer-attested");
+    }
+  });
+
+  it("enforces consent-scope sufficiency on every derived input rather than letting one deployment consent launder another source", () => {
+    const mixed: PersonaProvenance = {
+      ...base(),
+      originKind: "synthetic_composite",
+      sourceRefs: [
+        { kind: "interview", ref: "deployment-input", consentScope: "deployment", consentStatus: "documented" },
+        { kind: "interview", ref: "local-only-input", consentScope: "research_local", consentStatus: "documented" },
+      ],
+    };
+    expect(personaProvenanceUseProblem(mixed, "human_deployment")).toContain("sourceRefs[1]");
+    expect(personaProvenanceUseProblem(mixed, "provider_egress", { nonLocalProvider: true })).toBeDefined();
+    expect(personaProvenanceUseProblem(mixed, "published")).toBeDefined();
+
+    const egressMixed: PersonaProvenance = {
+      ...mixed,
+      sourceRefs: [
+        { kind: "interview", ref: "egress-input", consentScope: "deployment", consentUses: ["provider_egress"], consentStatus: "documented" },
+        { kind: "interview", ref: "local-only-input", consentScope: "research_local", consentStatus: "documented" },
+      ],
+    };
+    expect(personaProvenanceUseProblem(egressMixed, "provider_egress", { nonLocalProvider: true })).toContain("sourceRefs[1]");
+
+    const publicationInputFirst: PersonaProvenance = {
+      ...mixed,
+      sourceRefs: [
+        { kind: "interview", ref: "publication-input", consentScope: "publication", consentStatus: "documented" },
+        { kind: "interview", ref: "local-only-input", consentScope: "research_local", consentStatus: "documented" },
+      ],
+    };
+    expect(personaProvenanceUseProblem(publicationInputFirst, "published")).toContain("sourceRefs[1]");
+
+    const publicationOnly: PersonaProvenance = { ...mixed, sourceRefs: [{ kind: "interview", ref: "publication-input", consentScope: "publication", consentStatus: "documented" }] };
+    expect(personaProvenanceUseProblem(publicationOnly, "published")).toBeUndefined();
+    expect(personaProvenanceUseProblem(publicationOnly, "human_deployment")).toContain("deployment");
+    expect(personaProvenanceUseProblem(publicationOnly, "provider_egress", { nonLocalProvider: true })).toContain("provider_egress");
+  });
+
+  it("keeps publication, deployment and provider egress pairwise independent unless the same source explicitly grants the join", () => {
+    const deploymentOnly: PersonaProvenance = {
+      ...base(),
+      originKind: "synthetic_composite",
+      sourceRefs: [{ kind: "interview", ref: "deployment-input", consentScope: "deployment", consentStatus: "documented" }],
+    };
+    expect(personaProvenanceUseProblem(deploymentOnly, "human_deployment")).toBeUndefined();
+    expect(personaProvenanceUseProblem(deploymentOnly, "published")).toContain("publication");
+    expect(personaProvenanceUseProblem(deploymentOnly, "provider_egress", { nonLocalProvider: true })).toContain("provider_egress");
+
+    const joined: PersonaProvenance = {
+      ...deploymentOnly,
+      sourceRefs: [{ kind: "interview", ref: "joined-input", consentScope: "deployment", consentUses: ["publication", "provider_egress"], consentStatus: "documented" }],
+    };
+    expect(validatePersonaProvenance(joined).problems).toEqual([]);
+    expect(personaProvenanceUseProblem(joined, "published")).toBeUndefined();
+    expect(personaProvenanceUseProblem(joined, "human_deployment")).toBeUndefined();
+    expect(personaProvenanceUseProblem(joined, "provider_egress", { nonLocalProvider: true })).toBeUndefined();
   });
 
   it("does not apply the egress boundary to a loopback/local provider mode", () => {

@@ -30,7 +30,9 @@ const LOAD_BATCH = 25;
 
 /** Round-17 migration scrub: legacy rows sometimes quoted a player verbatim. Persistence keeps only the fact of speech, never the words. */
 function scrubLegacyQuote(text: string): string {
-  return /^(.{1,40}) said «[\s\S]*»$/.test(text) ? `${/^(.{1,40}) said /.exec(text)?.[1] ?? "they"} spoke in the room` : text;
+  if (!/\bsaid\s+«/.test(text)) return text;
+  const speaker = /^(.{1,80}?)\s+said\s+«/.exec(text)?.[1]?.trim();
+  return `${speaker && speaker.length > 0 ? speaker : "they"} spoke in the room`;
 }
 /** Round-17 default retention: player memory expires after 30 days of no interaction. */
 export const PLAYER_MEMORY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -87,7 +89,7 @@ export function parseBody(raw: unknown): PlayerMemoryBody | undefined {
     name: sanitizeName(typeof o["name"] === "string" ? o["name"] : "", "0"),
     facts: strings(o["facts"], MAX_FACTS, FACT_CHARS),
     relationship: { warmth: clamp(num(rel["warmth"], 0), -1, 1), familiarity: Math.max(0, Math.round(num(rel["familiarity"], 0))) },
-    last_interaction: { at: num(last["at"], 0), run: Math.round(num(last["run"], 0)), summary: sanitizeText(typeof last["summary"] === "string" ? last["summary"] : "", NOTE_CHARS) },
+    last_interaction: { at: num(last["at"], 0), run: Math.round(num(last["run"], 0)), summary: scrubLegacyQuote(sanitizeText(typeof last["summary"] === "string" ? last["summary"] : "", NOTE_CHARS)) },
     notes: strings(o["notes"], MAX_NOTES, NOTE_CHARS),
   };
 }

@@ -24,6 +24,13 @@ describe("player memory bodies", () => {
     expect(dirty?.notes.every((n) => n.length <= 160 && !/[‮\u0000]/.test(n))).toBe(true);
   });
 
+  it("scrubs a legacy direct quote from last_interaction.summary as well as notes before a row can be reseeded", () => {
+    const parsed = parseBody(body());
+    expect(parsed?.last_interaction.summary).toBe("ana spoke in the room");
+    expect(parsed?.notes).toEqual(["ana spoke in the room"]);
+    expect(JSON.stringify(parsed)).not.toContain("adoro esse lugar");
+  });
+
   it("reads the GET answer in either shape and skips unreadable rows", () => {
     const rows = [{ user_id: 9, character: "person-1", body: JSON.stringify(body()) }, { user_id: 0, character: "x", body: body() }, { user_id: 9, character: "p", body: "nope" }];
     expect(parseRows({ rows })).toHaveLength(1);
@@ -81,6 +88,15 @@ describe("PlayerMemory", () => {
     expect(store.getMemory).toHaveBeenCalledTimes(1);
     expect(store.getMemory).toHaveBeenCalledWith(5, [9]);
     expect(seeded.map((s) => [s.character, s.user])).toEqual([["c1", 9]]);
+  });
+
+  it("the final seeded memory text carries no legacy direct quotation from summary or notes", async () => {
+    const { pm, seeded } = setup();
+    await pm.load([9]);
+    const seededText = JSON.stringify(seeded);
+    expect(seededText).not.toContain("adoro esse lugar");
+    expect(seededText).not.toContain("ana said «");
+    expect(seededText).toContain("ana spoke in the room");
   });
 
   it("deletes an expired row at the read boundary and never seeds it", async () => {

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { personaProvenanceUseProblem } from "@perfectman/shared";
 import { compilePersonaMarkdown } from "../persona-md-compiler.js";
 import type { Diagnostic } from "../diagnostics.js";
 
@@ -156,6 +157,16 @@ describe("compilePersonaMarkdown — provenance fail-closed", () => {
     const raw = "---\npersonaId: a\ndisplayName: A\narchetype: x\n---\n## Identity\ni\n## Voice\n- v\n## Style Examples\n- 1\n- 2\n- 3";
     const result = compilePersonaMarkdown(raw, "raw.persona.md");
     expect(result.diagnostics.filter((d) => d.level === "error").map((d) => d.message).join(" ")).toContain("no frontmatter `provenance`");
+  });
+
+  it("treats a self-declared real-person ledger as metadata and fails publication/deployment/egress closed", () => {
+    const result = compilePersonaMarkdown(FIXTURE.replace("originKind: synthetic_original", "originKind: real_person_derived"), "iris.persona.md");
+    expect(messages(result.diagnostics, "error")).toEqual([]);
+    expect(messages(result.diagnostics, "warning").join(" ")).toContain("not reviewer-attested authorization");
+    expect(result.pack?.provenance?.originKind).toBe("real_person_derived");
+    expect(personaProvenanceUseProblem(result.pack?.provenance, "published")).toContain("reviewer-attested");
+    expect(personaProvenanceUseProblem(result.pack?.provenance, "human_deployment")).toContain("reviewer-attested");
+    expect(personaProvenanceUseProblem(result.pack?.provenance, "provider_egress", { nonLocalProvider: true })).toContain("reviewer-attested");
   });
 });
 

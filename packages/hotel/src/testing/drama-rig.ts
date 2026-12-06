@@ -130,8 +130,10 @@ export function makeRig(o: { block?: ScenarioDrama; mode?: DramaMode; humans?: b
     clock,
     link,
     world,
-    // The suite's default preserves the legacy human-target fixtures (`humans` omitted means the scene and process both opt in); a fail-closed test asks for `humans: false`.
-    scenario: resolveRunDrama({ ...(o.block ? { drama: o.block } : {}), ...(o.mode ? { drama_mode: o.mode } : {}), drama_ext: { may_target_humans: o.humans !== false, ...(o.climaxAtMs ? { pressure_floor: { climax_at_ms: o.climaxAtMs } } : {}) }, ...(o.sheet ? { beat_sheet: { arc: { climax_at_ms: o.sheet.climaxAtMs } } } : {}) }, { ...(o.humans !== false ? { [HUMAN_TARGETS_ENV]: "1" } : {}) }),
+    // Test rigs inherit production's fail-closed default: omitting `humans` gives neither
+    // scene approval nor process approval. A fixture that exercises human targeting must
+    // explicitly opt into both with `humans: true`.
+    scenario: resolveRunDrama({ ...(o.block ? { drama: o.block } : {}), ...(o.mode ? { drama_mode: o.mode } : {}), drama_ext: { may_target_humans: o.humans === true, ...(o.climaxAtMs ? { pressure_floor: { climax_at_ms: o.climaxAtMs } } : {}) }, ...(o.sheet ? { beat_sheet: { arc: { climax_at_ms: o.sheet.climaxAtMs } } } : {}) }, { ...(o.humans === true ? { [HUMAN_TARGETS_ENV]: "1" } : {}) }),
     session: o.session === undefined ? SESSION : o.session,
     record: (d, room, kind, data) => void recorded.push({ dir: d, room, kind, data }),
     ...(o.tuning ? { tuning: o.tuning } : {}),

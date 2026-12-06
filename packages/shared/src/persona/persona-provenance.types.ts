@@ -15,13 +15,18 @@ export type PersonaOriginKind =
 
 export type PersonaProvenanceStatus = "active" | "quarantined" | "superseded" | "retired";
 
+export type PersonaConsentUse = "research_local" | "publication" | "deployment" | "provider_egress";
+
 export type PersonaSourceRef = {
   kind: "interview" | "peer_description" | "chat_history" | "public_fiction" | "author_notes" | "model_generated" | "program_generated" | "none";
   /** Stable local evidence id, never raw private content. */
   ref: string;
   /** Hash of a consent/evidence envelope, not of a person or raw sensitive source text. */
   sha256?: string;
-  consentScope?: "none" | "research_local" | "publication" | "deployment";
+  /** Legacy single-use consent grant. `none` means the source asserts no data subject and no consent use. */
+  consentScope?: "none" | PersonaConsentUse;
+  /** Additional explicit use grants for independent high-risk uses; pairwise publication/deployment/egress never imply one another. */
+  consentUses?: PersonaConsentUse[];
   consentStatus?: "not_applicable" | "documented" | "withdrawn" | "unknown";
 };
 
@@ -66,7 +71,8 @@ export type PersonaProvenanceProblem = { path: string; message: string };
 const ORIGINS: readonly PersonaOriginKind[] = ["synthetic_original", "synthetic_composite", "licensed_fictional", "real_person_derived", "unknown"];
 const STATUSES: readonly PersonaProvenanceStatus[] = ["active", "quarantined", "superseded", "retired"];
 const SOURCE_KINDS: readonly PersonaSourceRef["kind"][] = ["interview", "peer_description", "chat_history", "public_fiction", "author_notes", "model_generated", "program_generated", "none"];
-const CONSENT_SCOPES: readonly NonNullable<PersonaSourceRef["consentScope"]>[] = ["none", "research_local", "publication", "deployment"];
+const CONSENT_USES: readonly PersonaConsentUse[] = ["research_local", "publication", "deployment", "provider_egress"];
+const CONSENT_SCOPES: readonly NonNullable<PersonaSourceRef["consentScope"]>[] = ["none", ...CONSENT_USES];
 const CONSENT_STATUSES: readonly NonNullable<PersonaSourceRef["consentStatus"]>[] = ["not_applicable", "documented", "withdrawn", "unknown"];
 const TRANSFORMS: readonly PersonaProvenance["transformation"]["method"][] = ["none", "rename_only", "synthetic_rewrite", "composite_rewrite", "licensed_adaptation"];
 
@@ -94,6 +100,11 @@ export function validatePersonaProvenance(raw: unknown): { value?: PersonaProven
     if (!str(s["ref"])) bad(`${path}.ref`, "must be a non-empty stable reference");
     if (s["sha256"] !== undefined && !sha(s["sha256"])) bad(`${path}.sha256`, "must be lowercase sha256 hex");
     if (s["consentScope"] !== undefined && !CONSENT_SCOPES.includes(s["consentScope"] as never)) bad(`${path}.consentScope`, "unknown consent scope");
+    if (s["consentUses"] !== undefined) {
+      if (!Array.isArray(s["consentUses"]) || s["consentUses"].some((u) => !CONSENT_USES.includes(u as never))) bad(`${path}.consentUses`, "must be an array of consent uses");
+      else if (new Set(s["consentUses"]).size !== s["consentUses"].length) bad(`${path}.consentUses`, "must not duplicate a consent use");
+      else if (s["consentScope"] === "none" && s["consentUses"].length > 0) bad(`${path}.consentUses`, "cannot add uses to consentScope none");
+    }
     if (s["consentStatus"] !== undefined && !CONSENT_STATUSES.includes(s["consentStatus"] as never)) bad(`${path}.consentStatus`, "unknown consent status");
   });
   const transformation = raw["transformation"];
@@ -123,47 +134,96 @@ export function validatePersonaProvenance(raw: unknown): { value?: PersonaProven
 }
 
 export type ProvenanceUseMode = "local_mock" | "published" | "human_deployment" | "provider_egress";
+export type PersonaConsentScope = NonNullable<PersonaSourceRef["consentScope"]>;
+
+/**
+ * v1 consent lattice. `none` is below `research_local`; publication, human
+ * deployment, and provider egress are pairwise-incomparable high-risk uses
+ * above it. One never implies another. Their join is represented only by
+ * explicit additional `consentUses` entries on the same source, not by guessing
+ * that one risky use silently includes another.
+ */
+export const PERSONA_CONSENT_LATTICE: Record<PersonaConsentScope, readonly PersonaConsentUse[]> = {
+  none: [],
+  research_local: ["research_local"],
+  publication: ["research_local", "publication"],
+  deployment: ["research_local", "deployment"],
+  provider_egress: ["research_local", "provider_egress"],
+};
+
+const REQUIRED_CONSENT_USE: Record<Exclude<ProvenanceUseMode, "local_mock">, PersonaConsentUse> = {
+  published: "publication",
+  human_deployment: "deployment",
+  provider_egress: "provider_egress",
+};
+
+/** Uses granted by one consent scope shorthand, including its lower research-local rung where applicable. */
+export function consentScopeGrants(scope: PersonaConsentScope): readonly PersonaConsentUse[] {
+  return PERSONA_CONSENT_LATTICE[scope];
+}
+
+function sourceGrantedUses(s: PersonaSourceRef): Set<PersonaConsentUse> {
+  const granted = new Set<PersonaConsentUse>();
+  if (s.consentScope !== undefined) for (const use of consentScopeGrants(s.consentScope)) granted.add(use);
+  for (const use of s.consentUses ?? []) for (const covered of consentScopeGrants(use)) granted.add(covered);
+  return granted;
+}
+
+function sourceConsentProblem(s: PersonaSourceRef, index: number, required: PersonaConsentUse, useLabel: string): string | undefined {
+  if (s.kind === "none") return undefined;
+  if (s.consentScope === "none" && s.consentStatus === "not_applicable" && (s.consentUses?.length ?? 0) === 0) return undefined;
+  const terminal = s.consentStatus === "documented" || s.consentStatus === "not_applicable";
+  if (s.consentScope === undefined || !terminal) {
+    return `${useLabel} requires every derived input to have documented or not-applicable consent; sourceRefs[${index}] is unresolved`;
+  }
+  if (!sourceGrantedUses(s).has(required)) {
+    return `${useLabel} requires explicit ${required} consent for every derived input; sourceRefs[${index}] does not grant it`;
+  }
+  return undefined;
+}
+
+function firstSourceConsentProblem(p: PersonaProvenance, required: PersonaConsentUse, useLabel: string): string | undefined {
+  for (const [index, source] of p.sourceRefs.entries()) {
+    const problem = sourceConsentProblem(source, index, required, useLabel);
+    if (problem) return problem;
+  }
+  return undefined;
+}
 
 /**
  * Fail-closed use gate. Local mock/eval use is deliberately permissive so
  * quarantined historical material can be inspected and rewritten; publish,
  * deployment, and non-local provider egress are not.
+ *
+ * Markdown/frontmatter provenance is self-declared metadata, not evidence.
+ * Until a separate reviewer-attested authorization root exists, real-person-
+ * derived material is closed for publication, human deployment, and egress
+ * even when its self-declared ledger says consent is documented.
  */
 export function personaProvenanceUseProblem(p: PersonaProvenance | undefined, mode: ProvenanceUseMode, opts: { nonLocalProvider?: boolean } = {}): string | undefined {
   if (!p) return mode === "local_mock" ? undefined : "persona provenance is missing";
   if (mode === "local_mock") return undefined;
   if (p.status !== "active") return `persona provenance status is ${p.status}`;
-  // Consent is fail-closed by omission as well as by explicit unknown/withdrawn
-  // state. Only a `none` source needs no consent metadata; every other source
-  // must state both its scope and a terminal status. This prevents laundering
-  // a derived persona by leaving the optional consent fields off the ledger.
-  const unresolvedConsent = p.sourceRefs.some((s) =>
-    s.kind !== "none" &&
-    (s.consentScope === undefined || (s.consentStatus !== "documented" && s.consentStatus !== "not_applicable"))
-  );
-  const documentedDeployment = p.sourceRefs.some((s) => s.consentScope === "deployment" && s.consentStatus === "documented");
-  const withdrawn = p.sourceRefs.some((s) => s.consentStatus === "withdrawn");
+  const realPersonClosed = "real-person-derived material is closed because self-declared provenance is not reviewer-attested authorization evidence";
   if (mode === "published") {
     if (!p.permissions.mayUseInPublishedArtifacts) return "persona is not cleared for published artifacts";
+    if (p.originKind === "real_person_derived") return realPersonClosed;
     if (!["synthetic_original", "synthetic_composite", "licensed_fictional"].includes(p.originKind)) return "published artifacts require synthetic or licensed fictional provenance";
-    if (unresolvedConsent) return "published artifacts require every derived input to have documented or not-applicable consent";
-    return undefined;
+    return firstSourceConsentProblem(p, REQUIRED_CONSENT_USE.published, "published artifacts");
   }
   if (mode === "human_deployment") {
     if (!p.permissions.mayUseInHumanDeployment) return "persona is not cleared for human deployment";
-    if (unresolvedConsent) return "human deployment requires every derived input to have documented or not-applicable consent";
-    if (p.originKind === "real_person_derived") {
-      if (!documentedDeployment || withdrawn) return "real-person-derived deployment requires documented deployment consent and no withdrawal";
-    } else if (!["synthetic_original", "synthetic_composite", "licensed_fictional"].includes(p.originKind)) {
+    if (p.originKind === "real_person_derived") return realPersonClosed;
+    if (!["synthetic_original", "synthetic_composite", "licensed_fictional"].includes(p.originKind)) {
       return "human deployment requires known synthetic/licensed provenance";
     }
-    return undefined;
+    return firstSourceConsentProblem(p, REQUIRED_CONSENT_USE.human_deployment, "human deployment");
   }
   if (mode === "provider_egress" && opts.nonLocalProvider === true) {
     if (p.originKind === "unknown") return "unknown provenance may not be sent to a non-local provider";
     if (!p.permissions.mayUseInHumanDeployment) return "persona is not cleared to leave the machine through a non-local provider";
-    if (unresolvedConsent) return "provider egress requires every derived input to have documented or not-applicable consent";
-    if (p.originKind === "real_person_derived" && (!documentedDeployment || withdrawn)) return "real-person-derived material may not leave the machine without documented deployment consent and no withdrawal";
+    if (p.originKind === "real_person_derived") return realPersonClosed;
+    return firstSourceConsentProblem(p, REQUIRED_CONSENT_USE.provider_egress, "provider egress");
   }
   return undefined;
 }

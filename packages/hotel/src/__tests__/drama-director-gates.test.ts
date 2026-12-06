@@ -81,7 +81,7 @@ describe("the director's gate function over the shared blocked-all-reasons table
     const spec = ROWS[cmd.act_id]!;
     it(`[${spec.rule}] ${cmd.act_id}: ${row.given} -> blocked ${String((row.expect[0] as { reason: string }).reason)}`, async () => {
       const block = spec.block === "free" ? undefined : spec.block === "wide" ? WIDE_BLOCK : spec.block;
-      const rig = makeRig(block ? { block } : {});
+      const rig = makeRig(block ? { block, humans: true } : { humans: true });
       await spec.setup?.(rig);
       const sentBefore = rig.link.acts.length;
       const decision = rig.dir.decide({ actor: A, proposal: { verb: cmd.verb, with: cmd.with, origin: "model", ...(cmd.authored_skip || spec.authoredSkip ? { authoredSkip: true } : {}) }, emotion: emotion({ dominanceAssertion: 1, resentfulColdness: 1 }) });
@@ -116,7 +116,7 @@ describe("what the gates let through", () => {
   });
 
   it("[GATE-6] every human-targeted contact or violent act is blocked for an opted-out human", () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     rig.state({ optIn: [] });
     expect(rig.dir.decide({ actor: A, proposal: { verb: "hug", with: H, origin: "model" } })).toMatchObject({ kind: "veto", reason: "consent_off", rule: "GATE-6" });
     expect(rig.dir.decide({ actor: C, proposal: { verb: "shove", with: H, origin: "model" }, emotion: emotion({ resentfulColdness: 1 }) })).toMatchObject({ kind: "veto", reason: "consent_off", rule: "GATE-6" });

@@ -213,7 +213,12 @@ export function targetRetryCorrectionNote(
   return `IMPORTANT: you set "${field}" to "${badHandle || "(empty)"}", which is not one of the event handles shown in <events>. The only valid handles this turn are: ${valid}. Either set "${field}" to exactly one of those handles, or — if this was not actually a reply/reaction to one specific message — set "intentType" to "send_message" and omit "${field}".`;
 }
 
-/** Only a loopback provider is local inference. RFC1918 and container-host aliases are network egress, not proof of local custody. */
+/**
+ * Only a loopback provider is treated as local inference. RFC1918 and container-host aliases
+ * are network egress. This is a conservative boundary heuristic, not custody proof: a loopback
+ * service can itself proxy prompts off-machine, and `localhost` is trusted by name without DNS
+ * resolution or service-custody verification.
+ */
 export function nonLocalProviderEgress(llmConfig: LLMConfig): boolean {
   if (llmConfig.providerType === "mock") return false;
   if (!llmConfig.baseUrl) return true;
@@ -225,7 +230,6 @@ export function nonLocalProviderEgress(llmConfig: LLMConfig): boolean {
   }
 }
 
-/** Human presence is visible to the action surface through ingested human events or body handles. */
 function provenanceIdentityProblem(ctx: StepRunContext): string | undefined {
   const provenance = ctx.profile.provenance;
   if (provenance !== undefined && provenance.personaId !== ctx.profile.personaId) {
@@ -234,6 +238,13 @@ function provenanceIdentityProblem(ctx: StepRunContext): string | undefined {
   return undefined;
 }
 
+/**
+ * Human presence is inferred from the current ingestion conventions: human actor ids begin
+ * with `h:`, untrusted human payloads carry `untrusted: true`, or a body handle points at an
+ * `h:` person. This is an integration assumption, not a type-enforced invariant; an adapter
+ * that normalizes human actors to another id shape must preserve one of these signals or the
+ * deployment gate will not know a human is present.
+ */
 export function inputHasHumanPresence(input: AgentRuntimeInput): boolean {
   const packet = input.perceptionPacket;
   const events = [...(packet.triggeringEvent ? [packet.triggeringEvent] : []), ...packet.visibleContextEvents];
@@ -370,8 +381,9 @@ export class ActionIntentStep implements LLMStep<AgentRuntimeInput, AgentRuntime
     }
 
     if (llmConfig.providerType !== "mock" && nonLocalProviderEgress(llmConfig)) {
-      // Loopback/private-model inference never leaves the machine and is not provider egress.
-      // A hosted/OpenAI-compatible endpoint is an egress boundary and fails closed here.
+      // Loopback/private-model inference is treated as local only as a boundary heuristic;
+      // this code cannot prove what a loopback service does with the prompt. A hosted/
+      // OpenAI-compatible endpoint is an egress boundary and fails closed here.
       const egressProblem = provenanceIdentityProblem(ctx) ?? personaProvenanceUseProblem(ctx.profile.provenance, "provider_egress", {
         nonLocalProvider: true,
       });
