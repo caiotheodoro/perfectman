@@ -1,0 +1,28 @@
+{
+ "gpuSeconds": 0,
+ "usd": 0,
+ "humanLabels": 0,
+ "observedNotEstimated": true,
+ "parts": [
+  {
+   "model": "llama1b",
+   "runs": 75,
+   "completions": 411,
+   "promptTokens": 1237984,
+   "completionTokens": 31570,
+   "modelCpuSeconds": 22248.35999999998,
+   "modelWallSecondsSummedOverServers": 24169.478100000026,
+   "harnessCpuSeconds": 6.688369
+  },
+  {
+   "model": "qwen15",
+   "runs": 75,
+   "completions": 406,
+   "promptTokens": 1209149,
+   "completionTokens": 31041,
+   "modelCpuSeconds": 24744.35,
+   "modelWallSecondsSummedOverServers": 26651.129,
+   "harnessCpuSeconds": 7.145917999999998
+  }
+ ]
+}

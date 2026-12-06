@@ -1,0 +1,102 @@
+{
+ "models": {
+  "llama1b": {
+   "rows": 75,
+   "completeRows": 75,
+   "completions": 411,
+   "completionsLinkedToRows": 411,
+   "byArm": {
+    "coin-act": {
+     "rows": 15,
+     "completions": 59,
+     "inhibitionLeakStrings": 59,
+     "dynamicStateLeakStrings": 59
+    },
+    "always-act-state-blind": {
+     "rows": 15,
+     "completions": 111,
+     "inhibitionLeakStrings": 0,
+     "dynamicStateLeakStrings": 0
+    },
+    "always-act": {
+     "rows": 15,
+     "completions": 107,
+     "inhibitionLeakStrings": 107,
+     "dynamicStateLeakStrings": 107
+    },
+    "engine": {
+     "rows": 15,
+     "completions": 32,
+     "inhibitionLeakStrings": 32,
+     "dynamicStateLeakStrings": 32
+    },
+    "always-act-blind": {
+     "rows": 15,
+     "completions": 102,
+     "inhibitionLeakStrings": 0,
+     "dynamicStateLeakStrings": 102
+    }
+   },
+   "longestCallSeconds": 179.6934,
+   "callsOver300s": 0,
+   "callsOver900s": 0,
+   "repeatedRequests": 39,
+   "repeatedWithDifferentCompletion": 25,
+   "speechIntent": 402,
+   "speechIntentWithoutContent": 167,
+   "unparseable": 6,
+   "noOp": 0,
+   "loadMedian": 7.78466796875,
+   "loadMax": 15.201171875
+  },
+  "qwen15": {
+   "rows": 75,
+   "completeRows": 75,
+   "completions": 406,
+   "completionsLinkedToRows": 406,
+   "byArm": {
+    "coin-act": {
+     "rows": 15,
+     "completions": 57,
+     "inhibitionLeakStrings": 57,
+     "dynamicStateLeakStrings": 57
+    },
+    "always-act-state-blind": {
+     "rows": 15,
+     "completions": 109,
+     "inhibitionLeakStrings": 0,
+     "dynamicStateLeakStrings": 0
+    },
+    "always-act": {
+     "rows": 15,
+     "completions": 104,
+     "inhibitionLeakStrings": 104,
+     "dynamicStateLeakStrings": 104
+    },
+    "engine": {
+     "rows": 15,
+     "completions": 34,
+     "inhibitionLeakStrings": 34,
+     "dynamicStateLeakStrings": 34
+    },
+    "always-act-blind": {
+     "rows": 15,
+     "completions": 102,
+     "inhibitionLeakStrings": 0,
+     "dynamicStateLeakStrings": 102
+    }
+   },
+   "longestCallSeconds": 171.4007,
+   "callsOver300s": 0,
+   "callsOver900s": 0,
+   "repeatedRequests": 44,
+   "repeatedWithDifferentCompletion": 28,
+   "speechIntent": 394,
+   "speechIntentWithoutContent": 150,
+   "unparseable": 3,
+   "noOp": 6,
+   "loadMedian": 6.72216796875,
+   "loadMax": 15.02490234375
+  }
+ }
+}
