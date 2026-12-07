@@ -10,15 +10,17 @@ import {
   type RoleplayScenario,
 } from "@perfectman/shared";
 import type { RepetitionPolicy } from "@perfectman/server";
-import { ScenarioRunner } from "../run/scenario-runner.js";
+import { PromptBuilder } from "@perfectman/server";
+import { ScenarioRunner, scenarioToConfig } from "../run/scenario-runner.js";
 import { personaAwareProviderFactory } from "../bench/persona-aware-mock.js";
 import { canonicalize, canonicalSha256, diffValues } from "./canonical.js";
 import { assignmentBalance, generateE7Assignment, type AssignmentScene, type E7AssignmentDocument, type E7AssignmentRow } from "./assignment.js";
 import { createOnePulseForcedConsultWrap, type ForcedConsultRecord } from "./forced-consult.js";
 import { neutralizeAcuteStateInput, unregisteredNeutralizationDiffs } from "./neutralization.js";
-import { evaluateManipulationGate, type ManipulationGateResult } from "./prompt-gates.js";
+import { evaluateManipulationGate, evaluatePreTreatmentEquivalence, volatileFreeRuntimeInput, volatileFreeRuntimeInputSha256, type ManipulationGateResult, type PreTreatmentEquivalenceResult } from "./prompt-gates.js";
 import { classifyE7Endpoint } from "./endpoint.js";
 import { recordingProviderFactory, summarizeHttpLedger, type E7HttpLedgerEntry, type ProviderInvocationRecord } from "./ledgers.js";
+import { stabilizeMockRowArtifact } from "./stable-artifacts.js";
 
 export const E7_READINESS_LABEL = "wiring-regression-pin-only";
 export const E7_READINESS_NON_CLAIM = "Mock rows validate wiring only. They are not causal, behavioral, semantic, or scientific evidence and must not be used as a result row.";
@@ -87,6 +89,9 @@ export type RuntimeInputCapture = {
   productionInputSha256: string;
   exposedInputSha256: string;
   neutralCounterpartSha256: string;
+  volatileFreeProductionInputSha256: string;
+  counterfactualProductionPrompt: { system: string; user: string };
+  counterfactualProductionPromptSha256: string;
   productionToExposedDiffPaths: string[];
   productionToNeutralDiffPaths: string[];
   unregisteredProductionToExposedDiffPaths: string[];
@@ -134,6 +139,15 @@ function channelMembership(scenario: RoleplayScenario): Record<string, readonly 
   return Object.fromEntries(scenario.channels.map((channel) => [channel.id, channel.memberAgentIds]));
 }
 
+/** Render the untransformed production input through the same builder/template path used for the mock row. */
+function counterfactualProductionPrompt(input: AgentRuntimeInput, scenario: RoleplayScenario): { system: string; user: string } {
+  const config = scenarioToConfig(scenario, "mock");
+  const agent = config.agents.find((candidate) => candidate.id === input.agentId);
+  if (!agent) throw new Error(`no agent config for counterfactual production prompt: ${input.agentId}`);
+  const built = PromptBuilder.build(input, agent.promptProfile, "action_intent", agent.llm.maxInputTokens, agent.llm.promptStyle);
+  return { system: built.system, user: built.user };
+}
+
 /** Run one throwaway mock wiring row. This is a harness regression pin, never measurement evidence. */
 export async function runThrowawayMockRow(row: E7AssignmentRow): Promise<E7MockRowArtifact> {
   const variant = row.sceneId.endsWith("_a") ? "a" : row.sceneId.endsWith("_b") ? "b" : null;
@@ -152,15 +166,19 @@ export async function runThrowawayMockRow(row: E7AssignmentRow): Promise<E7MockR
   const runtimeInputWrap = (input: AgentRuntimeInput): AgentRuntimeInput => {
     const neutralCounterpart = neutralizeAcuteStateInput(input);
     const exposed = row.arm === "state-neutral" ? neutralizeAcuteStateInput(input) : input;
+    const counterfactualPrompt = counterfactualProductionPrompt(input, scenario);
     inputCapture = {
       agentId: input.agentId,
       arm: row.arm,
-      productionInput: canonicalize(input),
-      exposedInput: canonicalize(exposed),
-      neutralCounterpartInput: canonicalize(neutralCounterpart),
-      productionInputSha256: canonicalSha256(input),
-      exposedInputSha256: canonicalSha256(exposed),
-      neutralCounterpartSha256: canonicalSha256(neutralCounterpart),
+      productionInput: volatileFreeRuntimeInput(input),
+      exposedInput: volatileFreeRuntimeInput(exposed),
+      neutralCounterpartInput: volatileFreeRuntimeInput(neutralCounterpart),
+      productionInputSha256: volatileFreeRuntimeInputSha256(input),
+      exposedInputSha256: volatileFreeRuntimeInputSha256(exposed),
+      neutralCounterpartSha256: volatileFreeRuntimeInputSha256(neutralCounterpart),
+      volatileFreeProductionInputSha256: volatileFreeRuntimeInputSha256(input),
+      counterfactualProductionPrompt: counterfactualPrompt,
+      counterfactualProductionPromptSha256: canonicalSha256(counterfactualPrompt),
       productionToExposedDiffPaths: diffValues(input, exposed).map((diff) => diff.path),
       productionToNeutralDiffPaths: diffValues(input, neutralCounterpart).map((diff) => diff.path),
       unregisteredProductionToExposedDiffPaths: unregisteredNeutralizationDiffs(input, exposed).map((diff) => diff.path),
@@ -179,6 +197,7 @@ export async function runThrowawayMockRow(row: E7AssignmentRow): Promise<E7MockR
       rowKey: row.rowKey,
       innerFactory: personaAwareProviderFactory(packsById(), scenario.seed),
       ledger: providerLedger,
+      inputHash: volatileFreeRuntimeInputSha256,
     }),
   });
 
@@ -224,7 +243,7 @@ export async function runThrowawayMockRow(row: E7AssignmentRow): Promise<E7MockR
 export async function runThrowawayMockRows(assignment: E7AssignmentDocument): Promise<E7MockRowArtifact[]> {
   const rows: E7MockRowArtifact[] = [];
   for (const row of assignment.rows) {
-    rows.push(await runThrowawayMockRow(row));
+    rows.push(stabilizeMockRowArtifact(await runThrowawayMockRow(row)));
   }
   return rows;
 }
@@ -249,6 +268,7 @@ export function validateThrowawayMockRows(rows: readonly E7MockRowArtifact[], as
   pass: boolean;
   gates: E7ReadinessGate[];
   manipulationGates: Record<string, ManipulationGateResult>;
+  preTreatmentEquivalence: Record<string, PreTreatmentEquivalenceResult>;
   assignmentBalance: ReturnType<typeof assignmentBalance>;
 } {
   const gates: E7ReadinessGate[] = [];
@@ -264,9 +284,10 @@ export function validateThrowawayMockRows(rows: readonly E7MockRowArtifact[], as
   gates.push(gate("input.neutralization-no-unregistered-diff", rows.every((row) => (row.inputCapture?.unregisteredProductionToExposedDiffPaths.length ?? 999) === 0 && (row.inputCapture?.unregisteredProductionToNeutralDiffPaths.length ?? 999) === 0), "no actual or counterfactual input difference outside the registered replacement paths"));
   gates.push(gate("provider.invocations-initial-exactly-one-guard-at-most-one", rows.every((row) => row.providerInvocationCounts.initial === 1 && row.providerInvocationCounts.guardRetries <= 1), rows.map((row) => `${row.row.rowKey}:initial=${row.providerInvocationCounts.initial},guard=${row.providerInvocationCounts.guardRetries}`).join(",")));
   gates.push(gate("http.mock-ledger-empty-by-construction", rows.every((row) => row.httpSummary.total === 0 && row.httpSummary.sequenceContiguous), "mock rows make no HTTP requests; live transport requires the fetch ledger"));
-  gates.push(gate("endpoint.recomputed-versioned", rows.every((row) => row.endpoint.endpointVersion === "e7-endpoint-v1"), "endpoint objects recompute under e7-endpoint-v1"));
+  gates.push(gate("endpoint.recomputed-versioned", rows.every((row) => row.endpoint.endpointVersion === "e7-endpoint-v2"), "endpoint objects recompute under e7-endpoint-v2"));
 
   const manipulationGates: Record<string, ManipulationGateResult> = {};
+  const preTreatmentEquivalence: Record<string, PreTreatmentEquivalenceResult> = {};
   const rowsByPair = new Map<string, E7MockRowArtifact[]>();
   for (const row of rows) {
     const list = rowsByPair.get(row.row.pairKey) ?? [];
@@ -283,15 +304,22 @@ export function validateThrowawayMockRows(rows: readonly E7MockRowArtifact[], as
     const productionPrompt = visible.providerInvocations.find((record) => record.invocationKind === "initial")?.prompt;
     const neutralPrompt = neutral.providerInvocations.find((record) => record.invocationKind === "initial")?.prompt;
     const productionInput = visible.inputCapture?.productionInput as AgentRuntimeInput | undefined;
-    // The neutral row's own pre/post objects pin the transformation. Using the
-    // visible row for input equality would bake process-local seed event ids
-    // into a gate whose proper object is the transformation itself.
     const neutralBeforeInput = neutral.inputCapture?.productionInput as AgentRuntimeInput | undefined;
     const neutralAfterInput = neutral.inputCapture?.exposedInput as AgentRuntimeInput | undefined;
-    if (!productionPrompt || !neutralPrompt || !productionInput || !neutralBeforeInput || !neutralAfterInput) {
+    const visibleCounterfactualPrompt = visible.inputCapture?.counterfactualProductionPrompt;
+    const neutralCounterfactualPrompt = neutral.inputCapture?.counterfactualProductionPrompt;
+    if (!productionPrompt || !neutralPrompt || !productionInput || !neutralBeforeInput || !neutralAfterInput || !visibleCounterfactualPrompt || !neutralCounterfactualPrompt) {
       gates.push(gate(`manipulation.${pairKey}.artifacts-complete`, false, "missing prompt or input artifact"));
       continue;
     }
+    const equivalence = evaluatePreTreatmentEquivalence({
+      visibleProductionInput: productionInput,
+      neutralProductionInput: neutralBeforeInput,
+      visibleCounterfactualProductionPrompt: visibleCounterfactualPrompt,
+      neutralCounterfactualProductionPrompt: neutralCounterfactualPrompt,
+    });
+    preTreatmentEquivalence[pairKey] = equivalence;
+    gates.push(gate(`manipulation.${pairKey}.pre-treatment-equivalence-exact`, equivalence.pass, equivalence.failures.join("; ") || "volatile-free inputs and counterfactual production prompts equivalent"));
     const result = evaluateManipulationGate({
       productionInput: neutralBeforeInput,
       neutralInput: neutralAfterInput,
@@ -328,6 +356,7 @@ export function validateThrowawayMockRows(rows: readonly E7MockRowArtifact[], as
     pass: gates.every((item) => item.pass),
     gates,
     manipulationGates,
+    preTreatmentEquivalence,
     assignmentBalance: balance,
   };
 }

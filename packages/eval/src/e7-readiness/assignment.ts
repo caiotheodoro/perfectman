@@ -41,6 +41,8 @@ export type E7AssignmentRow = {
   holderId: string;
   speakerId: string;
   scenarioSha256: string;
+  /** Row-specific sampling seed derived from the assignment seed before outcomes exist. */
+  modelSeed: number;
 };
 
 export type E7AssignmentDocument = {
@@ -53,6 +55,7 @@ export type E7AssignmentDocument = {
     unit: "scene-replicate-pair-slot";
     constraint: "exactly one state-visible and one state-neutral slot per pair; exactly half of pairs execute state-visible first";
     executionOrder: "slot order";
+    modelSeedPolicy: "row-specific deterministic sha256 derivation from assignment seed and row key; no shared fixed model seed across replicates";
     generatedBeforeRows: true;
     readsOutcomeData: false;
   };
@@ -86,8 +89,9 @@ export function generateE7Assignment(args: {
       const firstArm: E7Arm = visibleFirst[pairIndex] ? "state-visible" : "state-neutral";
       for (const slot of [0, 1] as const) {
         const arm = slot === 0 ? firstArm : firstArm === "state-visible" ? "state-neutral" : "state-visible";
+        const rowKey = `${pairKey}__slot${slot}__${arm}`;
         rows.push({
-          rowKey: `${pairKey}__slot${slot}__${arm}`,
+          rowKey,
           pairKey,
           sceneId: scene.sceneId,
           replicate,
@@ -97,6 +101,7 @@ export function generateE7Assignment(args: {
           holderId: scene.holderId,
           speakerId: scene.speakerId,
           scenarioSha256: scene.scenarioSha256,
+          modelSeed: parseInt(sha256Hex(`${args.seed}:e7-model-seed:${rowKey}`).slice(0, 8), 16),
         });
       }
       pairIndex++;
@@ -112,6 +117,7 @@ export function generateE7Assignment(args: {
       unit: "scene-replicate-pair-slot",
       constraint: "exactly one state-visible and one state-neutral slot per pair; exactly half of pairs execute state-visible first",
       executionOrder: "slot order",
+      modelSeedPolicy: "row-specific deterministic sha256 derivation from assignment seed and row key; no shared fixed model seed across replicates",
       generatedBeforeRows: true,
       readsOutcomeData: false,
     },

@@ -32,15 +32,38 @@ import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-IMPLEMENTATION_VERSION = "e7-llama-server-v1"
+IMPLEMENTATION_VERSION = "e7-llama-server-v2"
 RESET_GRANULARITY = "every_inference_request"
 CACHE_POLICY = "single_llama_object_reset_before_each_request_no_persona_keying_no_kv_reuse"
-CHAT_TEMPLATE_POLICY = "gguf_embedded_chat_template_required_sha256_reported_no_override"
+CHAT_TEMPLATE_POLICY = "gguf_embedded_chat_template_required_forced_chat_template.default_sha256_reported_no_override"
 RESPONSE_FORMAT_SEMANTICS = (
     "wire json_schema is translated to llama-cpp-python response_format "
     "{type: json_object, schema: <schema>}; this is local llama-cpp guided-json "
     "behavior under the pinned implementation, not proof of OpenAI strict-schema decoding"
 )
+# The server implements these fields when present. Everything else fails
+# closed with HTTP 400; silently dropping a sampling parameter would make the
+# client-side configuration false.
+IMPLEMENTED_REQUEST_FIELDS = {
+    "max_tokens",
+    "temperature",
+    "top_p",
+    "top_k",
+    "min_p",
+    "typical_p",
+    "seed",
+    "stop",
+    "presence_penalty",
+    "frequency_penalty",
+    "repeat_penalty",
+    "tfs_z",
+    "mirostat_mode",
+    "mirostat_tau",
+    "mirostat_eta",
+}
+TRANSLATED_REQUEST_FIELDS = {"repetition_penalty": "repeat_penalty"}
+PASS_THROUGH_REQUEST_FIELDS = {"model", "messages", "stream", "response_format"}
+ALLOWED_REQUEST_FIELDS = IMPLEMENTED_REQUEST_FIELDS | TRANSLATED_REQUEST_FIELDS | PASS_THROUGH_REQUEST_FIELDS
 
 
 def sha256_of(path: Path) -> str:
@@ -67,7 +90,10 @@ def response_format(body: dict) -> dict | None:
     if not isinstance(fmt, dict):
         return None
     if fmt.get("type") == "json_schema":
-        return {"type": "json_object", "schema": fmt["json_schema"]["schema"]}
+        schema = fmt.get("json_schema", {}).get("schema") if isinstance(fmt.get("json_schema"), dict) else None
+        if not isinstance(schema, dict):
+            return None
+        return {"type": "json_object", "schema": schema}
     if fmt.get("type") == "json_object":
         return {"type": "json_object"}
     return None
@@ -102,7 +128,14 @@ def main() -> None:
         n_threads_batch=args.threads,
         verbose=False,
         seed=0,
+        # Do not let llama-cpp guess a named built-in format from similar
+        # metadata. `chat_template.default` is the Jinja handler constructed
+        # from the GGUF's own tokenizer.chat_template bytes in the pinned
+        # implementation.
+        chat_format="chat_template.default",
     )
+    if getattr(llm, "chat_format", None) != "chat_template.default":
+        raise SystemExit(f"embedded GGUF chat template handler was not selected: {getattr(llm, 'chat_format', None)!r}")
     if not hasattr(llm, "reset"):
         raise SystemExit("pinned llama-cpp object has no reset(); refusing because request cache reset cannot be enforced")
     metadata = getattr(llm, "metadata", {})
@@ -139,8 +172,17 @@ def main() -> None:
                 "verbose": False,
             },
             "chat_template_policy": CHAT_TEMPLATE_POLICY,
+            "chat_format": llm.chat_format,
             "chat_template_sha256": chat_template_sha256,
             "chat_template_bytes": len(chat_template_bytes),
+            "request_field_policy": {
+                "implemented": sorted(IMPLEMENTED_REQUEST_FIELDS),
+                "translated": TRANSLATED_REQUEST_FIELDS,
+                "pass_through": sorted(PASS_THROUGH_REQUEST_FIELDS),
+                "unknown_fields": "reject_http_400",
+                "stream_true": "reject_http_400",
+                "conflicting_repeat_penalty_fields": "reject_http_400",
+            },
             "response_format_semantics": RESPONSE_FORMAT_SEMANTICS,
             "cache_policy": CACHE_POLICY,
             "reset_granularity": RESET_GRANULARITY,
@@ -174,11 +216,26 @@ def main() -> None:
             if body.get("model") != args.model_id:
                 self._send(404, {"error": {"message": f"unknown model {body.get('model')!r}"}})
                 return
+            unsupported = sorted(set(body) - ALLOWED_REQUEST_FIELDS)
+            if unsupported:
+                self._send(400, {"error": {"message": f"unsupported request field(s) fail closed: {unsupported}", "unsupported_fields": unsupported}})
+                return
+            if body.get("stream") not in (False, None):
+                self._send(400, {"error": {"message": "stream=true is unsupported in the pinned e7 server"}})
+                return
+            if "repetition_penalty" in body and "repeat_penalty" in body:
+                self._send(400, {"error": {"message": "repetition_penalty and repeat_penalty are conflicting aliases"}})
+                return
             kwargs: dict = {"messages": flatten(body["messages"])}
-            for key in ("max_tokens", "temperature", "top_p", "seed"):
+            for key in sorted(IMPLEMENTED_REQUEST_FIELDS):
                 if key in body:
                     kwargs[key] = body[key]
+            if "repetition_penalty" in body:
+                kwargs["repeat_penalty"] = body["repetition_penalty"]
             fmt = response_format(body)
+            if body.get("response_format") is not None and fmt is None:
+                self._send(400, {"error": {"message": "unsupported or malformed response_format fails closed"}})
+                return
             if fmt is not None:
                 kwargs["response_format"] = fmt
             wall, cpu = time.perf_counter(), cpu_seconds()

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { AgentRuntimeInput, CommittedEvent, EngineStepResult } from "@perfectman/shared";
-import { diffValues } from "../e7-readiness/canonical.js";
+import { canonicalJson, diffValues } from "../e7-readiness/canonical.js";
 import { forceConsultForAgent } from "../e7-readiness/forced-consult.js";
 import { E7_NEUTRAL_MOOD_DESCRIPTION, neutralizeAcuteStateInput, unregisteredNeutralizationDiffs } from "../e7-readiness/neutralization.js";
 import { changedPromptSections, evaluateManipulationGate, splitPromptSections } from "../e7-readiness/prompt-gates.js";
 import { classifyE7Endpoint, externallyVisibleResponseEvents } from "../e7-readiness/endpoint.js";
 import { E7FetchRecorder, summarizeHttpLedger } from "../e7-readiness/ledgers.js";
 import { assignmentBalance, generateE7Assignment } from "../e7-readiness/assignment.js";
-import { exactSignFlipPValue, simulateClusteredPower, type E7PowerConfig } from "../e7-readiness/power.js";
+import { exactConstrainedHalfOrderPValue, exactSignFlipPValue, simulateClusteredPower, type E7PowerConfig } from "../e7-readiness/power.js";
 import { generateThrowawayAssignment, runThrowawayMockRows, validateThrowawayMockRows } from "../e7-readiness/harness.js";
-import { e7ServerPin, E7_SERVER_FLAGS } from "../e7-readiness/live-server.js";
+import { e7LiveLlmConfig, e7ServerPin, E7_SERVER_FLAGS, validatePinnedE7Props } from "../e7-readiness/live-server.js";
 
 function acuteInput(): AgentRuntimeInput {
   return {
@@ -245,7 +245,7 @@ describe("e7 renderer-aware prompt manipulation gates", () => {
     const wrongSection = { ...neutralPrompt, system: productionPrompt.system.replace("persona", "persona changed") };
     const sectionResult = evaluateManipulationGate({ productionInput: acuteInput(), neutralInput, productionPrompt, neutralPrompt: wrongSection });
     expect(sectionResult.pass).toBe(false);
-    expect(sectionResult.unregisteredPromptSections).toContain("system.persona");
+    expect(sectionResult.unregisteredPromptSections).toContain("<invalid-prompt-container-coverage>");
   });
 });
 
@@ -260,7 +260,7 @@ describe("e7 frozen endpoint classifier", () => {
   });
 
   it("does not count seed events, operator-only events, or spectator-only hints", () => {
-    const seed = event("message_sent", "holder", { sourceIntentId: undefined });
+    const seed = event("message_sent", "holder", { sourceIntentId: undefined, visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "scenario_seed" } });
     const operator = event("body_action_committed" as CommittedEvent["type"], "holder", { visibility: { visibleToAgents: [], visibleToSpectators: false, visibleToOperators: true, visibilityReason: "operator_only" } });
     const hint = event("intent_delayed", "holder", { visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "spectator_hint" } });
     expect(externallyVisibleResponseEvents([seed, operator, hint], "holder", members)).toHaveLength(0);
@@ -319,6 +319,7 @@ describe("e7 byte-pinned constrained assignment and power simulator", () => {
       seed: 1, trials: 20, pairs: 4, scenes: 2, holders: 2, replicatesPerScene: 2,
       alpha: 0.05, baselineVisibleResponseProbability: 0.5, minimumEffectOfInterest: 0.2,
       effectScale: "probability-additive", sceneSpread: 0.1, holderSpread: 0.1, pairSpread: 0.1, orderInterference: 0.02,
+      modelSeedPolicy: "row-specific-derived", replicateLatentSharing: 0.5,
     };
     expect(simulateClusteredPower(config)).toEqual(simulateClusteredPower(config));
   });
@@ -349,7 +350,7 @@ describe("e7 fetch-level transport ledger", () => {
 describe("e7 server pin", () => {
   it("pins the no-cross-row-cache policy and implementation hash without fabricating a model hash", () => {
     const pin = e7ServerPin(process.cwd().replace(/\/packages\/eval$/, ""));
-    expect(pin.implementation).toBe("e7-llama-server-v1");
+    expect(pin.implementation).toBe("e7-llama-server-v2");
     expect(pin.scriptSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(pin.flags).toEqual(E7_SERVER_FLAGS);
     expect(pin.modelArtifactPolicy).toContain("future freeze");
@@ -371,5 +372,82 @@ describe("e7 throwaway mock wiring harness", () => {
     const validation = validateThrowawayMockRows(rows, assignment);
     expect(validation.gates.filter((gate) => !gate.pass)).toEqual([]);
     expect(validation.pass).toBe(true);
+  }, 20_000);
+});
+
+
+describe("e7 corrective structural pins", () => {
+  it("uses the exact constrained half-order null rather than independent sign flips", () => {
+    expect(exactConstrainedHalfOrderPValue({ positiveVisibleFirst: 0, positiveNeutralFirst: 0, negativeVisibleFirst: 0, negativeNeutralFirst: 0, tied: 4 })).toBe(1);
+    expect(() => exactConstrainedHalfOrderPValue({ positiveVisibleFirst: 1, positiveNeutralFirst: 0, negativeVisibleFirst: 0, negativeNeutralFirst: 0, tied: 0 })).toThrow("even pair count");
+    const symmetric = exactConstrainedHalfOrderPValue({ positiveVisibleFirst: 1, positiveNeutralFirst: 1, negativeVisibleFirst: 1, negativeNeutralFirst: 1, tied: 0 });
+    expect(symmetric).toBeCloseTo(1, 12);
+    const oriented = exactConstrainedHalfOrderPValue({ positiveVisibleFirst: 3, positiveNeutralFirst: 3, negativeVisibleFirst: 0, negativeNeutralFirst: 0, tied: 0 });
+    expect(oriented).toBeGreaterThan(0);
+    expect(oriented).toBeLessThan(0.2);
+  });
+
+  it("derives a distinct pre-outcome model seed for every assignment row", () => {
+    const assignment = generateThrowawayAssignment("0".repeat(64));
+    expect(assignment.rows).toHaveLength(4);
+    expect(new Set(assignment.rows.map((row) => row.modelSeed)).size).toBe(4);
+    expect(assignment.randomization.modelSeedPolicy).toContain("row-specific deterministic sha256");
+  });
+
+  it("counts visible embodied events without requiring sourceIntentId and rejects spectator-only visibility", () => {
+    const members = { ch: ["holder", "speaker"] };
+    const embodied = event("moved_room", "holder", {
+      sourceIntentId: undefined,
+      visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "body" },
+    });
+    expect(externallyVisibleResponseEvents([embodied], "holder", members)).toHaveLength(1);
+    const classified = classifyE7Endpoint({ events: [embodied], operatorEvents: [], holderId: "holder", channelMembersById: members });
+    expect(classified.visibleResponseLinkage).toEqual(["unlinked_runtime_visible_event"]);
+    const spectatorOnly = event("moved_room", "holder", {
+      visibility: { visibleToAgents: ["holder"], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "body" },
+    });
+    expect(externallyVisibleResponseEvents([spectatorOnly], "holder", members)).toHaveLength(0);
+  });
+
+  it("omits native-only think/options fields and rejects unsupported live sampling fields", () => {
+    const base = {
+      providerType: "ollama",
+      modelName: "m",
+      maxInputTokens: 4096,
+      maxOutputTokens: 128,
+      temperature: 0.2,
+      timeoutMs: 1,
+      retryCount: 0,
+      extraBody: { think: false, options: { num_ctx: 1 }, top_p: 0.9 },
+    } as never;
+    const out = e7LiveLlmConfig(base, { baseUrl: "http://127.0.0.1:1", modelName: "m", rowModelSeed: 123 });
+    expect(out.extraBody).toEqual({ top_p: 0.9, seed: 123 });
+    const bad = { ...(base as object), extraBody: { unsupported_future_field: 1 } } as never;
+    expect(() => e7LiveLlmConfig(bad, { baseUrl: "http://127.0.0.1:1", modelName: "m", rowModelSeed: 1 })).toThrow("unsupported server request field");
+  });
+
+  it("validates the truthful forced embedded-template props contract", () => {
+    const root = process.cwd().replace(/\/packages\/eval$/, "");
+    const pin = e7ServerPin(root);
+    expect(() => validatePinnedE7Props({
+      implementation: "e7-llama-server-v2",
+      script_sha256: pin.scriptSha256,
+      reset_granularity: "every_inference_request",
+      cache_policy: pin.flags.cachePolicy,
+      chat_template_policy: pin.flags.chatTemplatePolicy,
+      chat_format: "chat_template.default",
+      request_field_policy: { unknown_fields: "reject_http_400" },
+      chat_template_sha256: "a".repeat(64),
+      model_sha256: "b".repeat(64),
+    }, root)).not.toThrow();
+    expect(() => validatePinnedE7Props({ implementation: "e7-llama-server-v2" }, root)).toThrow();
+  });
+
+  it("hashes byte-identical stable canonical mock artifacts across repeated throwaway runs", async () => {
+    const assignment = generateThrowawayAssignment("0".repeat(64));
+    const first = await runThrowawayMockRows(assignment);
+    const second = await runThrowawayMockRows(assignment);
+    expect(first.map((row) => canonicalJson(row))).toEqual(second.map((row) => canonicalJson(row)));
+    expect(first.every((row) => (row as { stableCanonicalArtifact?: boolean }).stableCanonicalArtifact === true)).toBe(true);
   }, 20_000);
 });

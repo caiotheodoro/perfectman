@@ -1,5 +1,5 @@
 import type { EngineStepResult } from "@perfectman/shared";
-import { canonicalSha256, diffOutsidePaths } from "./canonical.js";
+import { diffOutsidePaths } from "./canonical.js";
 
 /**
  * Experiment-7 readiness scheduling wrapper. It changes exactly one field —
@@ -12,8 +12,6 @@ export type ForcedConsultRecord = {
   agentId: string;
   originalNeedsLLM: boolean;
   forcedNeedsLLM: boolean;
-  originalStepSha256: string;
-  forcedStepSha256: string;
   outsideSchedulingFieldDiffs: string[];
   onlyNeedsLlmChanged: boolean;
 };
@@ -42,8 +40,6 @@ export function forceConsultForAgent(
       agentId,
       originalNeedsLLM: stepResult.decision.needsLLM,
       forcedNeedsLLM,
-      originalStepSha256: canonicalSha256(stepResult),
-      forcedStepSha256: canonicalSha256(forced),
       outsideSchedulingFieldDiffs: outsideDiffs,
       onlyNeedsLlmChanged: outsideDiffs.length === 0,
     },

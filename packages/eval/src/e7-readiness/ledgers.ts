@@ -4,7 +4,7 @@ import { canonicalSha256, sha256Hex } from "./canonical.js";
 
 /** Frozen transport semantics the readiness harness can bind to a future freeze. */
 export const E7_TRANSPORT_SEMANTICS = {
-  version: "e7-transport-v1",
+  version: "e7-transport-v2",
   providerType: "openai-compatible",
   transportRetryCount: 0,
   schemaMode: "json_schema_first",
@@ -14,7 +14,7 @@ export const E7_TRANSPORT_SEMANTICS = {
   inferenceHttpCapPerRow: 4,
   capRationale: "one initial provider invocation plus at most one guard retry; each can make one json_schema request and one json_object fallback request; transport retryCount is zero",
   capAccounting: "every inference HTTP transmission attempt counts, including error and timeout attempts; a fifth request is refused before transmission and invalidates exact readiness",
-  controlPlaneAccounting: "every non-chat-completions HTTP request is recorded in a separate uncapped control-plane ledger",
+  controlPlaneAccounting: "every non-chat-completions HTTP request must go through the same run ledger coordinator and is recorded in a separate uncapped control-plane ledger; unrecorded default fetch paths are absent",
 } as const;
 
 export type E7HttpLedgerEntry = {
@@ -33,8 +33,13 @@ export type E7HttpLedgerEntry = {
   responseBodySha256: string | null;
   responseBodyBytes: number | null;
   responseFormatMode: "json_schema" | "json_object" | "other" | "none" | "unknown";
+  requestModel: string | null;
+  requestFieldNames: string[];
+  requestSampling: Record<string, unknown>;
+  promptSha256: string | null;
   model: string | null;
   usage: unknown | null;
+  controlProps: unknown | null;
   outcome: "response" | "transport_error" | "cap_refused_before_transmission";
   errorClassification: string | null;
   transmitted: boolean;
@@ -73,6 +78,46 @@ function responseFormatMode(requestBytes: Uint8Array): E7HttpLedgerEntry["respon
   }
 }
 
+function parseRequestMetadata(requestBytes: Uint8Array): Pick<E7HttpLedgerEntry, "requestModel" | "requestFieldNames" | "requestSampling" | "promptSha256"> {
+  const empty = { requestModel: null, requestFieldNames: [], requestSampling: {}, promptSha256: null };
+  if (requestBytes.length === 0) return empty;
+  try {
+    const body = JSON.parse(new TextDecoder().decode(requestBytes)) as Record<string, unknown>;
+    const messages = Array.isArray(body["messages"]) ? body["messages"] as Array<Record<string, unknown>> : [];
+    const textOf = (content: unknown): string => {
+      if (typeof content === "string") return content;
+      if (Array.isArray(content)) {
+        return content.map((part) => {
+          if (part !== null && typeof part === "object" && (part as Record<string, unknown>)["type"] === "text") {
+            const text = (part as Record<string, unknown>)["text"];
+            return typeof text === "string" ? text : "";
+          }
+          return "";
+        }).join("");
+      }
+      return "";
+    };
+    const system = messages.find((message) => message["role"] === "system");
+    const user = messages.find((message) => message["role"] === "user");
+    const promptSha256 = system && user
+      ? canonicalSha256({ system: textOf(system["content"]), user: textOf(user["content"]) })
+      : null;
+    const sampling: Record<string, unknown> = {};
+    for (const key of ["max_tokens", "temperature", "top_p", "seed", "repetition_penalty", "repeat_penalty", "presence_penalty", "frequency_penalty", "top_k", "min_p", "stop"] as const) {
+      if (Object.prototype.hasOwnProperty.call(body, key)) sampling[key] = body[key];
+    }
+    const model = body["model"];
+    return {
+      requestModel: typeof model === "string" ? model : null,
+      requestFieldNames: Object.keys(body).sort(),
+      requestSampling: sampling,
+      promptSha256,
+    };
+  } catch {
+    return empty;
+  }
+}
+
 function headersObject(headers: Headers): Record<string, string> {
   const out: Record<string, string> = {};
   headers.forEach((value, key) => {
@@ -81,35 +126,61 @@ function headersObject(headers: Headers): Record<string, string> {
   return out;
 }
 
+export type E7HttpLedgerSharedState = {
+  nextSequence: number;
+  entries: E7HttpLedgerEntry[];
+};
+
+/**
+ * Run-level ledger coordinator. Every recorder created here shares one
+ * monotonically increasing HTTP sequence and one complete run ledger. The
+ * base fetch must be supplied explicitly: there is deliberately no hidden
+ * globalThis.fetch fallback in this measurement path.
+ */
+export class E7HttpLedgerCoordinator {
+  readonly state: E7HttpLedgerSharedState = { nextSequence: 0, entries: [] };
+
+  constructor(readonly baseFetch: typeof fetch) {}
+
+  recorder(args: { rowKey: string; consultKey?: string; cap?: number }): E7FetchRecorder {
+    return new E7FetchRecorder({ ...args, baseFetch: this.baseFetch, shared: this.state });
+  }
+}
+
 /**
  * Actual-fetch recorder and fail-closed cap. The wrapper is deliberately at
  * the fetch seam because schema fallback happens inside one provider call.
  * Non-generation requests use the same wrapper and are classified as control
  * plane, so /props, health probes, model-list probes, and shutdown checks do
- * not become hidden extra HTTP traffic. Completeness still depends on the
- * harness routing all row traffic through this object; contiguity is gated.
+ * not become hidden extra HTTP traffic. A recorder has no default unrecorded
+ * fetch path: its base fetch is explicit, and live batch gates require the
+ * shared run-level sequence to be complete.
  */
 export class E7FetchRecorder {
   readonly entries: E7HttpLedgerEntry[] = [];
-  private sequence = 0;
+  private localSequence = 0;
   private inferenceCount = 0;
 
   constructor(args: {
     rowKey: string;
     consultKey?: string;
     cap?: number;
-    baseFetch?: typeof fetch;
+    baseFetch: typeof fetch;
+    shared?: E7HttpLedgerSharedState;
   }) {
+    if (!args.baseFetch) throw new Error("e7 fetch recorder requires an explicit baseFetch; no unrecorded default exists");
     this.rowKey = args.rowKey;
     this.consultKey = args.consultKey ?? null;
     this.cap = args.cap ?? E7_TRANSPORT_SEMANTICS.inferenceHttpCapPerRow;
-    this.baseFetch = args.baseFetch ?? globalThis.fetch;
+    this.baseFetch = args.baseFetch;
+    this.shared = args.shared ?? null;
   }
 
   private readonly rowKey: string;
   private readonly consultKey: string | null;
   private readonly cap: number;
   private readonly baseFetch: typeof fetch;
+  private readonly shared: E7HttpLedgerSharedState | null;
 
   get capTripped(): boolean {
     return this.entries.some((entry) => entry.outcome === "cap_refused_before_transmission");
@@ -119,14 +190,24 @@ export class E7FetchRecorder {
     return this.inferenceCount;
   }
 
+  private nextSequence(): number {
+    if (this.shared) return ++this.shared.nextSequence;
+    return ++this.localSequence;
+  }
+
+  private record(entry: E7HttpLedgerEntry): void {
+    this.entries.push(entry);
+    this.shared?.entries.push(entry);
+  }
+
   readonly fetch: typeof fetch = async (input, init) => {
-    this.sequence++;
-    const sequence = this.sequence;
+    const sequence = this.nextSequence();
     const url = input instanceof Request ? input.url : String(input);
     const pathname = new URL(url).pathname;
     const plane = pathname.endsWith("/chat/completions") ? "inference" : "control_plane";
     const method = init?.method ?? (input instanceof Request ? input.method : "GET");
     const requestBytes = await bodyBytesFrom(input, init);
+    const requestMetadata = parseRequestMetadata(requestBytes);
     const startedWall = new Date();
     const started = performance.now();
     let transmittedInferenceCount = this.inferenceCount;
@@ -151,14 +232,16 @@ export class E7FetchRecorder {
           responseBodySha256: null,
           responseBodyBytes: null,
           responseFormatMode: responseFormatMode(requestBytes),
+          ...requestMetadata,
           model: null,
           usage: null,
+          controlProps: null,
           outcome: "cap_refused_before_transmission",
           errorClassification: "inference_http_cap",
           transmitted: false,
           cumulativeInferenceHttpCount: this.inferenceCount,
         };
-        this.entries.push(entry);
+        this.record(entry);
         throw new E7CapTrippedError(this.rowKey, this.cap);
       }
     }
@@ -175,16 +258,18 @@ export class E7FetchRecorder {
       }
       let model: string | null = null;
       let usage: unknown | null = null;
+      let controlProps: unknown | null = null;
       if (responseBytes) {
         try {
           const parsed = JSON.parse(new TextDecoder().decode(responseBytes)) as { model?: unknown; usage?: unknown };
           model = typeof parsed.model === "string" ? parsed.model : null;
           usage = parsed.usage ?? null;
+          if (plane === "control_plane" && (pathname.endsWith("/props") || pathname.endsWith("/v1/props"))) controlProps = parsed;
         } catch {
           // Non-JSON control-plane responses remain byte-recorded.
         }
       }
-      this.entries.push({
+      this.record({
         sequence,
         rowKey: this.rowKey,
         consultKey: this.consultKey,
@@ -200,8 +285,10 @@ export class E7FetchRecorder {
         responseBodySha256: responseBytes ? sha256Hex(responseBytes) : null,
         responseBodyBytes: responseBytes ? responseBytes.length : null,
         responseFormatMode: responseFormatMode(requestBytes),
+        ...requestMetadata,
         model,
         usage,
+        controlProps,
         outcome: captureError ? "transport_error" : "response",
         errorClassification: captureError ? `response_body_capture:${captureError}` : response.ok ? null : `http_${response.status}`,
         transmitted: true,
@@ -209,7 +296,7 @@ export class E7FetchRecorder {
       });
       return response;
     } catch (error) {
-      this.entries.push({
+      this.record({
         sequence,
         rowKey: this.rowKey,
         consultKey: this.consultKey,
@@ -225,8 +312,10 @@ export class E7FetchRecorder {
         responseBodySha256: null,
         responseBodyBytes: null,
         responseFormatMode: responseFormatMode(requestBytes),
+        ...requestMetadata,
         model: null,
         usage: null,
+        controlProps: null,
         outcome: "transport_error",
         errorClassification: error instanceof Error ? `${error.name}:${error.message}` : String(error),
         transmitted: true,
@@ -259,6 +348,7 @@ export function recordingProviderFactory(args: {
   rowKey: string;
   innerFactory: (llmConfig: LLMConfig, agentId: string) => LLMProvider;
   ledger: ProviderInvocationRecord[];
+  inputHash?: (input: AgentRuntimeInput) => string;
 }): (llmConfig: LLMConfig, agentId: string) => LLMProvider {
   let invocationIndex = 0;
   return (llmConfig, agentId) => {
@@ -272,7 +362,7 @@ export function recordingProviderFactory(args: {
           invocationIndex: index,
           agentId,
           invocationKind: prompt.retry === "correction" ? "guard_retry" as const : "initial" as const,
-          inputSha256: canonicalSha256(input),
+          inputSha256: args.inputHash ? args.inputHash(input) : canonicalSha256(input),
           promptSha256: canonicalSha256({ system: prompt.system, user: prompt.user }),
           promptVersion: prompt.version,
           promptTemplateVersion: prompt.templateVersion,
@@ -305,6 +395,13 @@ export function recordingProviderFactory(args: {
   };
 }
 
+function sequencesContiguous(entries: readonly E7HttpLedgerEntry[]): boolean {
+  if (entries.length <= 1) return true;
+  const sorted = [...entries].map((entry) => entry.sequence).sort((a, b) => a - b);
+  for (let i = 1; i < sorted.length; i++) if (sorted[i] !== sorted[i - 1]! + 1) return false;
+  return true;
+}
+
 export function summarizeHttpLedger(entries: readonly E7HttpLedgerEntry[]) {
   return {
     total: entries.length,
@@ -312,7 +409,7 @@ export function summarizeHttpLedger(entries: readonly E7HttpLedgerEntry[]) {
     controlPlane: entries.filter((entry) => entry.plane === "control_plane").length,
     transmitted: entries.filter((entry) => entry.transmitted).length,
     capRefusals: entries.filter((entry) => entry.outcome === "cap_refused_before_transmission").length,
-    sequenceContiguous: entries.every((entry, index) => entry.sequence === index + 1),
+    sequenceContiguous: sequencesContiguous(entries),
     byResponseFormat: {
       json_schema: entries.filter((entry) => entry.responseFormatMode === "json_schema").length,
       json_object: entries.filter((entry) => entry.responseFormatMode === "json_object").length,

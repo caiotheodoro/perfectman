@@ -28,6 +28,7 @@ export * from "./agent/persona-loader.js";
 export * from "./agent/agent-config-registry.js";
 export * from "./agent/repetition-guard.js";
 export * from "./agent/engine-motive.js";
+export { PromptBuilder } from "./agent/prompt-builder.js";
 export * from "./llm/index.js";
 export * from "./delivery/index.js";
 
