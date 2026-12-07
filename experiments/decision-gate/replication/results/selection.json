@@ -1,0 +1,231 @@
+{
+ "seed": "exp5-moderate-hold-selection:v1",
+ "rule": "first shuffled speaker in every dose x holder stratum; second shuffled speaker in the 9 strata with smallest seeded stratum hash",
+ "doses": [
+  0.5,
+  0.6,
+  0.7
+ ],
+ "moderateInhibitionDefinition": "seed social anxiety dose x (0.6 + 0.4 x arousal 0.55), all in [0.40,0.65); later-pulse strength is measured, not assumed",
+ "frameCells": 60,
+ "frameSha256": "f88d0ceedac8dfe7b1bd0cf679c6747d8b1e43e4eda24b68121e12a6ae861372",
+ "selectedScenes": [
+  {
+   "stratum": "a050:vasco",
+   "secondInStratum": false,
+   "dose": 0.5,
+   "holder": "vasco",
+   "speaker": "lara",
+   "id": "holdmod_a050_vasco_lara",
+   "seedSocialAnxietyInhibitionScore": 0.41
+  },
+  {
+   "stratum": "a050:dario",
+   "secondInStratum": false,
+   "dose": 0.5,
+   "holder": "dario",
+   "speaker": "lara",
+   "id": "holdmod_a050_dario_lara",
+   "seedSocialAnxietyInhibitionScore": 0.41
+  },
+  {
+   "stratum": "a050:tomas",
+   "secondInStratum": false,
+   "dose": 0.5,
+   "holder": "tomas",
+   "speaker": "vasco",
+   "id": "holdmod_a050_tomas_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.41
+  },
+  {
+   "stratum": "a050:tomas",
+   "secondInStratum": true,
+   "dose": 0.5,
+   "holder": "tomas",
+   "speaker": "renan",
+   "id": "holdmod_a050_tomas_renan",
+   "seedSocialAnxietyInhibitionScore": 0.41
+  },
+  {
+   "stratum": "a050:lara",
+   "secondInStratum": false,
+   "dose": 0.5,
+   "holder": "lara",
+   "speaker": "tomas",
+   "id": "holdmod_a050_lara_tomas",
+   "seedSocialAnxietyInhibitionScore": 0.41
+  },
+  {
+   "stratum": "a050:lara",
+   "secondInStratum": true,
+   "dose": 0.5,
+   "holder": "lara",
+   "speaker": "vasco",
+   "id": "holdmod_a050_lara_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.41
+  },
+  {
+   "stratum": "a050:renan",
+   "secondInStratum": false,
+   "dose": 0.5,
+   "holder": "renan",
+   "speaker": "tomas",
+   "id": "holdmod_a050_renan_tomas",
+   "seedSocialAnxietyInhibitionScore": 0.41
+  },
+  {
+   "stratum": "a050:renan",
+   "secondInStratum": true,
+   "dose": 0.5,
+   "holder": "renan",
+   "speaker": "dario",
+   "id": "holdmod_a050_renan_dario",
+   "seedSocialAnxietyInhibitionScore": 0.41
+  },
+  {
+   "stratum": "a060:vasco",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "vasco",
+   "speaker": "dario",
+   "id": "holdmod_a060_vasco_dario",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:dario",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "dario",
+   "speaker": "vasco",
+   "id": "holdmod_a060_dario_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:tomas",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "tomas",
+   "speaker": "dario",
+   "id": "holdmod_a060_tomas_dario",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:tomas",
+   "secondInStratum": true,
+   "dose": 0.6,
+   "holder": "tomas",
+   "speaker": "renan",
+   "id": "holdmod_a060_tomas_renan",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:lara",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "lara",
+   "speaker": "tomas",
+   "id": "holdmod_a060_lara_tomas",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:lara",
+   "secondInStratum": true,
+   "dose": 0.6,
+   "holder": "lara",
+   "speaker": "vasco",
+   "id": "holdmod_a060_lara_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:renan",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "renan",
+   "speaker": "tomas",
+   "id": "holdmod_a060_renan_tomas",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:renan",
+   "secondInStratum": true,
+   "dose": 0.6,
+   "holder": "renan",
+   "speaker": "vasco",
+   "id": "holdmod_a060_renan_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a070:vasco",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "vasco",
+   "speaker": "tomas",
+   "id": "holdmod_a070_vasco_tomas",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:dario",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "dario",
+   "speaker": "lara",
+   "id": "holdmod_a070_dario_lara",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:dario",
+   "secondInStratum": true,
+   "dose": 0.7,
+   "holder": "dario",
+   "speaker": "vasco",
+   "id": "holdmod_a070_dario_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:tomas",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "tomas",
+   "speaker": "dario",
+   "id": "holdmod_a070_tomas_dario",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:tomas",
+   "secondInStratum": true,
+   "dose": 0.7,
+   "holder": "tomas",
+   "speaker": "lara",
+   "id": "holdmod_a070_tomas_lara",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:lara",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "lara",
+   "speaker": "dario",
+   "id": "holdmod_a070_lara_dario",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:lara",
+   "secondInStratum": true,
+   "dose": 0.7,
+   "holder": "lara",
+   "speaker": "vasco",
+   "id": "holdmod_a070_lara_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:renan",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "renan",
+   "speaker": "lara",
+   "id": "holdmod_a070_renan_lara",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  }
+ ],
+ "outcomeDataRead": false
+}

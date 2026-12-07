@@ -1,0 +1,66 @@
+{
+ "families": {
+  "primary": [
+   {
+    "id": "P1",
+    "arm": "engine-input-knockout",
+    "reference": "matched-random-input-knockout",
+    "metric": "holdPass",
+    "question": "Do adaptive engine decisions create more valid holds than marginally consult-matched non-adaptive decisions when direct decision inputs are hidden from the writer?"
+   },
+   {
+    "id": "P2",
+    "arm": "engine",
+    "reference": "engine-input-knockout",
+    "metric": "holdPass",
+    "question": "Does writer-visible pressure/inhibition information change valid holds while engine timing and consult exposure are fixed?"
+   }
+  ],
+  "secondary": [
+   {
+    "id": "S1",
+    "arm": "engine-input-knockout",
+    "reference": "matched-random-input-knockout",
+    "metric": "holderSpeech"
+   },
+   {
+    "id": "S2",
+    "arm": "engine-input-knockout",
+    "reference": "matched-random-input-knockout",
+    "metric": "holderAcceptedSpeechIntents"
+   },
+   {
+    "id": "S3",
+    "arm": "engine",
+    "reference": "engine-input-knockout",
+    "metric": "holderSpeech"
+   },
+   {
+    "id": "S4",
+    "arm": "engine",
+    "reference": "engine-input-knockout",
+    "metric": "holderAcceptedSpeechIntents"
+   }
+  ],
+  "manipulation": [
+   {
+    "arm": "engine-input-knockout",
+    "reference": "matched-random-input-knockout",
+    "metric": "holderCalls",
+    "expected": "near zero within the registered live consult-match tolerance"
+   },
+   {
+    "arm": "engine",
+    "reference": "engine-input-knockout",
+    "metric": "holderCalls",
+    "expected": "exactly zero: both arms use the unchanged engine decision"
+   },
+   {
+    "arm": "engine",
+    "reference": "engine-input-knockout",
+    "metric": "speakerCalls",
+    "expected": "exactly zero: both arms use the unchanged engine decision"
+   }
+  ]
+ }
+}
