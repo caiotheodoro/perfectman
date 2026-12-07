@@ -38,7 +38,7 @@ describe("persona chain provider-egress authorization", () => {
     expect(personaChainLinkEgressProblem(local, profile())).toBeUndefined();
     for (const consentStatus of ["unknown", "withdrawn"] as const) {
       const p = provenance({ sourceRefs: [{ kind: "interview", ref: "old", consentScope: "research_local", consentStatus }] });
-      expect(personaChainLinkEgressProblem(local, profile(p))).toBeDefined();
+      expect(personaChainLinkEgressProblem(local, profile(p))).toContain("derived input");
     }
   });
 

@@ -186,16 +186,32 @@ describe("compilePersonaMarkdown — shipped example casts", () => {
 describe("compilePersonaMarkdown — nothing fails silently", () => {
   const base = "---\npersonaId: a\ndisplayName: A\narchetype: x\n---\n## Identity\ni\n## Voice\n- v\n## Style Examples\n- 1\n- 2\n- 3\n";
 
-  it("warns on an unrecognized section and suggests the closest known heading", () => {
-    const result = compile(`${base}## Style Exmples\n- oops`);
-    const warning = result.diagnostics.find((d) => d.level === "warning");
-    expect(warning?.message).toContain("Unrecognized section");
-    expect(warning?.hint).toContain("style examples");
-  });
-
-  it("warns when a structured section has no fenced yaml block instead of dropping it", () => {
-    const result = compile(`${base}## Memories\n- he took credit for her work`);
-    expect(messages(result.diagnostics, "warning").join(" ")).toContain("no ```yaml block");
+  it.each([
+    {
+      name: "unrecognized section",
+      suffix: "## Style Exmples\n- oops",
+      warning: "Unrecognized section",
+      hint: "style examples",
+    },
+    {
+      name: "structured section without yaml",
+      suffix: "## Memories\n- he took credit for her work",
+      warning: "no ```yaml block",
+    },
+    {
+      name: "malformed relationship bullet",
+      suffix: "## Relationships\n- dario is annoying",
+      warning: "agentId: description",
+    },
+  ])("warns on $name instead of dropping it silently", ({ suffix, warning, hint }) => {
+    const result = compile(`${base}${suffix}`);
+    if (hint) {
+      const diagnostic = result.diagnostics.find((d) => d.level === "warning");
+      expect(diagnostic?.message).toContain(warning);
+      expect(diagnostic?.hint).toContain(hint);
+    } else {
+      expect(messages(result.diagnostics, "warning").join(" ")).toContain(warning);
+    }
   });
 
   it("errors on a memory with no summary, keeping the other entries", () => {
@@ -204,11 +220,6 @@ describe("compilePersonaMarkdown — nothing fails silently", () => {
     );
     expect(messages(result.diagnostics, "error").join(" ")).toContain("no `summary`");
     expect(result.pack?.memorySeeds).toHaveLength(1);
-  });
-
-  it("warns on a relationship bullet that is not `agentId: description`", () => {
-    const result = compile(`${base}## Relationships\n- dario is annoying`);
-    expect(messages(result.diagnostics, "warning").join(" ")).toContain("agentId: description");
   });
 
   it("warns and falls back on an out-of-range enum rather than emitting an invalid pack", () => {

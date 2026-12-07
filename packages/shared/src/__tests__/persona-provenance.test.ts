@@ -163,8 +163,8 @@ describe("persona provenance use gates", () => {
       const parsed = validatePersonaProvenance(pack.provenance);
       expect(parsed.problems, pack.personaId).toEqual([]);
       expect(parsed.value?.personaId).toBe(pack.personaId);
-      expect(personaProvenanceUseProblem(pack.provenance, "published")).toBeDefined();
-      expect(personaProvenanceUseProblem(pack.provenance, "human_deployment")).toBeDefined();
+      expect(personaProvenanceUseProblem(pack.provenance, "published")).toContain("not cleared for published artifacts");
+      expect(personaProvenanceUseProblem(pack.provenance, "human_deployment")).toContain("not cleared for human deployment");
     }
   });
 });

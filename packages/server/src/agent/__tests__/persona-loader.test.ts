@@ -53,9 +53,9 @@ describe("PersonaLoader", () => {
     const profile = PersonaLoader.getProfile("definitely-unknown-persona");
     expect(profile.provenance?.personaId).toBe("definitely-unknown-persona");
     expect(profile.provenance?.originKind).toBe("unknown");
-    expect(personaProvenanceUseProblem(profile.provenance, "provider_egress", { nonLocalProvider: true })).toBeDefined();
-    expect(personaProvenanceUseProblem(profile.provenance, "human_deployment")).toBeDefined();
-    expect(personaProvenanceUseProblem(profile.provenance, "published")).toBeDefined();
+    expect(personaProvenanceUseProblem(profile.provenance, "provider_egress", { nonLocalProvider: true })).toContain("non-local provider");
+    expect(personaProvenanceUseProblem(profile.provenance, "human_deployment")).toContain("not cleared for human deployment");
+    expect(personaProvenanceUseProblem(profile.provenance, "published")).toContain("not cleared for published artifacts");
   });
 
   it("should default LLMConfig to mock settings", () => {
