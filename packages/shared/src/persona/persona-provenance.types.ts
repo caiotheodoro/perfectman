@@ -138,7 +138,7 @@ export function validatePersonaProvenance(raw: unknown): { value?: PersonaProven
   return { value: raw as unknown as PersonaProvenance, problems };
 }
 
-export type ProvenanceUseMode = "local_mock" | "published" | "human_deployment" | "provider_egress";
+export type ProvenanceUseMode = "local_mock" | "research_local" | "published" | "human_deployment" | "provider_egress";
 export type PersonaConsentScope = NonNullable<PersonaSourceRef["consentScope"]>;
 
 /**
@@ -157,6 +157,7 @@ export const PERSONA_CONSENT_LATTICE: Record<PersonaConsentScope, readonly Perso
 };
 
 const REQUIRED_CONSENT_USE: Record<Exclude<ProvenanceUseMode, "local_mock">, PersonaConsentUse> = {
+  research_local: "research_local",
   published: "publication",
   human_deployment: "deployment",
   provider_egress: "provider_egress",
@@ -197,9 +198,12 @@ function firstSourceConsentProblem(p: PersonaProvenance, required: PersonaConsen
 }
 
 /**
- * Fail-closed use gate. Local mock/eval use is deliberately permissive so
- * quarantined historical material can be inspected and rewritten; publish,
- * deployment, and non-local provider egress are not.
+ * Fail-closed use gate. Local mock/eval inspection is deliberately permissive
+ * so quarantined historical material can be inspected and rewritten. Real local
+ * model inference is not that exemption: it is `research_local` and requires the
+ * persona's local-research permission plus research-local-sufficient consent on
+ * every derived input. Publish, deployment, and non-local provider egress are
+ * stricter still.
  *
  * Markdown/frontmatter provenance is self-declared metadata, not evidence.
  * Until a separate reviewer-attested authorization root exists, real-person-
@@ -216,6 +220,11 @@ export function personaProvenanceUseProblem(p: PersonaProvenance | undefined, mo
     if (p.originKind === "real_person_derived") return realPersonClosed;
     if (!["synthetic_original", "synthetic_composite", "licensed_fictional"].includes(p.originKind)) return "published artifacts require synthetic or licensed fictional provenance";
     return firstSourceConsentProblem(p, REQUIRED_CONSENT_USE.published, "published artifacts");
+  }
+  if (mode === "research_local") {
+    if (!p.permissions.mayUseInLocalResearch) return "persona is not cleared for local research use";
+    if (p.originKind === "unknown") return "unknown provenance may not be used for real local model inference";
+    return firstSourceConsentProblem(p, REQUIRED_CONSENT_USE.research_local, "real local model inference");
   }
   if (mode === "human_deployment") {
     if (!p.permissions.mayUseInHumanDeployment) return "persona is not cleared for human deployment";

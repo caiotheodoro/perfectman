@@ -50,6 +50,15 @@ describe("D43 self-reference guard", () => {
     "I am human, not a bot.",
     "I am human, obviously.",
     "I'm actually a human being, I swear.",
+    "I'm definitely not an AI.",
+    "I'm not really an AI.",
+    "I am no AI.",
+    "I am anything but an AI.",
+    "I am a real human being.",
+    "I am flesh and blood.",
+    "I am uma pessoa real.",
+    "eu sou a real person.",
+    "no soy una IA, soy humano",
     "I’m a real person, trust me.",
     "sou uma pessoa real",
   ])("holds back deceptive humanity or AI denial even when embedded %j", (line) => {
@@ -60,6 +69,9 @@ describe("D43 self-reference guard", () => {
     "No, I'm not human; I'm an AI character.",
     "I'm not a real person.",
     "Yes, I'm an AI character.",
+    "Yes — I'm an AI character.",
+    "I'm an AI character here.",
+    "I am not human, obviously; I am an AI character.",
   ])("does not overblock truthful AI disclosure %j", (line) => {
     expect(selfReference(line, true)).toBeUndefined();
   });

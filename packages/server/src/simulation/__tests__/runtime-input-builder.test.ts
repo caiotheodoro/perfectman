@@ -149,6 +149,14 @@ describe("buildAgentRuntimeInput", () => {
     const input = buildAgentRuntimeInput(result, PERSONA, "normal");
     expect(input.emotionalState.coreMood).toEqual(result.updatedAgentState.coreMood);
   });
+
+  it("forwards non-trimmable human occupancy facts without putting them in perception", () => {
+    const result = makeStepResult();
+    const humanOccupancy = { source: "space_room_occupants" as const, present: true, humanCount: 1, observedAt: 1000 };
+    const input = buildAgentRuntimeInput({ ...result, humanOccupancy }, PERSONA, "normal");
+    expect(input.humanOccupancy).toEqual(humanOccupancy);
+    expect(input.perceptionPacket).not.toHaveProperty("humanOccupancy");
+  });
 });
 
 describe("hasActed", () => {

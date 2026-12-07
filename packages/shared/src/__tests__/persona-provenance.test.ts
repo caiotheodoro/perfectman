@@ -31,7 +31,17 @@ describe("persona provenance use gates", () => {
       expect(personaProvenanceUseProblem(p, "published")).toContain("derived input");
       expect(personaProvenanceUseProblem(p, "human_deployment")).toContain("derived input");
       expect(personaProvenanceUseProblem(p, "provider_egress", { nonLocalProvider: true })).toContain("derived input");
+      expect(personaProvenanceUseProblem(p, "research_local")).toContain("derived input");
     }
+  });
+
+  it("keeps local mock inspection exempt but makes real local inference satisfy the research-local rung", () => {
+    expect(personaProvenanceUseProblem(undefined, "local_mock")).toBeUndefined();
+    expect(personaProvenanceUseProblem(undefined, "research_local")).toContain("missing");
+    expect(personaProvenanceUseProblem(base(), "research_local")).toBeUndefined();
+    const noLocal = base();
+    noLocal.permissions = { mayUseInLocalResearch: false, mayUseInPublishedArtifacts: false, mayUseInHumanDeployment: false };
+    expect(personaProvenanceUseProblem(noLocal, "research_local")).toContain("local research");
   });
 
   it("enforces machine-leaving permission and fails real-person-derived egress closed without reviewer-attested authorization", () => {

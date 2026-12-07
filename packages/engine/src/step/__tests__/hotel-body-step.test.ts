@@ -73,6 +73,13 @@ describe("runEngineStep in hotel mode", () => {
     expect("craft" in noDrama.perceptionPacket.body!).toBe(false);
   });
 
+  it("carries quiet distant human occupancy outside the trimmable perception packet", () => {
+    const model = loungeModel([person("a1", "Ana", [5, 4]), person("h:99", "Sam", [11, 7])], ["a1"]);
+    const r = runEngineStep(snapshot({ space: viewOf(model, "a1", T0 + 1000) }));
+    expect(r.humanOccupancy).toEqual({ source: "space_room_occupants", present: true, humanCount: 1, observedAt: T0 + 1000 });
+    expect(r.perceptionPacket.bodyHandles?.["h:99"]).toBeUndefined();
+  });
+
   it("arriving (own body_arrived) wakes the agent for the model", () => {
     const model = loungeModel([person("a1", "Ana", [5, 4])], ["a1"]);
     const arrived = makeEvent("body_arrived", { id: "e9", channelId: "room:lounge", actorId: "a1", payload: { planId: "p", room: "lounge", tile: [5, 4] } });

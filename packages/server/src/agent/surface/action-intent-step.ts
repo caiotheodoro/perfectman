@@ -226,13 +226,15 @@ function provenanceIdentityProblem(ctx: StepRunContext): string | undefined {
 }
 
 /**
- * Human presence is inferred from the current ingestion conventions: human actor ids begin
- * with `h:`, untrusted human payloads carry `untrusted: true`, or a body handle points at an
- * `h:` person. This is an integration assumption, not a type-enforced invariant; an adapter
- * that normalizes human actors to another id shape must preserve one of these signals or the
- * deployment gate will not know a human is present.
+ * Human presence is authoritative occupancy first and interaction evidence second.
+ * `humanOccupancy` is emitted by the engine from the full space view before prompt-facing
+ * perception compression, so a quiet or distant human cannot vanish merely because the body
+ * renderer omitted them. The event/handle fallback remains for non-space adapters and for
+ * direct human interaction outside the room-occupancy model; it is not a substitute for the
+ * explicit fact where a space view exists.
  */
 export function inputHasHumanPresence(input: AgentRuntimeInput): boolean {
+  if (input.humanOccupancy?.present === true) return true;
   const packet = input.perceptionPacket;
   const events = [...(packet.triggeringEvent ? [packet.triggeringEvent] : []), ...packet.visibleContextEvents];
   if (events.some((event) => event.actorId.startsWith("h:") || event.payload["untrusted"] === true)) return true;
@@ -243,7 +245,7 @@ function provenanceBlockedOutcome(args: {
   simulationId: string;
   agentId: string;
   pulseIndex: number;
-  mode: "human_deployment" | "provider_egress";
+  mode: "research_local" | "human_deployment" | "provider_egress";
   problem: string;
   providerType: LLMConfig["providerType"];
 }): StepOutcome<AgentRuntimeOutput> {
@@ -381,6 +383,23 @@ export class ActionIntentStep implements LLMStep<AgentRuntimeInput, AgentRuntime
           pulseIndex: ctx.pulseIndex,
           mode: "provider_egress",
           problem: egressProblem,
+          providerType: llmConfig.providerType,
+        });
+      }
+    }
+
+    if (llmConfig.providerType !== "mock") {
+      // A real local model is still real inference. Only deterministic mock/eval
+      // inspection is exempt; every non-mock provider must satisfy the research-local
+      // rung even when no human is present and no non-local egress is involved.
+      const researchProblem = provenanceIdentityProblem(ctx) ?? personaProvenanceUseProblem(ctx.profile.provenance, "research_local");
+      if (researchProblem) {
+        return provenanceBlockedOutcome({
+          simulationId,
+          agentId,
+          pulseIndex: ctx.pulseIndex,
+          mode: "research_local",
+          problem: researchProblem,
           providerType: llmConfig.providerType,
         });
       }

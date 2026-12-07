@@ -53,7 +53,7 @@ describe("a run through the provider chain (local HTTP, no real model)", () => {
     process.env["TEST_LINK_B_KEY"] = "key-b";
     const chain = [
       { name: "a", baseUrl: `http://127.0.0.1:${port}/a/v1`, apiKeyEnv: "TEST_LINK_A_KEY", model: "model-a", maxContextTokens: 4096 },
-      { name: "b", baseUrl: `http://127.0.0.1:${port}/b/v1`, apiKeyEnv: "TEST_LINK_B_KEY", model: "model-b", sessionHeader: "x-opencode-session" },
+      { name: "b", baseUrl: `http://127.0.0.1:${port}/b/v1`, apiKeyEnv: "TEST_LINK_B_KEY", model: "model-b", sessionHeader: "x-opencode-session", harden: false },
     ];
     const llmEnv: LlmEnv = { provider: "openai-compatible", baseUrl: chain[0]!.baseUrl, apiKeyEnv: "TEST_LINK_A_KEY", models: ["model-a", "model-b"], chain, prices: { "model-b": { inUsdPerMTok: 1, outUsdPerMTok: 2 } }, concurrency: 3, softCallsPerMin: 600, softTokensPerHour: 5_000_000 };
     const b = await bootSidecar({ config: { llm: llmEnv }, timing: { baseIntervalMs: 60_000 } });
@@ -88,7 +88,7 @@ describe("a run through the provider chain (local HTTP, no real model)", () => {
     expect(manifest.counters).toMatchObject({ llm_served_b: expect.any(Number), llm_failures_a: expect.any(Number), llm_failreason_a_http_503: expect.any(Number) });
     expect(manifest.counters["llm_served_b"]).toBeGreaterThan(0);
     // which model and tier each link was, for an audit that only has the manifest; no pick, so no picked_* fields
-    expect(manifest.llm).toEqual({ house_rules: "house-rules-v2-truthful-ai-disclosure", links: { a: { model: "model-a", tier: "experimental" }, b: { model: "model-b", tier: "recommended" } } });
+    expect(manifest.llm).toEqual({ house_rules: "house-rules-v2-truthful-ai-disclosure", links: { a: { model: "model-a", tier: "experimental", hardened: true }, b: { model: "model-b", tier: "recommended", hardened: false } } });
   }, 20_000);
 
   it("never fails over from a loopback link to a hosted link the actor's provenance does not clear for egress", async () => {

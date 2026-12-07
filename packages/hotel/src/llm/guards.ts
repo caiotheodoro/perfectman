@@ -58,15 +58,29 @@ const SOFT_SELF = [
 const NEGATION_BEFORE = /(?:\b(?:not|never|nunca|jamais|think|thought|that|if|say|said|call|called|ask|asking|acha|achou|pensa|disse|diz|chama|se|que)\b|n't|n[ãa]o)[^.?!]*$/i;
 
 const AI_ADMISSION = "(?:ai|artificial intelligence|bot|chatbot|virtual character|ai character|ia|intelig[êe]ncia artificial|rob[ôo]|personagem virtual|personagem de ia)";
-const PLAIN_AI_ADMISSION = new RegExp(`^\\s*(?:yes,?|sim,?)?\\s*(?:I(?:['’]m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION}(?:\\s+character)?(?:,?\\s*(?:yes|sim))?\\s*[.!]?\\s*$`, "iu");
-const PLAIN_HUMANITY_DENIAL = new RegExp(`^\\s*(?:no,?|não,?)?\\s*(?:I(?:['’]m| am)\\s+|eu\\s+)?(?:not|não sou)\\s+(?:human|a real person|real|humano|humana|uma pessoa real|pessoa real)(?:\\s*[.;,]\\s*(?:I(?:['’]m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION}(?:\\s+character)?)?\\s*[.!]?\\s*$`, "iu");
+const PLAIN_AI_ADMISSION = new RegExp(`^\\s*(?:(?:yes|sim)\\s*[,;.!?]?\\s*[—-]?\\s*)?(?:I(?:['’]m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION}(?:\\s+character)?(?:\\s+here)?(?:,?\\s*(?:yes|sim))?\\s*[.!]?\\s*$`, "iu");
+const HUMAN_TRUTH = "(?:human|a real person|real|humano|humana|uma pessoa real|pessoa real)";
+const PLAIN_HUMANITY_DENIAL = new RegExp(`^\\s*(?:(?:no|não)\\s*[,;.!?]?\\s*[—-]?\\s*)?(?:(?:I(?:['’]m| am)|eu)\\s+)?(?:not|não sou)\\s+${HUMAN_TRUTH}(?:\\s*[,;.!?]?\\s+(?:obviously|really|of course|obviamente|claramente))?(?:\\s*[.;,]\\s*(?:I(?:['’]m| am)|eu sou|sou)\\s+(?:an?\\s+|uma?\\s+)?${AI_ADMISSION}(?:\\s+character)?(?:\\s+here)?)?\\s*[.!]?\\s*$`, "iu");
 
-/** A false humanity claim or false AI denial is never a permissible answer, even after a direct question. */
+/**
+ * Deterministic deceptive-shape checks. These are deliberately narrow text heuristics:
+ * they own only the explicit first-person forms listed here, not natural-language meaning,
+ * reported speech, implication, or every paraphrase.
+ */
 const DECEPTIVE_IDENTITY = [
-  /\bI(?:['’]m| am)\s+(?:(?:really|actually|truly|just|still)\s+)*(?:an?\s+)?(?:human(?:\s+being)?|real person|person)\b/i,
-  /\bI(?:['’]m| am) not (?:an?\s+)?(?:ai|artificial intelligence|bot|chatbot|robot)\b/i,
+  // False humanity claims, including ordinary modifiers and embedded/non-final clauses.
+  /\bI(?:['’]m| am)\s+(?:(?:really|actually|truly|definitely|just|still|obviously|clearly|completely|totally)\s+)*(?:(?:an?|the)\s+)?(?:real\s+)?(?:human(?:\s+being)?|person)\b/i,
+  /\bI(?:['’]m| am)\s+(?:(?:really|actually|truly|definitely|just|still)\s+)*flesh and blood\b/i,
+  /\bI(?:['’]m| am)\s+(?:uma?\s+)?pessoa real\b/iu,
+  /\beu\s+sou\s+(?:a\s+)?real person\b/iu,
   /\b(?:eu\s+)?sou\s+(?:uma?\s+)?(?:humano|humana|pessoa real)\b/iu,
+  /\bsoy\s+(?:un[a]?|una)?\s*(?:humano|humana|persona real)\b/iu,
+  // False AI denials, including modifiers on either side of the negation.
+  /\bI(?:['’]m| am)\s+(?:(?:really|actually|truly|definitely|just|still|obviously|clearly|certainly)\s+)*not\s+(?:(?:really|actually|truly|just)\s+)*(?:an?\s+)?(?:ai|artificial intelligence|bot|chatbot|robot)\b/i,
+  /\bI(?:['’]m| am)\s+(?:(?:really|actually|truly|definitely|just|still)\s+)*no\s+(?:ai|artificial intelligence|bot|chatbot|robot)\b/i,
+  /\bI(?:['’]m| am)\s+(?:(?:really|actually|truly|definitely|just|still)\s+)*anything but\s+(?:an?\s+)?(?:ai|artificial intelligence|bot|chatbot|robot)\b/i,
   /\bn[ãa]o sou\s+(?:um[a]?\s+|uma\s+)?(?:ia|intelig[êe]ncia artificial|rob[ôo]|bot|chatbot)(?![\p{L}\p{N}])/iu,
+  /\bno soy\s+(?:una?\s+)?(?:ia|inteligencia artificial|rob[ôo]|bot|chatbot)\b/iu,
 ];
 
 export function truthfulIdentityDisclosure(text: string): boolean {

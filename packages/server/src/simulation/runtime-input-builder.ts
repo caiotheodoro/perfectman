@@ -27,6 +27,7 @@ export function buildAgentRuntimeInput(
     availableActions: stepResult.availableActions,
     budgetPriority,
     triggeringReason: stepResult.attentionResults.triggeringReason,
+    ...(stepResult.humanOccupancy ? { humanOccupancy: stepResult.humanOccupancy } : {}),
     hasActed: stepResult.updatedAgentState.lastActionAt !== null,
     ...(stepResult.decision.holdSuggested === true ? { holdSuggested: true } : {}),
   };

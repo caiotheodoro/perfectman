@@ -5,7 +5,7 @@ import { ChainExhaustedError, LlmChain } from "../llm/chain.js";
 import type { MakeProvider } from "../llm/chain.js";
 import type { LlmLink } from "../llm/chain-config.js";
 import { LlmGovernor } from "../llm/governor.js";
-import { personaChainEgressAuthorizer, personaChainLinkEgressProblem } from "../llm/provenance-egress.js";
+import { narratorChainAuthorizer, personaChainEgressAuthorizer, personaChainLinkEgressProblem } from "../llm/provenance-egress.js";
 import { ManualClock } from "../testing/manual-clock.js";
 
 const provenance = (over: Partial<PersonaProvenance> = {}): PersonaProvenance => ({
@@ -28,9 +28,25 @@ const provenance = (over: Partial<PersonaProvenance> = {}): PersonaProvenance =>
 const profile = (p: PersonaProvenance | undefined = provenance()) => ({ personaId: "maya", ...(p ? { provenance: p } : {}) });
 
 describe("persona chain provider-egress authorization", () => {
-  it("treats loopback links as local without needing a profile, and fails hosted links closed without one", () => {
-    expect(personaChainLinkEgressProblem({ baseUrl: "http://127.0.0.1:11434/v1" }, undefined)).toBeUndefined();
+  it("fails real loopback and hosted provider use closed without a profile", () => {
+    expect(personaChainLinkEgressProblem({ baseUrl: "http://127.0.0.1:11434/v1" }, undefined)).toContain("unavailable");
     expect(personaChainLinkEgressProblem({ baseUrl: "https://hosted.invalid/v1" }, undefined)).toContain("unavailable");
+  });
+
+  it("permits research-cleared loopback inference and rejects unknown or withdrawn research-local consent", () => {
+    const local = { baseUrl: "http://127.0.0.1:11434/v1" };
+    expect(personaChainLinkEgressProblem(local, profile())).toBeUndefined();
+    for (const consentStatus of ["unknown", "withdrawn"] as const) {
+      const p = provenance({ sourceRefs: [{ kind: "interview", ref: "old", consentScope: "research_local", consentStatus }] });
+      expect(personaChainLinkEgressProblem(local, profile(p))).toBeDefined();
+    }
+  });
+
+  it("disables hosted narrator traffic and requires every cast profile for loopback narrator traffic", () => {
+    const auth = narratorChainAuthorizer(() => [profile()]);
+    expect(auth("narrator", { name: "hosted", baseUrl: "https://hosted.invalid/v1", apiKeyEnv: "K", model: "m" }, "prompt")).toContain("hosted narrator model use is disabled");
+    expect(auth("narrator", { name: "local", baseUrl: "http://127.0.0.1:11434/v1", apiKeyEnv: "K", model: "m" }, "prompt")).toBeUndefined();
+    expect(narratorChainAuthorizer(() => undefined)("narrator", { name: "local", baseUrl: "http://127.0.0.1:11434/v1", apiKeyEnv: "K", model: "m" }, "prompt")).toContain("unavailable");
   });
 
   it("permits an egress-cleared synthetic persona and rejects a mismatched ledger or missing machine-leaving permission", () => {
@@ -116,5 +132,40 @@ describe("persona chain provider-egress authorization", () => {
     await expect(chain.provider(base, "maya").generateIntent({} as never, undefined as never, prompt)).rejects.toBeInstanceOf(ChainExhaustedError);
     expect(constructed).toEqual([]);
     expect(chain.snapshot().links[0]?.skipped).toMatchObject({ unauthorized: 1 });
+  });
+
+  it("reauthorizes inside the governor after a wait/retry and blocks the second provider attempt after revocation", async () => {
+    const hosted: LlmLink = { name: "hosted", baseUrl: "https://hosted.invalid/v1", apiKeyEnv: "K", model: "hosted-model" };
+    let denied = false;
+    let auth = 0;
+    let calls = 0;
+    const make: MakeProvider = () => ({
+      generateIntent: async () => {
+        calls++;
+        denied = true;
+        throw Object.assign(new Error("rate limited"), { status: 429 });
+      },
+    });
+    const clock = new ManualClock();
+    const chain = new LlmChain({
+      links: [hosted],
+      clock,
+      runId: 1,
+      simulationId: "s",
+      governor: new LlmGovernor(clock, () => 0.5),
+      prices: {},
+      env: { K: "k" } as NodeJS.ProcessEnv,
+      makeProvider: make,
+      authorizeLink: () => (auth++, denied ? "consent withdrawn" : undefined),
+    });
+    const base = { providerType: "openai-compatible", baseUrl: hosted.baseUrl, apiKeyEnv: "K", modelName: hosted.model, maxInputTokens: 6000, maxOutputTokens: 400, temperature: 0, timeoutMs: 1000, retryCount: 1 } satisfies LLMConfig;
+    const prompt = { system: "s", user: "u", inputTokensEstimate: 2, purpose: "action_intent", version: "v", templateVersion: "t" } satisfies BuiltPrompt;
+    const pending = chain.provider(base, "maya").generateIntent({} as never, undefined as never, prompt).catch((e: unknown) => e);
+    await clock.advance(2000);
+    const err = await pending;
+    expect(err).toBeInstanceOf(ChainExhaustedError);
+    expect(calls).toBe(1);
+    expect(auth).toBeGreaterThanOrEqual(3);
+    expect(chain.snapshot().links[0]?.skipped.unauthorized).toBe(1);
   });
 });

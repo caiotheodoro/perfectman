@@ -1,7 +1,7 @@
 import type { Simulation, SimulationSettings } from "../simulation/simulation.types.js";
 import type { Channel, ChannelMembership } from "../channel/channel.types.js";
 import type { CommittedEvent } from "../event/event.types.js";
-import type { AgentState, PersonaConfig } from "../agent/agent.types.js";
+import type { AgentState, HumanOccupancyFact, PersonaConfig } from "../agent/agent.types.js";
 import type { RelationalState, ActionEmotions, EmotionDelta } from "../emotion/emotion.types.js";
 import type { AttentionResult } from "../attention/attention.types.js";
 import type { PerceptionPacket } from "../perception/perception.types.js";
@@ -76,6 +76,8 @@ export type EngineStepResult = {
   newEvents: CommittedEvent[]; // only events after lastProcessedEventId
   attentionResults: AttentionResult;
   perceptionPacket: PerceptionPacket;
+  /** Full-space occupancy fact captured before prompt-facing perception compression; present only when a space view exists. */
+  humanOccupancy?: HumanOccupancyFact;
   interpretations: Interpretation[];
   emotionDelta: EmotionDelta;
   updatedAgentState: AgentState;

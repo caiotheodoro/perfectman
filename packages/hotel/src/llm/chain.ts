@@ -166,6 +166,17 @@ export type ChainTap = {
 
 export type MakeProvider = (config: LLMConfig, deps: LlmTransportDeps) => LLMProvider;
 
+/** Why the chain is about to use a link: persona/scene prompt traffic, or the constant operational health probe. */
+export type ChainAuthorizationPurpose = "prompt" | "health_ping";
+
+/** Authorization changed after the outer attempt began; the network call must not happen. */
+export class LinkAuthorizationError extends LLMError {
+  constructor(readonly link: string, readonly problem: string) {
+    super(`link ${link} unauthorized immediately before network use: ${problem}`);
+    this.name = "LinkAuthorizationError";
+  }
+}
+
 export type ChainOptions = {
   links: readonly LlmLink[];
   clock: Clock;
@@ -199,11 +210,14 @@ export type ChainOptions = {
    */
   rebuild?: (req: { agentId: string; input: AgentRuntimeInput; maxInputTokens: number | undefined; style: PromptStyle }) => BuiltPrompt | undefined;
   /**
-   * Per-link authorization, re-evaluated synchronously immediately before every provider attempt
-   * (including breaker-forced and blip retries). A returned problem means the link is never called.
-   * The actor chain uses this for persona provider-egress policy; throwing from the hook fails closed.
+   * Per-link authorization. It is evaluated once at the chain-attempt boundary (so unauthorized
+   * links are not even constructed) and again synchronously at the exact network seam before every
+   * fetch, including governor waits/retries, transport retries, breaker-forced attempts, blip retries,
+   * and the constant health ping. A returned problem means the network call never happens; throwing
+   * from the hook fails closed. `health_ping` carries only the fixed string "ping" and no persona or
+   * scene material, so the hook can authorize that operational use separately.
    */
-  authorizeLink?: (agentId: string, link: LlmLink) => string | undefined;
+  authorizeLink?: (agentId: string, link: LlmLink, purpose: ChainAuthorizationPurpose) => string | undefined;
 };
 
 type LinkState = {
@@ -369,7 +383,7 @@ export class LlmChain {
     const key = this.env[link.apiKeyEnv];
     if (!key) return false;
     try {
-      const res = await this.linkFetch(link)(`${link.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
+      const res = await this.linkFetch(link, undefined, () => this.linkUseProblem("chain-health", s, "health_ping"))(`${link.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
         body: JSON.stringify({ model: link.model, messages: [{ role: "user", content: "ping" }], max_tokens: 1 }),
@@ -472,7 +486,7 @@ export class LlmChain {
       const sent = promptFor(s);
       const seen = s.meter.snapshot();
       try {
-        const result = await this.tryLink(s, base, [args[0], args[1], sent], linkTimeoutMs(s.link, seen.p95Ms, seen.latencySamples, remaining), hasNext);
+        const result = await this.tryLink(s, base, [args[0], args[1], sent], linkTimeoutMs(s.link, seen.p95Ms, seen.latencySamples, remaining), hasNext, agentId);
         // The transport errors on a missing `content` but not on a blank one, which would reach the actor as an unparsable no_op.
         if (result.content.trim() === "") throw new EmptyAnswerError(s.link.name);
         const linkMs = result.latencyMs;
@@ -530,6 +544,16 @@ export class LlmChain {
       } catch (err) {
         wastedMs += Math.max(0, clock.now() - started);
         passedOver++;
+        if (err instanceof LinkAuthorizationError) {
+          // Authorization changed after the outer attempt began (for example during a governor
+          // penalty wait). This is a policy skip, not evidence about the provider's health.
+          s.skipped.unauthorized = (s.skipped.unauthorized ?? 0) + 1;
+          attempts.push({ link: s.link.name, outcome: "skipped", reason: "unauthorized", latencyMs: clock.now() - started });
+          this.tap?.({ link: s.link.name, agentId, prompt: sent, outcome: "skipped", latencyMs: clock.now() - started, error: `unauthorized: ${err.problem}` });
+          this.logger.warn(`llm link ${s.link.name} stopped before network use: authorization is no longer valid`, { link: s.link.name, agentId, reason: err.problem });
+          s.trial = false;
+          return undefined;
+        }
         s.meter.recordFailure();
         const overflow = !(err instanceof LinkUnavailableError) && isContextOverflow(err);
         const reason = describeError(err);
@@ -655,11 +679,11 @@ export class LlmChain {
     return rotated;
   }
 
-  /** The hook is deliberately evaluated here, at the attempt boundary, rather than once per chain construction or call. */
-  private linkUseProblem(agentId: string, s: LinkState): string | undefined {
+  /** The hook is deliberately evaluated at attempt and network boundaries, never once per chain construction or call. */
+  private linkUseProblem(agentId: string, s: LinkState, purpose: ChainAuthorizationPurpose = "prompt"): string | undefined {
     if (!this.o.authorizeLink) return undefined;
     try {
-      return this.o.authorizeLink(agentId, s.link);
+      return this.o.authorizeLink(agentId, s.link, purpose);
     } catch (err) {
       return `link authorization hook failed closed: ${err instanceof Error ? err.message : String(err)}`;
     }
@@ -681,7 +705,7 @@ export class LlmChain {
     return "breaker_open";
   }
 
-  private async tryLink(s: LinkState, base: LLMConfig, args: Parameters<LLMProvider["generateIntent"]>, timeoutMs: number, hasNext: boolean): Promise<LLMProviderResult> {
+  private async tryLink(s: LinkState, base: LLMConfig, args: Parameters<LLMProvider["generateIntent"]>, timeoutMs: number, hasNext: boolean, agentId: string): Promise<LLMProviderResult> {
     const { link } = s;
     const config: LLMConfig = {
       ...base,
@@ -690,17 +714,22 @@ export class LlmChain {
       modelName: link.model,
       maxInputTokens: s.inputBudget,
       timeoutMs,
-      // The failover is the retry; a single link keeps the transport's own.
-      retryCount: this.states.length > 1 ? 0 : base.retryCount,
+      // The chain/governor own retries so every repeated network use can re-enter authorization.
+      // Transport-internal retries would otherwise be network attempts invisible to that boundary.
+      retryCount: 0,
       // Penalties against saying what was just said; the retry of a near-duplicate leans on them harder.
       // A link with its own switch (the picked model's reasoning) uses it instead of the base's, so the next link never inherits it.
       extraBody: mergeExtraBody(link.extraBody ?? base.extraBody, linkSampling(link, args[2].retry === "correction")),
       ...(args[2].retry === "correction" ? { temperature: Math.max(base.temperature, Math.min(RETRY_TEMPERATURE_MAX, base.temperature + RETRY_TEMPERATURE_BOOST)) } : {}),
     };
     const box: { costUsd?: number } = {};
-    const inner = this.makeProvider(config, { fetch: this.linkFetch(link, box), env: this.env });
+    const inner = this.makeProvider(config, { fetch: this.linkFetch(link, box, () => this.linkUseProblem(agentId, s, "prompt")), env: this.env });
     const guarded: LLMProvider = {
       generateIntent: async (...a) => {
+        // The governor invokes this after every penalty wait and before every retry. Rechecking
+        // here covers provider abstractions too; the fetch wrapper below covers transport-internal retries.
+        const useProblem = this.linkUseProblem(agentId, s, "prompt");
+        if (useProblem !== undefined) throw new LinkAuthorizationError(link.name, useProblem);
         try {
           return await inner.generateIntent(...a);
         } catch (err) {
@@ -740,9 +769,13 @@ export class LlmChain {
   }
 
   /** fetch with this link's headers (attribution, session id) added to whatever the transport sends. */
-  private linkFetch(link: LlmLink, box?: { costUsd?: number }): typeof fetch {
+  private linkFetch(link: LlmLink, box?: { costUsd?: number }, authorize?: () => string | undefined): typeof fetch {
     const extra = linkHeaders(link, this.o.runId);
     return async (input, init) => {
+      // This is the exact network seam. A wait or retry anywhere above this point cannot carry
+      // stale consent into a provider request, because the policy is re-read before every fetch.
+      const useProblem = authorize?.();
+      if (useProblem !== undefined) throw new LinkAuthorizationError(link.name, useProblem);
       const headers = new Headers(init?.headers);
       for (const [k, v] of Object.entries(extra)) headers.set(k, v);
       const res = await this.baseFetch(input, { ...init, headers });

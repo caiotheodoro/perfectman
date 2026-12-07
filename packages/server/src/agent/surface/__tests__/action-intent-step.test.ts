@@ -557,9 +557,25 @@ describe("persona provenance execution gates", () => {
     return { provider, outcome: await step.execute(input, { now: 1000, pulseIndex: 3, provider: provider as StepRunContext["provider"], llmConfig: openaiLocal, profile, prompt }) };
   };
 
-  it("detects human presence from ingested human events", () => {
+  it("detects human presence from ingested human events and from non-trimmable occupancy facts", () => {
     expect(inputHasHumanPresence(humanInput())).toBe(true);
     expect(inputHasHumanPresence(makeInput())).toBe(false);
+    const quiet = makeInput();
+    quiet.humanOccupancy = { source: "space_room_occupants", present: true, humanCount: 1, observedAt: 1000 };
+    expect(inputHasHumanPresence(quiet)).toBe(true);
+  });
+
+  it("blocks a real loopback provider when research-local consent is unknown or withdrawn even with no human present", async () => {
+    for (const consentStatus of ["unknown", "withdrawn"] as const) {
+      const provenance = {
+        ...EXAMPLE_PROMPT_PROFILE.provenance!,
+        sourceRefs: [{ kind: "interview" as const, ref: "synthetic-test-source", consentScope: "research_local" as const, consentStatus }],
+      };
+      const { outcome, provider } = await executeWith({ ...EXAMPLE_PROMPT_PROFILE, provenance }, makeInput());
+      expect(provider.generateIntent).not.toHaveBeenCalled();
+      expect(outcome.ok).toBe(false);
+      if (!outcome.ok) expect(outcome.fallback?.operatorEvents?.[0]?.data).toMatchObject({ mode: "research_local" });
+    }
   });
 
   it("blocks a real provider in a human-present deployment when provenance is missing", async () => {
