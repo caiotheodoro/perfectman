@@ -25,7 +25,7 @@ const MOCK_LLM: LLMConfig = {
 function personaMap(): Map<string, CompiledPersona> {
   const iris = compilePersonaMarkdown(PERSONA_MD, "iris.persona.md");
   const generic = compilePersonaMarkdown(
-    PERSONA_MD.replace("personaId: iris", "personaId: dario").replace("displayName: Íris", "displayName: Dario"),
+    PERSONA_MD.replace(/personaId: iris/g, "personaId: dario").replace(/displayName: Íris/g, "displayName: Dario"),
     "dario.persona.md",
   );
   return new Map([

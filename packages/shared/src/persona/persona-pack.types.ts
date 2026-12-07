@@ -12,6 +12,7 @@
  */
 
 import type { Memory } from "../memory/memory.types.js";
+import type { PersonaProvenance } from "./persona-provenance.types.js";
 
 export type MemorySeed = {
   type: Memory["type"];
@@ -75,6 +76,8 @@ export type PersonaPack = {
   socialTheory: string[];
   edgeProfile: EdgeProfile;
   presenceProfile: PresenceProfile;
+  /** Provenance/permission ledger metadata. Absence means unknown and fails publish/deploy/provider-egress gates. */
+  provenance?: PersonaProvenance;
   /** LLM sampling for this persona. */
   sampling: {
     temperature: number;

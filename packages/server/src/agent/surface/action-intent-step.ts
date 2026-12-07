@@ -4,6 +4,7 @@ import type {
   OperatorEvent,
   TargetResolutionFlooredData,
 } from "@perfectman/shared";
+import { personaProvenanceUseProblem } from "@perfectman/shared";
 import type {
   AgentRuntimeContext,
   AgentRuntimeOutput,
@@ -13,6 +14,7 @@ import type {
 import type { LLMConfig } from "../../llm/llm-config.js";
 import type { LLMProvider } from "../../llm/llm-provider.js";
 import { llmBudget } from "../../llm/llm-budget.js";
+import { nonLocalProviderEgress } from "../../llm/provider-egress.js";
 import { IntentParser, type TargetResolutionContext } from "../intent-parser.js";
 import {
   DEFAULT_REPETITION_MAX_RETRIES,
@@ -212,6 +214,63 @@ export function targetRetryCorrectionNote(
   return `IMPORTANT: you set "${field}" to "${badHandle || "(empty)"}", which is not one of the event handles shown in <events>. The only valid handles this turn are: ${valid}. Either set "${field}" to exactly one of those handles, or — if this was not actually a reply/reaction to one specific message — set "intentType" to "send_message" and omit "${field}".`;
 }
 
+// Kept as part of this surface's testable contract; the implementation lives with the provider types.
+export { nonLocalProviderEgress };
+
+function provenanceIdentityProblem(ctx: StepRunContext): string | undefined {
+  const provenance = ctx.profile.provenance;
+  if (provenance !== undefined && provenance.personaId !== ctx.profile.personaId) {
+    return `persona provenance belongs to ${provenance.personaId}, not prompt profile persona ${ctx.profile.personaId}`;
+  }
+  return undefined;
+}
+
+/**
+ * Human presence is authoritative occupancy first and interaction evidence second.
+ * `humanOccupancy` is emitted by the engine from the full space view before prompt-facing
+ * perception compression, so a quiet or distant human cannot vanish merely because the body
+ * renderer omitted them. The event/handle fallback remains for non-space adapters and for
+ * direct human interaction outside the room-occupancy model; it is not a substitute for the
+ * explicit fact where a space view exists.
+ */
+export function inputHasHumanPresence(input: AgentRuntimeInput): boolean {
+  if (input.humanOccupancy?.present === true) return true;
+  const packet = input.perceptionPacket;
+  const events = [...(packet.triggeringEvent ? [packet.triggeringEvent] : []), ...packet.visibleContextEvents];
+  if (events.some((event) => event.actorId.startsWith("h:") || event.payload["untrusted"] === true)) return true;
+  return Object.values(packet.bodyHandles ?? {}).some((target) => target.kind === "person" && target.ref.startsWith("h:"));
+}
+
+function provenanceBlockedOutcome(args: {
+  simulationId: string;
+  agentId: string;
+  pulseIndex: number;
+  mode: "research_local" | "human_deployment" | "provider_egress";
+  problem: string;
+  providerType: LLMConfig["providerType"];
+}): StepOutcome<AgentRuntimeOutput> {
+  const opEvent: OperatorEvent = {
+    type: "persona_provenance_blocked",
+    simulationId: args.simulationId,
+    agentId: args.agentId,
+    pulseIndex: args.pulseIndex,
+    detail: `Persona provenance gate blocked ${args.mode} for agent ${args.agentId}: ${args.problem}`,
+    createdAt: Date.now(),
+    data: { providerType: args.providerType, mode: args.mode, reason: args.problem },
+  };
+  return {
+    ok: false,
+    gateBlocked: true,
+    fallback: {
+      intent: IntentParser.createFallback(args.agentId, "no_op", `Persona provenance blocked ${args.mode}: ${args.problem}`),
+      llmUsage: null,
+      latencyMs: 0,
+      fallbackApplied: true,
+      operatorEvents: [opEvent],
+    },
+  };
+}
+
 /**
  * The `action_intent` LLM surface as a typed step. This is the canonical
  * implementation of the project's "engine owns structure, model owns language"
@@ -291,6 +350,60 @@ export class ActionIntentStep implements LLMStep<AgentRuntimeInput, AgentRuntime
     const runtimeContext: AgentRuntimeContext = { pulseIndex: ctx.pulseIndex, now: ctx.now };
     const { agentId, simulationId } = input;
     const startTime = Date.now();
+
+    if (llmConfig.providerType !== "mock" && inputHasHumanPresence(input)) {
+      // The human-deployment gate is wired at the generation surface: once a
+      // human participant is present in the actor's perceived world, no real
+      // provider may run a persona whose ledger does not permit deployment.
+      // Mock providers remain usable for deterministic local research/eval.
+      const deploymentProblem = provenanceIdentityProblem(ctx) ?? personaProvenanceUseProblem(ctx.profile.provenance, "human_deployment");
+      if (deploymentProblem) {
+        return provenanceBlockedOutcome({
+          simulationId,
+          agentId,
+          pulseIndex: ctx.pulseIndex,
+          mode: "human_deployment",
+          problem: deploymentProblem,
+          providerType: llmConfig.providerType,
+        });
+      }
+    }
+
+    if (llmConfig.providerType !== "mock" && nonLocalProviderEgress(llmConfig)) {
+      // Loopback/private-model inference is treated as local only as a boundary heuristic;
+      // this code cannot prove what a loopback service does with the prompt. A hosted/
+      // OpenAI-compatible endpoint is an egress boundary and fails closed here.
+      const egressProblem = provenanceIdentityProblem(ctx) ?? personaProvenanceUseProblem(ctx.profile.provenance, "provider_egress", {
+        nonLocalProvider: true,
+      });
+      if (egressProblem) {
+        return provenanceBlockedOutcome({
+          simulationId,
+          agentId,
+          pulseIndex: ctx.pulseIndex,
+          mode: "provider_egress",
+          problem: egressProblem,
+          providerType: llmConfig.providerType,
+        });
+      }
+    }
+
+    if (llmConfig.providerType !== "mock") {
+      // A real local model is still real inference. Only deterministic mock/eval
+      // inspection is exempt; every non-mock provider must satisfy the research-local
+      // rung even when no human is present and no non-local egress is involved.
+      const researchProblem = provenanceIdentityProblem(ctx) ?? personaProvenanceUseProblem(ctx.profile.provenance, "research_local");
+      if (researchProblem) {
+        return provenanceBlockedOutcome({
+          simulationId,
+          agentId,
+          pulseIndex: ctx.pulseIndex,
+          mode: "research_local",
+          problem: researchProblem,
+          providerType: llmConfig.providerType,
+        });
+      }
+    }
 
     const trimEvent = this.promptTrimEvent(prompt, simulationId, agentId, ctx.pulseIndex, ctx.now);
 

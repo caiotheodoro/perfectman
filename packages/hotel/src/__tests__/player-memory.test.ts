@@ -24,6 +24,13 @@ describe("player memory bodies", () => {
     expect(dirty?.notes.every((n) => n.length <= 160 && !/[‮\u0000]/.test(n))).toBe(true);
   });
 
+  it("scrubs a legacy direct quote from last_interaction.summary as well as notes before a row can be reseeded", () => {
+    const parsed = parseBody(body());
+    expect(parsed?.last_interaction.summary).toBe("ana spoke in the room");
+    expect(parsed?.notes).toEqual(["ana spoke in the room"]);
+    expect(JSON.stringify(parsed)).not.toContain("adoro esse lugar");
+  });
+
   it("reads the GET answer in either shape and skips unreadable rows", () => {
     const rows = [{ user_id: 9, character: "person-1", body: JSON.stringify(body()) }, { user_id: 0, character: "x", body: body() }, { user_id: 9, character: "p", body: "nope" }];
     expect(parseRows({ rows })).toHaveLength(1);
@@ -83,6 +90,26 @@ describe("PlayerMemory", () => {
     expect(seeded.map((s) => [s.character, s.user])).toEqual([["c1", 9]]);
   });
 
+  it("the final seeded memory text carries no legacy direct quotation from summary or notes", async () => {
+    const { pm, seeded } = setup();
+    await pm.load([9]);
+    const seededText = JSON.stringify(seeded);
+    expect(seededText).not.toContain("adoro esse lugar");
+    expect(seededText).not.toContain("ana said «");
+    expect(seededText).toContain("ana spoke in the room");
+  });
+
+  it("deletes an expired row at the read boundary and never seeds it", async () => {
+    const { clock, pm, rows, seeded } = setup();
+    rows[0]!.body.last_interaction.at = clock.now() - (31 * 24 * 60 * 60 * 1000);
+    const deleted: Array<[number, string]> = [];
+    pm["d"].store.deleteMemory = async (_s: number, user: number, character: string) => { deleted.push([user, character]); return {}; };
+    await pm.load([9]);
+    expect(seeded).toEqual([]);
+    expect(deleted).toEqual([[9, "c1"]]);
+    expect(pm.isKnown(9)).toBe(true);
+  });
+
   it("a failed read leaves the person unknown so the next pulse tries again", async () => {
     const { pm, store } = setup();
     (store.getMemory as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("503"));
@@ -105,7 +132,7 @@ describe("PlayerMemory", () => {
     const c1 = puts.find((p) => p.character === "c1")!.body;
     expect(c1.relationship.familiarity).toBe(6);
     expect(c1.relationship.warmth).toBeCloseTo(0.6 + 0.04 - 0.2);
-    expect(c1.notes).toEqual(["ana said «adoro esse lugar»", "ana said «vamos dançar hoje à noite?»", "I went in for a kiss and ana dodged"]);
+    expect(c1.notes).toEqual(["ana spoke in the room", "ana spoke to me", "I went in for a kiss and ana dodged"]);
     expect(puts.find((p) => p.character === "c2")!.body.relationship.familiarity).toBe(1);
     expect(puts.some((p) => p.character === "stranger")).toBe(false);
     // nothing changed since: nothing to write
@@ -142,8 +169,8 @@ describe("PlayerMemory", () => {
     expect(pm.dirtyCount).toBe(1);
     expect(await pm.flush()).toBe(1);
     expect(puts[0]?.body.relationship.familiarity).toBe(5);
-    expect(puts[0]?.body.notes).toContain("ana said «uma frase qualquer aqui»");
-    expect(puts[0]?.body.notes).toContain("ana said «adoro esse lugar»");
+    expect(puts[0]?.body.notes).toContain("ana spoke in the room");
+    expect(puts[0]?.body.notes).toContain("ana spoke in the room");
   });
 
   it("a wipe discards held notes and the result of a write that was in flight", async () => {
@@ -228,7 +255,7 @@ describe("player memory across two runs (fake hotel, mock model)", () => {
   it("run 1 remembers what ana said and saves it; run 2 starts with the character knowing her", async () => {
     const memory = new FakeMemoryTable();
     // she has been here before: Duda (person-1) knows her
-    memory.set(5, 9, "person-1", body());
+    memory.set(5, 9, "person-1", body({ last_interaction: { at: Date.now(), run: 3, summary: "ana spoke in the room" } }));
     const booted = await bootSidecar({ memory, scenario: 5, timing: { memoryFlushEveryMs: 100 } });
     fake = booted.fake;
     sidecar = booted.sidecar;
@@ -240,7 +267,7 @@ describe("player memory across two runs (fake hotel, mock model)", () => {
     // load: at start the run looked up the people in the room and Duda was seeded with what she knew
     await waitFor(() => booted.http.memoryCalls.some((c) => c.startsWith("GET")), "the memory lookup");
     const duda1 = await handle1.repositories.agentStateRepo.get(handle1.simulationId, "person-1");
-    const seededSummary = duda1?.memories.find((m) => m.id === "pm_player_9_person-1_0")?.summary;
+    const seededSummary = duda1?.memories.find((m) => m.id.startsWith("pm_player_9_person-1_"))?.summary;
     expect(seededSummary).toContain("Você já conhece ana (4 conversas)");
     expect(JSON.stringify(duda1?.memories)).not.toContain("h:9");
     // the other characters had nothing on her
@@ -253,8 +280,9 @@ describe("player memory across two runs (fake hotel, mock model)", () => {
     const put = await waitFor(() => memory.puts.find((p) => p.character === "person-1" && (p.body as PlayerMemoryBody).relationship.familiarity > 4), "the periodic save", 8000);
     const saved = put.body as PlayerMemoryBody;
     expect(saved.name).toBe("ana");
-    expect(saved.notes.some((n) => n.includes("vamos dançar hoje à noite"))).toBe(true);
-    expect(saved.notes[0]).toBe("ana said «adoro esse lugar»");
+    expect(saved.notes.some((n) => n.includes("vamos dançar hoje à noite"))).toBe(false);
+    expect(saved.notes.some((n) => n === "ana spoke to me" || n === "ana spoke in the room")).toBe(true);
+    expect(saved.notes[0]).toBe("ana spoke in the room");
     expect(JSON.stringify(saved)).not.toMatch(/h:9/);
     expect(Buffer.byteLength(JSON.stringify({ body: saved }))).toBeLessThanOrEqual(4096);
 
@@ -274,17 +302,17 @@ describe("player memory across two runs (fake hotel, mock model)", () => {
     let duda2: Awaited<ReturnType<typeof handle2.repositories.agentStateRepo.get>> = null;
     while (Date.now() < deadline) {
       duda2 = await handle2.repositories.agentStateRepo.get(handle2.simulationId, "person-1");
-      if (duda2?.memories.some((m) => m.summary.includes("vamos dançar hoje à noite"))) break;
+      if (duda2?.memories.some((m) => m.summary.includes("ana spoke to me"))) break;
       await new Promise((r) => setTimeout(r, 20));
     }
-    expect(duda2?.memories.some((m) => m.summary.includes("vamos dançar hoje à noite"))).toBe(true);
+    expect(duda2?.memories.some((m) => m.summary.includes("ana spoke to me"))).toBe(true);
     fake.pmCommand(8, 12, "stop");
     await waitFor(() => fake?.received.filter((f) => f.t === "run_end").length === 2, "run_end 2", 8000);
   }, 40_000);
 
   it("wipe_memory: the sidecar forgets the cached person and writes nothing back", async () => {
     const memory = new FakeMemoryTable();
-    memory.set(5, 9, "person-1", body());
+    memory.set(5, 9, "person-1", body({ last_interaction: { at: Date.now(), run: 3, summary: "ana spoke in the room" } }));
     const booted = await bootSidecar({ memory, scenario: 5, timing: { memoryFlushEveryMs: 50 } });
     fake = booted.fake;
     sidecar = booted.sidecar;

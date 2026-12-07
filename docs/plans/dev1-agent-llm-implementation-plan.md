@@ -1,5 +1,8 @@
 # Dev1 Agent + LLM Runtime Implementation Plan
 
+> **SUPERSEDED HISTORICAL DESIGN BRIEF — not approved, not current.** Any participant-selection, self-interview, peer-testimonial, chat-evidence, or real-person modelling text below is historical only. Round-17 provenance rules in `docs/persona-provenance.md` govern all current use; do not use this document to construct or deploy personas.
+
+
 ## Scope
 
 Implement the Dev1 persona cognition runtime in `packages/server/src/agent/` and `packages/server/src/llm/`.

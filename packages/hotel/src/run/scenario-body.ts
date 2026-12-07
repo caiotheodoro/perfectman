@@ -40,7 +40,7 @@ export type ScenarioBody = {
    */
   drama_mode?: DramaMode;
   /**
-   * What the sidecar reads beside the block and the hotel never sees (`DramaExt`): whether a human can be the target of an act without the consent chip (`may_target_humans`, default true) and
+   * What the sidecar reads beside the block and the hotel never sees (`DramaExt`): whether a human is eligible to be asked through the mandatory consent chip (`may_target_humans`, default false) and
    * the scene's climax deadline for the ladder's pressure floor (`pressure_floor`). Additive and optional; the hotel reads `drama` strictly, so these cannot ride inside it.
    */
   drama_ext?: DramaExt;
@@ -112,7 +112,7 @@ export function parseScenarioBody(raw: unknown): ParsedBody {
 
 /**
  * `drama_ext`, with the block's own `may_target_humans` folded in: a block that says `false` (the hotel will ask the chip) is never read looser by an ext that says true or says nothing.
- * `true` or absent in the block leaves the ext in charge (default true).
+ * `true` or absent in the block leaves the ext in charge (default false).
  */
 function cleanExt(o: Record<string, unknown>, agentIds: readonly string[]): { drama_ext?: DramaExt } {
   const ext = cleanDramaExt(o["drama_ext"]);

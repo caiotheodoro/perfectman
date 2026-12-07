@@ -4,7 +4,7 @@ import type {
   LLMProviderResult,
 } from "@perfectman/shared";
 import type { LLMConfig } from "../../llm/llm-config.js";
-import { ActionIntentStep } from "../action-intent-step.js";
+import { ActionIntentStep, inputHasHumanPresence, nonLocalProviderEgress } from "../action-intent-step.js";
 import { llmSurfaceRegistry } from "../index.js";
 import type { StepRunContext } from "../llm-step.js";
 import { PromptBuilder } from "../../prompt-builder.js";
@@ -524,5 +524,99 @@ describe("ActionIntentStep maxInputTokens cap on reachable over-cap paths", () =
     const types = outcome!.fallback.operatorEvents.map((e) => e.type);
     expect(types).toContain("prompt_trimmed");
     expect(types).toContain("llm_budget_exceeded");
+  });
+});
+
+
+describe("provider egress locality", () => {
+  it("treats only loopback as local; RFC1918 and container-host aliases are egress", () => {
+    const cfg = (baseUrl?: string): LLMConfig => ({ providerType: "openai-compatible", ...(baseUrl ? { baseUrl } : {}), modelName: "m", maxInputTokens: 1000, maxOutputTokens: 100, temperature: 0, timeoutMs: 1000, retryCount: 0 });
+    expect(nonLocalProviderEgress(cfg("http://127.0.0.1:8080"))).toBe(false);
+    expect(nonLocalProviderEgress(cfg("http://localhost:8080"))).toBe(false);
+    expect(nonLocalProviderEgress(cfg("http://[::1]:8080"))).toBe(false);
+    expect(nonLocalProviderEgress(cfg("http://192.168.1.10:8080"))).toBe(true);
+    expect(nonLocalProviderEgress(cfg("http://10.0.0.8:8080"))).toBe(true);
+    expect(nonLocalProviderEgress(cfg("http://host.docker.internal:8080"))).toBe(true);
+    expect(nonLocalProviderEgress(cfg())).toBe(true);
+  });
+});
+
+
+describe("persona provenance execution gates", () => {
+  const humanInput = (): AgentRuntimeInput => {
+    const human = {
+      ...makeContextEvent(99),
+      actorId: "h:9",
+      payload: { content: "hello", untrusted: true, senderKind: "guest", senderName: "Sam", mentionedAgentIds: [], addresseeIds: [], hearing: {}, speakerTile: [1, 1], mode: "say" },
+    } as AgentRuntimeInput["perceptionPacket"]["triggeringEvent"];
+    return makeInput({ perceptionPacket: { ...makeInput().perceptionPacket, triggeringEvent: human } });
+  };
+  const openaiLocal: LLMConfig = { ...llmConfig, providerType: "openai-compatible", baseUrl: "http://127.0.0.1:8080/v1" };
+  const executeWith = async (profile: StepRunContext["profile"], input: AgentRuntimeInput, provider = { generateIntent: vi.fn().mockResolvedValue(jsonResponse(JSON.stringify({ intentType: "no_op", privateMotiveSummary: "Quiet.", emotionDrivers: [], motivationDrivers: [] }))) }) => {
+    const step = new ActionIntentStep();
+    return { provider, outcome: await step.execute(input, { now: 1000, pulseIndex: 3, provider: provider as StepRunContext["provider"], llmConfig: openaiLocal, profile, prompt }) };
+  };
+
+  it("detects human presence from ingested human events and from non-trimmable occupancy facts", () => {
+    expect(inputHasHumanPresence(humanInput())).toBe(true);
+    expect(inputHasHumanPresence(makeInput())).toBe(false);
+    const quiet = makeInput();
+    quiet.humanOccupancy = { source: "space_room_occupants", present: true, humanCount: 1, observedAt: 1000 };
+    expect(inputHasHumanPresence(quiet)).toBe(true);
+  });
+
+  it.each(["unknown", "withdrawn"] as const)("blocks a real loopback provider when research-local consent is %s even with no human present", async (consentStatus) => {
+    const provenance = {
+      ...EXAMPLE_PROMPT_PROFILE.provenance!,
+      sourceRefs: [{ kind: "interview" as const, ref: "synthetic-test-source", consentScope: "research_local" as const, consentStatus }],
+    };
+    const { outcome, provider } = await executeWith({ ...EXAMPLE_PROMPT_PROFILE, provenance }, makeInput());
+    expect(provider.generateIntent).not.toHaveBeenCalled();
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) expect(outcome.fallback?.operatorEvents?.[0]?.data).toMatchObject({ mode: "research_local" });
+  });
+
+  it("blocks a real provider in a human-present deployment when provenance is missing", async () => {
+    const profile = { ...EXAMPLE_PROMPT_PROFILE, provenance: undefined };
+    const { outcome, provider } = await executeWith(profile, humanInput());
+    expect(provider.generateIntent).not.toHaveBeenCalled();
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) {
+      expect(outcome.fallback?.operatorEvents?.[0]).toMatchObject({ type: "persona_provenance_blocked" });
+      expect(outcome.fallback?.operatorEvents?.[0]?.data).toMatchObject({ mode: "human_deployment" });
+    }
+  });
+
+  it("permits a fully synthetic deployment-cleared persona for a loopback provider even with humans present", async () => {
+    const { outcome, provider } = await executeWith(EXAMPLE_PROMPT_PROFILE, humanInput());
+    expect(provider.generateIntent).toHaveBeenCalledOnce();
+    expect(outcome.ok).toBe(true);
+  });
+
+  it("blocks a mismatched provenance ledger rather than letting it launder a different profile", async () => {
+    const provenance = { ...EXAMPLE_PROMPT_PROFILE.provenance!, personaId: "someone-else" };
+    const profile = { ...EXAMPLE_PROMPT_PROFILE, provenance };
+    const { outcome, provider } = await executeWith(profile, humanInput());
+    expect(provider.generateIntent).not.toHaveBeenCalled();
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) expect(String(outcome.fallback?.operatorEvents?.[0]?.data?.["reason"])).toContain("someone-else");
+  });
+
+  it("blocks non-local provider egress before invocation for a persona not cleared to leave the machine", async () => {
+    const provenance = { ...EXAMPLE_PROMPT_PROFILE.provenance!, permissions: { ...EXAMPLE_PROMPT_PROFILE.provenance!.permissions, mayUseInHumanDeployment: false } };
+    const profile = { ...EXAMPLE_PROMPT_PROFILE, provenance };
+    const provider = { generateIntent: vi.fn() };
+    const step = new ActionIntentStep();
+    const outcome = await step.execute(makeInput(), {
+      now: 1000,
+      pulseIndex: 3,
+      provider: provider as StepRunContext["provider"],
+      llmConfig: { ...openaiLocal, baseUrl: "http://10.0.0.8:8080/v1" },
+      profile,
+      prompt,
+    });
+    expect(provider.generateIntent).not.toHaveBeenCalled();
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) expect(outcome.fallback?.operatorEvents?.[0]?.data).toMatchObject({ mode: "provider_egress" });
   });
 });

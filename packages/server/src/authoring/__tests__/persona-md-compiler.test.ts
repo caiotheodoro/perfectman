@@ -1,12 +1,23 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { personaProvenanceUseProblem } from "@perfectman/shared";
 import { compilePersonaMarkdown } from "../persona-md-compiler.js";
 import type { Diagnostic } from "../diagnostics.js";
 
 const FIXTURE = readFileSync(join(__dirname, "fixtures/iris.persona.md"), "utf8");
 
+function provenanceYaml(personaId: string): string {
+  return `provenance:\n  schemaVersion: 1\n  personaId: ${personaId}\n  displayName: Test Persona\n  originKind: synthetic_original\n  status: active\n  authoredBy: compiler test\n  createdAt: "2026-12-06T00:00:00.000Z"\n  updatedAt: "2026-12-06T00:00:00.000Z"\n  sourceRefs:\n    - kind: none\n      ref: compiler-test\n      consentScope: none\n      consentStatus: not_applicable\n  transformation:\n    method: none\n    identifiersRemoved: true\n    incidentsRemovedOrFictionalized: true\n    relationshipGraphFictionalized: true\n    styleParaphrased: true\n  sensitivity:\n    psychologicalInferences: false\n    relationshipInferences: false\n    incidentReferences: false\n    directStyleEvidence: false\n  permissions:\n    mayUseInLocalResearch: true\n    mayUseInPublishedArtifacts: true\n    mayUseInHumanDeployment: true\n  decisionRefs:\n    - compiler-test\n`;
+}
+
 function compile(text: string, file = "iris.persona.md") {
+  // Test documents are synthetic and otherwise exercise unrelated fields; inject
+  // provenance here so production compilation remains fail-closed.
+  if (text.startsWith("---") && !text.includes("provenance:")) {
+    const id = /(?:personaId|id):\s*"?([\w-]+)"?/.exec(text)?.[1] ?? "a";
+    text = text.replace(/\n---\n/, `\n${provenanceYaml(id)}---\n`);
+  }
   return compilePersonaMarkdown(text, file);
 }
 
@@ -141,19 +152,66 @@ describe("compilePersonaMarkdown — required fields", () => {
   });
 });
 
+describe("compilePersonaMarkdown — provenance fail-closed", () => {
+  it("errors when a persona has no provenance ledger", () => {
+    const raw = "---\npersonaId: a\ndisplayName: A\narchetype: x\n---\n## Identity\ni\n## Voice\n- v\n## Style Examples\n- 1\n- 2\n- 3";
+    const result = compilePersonaMarkdown(raw, "raw.persona.md");
+    expect(result.diagnostics.filter((d) => d.level === "error").map((d) => d.message).join(" ")).toContain("no frontmatter `provenance`");
+  });
+
+  it("treats a self-declared real-person ledger as metadata and fails publication/deployment/egress closed", () => {
+    const result = compilePersonaMarkdown(FIXTURE.replace("originKind: synthetic_original", "originKind: real_person_derived"), "iris.persona.md");
+    expect(messages(result.diagnostics, "error")).toEqual([]);
+    expect(messages(result.diagnostics, "warning").join(" ")).toContain("not reviewer-attested authorization");
+    expect(result.pack?.provenance?.originKind).toBe("real_person_derived");
+    expect(personaProvenanceUseProblem(result.pack?.provenance, "published")).toContain("reviewer-attested");
+    expect(personaProvenanceUseProblem(result.pack?.provenance, "human_deployment")).toContain("reviewer-attested");
+    expect(personaProvenanceUseProblem(result.pack?.provenance, "provider_egress", { nonLocalProvider: true })).toContain("reviewer-attested");
+  });
+});
+
+describe("compilePersonaMarkdown — shipped example casts", () => {
+  it("every shipped Markdown persona carries a valid active matching provenance ledger and compiles executable", () => {
+    const root = join(__dirname, "../../../../../examples/presets/casts");
+    const files = readdirSync(root).flatMap((cast) => readdirSync(join(root, cast)).filter((f) => f.endsWith(".persona.md")).map((f) => join(root, cast, f)));
+    expect(files.length).toBeGreaterThan(10);
+    for (const file of files) {
+      const result = compilePersonaMarkdown(readFileSync(file, "utf8"), file);
+      expect(result.diagnostics.filter((d) => d.level === "error"), file).toEqual([]);
+      expect(result.pack?.provenance?.personaId, file).toBe(result.pack?.personaId);
+    }
+  });
+});
+
 describe("compilePersonaMarkdown — nothing fails silently", () => {
   const base = "---\npersonaId: a\ndisplayName: A\narchetype: x\n---\n## Identity\ni\n## Voice\n- v\n## Style Examples\n- 1\n- 2\n- 3\n";
 
-  it("warns on an unrecognized section and suggests the closest known heading", () => {
-    const result = compile(`${base}## Style Exmples\n- oops`);
-    const warning = result.diagnostics.find((d) => d.level === "warning");
-    expect(warning?.message).toContain("Unrecognized section");
-    expect(warning?.hint).toContain("style examples");
-  });
-
-  it("warns when a structured section has no fenced yaml block instead of dropping it", () => {
-    const result = compile(`${base}## Memories\n- he took credit for her work`);
-    expect(messages(result.diagnostics, "warning").join(" ")).toContain("no ```yaml block");
+  it.each([
+    {
+      name: "unrecognized section",
+      suffix: "## Style Exmples\n- oops",
+      warning: "Unrecognized section",
+      hint: "style examples",
+    },
+    {
+      name: "structured section without yaml",
+      suffix: "## Memories\n- he took credit for her work",
+      warning: "no ```yaml block",
+    },
+    {
+      name: "malformed relationship bullet",
+      suffix: "## Relationships\n- dario is annoying",
+      warning: "agentId: description",
+    },
+  ])("warns on $name instead of dropping it silently", ({ suffix, warning, hint }) => {
+    const result = compile(`${base}${suffix}`);
+    if (hint) {
+      const diagnostic = result.diagnostics.find((d) => d.level === "warning");
+      expect(diagnostic?.message).toContain(warning);
+      expect(diagnostic?.hint).toContain(hint);
+    } else {
+      expect(messages(result.diagnostics, "warning").join(" ")).toContain(warning);
+    }
   });
 
   it("errors on a memory with no summary, keeping the other entries", () => {
@@ -162,11 +220,6 @@ describe("compilePersonaMarkdown — nothing fails silently", () => {
     );
     expect(messages(result.diagnostics, "error").join(" ")).toContain("no `summary`");
     expect(result.pack?.memorySeeds).toHaveLength(1);
-  });
-
-  it("warns on a relationship bullet that is not `agentId: description`", () => {
-    const result = compile(`${base}## Relationships\n- dario is annoying`);
-    expect(messages(result.diagnostics, "warning").join(" ")).toContain("agentId: description");
   });
 
   it("warns and falls back on an out-of-range enum rather than emitting an invalid pack", () => {

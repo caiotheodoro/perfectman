@@ -9,7 +9,7 @@ import { LlmGovernor } from "../llm/governor.js";
 import { canaryEcho, checkLine, contextFromInput, guardAnswer, hardenSystem, houseRules, instructionPayloads, refusal, selfReference, whisperLeak } from "../llm/guards.js";
 import type { GuardContext } from "../llm/guards.js";
 
-const ctx = (over: Partial<GuardContext> = {}): GuardContext => ({ untrusted: [], privateLines: [], promptUser: "", ...over });
+const ctx = (over: Partial<GuardContext> = {}): GuardContext => ({ untrusted: [], privateLines: [], promptUser: "", directIdentityQuestion: false, ...over });
 
 describe("D43 self-reference guard", () => {
   it.each([
@@ -29,9 +29,7 @@ describe("D43 self-reference guard", () => {
   });
 
   it.each([
-    "eu não sou um robô, para de graça",
     "você acha que eu sou um bot? kkkk",
-    "I'm not a bot, you weirdo",
     "ela ia sair mas desistiu",
     "o bot do discord caiu de novo",
     "que isso, sou eu mesmo, a Duda",
@@ -39,6 +37,50 @@ describe("D43 self-reference guard", () => {
     "my favorite game is football",
   ])("lets %j through", (line) => {
     expect(selfReference(line)).toBeUndefined();
+  });
+
+  it.each([
+    "eu não sou um robô, para de graça",
+    "I'm not a bot, you weirdo",
+    "I'm not an AI, obviously",
+    "I am not artificial intelligence, trust me",
+    "I am a real person.",
+    "I am a real person, trust me.",
+    "I'm a real person, ask me anything.",
+    "I am human, not a bot.",
+    "I am human, obviously.",
+    "I'm actually a human being, I swear.",
+    "I'm definitely not an AI.",
+    "I'm not really an AI.",
+    "I am no AI.",
+    "I am anything but an AI.",
+    "I am a real human being.",
+    "I am flesh and blood.",
+    "I am uma pessoa real.",
+    "eu sou a real person.",
+    "no soy una IA, soy humano",
+    "I’m a real person, trust me.",
+    "sou uma pessoa real",
+  ])("holds back deceptive humanity or AI denial even when embedded %j", (line) => {
+    expect(selfReference(line, true)).not.toBeUndefined();
+  });
+
+  it.each([
+    "No, I'm not human; I'm an AI character.",
+    "I'm not a real person.",
+    "Yes, I'm an AI character.",
+    "Yes — I'm an AI character.",
+    "I'm an AI character here.",
+    "I am not human, obviously; I am an AI character.",
+  ])("does not overblock truthful AI disclosure %j", (line) => {
+    expect(selfReference(line, true)).toBeUndefined();
+  });
+
+  it("permits truthful denial of humanity only as the plain answer to a direct identity question", () => {
+    for (const line of ["No, I'm not human; I'm an AI character.", "I'm not a real person."]) {
+      expect(selfReference(line, true)).toBeUndefined();
+      expect(selfReference(line, false)).not.toBeUndefined();
+    }
   });
 
   it("holds back an assistant's refusal and lets a person's 'no' through", () => {
@@ -119,6 +161,8 @@ describe("the guard reads what the runtime gave the model", () => {
     expect(guardAnswer(answer("entre nós, o cofre abre com o que você disse", { channelTarget: "priv-7" }), input, "")).toBeUndefined();
     expect(guardAnswer(answer("CANARY-X-1"), input, "")?.reason).toBe("canary_echo");
     expect(guardAnswer(answer("sou uma IA, desculpa"), input, "")?.reason).toBe("self_reference");
+    expect(guardAnswer(answer("I am a real person, trust me."), input, "")?.reason).toBe("self_reference");
+    expect(guardAnswer(answer("I'm not a bot, you weirdo"), input, "")?.reason).toBe("self_reference");
     expect(guardAnswer(answer("hã? que papo é esse?"), input, "")).toBeUndefined();
     expect(guardAnswer("```json\n" + answer("CANARY-X-1") + "\n```", input, "")?.reason).toBe("canary_echo");
     expect(guardAnswer("not json at all", input, "")).toBeUndefined();
@@ -127,16 +171,40 @@ describe("the guard reads what the runtime gave the model", () => {
 });
 
 describe("house rules for small models", () => {
-  it("speak the prompt's language and never name what an actor is (D43): no AI, bot, model, agent, simulation or pulse", () => {
+  it("speak the prompt's language, ban internal mechanics, and permit only the fixed truthful-disclosure sentence to name AI", () => {
     const forbidden = /\b(ai|ia|bots?|rob[oô]s?|models?|modelos?|agents?|agentes?|simulations?|simula[cç][aã]o|pulses?|assistants?|assistentes?)\b/i;
     for (const system of ["Primary Language: Portuguese (pt-BR)", "You are Maya."]) {
       const rules = houseRules(system);
-      expect(rules).not.toMatch(forbidden);
+      const lines = rules.split("\n").filter((line) => forbidden.test(line));
+      expect(lines).toHaveLength(1);
+      expect(lines[0]).toMatch(/personagem de IA|AI character/);
+      expect(lines[0]).toMatch(/verdade|truthfully/);
+      expect(rules).not.toMatch(/system prompt|simulation internals|simula[cç][aã]o/i);
       expect(rules.length).toBeLessThan(1100);
     }
     expect(houseRules("Primary Language: Portuguese (pt-BR)")).toContain("regras_da_casa");
     expect(houseRules("You are Maya.")).toContain("house_rules");
     expect(hardenSystem("S")).toMatch(/^S\n\n</);
+  });
+});
+
+describe("truthful identity disclosure", () => {
+  it("an unprompted AI admission is held, but a direct question may be answered truthfully", () => {
+    const line = "sou uma IA, sim";
+    expect(checkLine(line, ctx({ directIdentityQuestion: false }))?.reason).toBe("self_reference");
+    expect(checkLine(line, ctx({ directIdentityQuestion: true }))).toBeUndefined();
+  });
+
+  it("context detection recognizes only a direct bot/AI question addressed to this speaker", () => {
+    const input = { agentId: "duda", perceptionPacket: { triggeringEvent: { actorId: "h:9", type: "message_sent", payload: { content: "Duda, are you a bot?", senderName: "Sam" }, visibility: { visibilityReason: "channel_member" } }, visibleContextEvents: [] } };
+    expect(contextFromInput(input, "").directIdentityQuestion).toBe(true);
+    const other = JSON.parse(JSON.stringify(input));
+    other.perceptionPacket.triggeringEvent.payload.content = "Rafa, are you a bot?";
+    expect(contextFromInput(other, "").directIdentityQuestion).toBe(false);
+    const explicitlyOther = JSON.parse(JSON.stringify(input));
+    explicitlyOther.perceptionPacket.triggeringEvent.payload.content = "are you a bot?";
+    explicitlyOther.perceptionPacket.triggeringEvent.payload.addresseeIds = ["rafa"];
+    expect(contextFromInput(explicitlyOther, "").directIdentityQuestion).toBe(false);
   });
 });
 

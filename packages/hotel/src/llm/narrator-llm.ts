@@ -5,7 +5,7 @@ import type { ModelPrice } from "../config.js";
 import type { NarratorLlm } from "../director/cine/narrator.js";
 import type { Logger } from "../util/log.js";
 import { LlmChain } from "./chain.js";
-import type { MakeProvider } from "./chain.js";
+import type { ChainAuthorizationPurpose, MakeProvider } from "./chain.js";
 import type { LlmLink } from "./chain-config.js";
 import type { LlmGovernor } from "./governor.js";
 
@@ -32,6 +32,8 @@ export type NarratorLlmOptions = {
   env?: NodeJS.ProcessEnv;
   fetchImpl?: typeof fetch;
   makeProvider?: MakeProvider;
+  /** Authorization for narrator traffic, re-evaluated by the chain at attempt/network boundaries. */
+  authorizeLink?: (agentId: string, link: LlmLink, purpose: ChainAuthorizationPurpose) => string | undefined;
   maxCalls?: number;
   maxCostUsd?: number;
 };
@@ -56,6 +58,7 @@ export function makeNarratorLlm(o: NarratorLlmOptions): RunNarratorLlm | undefin
     prices: o.prices,
     deadlineMs: NARRATOR_CHAIN_DEADLINE_MS,
     guards: false,
+    ...(o.authorizeLink ? { authorizeLink: o.authorizeLink } : {}),
     ...(o.logger ? { logger: o.logger } : {}),
     ...(o.env ? { env: o.env } : {}),
     ...(o.fetchImpl ? { fetchImpl: o.fetchImpl } : {}),

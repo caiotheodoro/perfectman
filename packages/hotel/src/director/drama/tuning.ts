@@ -124,7 +124,7 @@ export type DramaTuning = {
    */
   repeatMs: Readonly<Partial<Record<ActVerb, number>>>;
   /**
-   * Acts at a human in the room (the scene's `may_target_humans`, which drops the consent chip). The director's own beats (no model proposal, no author) go no higher than
+   * Acts at a human in the room (the scene's `may_target_humans`, which makes the human eligible for the mandatory consent chip). The director's own beats (no model proposal, no author) go no higher than
    * `directorMaxRung` at a human: a glare or an insult, never a blow, and the scene spine never unlocks one (`ProvocationLedger.allow`). A blow at a human is the model's
    * or the author's, through every gate (`max_rung`, `may_target`, the rate limit), and the hotel keeps it cosmetic.
    */
@@ -231,8 +231,9 @@ export const VERB_GATES: Readonly<Record<ActVerb, VerbGate>> = {
   restrain: { calmBlocks: true, consent: null, budget: null, cooldown: false, scenario: "free_ok", maxDist: 1, still: true },
   faint: { calmBlocks: false, consent: null, budget: null, cooldown: false, scenario: "free_ok", maxDist: null, still: false },
   tend_fallen: { calmBlocks: false, consent: null, budget: null, cooldown: false, scenario: "free_ok", maxDist: 1, still: false },
-  // The verbs of the cinematic revamp (verb table rev 4: point, grab, push_away, slump, kneel, flee, plead). None is on the ladder and none needs the scenario's block; the two that touch
-  // someone (grab, push_away) are contact verbs, held to a chip at a human like the blows. `drama-vocab.test.ts` checks every row against the table.
+  // The verbs of the cinematic revamp (verb table rev 4: point, grab, push_away, slump, kneel, flee, plead). None is on the ladder and none needs the scenario's block; every verb that
+  // physically controls or touches a human target is held to a consent chip. `restrain` is coercive physical control and remains actor-only.
+  // `drama-vocab.test.ts` checks every row against the table.
   point: { calmBlocks: false, consent: null, budget: null, cooldown: true, scenario: "free_ok", maxDist: 8, still: false },
   grab: { calmBlocks: true, consent: "violent_chip", budget: null, cooldown: true, scenario: "free_ok", maxDist: 1, still: true },
   push_away: { calmBlocks: true, consent: "violent_chip", budget: null, cooldown: true, scenario: "free_ok", maxDist: 1, still: true },
@@ -243,7 +244,7 @@ export const VERB_GATES: Readonly<Record<ActVerb, VerbGate>> = {
 };
 
 /** SAFE-4: the verbs that count toward the harm window when aimed at a human (`insult` included, though it touches no one). */
-export const HARM_VERBS: ReadonlySet<ActVerb> = new Set<ActVerb>(["shove", "slap", "punch", "kill", "insult", "grab", "push_away"]);
+export const HARM_VERBS: ReadonlySet<ActVerb> = new Set<ActVerb>(["shove", "slap", "punch", "kill", "insult", "grab", "push_away", "restrain"]);
 
 /** The contract's own numbers the director reads, in one place. */
 export const LIMITS = {

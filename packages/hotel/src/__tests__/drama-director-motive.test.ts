@@ -146,12 +146,12 @@ describe("the scenario block and the switches", () => {
 
   it("[SCN-3] max_rung, may_target and may_die decide in that order, and @human stands for any opted-in human", () => {
     const block: ScenarioDrama = { max_rung: 6, may_target: [["person-1", "@human"]], may_die: ["@human"], permadeath: false };
-    const rig = makeRig({ block });
+    const rig = makeRig({ block, humans: true });
     expect(authored(rig, "slap", H)).toMatchObject({ kind: "approve" });
-    expect(authored(makeRig({ block }), "slap", B)).toMatchObject({ kind: "veto", detail: "may_target" });
-    expect(authored(makeRig({ block }), "kill", H)).toMatchObject({ kind: "approve" });
-    expect(authored(makeRig({ block: { ...block, may_die: [] } }), "kill", H)).toMatchObject({ kind: "veto", detail: "may_die" });
-    expect(authored(makeRig({ block: { ...block, max_rung: 3 } }), "slap", H, false)).toMatchObject({ kind: "veto", detail: "max_rung" });
+    expect(authored(makeRig({ block, humans: true }), "slap", B)).toMatchObject({ kind: "veto", detail: "may_target" });
+    expect(authored(makeRig({ block, humans: true }), "kill", H)).toMatchObject({ kind: "approve" });
+    expect(authored(makeRig({ block: { ...block, may_die: [] }, humans: true }), "kill", H)).toMatchObject({ kind: "veto", detail: "may_die" });
+    expect(authored(makeRig({ block: { ...block, max_rung: 3 }, humans: true }), "slap", H, false)).toMatchObject({ kind: "veto", detail: "max_rung" });
   });
 
   it("[SCN-3] a standalone die needs the actor in may_die", () => {

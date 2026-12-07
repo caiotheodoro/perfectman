@@ -28,6 +28,7 @@ import {
   SocialEmotionsSchema,
   createId,
   getPersonaById,
+  validatePersonaProvenance,
 } from "@perfectman/shared";
 import {
   AgentConfigRegistry,
@@ -1261,7 +1262,19 @@ function parsePromptProfile(
     ...(profile["hiddenObjective"] !== undefined
       ? { hiddenObjective: parseHiddenObjective(profile["hiddenObjective"], `${path}.hiddenObjective`) }
       : {}),
+    ...(profile["provenance"] !== undefined
+      ? { provenance: parsePromptProvenance(profile["provenance"], `${path}.provenance`) }
+      : {}),
   };
+}
+
+function parsePromptProvenance(input: unknown, path: string): PersonaPromptProfile["provenance"] {
+  const parsed = validatePersonaProvenance(input);
+  if (parsed.value === undefined) {
+    const first = parsed.problems[0];
+    throw new Error(`${path}${first ? `.${first.path}: ${first.message}` : " is invalid"}`);
+  }
+  return parsed.value;
 }
 
 /**
@@ -1485,9 +1498,15 @@ function validateCrossReferences(config: SimulationAppConfig, allowNoGateways = 
       throw new Error(`Duplicate agent id: ${agent.id}`);
     agentIds.add(agent.id);
     if (agent.persona.id !== agent.promptProfile.personaId) {
-      throw new Error(
-        `Agent ${agent.id} persona.id must match promptProfile.personaId`,
-      );
+      // `persona.id` is an engine-calibration key; `promptProfile.personaId` is
+      // the authored persona identity. They may differ only when the profile's
+      // provenance ledger belongs exactly to this runtime agent id. Otherwise a
+      // calibration rename would silently launder one persona's lineage into another.
+      if (agent.promptProfile.provenance?.personaId !== agent.promptProfile.personaId) {
+        throw new Error(
+          `Agent ${agent.id} persona.id must match promptProfile.personaId unless the profile carries a provenance ledger for that same persona id`,
+        );
+      }
     }
   }
 

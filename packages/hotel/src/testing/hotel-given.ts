@@ -29,7 +29,7 @@ type Given = {
 export async function rigFromGiven(row: HotelRow): Promise<{ rig: Rig; cmd: { verb: ActVerb; with?: number; authored_skip?: boolean } }> {
   const g = row.given as unknown as Given;
   const block: ScenarioDrama | undefined = g.drama ? { ...g.drama, permadeath: false } : undefined;
-  const rig = makeRig(block ? { block } : {});
+  const rig = makeRig(block ? { block, humans: true } : { humans: true });
   const cmd = (row.in?.["cmd"] ?? {}) as { verb: ActVerb; with?: number; authored_skip?: boolean };
 
   for (const [id, a] of Object.entries({ ...g.actors, ...g.humans })) {

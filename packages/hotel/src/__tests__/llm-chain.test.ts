@@ -260,10 +260,10 @@ describe("provider chain failover", () => {
     expect(configs[1]).toMatchObject({ modelName: LUNARIS.model, maxInputTokens: 7168 });
   });
 
-  it("a lone link keeps the transport's own retry and a lone link's failure is the chain's", async () => {
+  it("a lone link also disables transport-internal retries so every repeated network use re-enters authorization", async () => {
     const { call, configs } = chain({ [MYTHO.model]: [new LLMHttpError(500, "x")] }, [MYTHO]);
     await expect(call()).rejects.toBeInstanceOf(ChainExhaustedError);
-    expect(configs[0]?.retryCount).toBe(BASE.retryCount);
+    expect(configs[0]?.retryCount).toBe(0);
   });
 
   it("moves the prompt cap to the next link once link 1 cannot hold even the stripped prompt, and tells the runtime", async () => {

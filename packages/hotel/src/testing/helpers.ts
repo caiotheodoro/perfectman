@@ -101,6 +101,12 @@ export function fakeHotelHttp(versions: Record<number, unknown>, opts: { scenari
       memory.set(Number(sc), Number(user), decodeURIComponent(character), body);
       return new Response("{}", { status: 200 });
     }
+    if (put && init?.method === "DELETE") {
+      const [, sc, user, character] = put as unknown as [string, string, string, string];
+      memoryCalls.push(`DELETE ${path}`);
+      memory.rows.delete(`${Number(sc)}|${Number(user)}|${decodeURIComponent(character)}`);
+      return new Response("{}", { status: 200 });
+    }
     if (/\/runs\/\d+\/artifacts$/.test(path)) {
       registered.push(JSON.parse(String(init?.body ?? "{}")));
       return new Response("{}", { status: 200 });

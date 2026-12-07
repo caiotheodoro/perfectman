@@ -4,6 +4,7 @@ import {
   DramaBody,
   DramaLog,
   DramaDirector,
+  HUMAN_TARGETS_ENV,
   HumanBody,
   MockActMemory,
   SceneRecorder,
@@ -177,7 +178,7 @@ export type SimConfig = {
    * evidence. It is how a live run's grants (the manifest's `scene_spine.unlocks`) are put back at their seconds when the talk that earned them is not.
    */
   grants?: ReadonlyArray<{ atMs: number; level: "shove" | "slap"; aggressor: string; target: string }>;
-  /** The scene lets a human be the target of an act without the consent chip (`may_target_humans`, `RunDrama.humansTargetable`); the fake hotel then asks no chip of a human who did not opt in. Default: the chip, as the sim has always run. */
+  /** The scene permits eligible human targets to be asked through the consent chip (`may_target_humans`, `RunDrama.humansTargetable`). It never waives session opt-in or the per-act chip. Default false. */
   humansTargetable?: boolean;
   /** The scene's climax deadline (`drama.pressure_floor`): the ladder's volition gets a floor that rises toward it. Absent: free play, no floor. */
   pressure?: { climax_at_ms: number };
@@ -347,7 +348,6 @@ export function runDramaSim(config: SimConfig): SimResult {
     emit: (frame) => deliver(frame),
     ...(config.drama ? { drama: config.drama } : {}),
     optIn: (config.humans ?? []).filter((h) => h.optIn).map((h) => h.id),
-    ...(config.humansTargetable === true ? { chiplessHumans: true } : {}),
     humanAnswer: (q) => {
       const policy = humanPolicy.get(q.human);
       return typeof policy === "function" ? policy(q) : (policy ?? (q.family === "affection" ? "take" : "dodge"));
@@ -402,7 +402,9 @@ export function runDramaSim(config: SimConfig): SimResult {
 
   const baseWorld = mirrorWorld(space, () => actorRefs, () => grid.now());
   const world = config.blocks ? { ...baseWorld, blocks: config.blocks } : baseWorld;
-  const runDrama = resolveRunDrama({ ...(config.drama ? { drama: config.drama } : {}), ...(config.dramaMode ? { drama_mode: config.dramaMode } : {}), drama_ext: { may_target_humans: config.humansTargetable === true, ...(config.pressure ? { pressure_floor: config.pressure } : {}) }, ...(config.sheet && (config.beats?.length ?? 0) === 0 ? { beat_sheet: config.sheet } : {}) }, {});
+  // In the deterministic simulator the scene object itself is the explicit operator
+  // approval; the production hotel path still requires PERFECTMAN_HUMAN_TARGETS=1.
+  const runDrama = resolveRunDrama({ ...(config.drama ? { drama: config.drama } : {}), ...(config.dramaMode ? { drama_mode: config.dramaMode } : {}), drama_ext: { may_target_humans: config.humansTargetable === true, ...(config.pressure ? { pressure_floor: config.pressure } : {}) }, ...(config.sheet && (config.beats?.length ?? 0) === 0 ? { beat_sheet: config.sheet } : {}) }, config.humansTargetable === true ? { [HUMAN_TARGETS_ENV]: "1" } : {});
   const director = new DramaDirector({ run: RUN, clock, link, world, scenario: runDrama, session: dramaOn ? SESSION : null, ...(config.tuning ? { tuning: config.tuning } : {}) });
 
   /** The port the planner asks, recording every answer so a proposal's fate is read, not guessed. */
@@ -871,7 +873,7 @@ export function runDramaSim(config: SimConfig): SimResult {
   // ---- what the frames say ---------------------------------------------------------------------------------
   const frames = lines.map((l) => normalizeFrame(l)).flatMap((f) => (f ? [f] : []));
   const events = extractDramaEvents(frames);
-  const probes = runDramaProbes({ events, actorIds: actorRefs, durationMs: stopAt - startMs, ...(config.humansTargetable === true ? { chiplessHumans: true } : {}) });
+  const probes = runDramaProbes({ events, actorIds: actorRefs, durationMs: stopAt - startMs });
   dramaLog.close();
   hb?.dispose();
   let trace: HumanTrace | undefined;

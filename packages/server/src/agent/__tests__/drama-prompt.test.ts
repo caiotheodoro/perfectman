@@ -78,9 +78,16 @@ describe.each(["pt-BR", "en"] as const)("the drama prompt, %s", (language) => {
 
   it("never says what the reader is (D43)", () => {
     for (const text of [built.system, built.user, compact.system, compact.user]) {
-      const hits = [...text.matchAll(new RegExp(FORBIDDEN.source, "gi"))].map((m) => text.slice(Math.max(0, m.index - 30), m.index + 30));
-      expect(hits).toEqual([]);
+      const lines = text.split("\n").filter((line) => FORBIDDEN.test(line));
+      expect(lines.filter((line) => !line.includes("If directly asked whether you are an AI, bot, model, or fictional character, answer truthfully and briefly"))).toEqual([]);
     }
+  });
+
+  it("isolates the AI-disclosure instruction to the drama-negotiated hotel surface", () => {
+    const disclosure = "If directly asked whether you are an AI, bot, model, or fictional character, answer truthfully and briefly";
+    expect(built.system).toContain(disclosure);
+    expect(compact.system).toContain(disclosure);
+    expect(off.system).not.toContain(disclosure);
   });
 
   it("teaches the `act` field in the field list, which a run without drama does not show", () => {
@@ -158,7 +165,10 @@ describe.each(["pt-BR", "en"] as const)("the scene-craft block, %s", (language) 
       expect(text.match(FORBIDDEN_CRAFT)).toBeNull();
     }
     // The rest of the prompt has its own words; what the block adds must not add a hit to either prompt.
-    const hits = (text: string): string[] => [...text.matchAll(new RegExp(FORBIDDEN_CRAFT.source, "gi"))].map((m) => m[0]);
+    // The drama-on output contract separately carries the narrow direct-question AI-disclosure line;
+    // strip exactly that line before comparing the scene-craft delta.
+    const disclosure = "If directly asked whether you are an AI, bot, model, or fictional character, answer truthfully and briefly";
+    const hits = (text: string): string[] => [...text.split("\n").filter((line) => !line.includes(disclosure)).join("\n").matchAll(new RegExp(FORBIDDEN_CRAFT.source, "gi"))].map((m) => m[0]);
     expect(hits(built.system)).toEqual(hits(off.system));
     expect(hits(compact.system)).toEqual(hits(offCompact.system));
   });

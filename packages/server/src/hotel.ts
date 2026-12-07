@@ -38,6 +38,7 @@ export type { LlmCircuitBreakerOptions, CallVerdict } from "./llm/llm-circuit-br
 export { governProvider, GovernorShared, isRateLimitError, retryAfterMs } from "./llm/llm-governor.js";
 export type { GovernorOptions, GovernorClock } from "./llm/llm-governor.js";
 export type { LLMConfig } from "./llm/llm-config.js";
+export { nonLocalProviderEndpoint, nonLocalProviderEgress } from "./llm/provider-egress.js";
 export type { LLMProvider, LLMProviderResult } from "./llm/llm-provider.js";
 export { LLMHttpError, LLMError, LLMTimeoutError } from "./llm/llm-errors.js";
 export { createLLMProvider } from "./llm/provider-factory.js";

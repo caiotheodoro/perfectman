@@ -512,6 +512,13 @@ export class ActionIntentPromptBuilder {
           ]
         : []),
       `Never leak numeric values or technical code metrics in "visibleContent" or "privateMotiveSummary".`,
+      // AI-disclosure instruction is deliberately limited to the hotel+drama-negotiated
+      // builder surface. Adding it to drama-off or non-hotel builder output would alter the
+      // pre-chain byte-pinned baseline guarded by drama-off.golden.json. Final hotel
+      // provider-visible bytes are separately chain-hardened and versioned; see guards.ts.
+      ...(hotel && drama
+        ? [`If directly asked whether you are an AI, bot, model, or fictional character, answer truthfully and briefly; never falsely deny it.`]
+        : []),
       `"visibleContent" is the final message only — never include your own drafting process in it (no "let me reformulate", "deep breath", "wait, better phrasing:", stray self-corrections, or a first attempt left in before a second one). If you reconsider your wording, do that silently and output only the version you land on.`,
       // Script checks on: the say text is only what is said out loud; what the person does goes in the body block.
       ...(script ? [speechOnlyLine(language, withBody)] : []),
@@ -521,7 +528,7 @@ export class ActionIntentPromptBuilder {
       ...(hotel && withBody && input
         ? bodyContractLines(language, input.perceptionPacket.body, input.perceptionPacket.triggeringEvent?.id ?? input.perceptionPacket.visibleContextEvents.at(-1)?.id ?? input.agentId, styleSamples, heardLines(input))
         : []),
-      // Drama negotiated and on: the `act` key, the ladder and three short answers. Absent otherwise, so the prompt is byte-identical to a run without drama.
+      // Drama negotiated and on: the `act` key, the ladder and three short answers. Absent otherwise, so this pre-chain builder prompt is byte-identical to a run without drama.
       ...(hotel && drama ? dramaContractLines(language, input?.perceptionPacket.body) : []),
     ]);
   }

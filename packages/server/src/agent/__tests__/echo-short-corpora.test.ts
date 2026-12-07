@@ -53,8 +53,8 @@ describe("no ordinary line is flagged", () => {
     expect(w.hits).toEqual([]);
   });
 
-  it("the personas' 133 hand-written style examples: none echoes another of its own persona, none is a window hit", () => {
-    expect(PERSONA_EXAMPLES).toHaveLength(133);
+  it("the personas' 125 synthetic style examples: none echoes another of its own persona, none is a window hit", () => {
+    expect(PERSONA_EXAMPLES).toHaveLength(125);
     const byPersona = new Map<string, string[]>();
     for (const e of PERSONA_EXAMPLES) byPersona.set(`${e.cast}/${e.persona}`, [...(byPersona.get(`${e.cast}/${e.persona}`) ?? []), e.text]);
     expect(byPersona.size).toBe(25);
@@ -66,12 +66,9 @@ describe("no ordinary line is flagged", () => {
     expect(w.hits).toEqual([]);
   });
 
-  it("across personas the only pairs are two authors' near-identical lines, which are two actors and not one repeating itself", () => {
-    // The tomas and the iris personas each wrote "this deserves a proper lunch ..."; two casts wrote "i'm fine!! (not fine, ... tell you later)" with a different aside.
+  it("across personas there are no near-identical synthetic style lines", () => {
     const distinct = [...new Set(PERSONA_EXAMPLES.map((e) => e.text))];
-    const pairs = flagged(distinct);
-    expect(pairs).toHaveLength(4);
-    expect(pairs.every((p) => p.includes("this deserves a proper lunch") || p.includes("i'm fine!!"))).toBe(true);
+    expect(flagged(distinct)).toEqual([]);
   });
 });
 

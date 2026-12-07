@@ -55,7 +55,7 @@ describe("scenes (SCENE-1 to SCENE-5, DEATH-7)", () => {
   });
 
   it("[SCENE-3] a cut resets the rung, the spacing and the kill count, and keeps the same-verb cooldown, the chip cooldown and the harm window", async () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     rig.act({ actId: "p1", verb: "punch", actor: A, with: B, outcome: "landed" });
     rig.act({ actId: "p2", verb: "kill", actor: A, with: B, outcome: "landed" });
     rig.act({ actId: "p3", verb: "hug", actor: C, with: H, outcome: "dodged", chip: true, answer: "dodge" });
@@ -131,7 +131,7 @@ describe("resume (NEG-8, NEG-9)", () => {
   });
 
   it("[NEG-9] one drama_state per room: each room keeps its own calm and opt-in", () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     rig.world.put(C, { room: 14, tile: [1, 1] });
     rig.hotel([dramaStateFrame({ run: RUN, room: 14, scene: "7.1", calm: true, optIn: [] })]);
     expect(rig.dir.decide({ actor: C, proposal: { verb: "glare", with: A, origin: "scenario" } })).toMatchObject({ kind: "pass", why: "target_gone" });

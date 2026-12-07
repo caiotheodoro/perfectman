@@ -15,7 +15,7 @@ export type ScenarioDrama = {
   permadeath: boolean;
   /**
    * The scene's one switch for acts on humans, as the hotel reads it (verb table rev 4: `DramaBlock.may_target_humans`, off by default there). The compile writes it explicitly
-   * (`withHumansFlag`) so the hotel and the sidecar agree: `true` unless the scene or `PERFECTMAN_HUMAN_TARGETS=0` turns it off. Reading a body moves it into `drama_ext`, so the sidecar's
+   * (`withHumansFlag`) so the hotel and the sidecar agree: `true` only when the scene opts in and exact `PERFECTMAN_HUMAN_TARGETS=1` permits it. Reading a body moves it into `drama_ext`, so the sidecar's
    * own `drama` stays these four keys.
    */
   may_target_humans?: boolean;
@@ -33,15 +33,14 @@ export const HUMAN_REF = "@human";
 
 /**
  * What the sidecar reads beside the hotel's `drama` block and the hotel never sees (the hotel reads that block strictly: an unknown key makes the whole block invalid, so these
- * ride in the body as `drama_ext`). `may_target_humans` (default true): a human in the room can be the target of an act without the per-act consent chip (GATE-6 is dropped for
- * them; the scene's `max_rung`, `may_target`, `may_die`, the player's Block and the rate limit still apply, and an act at a human stays cosmetic). `false` restores the chip.
+ * ride in the body as `drama_ext`). `may_target_humans` (default false): a human may be considered eligible for a consent prompt only when the scene explicitly writes true and the process explicitly sets `PERFECTMAN_HUMAN_TARGETS=1`. It never drops GATE-6 or the per-act consent chip; the player's Block, rate limits and cosmetic-only constraints still apply. False, malformed, or absent means no human targeting.
  * `pressure_floor`: the scene has a climax deadline (`climax_at_ms` on the scene clock, a beat sheet's `arc.climax_at_ms`), so the ladder's volition gets a floor that rises
  * toward it (`DramaTuning.pressure`); absent is free play, no floor. `max` caps the floor (default `DramaTuning.pressure.floor.max`).
  */
 export type PressureFloor = { climax_at_ms: number; max?: number };
 export type DramaExt = { may_target_humans?: boolean; pressure_floor?: PressureFloor };
 
-/** The env switch that turns acts at humans without a chip off for the whole process (`PERFECTMAN_HUMAN_TARGETS=0`); anything else leaves the scene's flag in charge. */
+/** The env switch that permits human-target eligibility for the whole process. Only exact `PERFECTMAN_HUMAN_TARGETS=1` permits it; absent, malformed, or any other value fails closed. */
 export const HUMAN_TARGETS_ENV = "PERFECTMAN_HUMAN_TARGETS";
 
 const MAX_CLIMAX_MS = 900_000;
@@ -268,12 +267,11 @@ export function cleanDrama(raw: unknown, agentIds: readonly string[]): { drama?:
 }
 
 /**
- * The block as the hotel will read it: with `may_target_humans` written out, so the hotel (off by default) and the sidecar (on by default) never disagree. `true` unless the scene's
- * `drama_ext` says false or `PERFECTMAN_HUMAN_TARGETS=0`; `drama: off` and a body with no block are left alone (nothing to target with).
+ * The block as the hotel will read it: with `may_target_humans` written out, so the hotel and sidecar share the same fail-closed default. `true` only when the scene's `drama_ext` says true and `PERFECTMAN_HUMAN_TARGETS=1`; `drama: off` and a body with no block are left alone (nothing to target with).
  */
 export function withHumansFlag(drama: ScenarioDrama | undefined, ext: DramaExt | undefined, mode: DramaMode | undefined, env: NodeJS.ProcessEnv = process.env): ScenarioDrama | undefined {
   if (drama === undefined || mode === "off") return drama;
-  return { ...drama, may_target_humans: env[HUMAN_TARGETS_ENV]?.trim() !== "0" && ext?.may_target_humans !== false };
+  return { ...drama, may_target_humans: env[HUMAN_TARGETS_ENV]?.trim() === "1" && ext?.may_target_humans === true };
 }
 
 /**
@@ -288,7 +286,7 @@ export type RunDrama = {
   canSkip: boolean;
   mode: "authored" | "default" | "off" | "free_play";
   off: boolean;
-  /** A human can be the target of an act without the consent chip (`DramaExt.may_target_humans`, default true; `PERFECTMAN_HUMAN_TARGETS=0` and `drama off` turn it off). */
+  /** A human may be asked through the mandatory consent chip (`DramaExt.may_target_humans`, default false; exact `PERFECTMAN_HUMAN_TARGETS=1` plus scene true are required). */
   humansTargetable: boolean;
   /** The scene's climax deadline on its own clock (`DramaExt.pressure_floor`): the ladder's volition gets a floor that rises toward it. Absent: no floor. */
   pressure?: PressureFloor;
@@ -306,7 +304,7 @@ export function resolveRunDrama(body: { drama?: ScenarioDrama; drama_mode?: Dram
   const off = body.drama_mode === "off";
   const block = off ? DRAMA_OFF : body.drama;
   const mode = off ? "off" : block === undefined ? "free_play" : body.drama_mode === "default" ? "default" : "authored";
-  const humansTargetable = !off && env[HUMAN_TARGETS_ENV]?.trim() !== "0" && body.drama_ext?.may_target_humans !== false;
+  const humansTargetable = !off && env[HUMAN_TARGETS_ENV]?.trim() === "1" && body.drama_ext?.may_target_humans === true;
   // A beat sheet is a climax deadline of its own: the floor rises toward it unless the author wrote a different one.
   const sheetClimax = off ? undefined : pressureOf(body.beat_sheet ? { climax_at_ms: body.beat_sheet.arc.climax_at_ms } : undefined);
   const pressure = off ? undefined : (pressureOf(body.drama_ext?.pressure_floor) ?? sheetClimax);

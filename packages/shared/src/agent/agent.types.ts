@@ -18,6 +18,19 @@ export type PresenceMode =
 
 export type BudgetPriority = "high" | "normal" | "low" | "blocked";
 
+/**
+ * Authoritative room occupancy for the human-deployment boundary. This is
+ * runtime control data, not prompt content: it is derived from the full space
+ * view before perception salience, compression, or prompt trimming can drop a
+ * quiet/distant person.
+ */
+export type HumanOccupancyFact = {
+  source: "space_room_occupants";
+  present: boolean;
+  humanCount: number;
+  observedAt: number;
+};
+
 /** Persisted agent state — written every pulse */
 export type AgentState = {
   agentId: string;
@@ -102,4 +115,6 @@ export type AgentRuntimeInput = {
   holdSuggested?: boolean;
   /** The scene's wall clock this pulse (e.g. "11:52pm"); absent when the scene sets none. */
   storyClock?: string;
+  /** Non-trimmable occupancy facts used by safety gates; never rendered by prompt builders. */
+  humanOccupancy?: HumanOccupancyFact;
 };

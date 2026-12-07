@@ -25,6 +25,7 @@ What the sidecar relies on:
 | `GET /internal/v1/scenario-versions/{id}` | the answer names its scenario: `{id, scenario, body, ...}` (`scenario_id` also read). Without it memory stays off for the run and the sidecar logs why |
 | `GET /internal/v1/memory?scenario=&users=1,2` | `{rows: [{user_id, character, body, updated_at}]}` (a bare array also read); `body` is a JSON string or an object |
 | `PUT /internal/v1/memory/{scenario}/{user}/{character}` | request `{"body": {...}}`, at most 4 KiB (the sidecar stops at 3.8 KiB); `422 memory_full` is dropped, not retried; other failures keep the row for the next pass |
+| `DELETE /internal/v1/memory/{scenario}/{user}/{character}` | deletes one expired player-memory row; idempotent. Required for the 30-day retention bound. |
 | `pm_command wipe_memory` | `args` is `<scenario id> <user id or all>`; the hotel deletes the rows first, the sidecar drops its cache and removes the seeded memories |
 
 `character` is the scenario's agent id (`person-1`), `user` the account id (`h:<id>` on the wire, positive only). The body is `{v:1, name, facts[], relationship{warmth, familiarity}, last_interaction{at, run, summary}, notes[]}`.

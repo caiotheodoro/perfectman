@@ -3,12 +3,52 @@ import type { ScenarioContextBlock } from "@perfectman/shared";
 import {
   getPersonaPackById,
   type PersonaPack,
+  type PersonaProvenance,
 } from "@perfectman/shared";
 import {
   GENERIC_PROMPT_PROFILE,
   PERSONA_PROFILES,
   type PersonaPromptProfile
 } from "./persona-prompt-profile.js";
+
+/**
+ * An unknown persona is not the generic synthetic persona. The fallback keeps
+ * local mock/eval behavior available, but its ledger is explicit about the
+ * missing lineage so publish/deploy/provider-egress gates fail closed instead
+ * of inheriting the generic persona's clean synthetic provenance.
+ */
+function unknownPersonaProvenance(personaId: string, displayName: string): PersonaProvenance {
+  return {
+    schemaVersion: 1,
+    personaId,
+    displayName,
+    originKind: "unknown",
+    status: "active",
+    authoredBy: "unknown",
+    createdAt: "2026-12-06T00:00:00.000Z",
+    updatedAt: "2026-12-06T00:00:00.000Z",
+    sourceRefs: [],
+    transformation: {
+      method: "none",
+      identifiersRemoved: false,
+      incidentsRemovedOrFictionalized: false,
+      relationshipGraphFictionalized: false,
+      styleParaphrased: false,
+    },
+    sensitivity: {
+      psychologicalInferences: true,
+      relationshipInferences: true,
+      incidentReferences: true,
+      directStyleEvidence: true,
+    },
+    permissions: {
+      mayUseInLocalResearch: true,
+      mayUseInPublishedArtifacts: false,
+      mayUseInHumanDeployment: false,
+    },
+    decisionRefs: ["2026-12-06-unknown-persona-fail-closed"],
+  };
+}
 
 export const DEFAULT_MOCK_CONFIG: LLMConfig = {
   providerType: "mock",
@@ -34,10 +74,12 @@ export class PersonaLoader {
     const pack = getPersonaPackById(personaId);
     if (pack) return personaPackToProfile(pack);
 
+    const displayName = personaId.charAt(0).toUpperCase() + personaId.slice(1);
     return {
       ...GENERIC_PROMPT_PROFILE,
       personaId,
-      displayName: personaId.charAt(0).toUpperCase() + personaId.slice(1),
+      displayName,
+      provenance: unknownPersonaProvenance(personaId, displayName),
     };
   }
 
@@ -175,5 +217,6 @@ export function personaPackToProfile(pack: PersonaPack, reskin?: PersonaReskin):
       assessmentIds: [],
       lastCompiledAt: new Date().toISOString(),
     },
+    ...(pack.provenance ? { provenance: pack.provenance } : {}),
   };
 }

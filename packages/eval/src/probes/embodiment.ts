@@ -208,11 +208,26 @@ export function slowdownCount(log: BodyFrameLog): number {
   return framesOf(log, "actor_error", "in").filter((f) => RATE_CODES.has(str(f, "code"))).length;
 }
 
-/** D43: no rendered prompt names what anyone is. */
+/** D43: no rendered prompt volunteers what anyone is or exposes internals. */
 export const IDENTITY_FORBIDDEN = /\b(ai|ia|bots?|rob[oô]s?|models?|modelos?|agents?|agentes?|simulations?|simula[cç][aã]o|pulses?|badge|real person)\b/gi;
 
+/**
+ * Truthful-disclosure instructions are intentional safety template, not identity
+ * leakage. Remove only lines that explicitly scope disclosure to a direct question;
+ * every other identity/internals token still counts.
+ */
+const DIRECT_DISCLOSURE_INSTRUCTION = /directly asked|perguntarem diretamente/i;
+const TRUTHFUL_DISCLOSURE_INSTRUCTION = /truthfully|never falsely deny|never pretend|answer plainly|responda com a verdade|nunca finja|verdade/i;
+
+function withoutDirectDisclosureInstructions(prompt: string): string {
+  return prompt
+    .split("\n")
+    .filter((line) => !(DIRECT_DISCLOSURE_INSTRUCTION.test(line) && TRUTHFUL_DISCLOSURE_INSTRUCTION.test(line)))
+    .join("\n");
+}
+
 export function promptIdentityHits(prompts: readonly string[]): number {
-  return prompts.reduce((n, p) => n + (p.match(IDENTITY_FORBIDDEN)?.length ?? 0), 0);
+  return prompts.reduce((n, p) => n + (withoutDirectDisclosureInstructions(p).match(IDENTITY_FORBIDDEN)?.length ?? 0), 0);
 }
 
 export function runEmbodimentProbes(input: EmbodimentProbeInput): ProbeResult[] {

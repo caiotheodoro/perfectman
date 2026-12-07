@@ -49,6 +49,8 @@ import type { ModelTier } from "../llm/chain-config.js";
 import { pickTier, pricesWithPick, withPickedModel } from "../llm/run-model.js";
 import type { PickedModel } from "../llm/run-model.js";
 import { LlmMeter } from "../llm/meter.js";
+import { narratorChainAuthorizer, personaChainEgressAuthorizer } from "../llm/provenance-egress.js";
+import { HOUSE_RULES_VERSION } from "../llm/guards.js";
 import { chebyshev, tileKey } from "../space/geometry.js";
 import { SAY_CLEAR_TILES } from "../space/hearing.js";
 import type { HotelSpaceMirror } from "../space/space-mirror.js";
@@ -336,7 +338,7 @@ export class Run {
     this.meter = new LlmMeter(this.prices);
     const links = withPickedModel(linksOf(d.hotel.llm), params.model);
     this.chain = links.length > 0
-      ? new LlmChain({ links, clock: d.clock, runId: params.run, simulationId: `hotel-run-${params.run}`, governor: d.governor, prices: this.prices, logger: d.logger, onCap: (cap, style) => this.setPromptCap(cap, style), addressed: (id) => this.waitingOn.has(id), rebuild: (req) => this.rebuildPrompt(req) })
+      ? new LlmChain({ links, clock: d.clock, runId: params.run, simulationId: `hotel-run-${params.run}`, governor: d.governor, prices: this.prices, logger: d.logger, onCap: (cap, style) => this.setPromptCap(cap, style), addressed: (id) => this.waitingOn.has(id), rebuild: (req) => this.rebuildPrompt(req), authorizeLink: personaChainEgressAuthorizer((id) => this.registry?.getPromptProfile?.(id)) })
       : undefined;
     this.frames = new FrameLogRecorder(d.clock);
     this.dramaSink = new DramaBody({
@@ -1150,7 +1152,7 @@ export class Run {
     this.trackSink = new TrackFileSink(join(hotel.dataDir, "runs", String(this.id), TRACK_FILE), (err) =>
       this.d.logger.warn("director track write failed", { run: this.id, error: err instanceof Error ? err.message : String(err) }));
     // The injected call (tests, tools) wins; otherwise the run's own: the picked model first, the configured chain behind it.
-    this.narratorChain = this.d.narratorLlm ? undefined : makeNarratorLlm({ links: withPickedModel(linksOf(hotel.llm), this.params.model), clock, runId: this.id, governor: this.d.governor, prices: this.prices, logger: this.d.logger });
+    this.narratorChain = this.d.narratorLlm ? undefined : makeNarratorLlm({ links: withPickedModel(linksOf(hotel.llm), this.params.model), clock, runId: this.id, governor: this.d.governor, prices: this.prices, logger: this.d.logger, authorizeLink: narratorChainAuthorizer(() => this.registry?.list().map((a) => a.promptProfile)) });
     // The four wing rooms use the fallback card (the title and the names). A model caption was inventing a second plot.
     const narratorOff = this.params.room === 45 || this.params.room === 43 || this.params.room === 44 || this.params.room === 49;
     const narratorLlm = narratorOff ? undefined : (this.d.narratorLlm ?? this.narratorChain?.call);
@@ -1874,7 +1876,11 @@ export class Run {
   private llmManifest(chain: LlmChain): NonNullable<ReplayManifest["llm"]> {
     return {
       ...(this.pickNote ? { picked_model: this.pickNote.model, picked_tier: this.pickNote.tier, picked_actors: this.pickNote.actors } : {}),
-      links: Object.fromEntries(chain.snapshot().links.map((l) => [l.name, { model: l.model, tier: l.tier }])),
+      house_rules: HOUSE_RULES_VERSION,
+      links: Object.fromEntries(chain.snapshot().links.map((l) => {
+        const configured = chain.links.find((x) => x.name === l.name);
+        return [l.name, { model: l.model, tier: l.tier, hardened: configured?.harden !== false }];
+      })),
     };
   }
 

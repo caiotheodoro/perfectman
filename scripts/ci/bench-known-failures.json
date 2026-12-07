@@ -41,19 +41,6 @@
         "eventType": "message_sent"
       },
       "reason": "The scene seeds one message_sent as history and the run commits reply_sent only (12 to 26 per run), never message_sent. The signal passed while event_committed counted the seeded history. Whether the scene should expect reply_sent, or the mock should open a new thread, is the scene owner's call; the expectation is left as written."
-    },
-    {
-      "scenario": "stagnation_rumination_spiral",
-      "runs": [
-        "stagnation_rumination_spiral__v2"
-      ],
-      "signal": {
-        "kind": "emotion_stays",
-        "agentId": "dario",
-        "field": "resentment",
-        "min": 0.6
-      },
-      "reason": "dario.resentment ends at 0.573 against a floor of 0.6. The mock seeds its dice with the length of the agent id (persona-aware-mock.ts), so the persona rename in 5ebe355 re-rolled every scene; this floor sits inside the spread of those dice (8 of 60 seed-by-variant runs fall below it, docs/bench/behavior-floor.md). The floor is not lowered here: recalibrating it, or widening the margin, is the scene owner's call."
     }
   ]
 }

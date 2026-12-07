@@ -141,7 +141,12 @@ function renderContract(s: PromptSection, input: AgentRuntimeInput, profile: Per
     ...(body ? ['"body": optional, see below'] : []),
   ]);
   if (body) for (const block of bodyContractLines(profile.language, body, input.perceptionPacket.triggeringEvent?.id ?? input.perceptionPacket.visibleContextEvents.at(-1)?.id ?? input.agentId, profile.styleExamples.default, heardLines(input))) s.raw(block);
-  if (body?.drama === true) for (const block of dramaCompactLines(profile.language, body)) s.raw(block);
+  if (body?.drama === true) {
+    // Same isolation as the full prompt: disclosure text is drama-negotiated only,
+    // so drama-off compact builder output remains byte-identical before chain hardening.
+    s.raw("If directly asked whether you are an AI, bot, model, or fictional character, answer truthfully and briefly; never falsely deny it.");
+    for (const block of dramaCompactLines(profile.language, body)) s.raw(block);
+  }
 }
 
 /** What is already said: the actor's own newest lines, and what the others just said, so neither is said again. */

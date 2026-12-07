@@ -126,7 +126,7 @@ describe("reservations and the chips (RSV-1, GATE-3, GATE-10, CHIP-9)", () => {
   });
 
   it("[RSV-1] a dodge releases the harm reservation but never the spacing, the cooldown or the rung", async () => {
-    const rig = makeRig({ block: WIDE_BLOCK, session: { enabled: true, chipTtlMs: 4000, harmMax: 2, harmWindowS: 300, dead: [] } });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true, session: { enabled: true, chipTtlMs: 4000, harmMax: 2, harmWindowS: 300, dead: [] } });
     settle(rig, approved(ask(rig, A, "insult", H)));
     const first = approved(ask(rig, C, "shove", H, { origin: "scenario", authoredSkip: true }));
     expect(ask(rig, A, "shove", H)).toMatchObject({ reason: "rate_limit" });
@@ -137,7 +137,7 @@ describe("reservations and the chips (RSV-1, GATE-3, GATE-10, CHIP-9)", () => {
   });
 
   it("[GATE-3] the room's pause blocks violence at humans but not hug, and actor-to-actor still runs", () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     rig.state({ paused: true, pausedUntil: 1 });
     expect(ask(rig, A, "insult", H)).toMatchObject({ kind: "veto", reason: "rate_limit" });
     expect(ask(rig, C, "hug", H)).toMatchObject({ kind: "approve" });
@@ -154,7 +154,7 @@ describe("reservations and the chips (RSV-1, GATE-3, GATE-10, CHIP-9)", () => {
   });
 
   it("[CHIP-9] an open chip blocks a second act at that human, an answered one does not, and a dodge leaves them alone for 60 s", async () => {
-    const rig = makeRig({ block: WIDE_BLOCK });
+    const rig = makeRig({ block: WIDE_BLOCK, humans: true });
     const hug = approved(ask(rig, A, "hug", H));
     expect(ask(rig, C, "kiss", H)).toMatchObject({ kind: "veto", reason: "cooldown", detail: "chip_busy" });
     rig.hotel([{ t: "drama_consent", run: RUN, room: ROOM, act_id: hug.actId, phase: "answered", actor: A, with: H, verb: "hug", family: "affection", answer: "dodge", at: 1 }]);

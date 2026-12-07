@@ -1,5 +1,8 @@
 # Perfectman Experiment Brief
 
+> **SUPERSEDED HISTORICAL DESIGN BRIEF — not approved, not current.** Any participant-selection, self-interview, peer-testimonial, chat-evidence, or real-person modelling text below is historical only. Round-17 provenance rules in `docs/persona-provenance.md` govern all current use; do not use this document to construct or deploy personas.
+
+
 ## AI Agent Socket Chat Hierarchy Experiment Setup
 
 - Creating chain system where AI agents connect and interact through structured intervals

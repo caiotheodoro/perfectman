@@ -349,6 +349,15 @@ export function runEngineStep(snapshot: EngineSnapshot, ablation?: EngineAblatio
         }
       : null;
 
+  // Full-space occupancy is captured here, before the prompt-facing body
+  // perception above can salience-filter or aggregate people. Safety gates must
+  // never reconstruct occupancy from the lossy rendering.
+  const roomOccupants = snapshot.space?.room?.occupants ?? [];
+  const humanCount = roomOccupants.filter((o) => o.kind === "human").length;
+  const humanOccupancy = snapshot.space
+    ? { source: "space_room_occupants" as const, present: humanCount > 0, humanCount, observedAt: snapshot.space.readAt }
+    : undefined;
+
   // ── 16. Operator metrics ──────────────────────────────────────────────────
   // Engine step provides per-agent snapshot data; dev2 scheduler aggregates
   // into the full OperatorMetrics before emitting to operator feed.
@@ -366,6 +375,7 @@ export function runEngineStep(snapshot: EngineSnapshot, ablation?: EngineAblatio
     newEvents,
     attentionResults,
     perceptionPacket,
+    ...(humanOccupancy ? { humanOccupancy } : {}),
     interpretations,
     emotionDelta:     ruminationResult.emotionDelta,
     updatedAgentState,

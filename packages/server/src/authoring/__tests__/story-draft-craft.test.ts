@@ -83,7 +83,7 @@ describe("a drafted kiss and a drafted kill compile with no error diagnostics", 
     expect(personas[0]!.text).toContain("Quando acha o chão");
     expect(personas[1]!.text).toContain("Fala devagar");
     expect(personas[0]!.text).toContain("Ele vira as costas.");
-    for (const file of [scenario, ...personas]) expect(file.text).not.toMatch(/\b(status|tactic|GOTE|CHAE)\b/i);
+    for (const file of [scenario, ...personas]) expect(file.text.replace(/^---[\s\S]*?---\n/, "")).not.toMatch(/\b(status|tactic|GOTE|CHAE)\b/i);
   });
 
   it("kill: max_rung 6, one pair, only the victim may die, an authored skip on the peak, and a cut after the death", async () => {

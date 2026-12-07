@@ -61,7 +61,7 @@ async function serve(narrator: "ok" | "down"): Promise<{ seen: Seen[]; env: LlmE
 const titleCard = (f: FakeDirector) => f.received.flatMap((x) => (x.t === "ui_push" && x.ui.k === "card" && x.ui.kind === "title" ? [x.ui] : []))[0];
 
 describe("the cinematic narrator in production wiring (local HTTP, no real model)", () => {
-  it("hands the narrator a model call without any injection: the opening card and caption are the model's, written by the run's picked model", async () => {
+  it("hands the narrator a local model call without any injection while hosted narrator failover is disabled", async () => {
     const { seen, env } = await serve("ok");
     // No `narratorLlm` option anywhere: bootSidecar -> startSidecar is the production path.
     const b = await bootSidecar({ config: { llm: env }, timing: { cine: FAST_CINE, baseIntervalMs: 60_000 } });
@@ -74,14 +74,15 @@ describe("the cinematic narrator in production wiring (local HTTP, no real model
 
     const asked = seen.filter((s) => s.narrator);
     expect(asked.length).toBeGreaterThan(0);
-    // The pick is link 1 but this test has no OpenRouter key, so it fails over to the configured link: the card still arrives.
+    // The picked OpenRouter link is unauthorized for narrator traffic while it carries cast/premise material; the configured loopback link serves.
     // The call is cheap (short answer) and plain text (no intent schema).
     expect(asked[0]).toMatchObject({ model: "main-model" });
     expect(asked[0]!.maxTokens).toBeLessThanOrEqual(NARRATOR_MAX_OUTPUT_TOKENS);
     expect(asked[0]!.responseFormat).toBeUndefined();
     const chain = sidecar.manager?.getRun(7)?.narratorLlmChain();
     expect(chain?.snapshot().links.map((l) => l.name)).toEqual(["pick", "main"]);
-    expect(chain?.snapshot().links[0]?.failures).toBeGreaterThan(0);
+    expect(chain?.snapshot().links[0]?.skipped.unauthorized).toBeGreaterThan(0);
+    expect(chain?.snapshot().links[0]?.calls).toBe(0);
     expect(chain?.snapshot().links[1]?.served).toBeGreaterThan(0);
     expect(chain?.snapshot().failovers).toBeGreaterThan(0);
   }, 30_000);

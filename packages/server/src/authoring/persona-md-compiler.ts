@@ -12,6 +12,7 @@
  * is no bespoke mini-grammar to guess at.
  */
 import { parse as parseYaml } from "yaml";
+import { validatePersonaProvenance } from "@perfectman/shared";
 import type {
   ChaosCap,
   EdgeProfile,
@@ -162,6 +163,28 @@ export function compilePersonaMarkdown(
   );
   const edgeProfile = parseEdgeProfile(doc, fm, bag);
 
+  let provenance: PersonaPack["provenance"];
+  if (fm["provenance"] === undefined) {
+    bag.error("Persona has no frontmatter `provenance` ledger.", {
+      path: "provenance",
+      hint: "Markdown personas fail closed without a complete active provenance ledger; that ledger is self-declared metadata, not evidence or reviewer authorization.",
+    });
+  } else {
+    const parsed = validatePersonaProvenance(fm["provenance"]);
+    if (parsed.value) {
+      if (parsed.value.personaId !== personaId) bag.error("provenance.personaId does not match the persona frontmatter id.", { path: "provenance.personaId" });
+      else if (parsed.value.status !== "active") bag.error(`Persona provenance status is ${parsed.value.status}; only active ledgers are executable.`, { path: "provenance.status" });
+      else {
+        if (parsed.value.originKind === "real_person_derived") {
+          bag.warn("Real-person-derived Markdown provenance is self-declared metadata, not reviewer-attested authorization; publication, human deployment, and provider egress fail closed.", { path: "provenance.originKind" });
+        }
+        provenance = parsed.value;
+      }
+    } else {
+      for (const problem of parsed.problems.slice(0, 5)) bag.error(`Invalid persona provenance at ${problem.path}: ${problem.message}`, { path: `provenance.${problem.path}` });
+    }
+  }
+
   const pack: PersonaPack = {
     personaId,
     displayName,
@@ -176,6 +199,7 @@ export function compilePersonaMarkdown(
     socialTheory: sectionBullets(findSection(doc, "social theory")).map((b) => b.text),
     edgeProfile,
     presenceProfile: parsePresence(fm, bag),
+    ...(provenance ? { provenance } : {}),
     sampling: parseSampling(fm, bag),
   };
 
