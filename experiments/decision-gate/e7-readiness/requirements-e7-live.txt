@@ -1,0 +1,7 @@
+# Experiment-7 readiness live-server environment. No repository package depends on these.
+# The readiness harness pins the server implementation; the model artifact itself remains a future freeze input.
+llama-cpp-python==0.3.38
+numpy==2.4.6
+jinja2==3.1.6
+markupsafe==3.0.4
+typing_extensions==4.16.0

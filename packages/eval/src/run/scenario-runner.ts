@@ -50,6 +50,15 @@ export type RunnerOpts = {
    * before the runtime acts on it. The bench and the gate never set it.
    */
   stepWrap?: (result: EngineStepResult, snapshot: EngineSnapshot) => EngineStepResult;
+  /**
+   * Measurement-control seam after the engine step is fixed and before prompt
+   * construction. It must not mutate engine bookkeeping; callers that transform
+   * the input are responsible for cloning it and recording the transformation.
+   */
+  runtimeInputWrap?: (
+    input: Parameters<AgentRuntime["generateIntent"]>[0],
+    context: Parameters<AgentRuntime["generateIntent"]>[1],
+  ) => Parameters<AgentRuntime["generateIntent"]>[0];
   repetition?: import("@perfectman/server").RepetitionPolicy;
   /** Sampling seed for local-mode LLM calls; defaults to `benchSeed()` (PERFECTMAN_LLM_SEED or 42). */
   seed?: number;
@@ -71,6 +80,8 @@ export type ScenarioRunArtifact = {
   fallbackNoOps?: number;
   /** Operator events by type for the run (mock gateway only). */
   operatorEventCounts?: Partial<Record<OperatorEvent["type"], number>>;
+  /** Raw operator events in emission order (mock gateway only). Measurement harnesses need the event-level ledger; count-only summaries cannot separate parse, provider, repetition, and guard outcomes. */
+  operatorEvents?: OperatorEvent[];
   /** Every `llm_failure` / `llm_retry_recovered` with its detail and data (raw head, models) — the fallback forensics trail. */
   llmFailures?: LlmFailureRecord[];
   /** Memory proposals: committed `memory_written` events vs proposals the parser dropped as malformed. */
@@ -106,6 +117,7 @@ class TrackingRuntime {
     registry: AgentConfigRegistry,
     factory: ((llmConfig: import("@perfectman/server").LLMConfig, agentId: string) => LLMProvider) | undefined,
     repetition?: import("@perfectman/server").RepetitionPolicy,
+    private readonly runtimeInputWrap?: RunnerOpts["runtimeInputWrap"],
   ) {
     this.inner = new AgentRuntime(
       undefined,
@@ -149,7 +161,8 @@ class TrackingRuntime {
     context: Parameters<AgentRuntime["generateIntent"]>[1],
   ): ReturnType<AgentRuntime["generateIntent"]> {
     this.calls.set(input.agentId, (this.calls.get(input.agentId) ?? 0) + 1);
-    const output = await this.inner.generateIntent(input, context);
+    const visibleInput = this.runtimeInputWrap ? this.runtimeInputWrap(input, context) : input;
+    const output = await this.inner.generateIntent(visibleInput, context);
     if (output.llmUsage?.promptVersion) this.versions.add(output.llmUsage.promptVersion);
     if (output.llmUsage?.promptTemplateVersion) this.templateVersions.add(output.llmUsage.promptTemplateVersion);
     return output;
@@ -195,7 +208,7 @@ export class ScenarioRunner {
       scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed),
       {
         agentRuntimeFactory: (registry) => {
-          tracking = new TrackingRuntime(registry, providerFactory, opts.repetition);
+          tracking = new TrackingRuntime(registry, providerFactory, opts.repetition, opts.runtimeInputWrap);
           return tracking;
         },
         ...(opts.ablation || opts.stepWrap
@@ -281,6 +294,7 @@ export class ScenarioRunner {
       fallbackCount,
       fallbackNoOps,
       operatorEventCounts,
+      operatorEvents: [...operatorEvents],
       llmFailures,
       memoryProposals,
       holdConsults,
