@@ -1,0 +1,3075 @@
+{
+ "seed": "exp5-consult-assignment:v1",
+ "rule": "for each role x pulse, exactly as many pseudorandomly ranked scene x replicate cells consult as the mock-reference engine rows consult on that margin",
+ "referenceRowsSha256": "6fefb468cdc6bf3dff7b51aad1a0c3bde91168dc2281f1aca8aa73cf357e4cb0",
+ "margins": [
+  {
+   "role": "holder",
+   "pulse": 0,
+   "referenceConsults": 72,
+   "referenceCells": 72,
+   "referenceRate": 1
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "referenceConsults": 0,
+   "referenceCells": 72,
+   "referenceRate": 0
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "referenceConsults": 21,
+   "referenceCells": 72,
+   "referenceRate": 0.2916666666666667
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "referenceConsults": 72,
+   "referenceCells": 72,
+   "referenceRate": 1
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "referenceConsults": 54,
+   "referenceCells": 72,
+   "referenceRate": 0.75
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "referenceConsults": 3,
+   "referenceCells": 72,
+   "referenceRate": 0.041666666666666664
+  }
+ ],
+ "cells": [
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 0,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 0,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 1,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_dario_lara",
+   "rep": 2,
+   "consult": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_lara_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_renan_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_renan",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_tomas_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a050_vasco_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_dario_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_lara_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_tomas",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_renan_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_tomas_renan",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a060_vasco_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_dario_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_lara_vasco",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_renan_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_dario",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_tomas_lara",
+   "rep": 2,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 0,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 1,
+   "consult": false
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "scene": "holdmod_a070_vasco_tomas",
+   "rep": 2,
+   "consult": false
+  }
+ ]
+}

@@ -25,8 +25,9 @@ a private channel, or silence) and writes the words.
 The model uses event visibility, attention, interpretation, motivation, emotion,
 pressure, and inhibition. Pressure pushes an agent toward acting and inhibition
 holds it back; the engine weighs the two before it gives the agent a turn. The
-rule has exceptions in code: an agent that is addressed directly gets a turn
-whatever its inhibition. Whether this weighing is what keeps a message from
+rule has narrower exceptions in code: being addressed lifts cooldowns and
+delay-favoring inhibitions, but never a no-op-favoring inhibition. Whether
+this weighing is what keeps a message from
 being sent has been tested on 8 scenes with one small model. No scene went the
 other way, and the result is not established at the test's own threshold: see
 [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md).
@@ -300,10 +301,16 @@ comparison but not gated.
   that run does not show that the signal reads the engine's decision when a
   language model writes the turn:
   [`experiments/decision-gate/hold/RESULTS.md`](experiments/decision-gate/hold/RESULTS.md).
-  Experiment 4 is the registered sampled-scene live study designed to retest
-  that narrow question with two local models and consult-equal controls; until
-  its results file says otherwise it has no confirmatory live result:
-  [`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md).
+  Experiment 4 retested that narrow question with sampled scenes and two
+  local models. Its registered result is mixed and bounded: Qwen meets the
+  frozen necessity rule while Llama does not, most engine runs still failed
+  the scene-validity check, and the consult-rate-matched control was absent,
+  so the positive Qwen contrast does not separate decision content from
+  consult exposure/wiring. Experiment 5 is registered in
+  [`experiments/decision-gate/replication/PRE-REGISTRATION.md`](experiments/decision-gate/replication/PRE-REGISTRATION.md)
+  to repair those confounds; it currently has no live result. See
+  [`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md)
+  and [`experiments/decision-gate/replication/RESULTS.md`](experiments/decision-gate/replication/RESULTS.md).
 - **Known blind spots** are listed with their reasons in
   [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):
   the scenes the floor cannot tell from zero pulses, and the engine stages

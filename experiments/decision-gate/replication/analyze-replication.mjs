@@ -259,10 +259,13 @@ export function consultMargins(rows) {
     }
     margins.push(row);
   }
-  const holderPulseDiffs = margins.filter((m) => m.role === "holder").map((m) => Math.abs(m["engine-input-knockout"].rate - m["matched-random-input-knockout"].rate));
-  const overallEngine = margins.filter((m) => m.role === "holder").reduce((a, m) => a + m["engine-input-knockout"].rate, 0) / 3;
+  const holderPulseDiffs = margins.filter((m) => m.role === "holder").map((m) => Math.abs(m.engine.rate - m["matched-random-input-knockout"].rate));
+  const overallEngine = margins.filter((m) => m.role === "holder").reduce((a, m) => a + m.engine.rate, 0) / 3;
   const overallRandom = margins.filter((m) => m.role === "holder").reduce((a, m) => a + m["matched-random-input-knockout"].rate, 0) / 3;
   const overallDiff = Math.abs(overallEngine - overallRandom);
+  const knockoutPulseDiffs = margins.filter((m) => m.role === "holder").map((m) => Math.abs(m["engine-input-knockout"].rate - m["matched-random-input-knockout"].rate));
+  const overallKnockout = margins.filter((m) => m.role === "holder").reduce((a, m) => a + m["engine-input-knockout"].rate, 0) / 3;
+  const knockoutOverallDiff = Math.abs(overallKnockout - overallRandom);
   return {
     referenceRule: "matched-random counts exactly equal the pinned mock-reference margins by construction; live engine mismatch is a validity measurement",
     margins,
@@ -272,6 +275,13 @@ export function consultMargins(rows) {
       pass: overallDiff <= 4 / 72 + 1e-12 && holderPulseDiffs.every((d) => d <= 7 / 72 + 1e-12),
       overallTolerance: 4 / 72,
       perPulseTolerance: 7 / 72,
+      comparedArms: ["engine", "matched-random-input-knockout"],
+    },
+    primaryContrastHolderConsultDifference: {
+      overallAbsoluteDifference: knockoutOverallDiff,
+      pulseAbsoluteDifferences: knockoutPulseDiffs,
+      comparedArms: ["engine-input-knockout", "matched-random-input-knockout"],
+      note: "descriptive because live counterfactual trajectories can diverge; the registered gate compares engine with matched-random as frozen",
     },
   };
 }

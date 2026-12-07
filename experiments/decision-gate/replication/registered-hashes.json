@@ -1,0 +1,14 @@
+{
+ "selection": {
+  "file": "results/selection.json",
+  "sha256": "2fcd9a74d26581374fb0b1f15d1060dd2aa7d4ec99584a2facc972dd1a09cac8"
+ },
+ "plan": {
+  "file": "plan-live.json",
+  "sha256": "8321682e118ce54a876fa1c15ecf25c9c6c48c777f44196f795fbc1a1fdf1fbb"
+ },
+ "assignment": {
+  "file": "results/consult-assignment.json",
+  "sha256": "1e4a92f8c8a3c132bc8adf9d0cec07308b0e96fb665dd20c2c82fc80ee4c8989"
+ }
+}
