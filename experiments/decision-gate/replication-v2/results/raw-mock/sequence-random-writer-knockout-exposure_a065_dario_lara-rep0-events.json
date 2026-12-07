@@ -1,0 +1,244 @@
+{
+ "rowKey": "sequence-random-writer-knockout|exposure_a065_dario_lara|0",
+ "arm": "sequence-random-writer-knockout",
+ "scene": "exposure_a065_dario_lara",
+ "rep": 0,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a065_dario_lara_30",
+   "simulationId": "exposure_a065_dario_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "message_sent",
+   "payload": {
+    "content": "dario, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "dario"
+    ]
+   },
+   "createdAt": 1796614530800,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a065_dario_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "message_sent",
+   "payload": {
+    "content": "vamos ver o próximo passo"
+   },
+   "sourceIntentId": "1C72KCnrSaDxTCk68eNsE",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614530802_7e",
+   "createdAt": 1796614530802
+  },
+  {
+   "simulationId": "exposure_a065_dario_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "memory_written",
+   "payload": {
+    "memoryType": "social_theory",
+    "summary": "Rooms develop expectations about people, and those expectations shape the next exchange.",
+    "emotionalTone": "observant",
+    "confidence": 0.7,
+    "intensity": 0,
+    "unresolved": false,
+    "subjectAgentIds": [],
+    "proposalIndex": 0
+   },
+   "sourceIntentId": "1C72KCnrSaDxTCk68eNsE",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530802_7f",
+   "createdAt": 1796614530802
+  },
+  {
+   "simulationId": "exposure_a065_dario_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I need the map before I move.",
+    "intentType": "send_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "1C72KCnrSaDxTCk68eNsE",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530802_7g",
+   "createdAt": 1796614530802
+  },
+  {
+   "simulationId": "exposure_a065_dario_lara",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "reply_sent",
+   "payload": {
+    "content": "isso ficou pela metade",
+    "replyToEventId": "evt_seed_exposure_a065_dario_lara_30",
+    "addresseeIds": [
+     "lara"
+    ],
+    "replyToActorId": "lara"
+   },
+   "sourceIntentId": "81iIC4qhdjrlICK8E8jv2",
+   "sourceEventIds": [
+    "evt_seed_exposure_a065_dario_lara_30"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614530804_7h",
+   "createdAt": 1796614530804
+  },
+  {
+   "simulationId": "exposure_a065_dario_lara",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "If I say less, people reveal more.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "81iIC4qhdjrlICK8E8jv2",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530804_7i",
+   "createdAt": 1796614530804
+  },
+  {
+   "simulationId": "exposure_a065_dario_lara",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530804_7j",
+   "createdAt": 1796614530804
+  },
+  {
+   "simulationId": "exposure_a065_dario_lara",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530805_7k",
+   "createdAt": 1796614530805
+  },
+  {
+   "simulationId": "exposure_a065_dario_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "delay-strategic_patience_hold"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530805_7l",
+   "createdAt": 1796614530805
+  }
+ ]
+}

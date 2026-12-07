@@ -306,11 +306,18 @@ comparison but not gated.
   frozen necessity rule while Llama does not, most engine runs still failed
   the scene-validity check, and the consult-rate-matched control was absent,
   so the positive Qwen contrast does not separate decision content from
-  consult exposure/wiring. Experiment 5 is registered in
+  consult exposure/wiring. Experiment 5 attempted that repair but was
+  withdrawn as a measurement design before live measurement after independent
+  verification found causal-design and enforcement defects; its frozen public
+  record remains in
   [`experiments/decision-gate/replication/PRE-REGISTRATION.md`](experiments/decision-gate/replication/PRE-REGISTRATION.md)
-  to repair those confounds; it currently has no live result. See
-  [`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md)
   and [`experiments/decision-gate/replication/RESULTS.md`](experiments/decision-gate/replication/RESULTS.md).
+  Experiment 6 is the superseding pre-measurement design, frozen before any of
+  its own outcome rows in
+  [`experiments/decision-gate/replication-v2/PRE-REGISTRATION.md`](experiments/decision-gate/replication-v2/PRE-REGISTRATION.md);
+  it currently has no live result. See
+  [`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md)
+  and [`experiments/decision-gate/replication-v2/RESULTS.md`](experiments/decision-gate/replication-v2/RESULTS.md).
 - **Known blind spots** are listed with their reasons in
   [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):
   the scenes the floor cannot tell from zero pulses, and the engine stages

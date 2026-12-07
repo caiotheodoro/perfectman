@@ -1,0 +1,325 @@
+{
+ "rowKey": "sequence-random-writer-knockout|exposure_a060_renan_lara|0",
+ "arm": "sequence-random-writer-knockout",
+ "scene": "exposure_a060_renan_lara",
+ "rep": 0,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a060_renan_lara_23",
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "message_sent",
+   "payload": {
+    "content": "renan, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "renan"
+    ]
+   },
+   "createdAt": 1796614530736,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "😂",
+    "targetEventId": "evt_seed_exposure_a060_renan_lara_23"
+   },
+   "sourceIntentId": "XDFAuwWhM3sxIxygkHQpg",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_renan_lara_23"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614530738_5j",
+   "createdAt": 1796614530738
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "XDFAuwWhM3sxIxygkHQpg",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530738_5k",
+   "createdAt": 1796614530738
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "message_sent",
+   "payload": {
+    "content": "eu não diria assim"
+   },
+   "sourceIntentId": "V4m9diKDxH91HQTnyo3tT",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614530742_5l",
+   "createdAt": 1796614530742
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "memory_written",
+   "payload": {
+    "memoryType": "social_theory",
+    "summary": "Rooms develop expectations about people, and those expectations shape the next exchange.",
+    "emotionalTone": "observant",
+    "confidence": 0.7,
+    "intensity": 0,
+    "unresolved": false,
+    "subjectAgentIds": [],
+    "proposalIndex": 0
+   },
+   "sourceIntentId": "V4m9diKDxH91HQTnyo3tT",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530742_5m",
+   "createdAt": 1796614530742
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want to stay in control of how I am seen.",
+    "intentType": "send_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "V4m9diKDxH91HQTnyo3tT",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530742_5n",
+   "createdAt": 1796614530742
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "delay-strategic_patience_hold"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530742_5o",
+   "createdAt": 1796614530742
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "reply_sent",
+   "payload": {
+    "content": "vamos ver o próximo passo",
+    "replyToEventId": "evt_1796614530738_5j",
+    "addresseeIds": [
+     "renan"
+    ],
+    "replyToActorId": "renan"
+   },
+   "sourceIntentId": "cJRxIYUPOy1FrWeomeBV6",
+   "sourceEventIds": [
+    "evt_1796614530738_5j"
+   ],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614530746_5p",
+   "createdAt": 1796614530746
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I need the map before I move.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "cJRxIYUPOy1FrWeomeBV6",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530746_5q",
+   "createdAt": 1796614530746
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530746_5r",
+   "createdAt": 1796614530746
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "delay-strategic_patience_hold"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530746_5s",
+   "createdAt": 1796614530746
+  },
+  {
+   "simulationId": "exposure_a060_renan_lara",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530746_5t",
+   "createdAt": 1796614530746
+  }
+ ]
+}

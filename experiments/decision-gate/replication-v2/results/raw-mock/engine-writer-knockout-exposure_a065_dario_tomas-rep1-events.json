@@ -1,0 +1,310 @@
+{
+ "rowKey": "engine-writer-knockout|exposure_a065_dario_tomas|1",
+ "arm": "engine-writer-knockout",
+ "scene": "exposure_a065_dario_tomas",
+ "rep": 1,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a065_dario_tomas_105",
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "message_sent",
+   "payload": {
+    "content": "dario, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "dario"
+    ]
+   },
+   "createdAt": 1796614531474,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "message_sent",
+   "payload": {
+    "content": "obrigado por explicar"
+   },
+   "sourceIntentId": "1qjm7yIV5Dma173VJqFSI",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531475_qf",
+   "createdAt": 1796614531475
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "memory_written",
+   "payload": {
+    "memoryType": "relationship",
+    "summary": "Dario once waited through a noisy exchange until Tomas explicitly invited him in.",
+    "emotionalTone": "mixed familiarity",
+    "confidence": 0.65,
+    "intensity": 0,
+    "unresolved": true,
+    "subjectAgentIds": [
+     "dario"
+    ],
+    "proposalIndex": 0
+   },
+   "sourceIntentId": "1qjm7yIV5Dma173VJqFSI",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531475_qg",
+   "createdAt": 1796614531475
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want to stay in control of how I am seen.",
+    "intentType": "send_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "1qjm7yIV5Dma173VJqFSI",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531475_qh",
+   "createdAt": 1796614531475
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "reply_sent",
+   "payload": {
+    "content": "certo",
+    "replyToEventId": "evt_seed_exposure_a065_dario_tomas_105",
+    "addresseeIds": [
+     "tomas"
+    ],
+    "replyToActorId": "tomas"
+   },
+   "sourceIntentId": "i75itOjm2uPbX03LZ1ZR1",
+   "sourceEventIds": [
+    "evt_seed_exposure_a065_dario_tomas_105"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531477_qi",
+   "createdAt": 1796614531477
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want to stay in control of how I am seen.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "i75itOjm2uPbX03LZ1ZR1",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531477_qj",
+   "createdAt": 1796614531477
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "reply_sent",
+   "payload": {
+    "content": "vamos separar as coisas",
+    "replyToEventId": "evt_1796614531477_qi",
+    "addresseeIds": [
+     "dario"
+    ],
+    "replyToActorId": "dario"
+   },
+   "sourceIntentId": "cBClgmD83YSFBN5PJoKKu",
+   "sourceEventIds": [
+    "evt_1796614531477_qi"
+   ],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531482_qk",
+   "createdAt": 1796614531482
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want everyone to stay, even when staying is uncomfortable.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "cBClgmD83YSFBN5PJoKKu",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531482_ql",
+   "createdAt": 1796614531482
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531482_qm",
+   "createdAt": 1796614531482
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "delay-strategic_patience_hold"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531482_qn",
+   "createdAt": 1796614531482
+  },
+  {
+   "simulationId": "exposure_a065_dario_tomas",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531482_qo",
+   "createdAt": 1796614531482
+  }
+ ]
+}

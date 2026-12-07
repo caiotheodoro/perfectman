@@ -1,0 +1,283 @@
+{
+ "rowKey": "engine-writer-knockout|exposure_a060_dario_renan|0",
+ "arm": "engine-writer-knockout",
+ "scene": "exposure_a060_dario_renan",
+ "rep": 0,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a060_dario_renan_3",
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "message_sent",
+   "payload": {
+    "content": "dario, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "dario"
+    ]
+   },
+   "createdAt": 1796614529125,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "reply_sent",
+   "payload": {
+    "content": "certo",
+    "replyToEventId": "evt_seed_exposure_a060_dario_renan_3",
+    "addresseeIds": [
+     "renan"
+    ],
+    "replyToActorId": "renan"
+   },
+   "sourceIntentId": "8sv6XvabktKfxtsVaYr0P",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_dario_renan_3"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529128_j",
+   "createdAt": 1796614529128
+  },
+  {
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I do not want to compete for attention.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "8sv6XvabktKfxtsVaYr0P",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529128_k",
+   "createdAt": 1796614529128
+  },
+  {
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "😂",
+    "targetEventId": "evt_seed_exposure_a060_dario_renan_3"
+   },
+   "sourceIntentId": "lvmJ0iL6WYQtCY7aBZnLQ",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_dario_renan_3"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529131_l",
+   "createdAt": 1796614529131
+  },
+  {
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "lvmJ0iL6WYQtCY7aBZnLQ",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529131_m",
+   "createdAt": 1796614529131
+  },
+  {
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reply_sent",
+   "payload": {
+    "content": "alguém mais viu?",
+    "replyToEventId": "evt_1796614529128_j",
+    "addresseeIds": [
+     "dario"
+    ],
+    "replyToActorId": "dario"
+   },
+   "sourceIntentId": "XxcR3R3J2vlLP0WMxxPRm",
+   "sourceEventIds": [
+    "evt_1796614529128_j"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529134_n",
+   "createdAt": 1796614529134
+  },
+  {
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "If I stop talking, I do not know where I fit.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "XxcR3R3J2vlLP0WMxxPRm",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529134_o",
+   "createdAt": 1796614529134
+  },
+  {
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529135_p",
+   "createdAt": 1796614529135
+  },
+  {
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529135_q",
+   "createdAt": 1796614529135
+  },
+  {
+   "simulationId": "exposure_a060_dario_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "cooldown-urge_to_provoke"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529136_r",
+   "createdAt": 1796614529136
+  }
+ ]
+}

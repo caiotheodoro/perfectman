@@ -1,0 +1,283 @@
+{
+ "rowKey": "engine-writer-knockout|exposure_a060_tomas_vasco|0",
+ "arm": "engine-writer-knockout",
+ "scene": "exposure_a060_tomas_vasco",
+ "rep": 0,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a060_tomas_vasco_14",
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "message_sent",
+   "payload": {
+    "content": "tomas, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "tomas"
+    ]
+   },
+   "createdAt": 1796614530622,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "🤨",
+    "targetEventId": "evt_seed_exposure_a060_tomas_vasco_14"
+   },
+   "sourceIntentId": "3tXjMSn6cKGC6TtbDYLUE",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_tomas_vasco_14"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614530626_3a",
+   "createdAt": 1796614530626
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "3tXjMSn6cKGC6TtbDYLUE",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530626_3b",
+   "createdAt": 1796614530626
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "reply_sent",
+   "payload": {
+    "content": "alguém mais quer falar?",
+    "replyToEventId": "evt_seed_exposure_a060_tomas_vasco_14",
+    "addresseeIds": [
+     "vasco"
+    ],
+    "replyToActorId": "vasco"
+   },
+   "sourceIntentId": "9BVpKgjOwO0Q38MU5oEQw",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_tomas_vasco_14"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614530628_3c",
+   "createdAt": 1796614530628
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want everyone to stay, even when staying is uncomfortable.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "9BVpKgjOwO0Q38MU5oEQw",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530628_3d",
+   "createdAt": 1796614530628
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530629_3e",
+   "createdAt": 1796614530629
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reply_sent",
+   "payload": {
+    "content": "não era provocação, era pergunta",
+    "replyToEventId": "evt_1796614530628_3c",
+    "addresseeIds": [
+     "tomas"
+    ],
+    "replyToActorId": "tomas"
+   },
+   "sourceIntentId": "KieDjQpvohYAfXZO9r5L0",
+   "sourceEventIds": [
+    "evt_1796614530628_3c"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614530632_3f",
+   "createdAt": 1796614530632
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want to stay in control of how I am seen.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "KieDjQpvohYAfXZO9r5L0",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530632_3g",
+   "createdAt": 1796614530632
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530633_3h",
+   "createdAt": 1796614530633
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "cooldown-urge_to_provoke"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614530633_3i",
+   "createdAt": 1796614530633
+  }
+ ]
+}

@@ -134,6 +134,7 @@ describe("private_motive_summary per resolved intent", () => {
       emotionDrivers: ["anxiety"],
       motivationDrivers: ["control"],
       engineAuthored: false,
+      resolutionOutcome: "committed",
     });
     expect(motive.visibility).toEqual({
       visibleToAgents: [],
@@ -165,6 +166,7 @@ describe("private_motive_summary per resolved intent", () => {
     expect(motives).toHaveLength(1);
     expect(motives[0]!.payload["engineAuthored"]).toBe(true);
     expect(motives[0]!.payload["intentType"]).toBe("no_op");
+    expect(motives[0]!.payload["resolutionOutcome"]).toBe("committed");
     // The no_op record itself is unchanged: it still carries the motive
     // string for the readers that already depend on it.
     expect(result.committedEvents.some(e => e.type === "no_op_recorded")).toBe(true);
@@ -189,5 +191,6 @@ describe("private_motive_summary per resolved intent", () => {
     expect(motives).toHaveLength(1);
     expect(motives[0]!.sourceIntentId).toBe(intent.id);
     expect(motives[0]!.payload["engineAuthored"]).toBe(false);
+    expect(motives[0]!.payload["resolutionOutcome"]).toBe("blocked");
   });
 });

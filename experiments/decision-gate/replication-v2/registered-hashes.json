@@ -1,0 +1,17 @@
+{
+ "selection": {
+  "file": "results/selection.json",
+  "sha256": "11174306d514b2caf4b32f760d0f312d4ca05a9eb8dc86ef7d65483d1f21f27a",
+  "bytes": 5935
+ },
+ "plan": {
+  "file": "plan-live.json",
+  "sha256": "786da543f5896124c9cac819625e5e680d99787660d3135b9f489a6f1e643730",
+  "bytes": 1843
+ },
+ "assignment": {
+  "file": "results/joint-assignment.json",
+  "sha256": "03e04ad5fdb6ebe5d02196c1f500810f0faceddcb1b3cdcd79a6af1ed82ba3b3",
+  "bytes": 23207
+ }
+}

@@ -1,0 +1,283 @@
+{
+ "rowKey": "engine|exposure_a060_tomas_vasco|2",
+ "arm": "engine",
+ "scene": "exposure_a060_tomas_vasco",
+ "rep": 2,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a060_tomas_vasco_159",
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "message_sent",
+   "payload": {
+    "content": "tomas, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "tomas"
+    ]
+   },
+   "createdAt": 1796614531829,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "reply_sent",
+   "payload": {
+    "content": "como você tá vendo isso?",
+    "replyToEventId": "evt_seed_exposure_a060_tomas_vasco_159",
+    "addresseeIds": [
+     "vasco"
+    ],
+    "replyToActorId": "vasco"
+   },
+   "sourceIntentId": "hRFbItdJzaggh3ro2x6wY",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_tomas_vasco_159"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531835_143",
+   "createdAt": 1796614531835
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want everyone to stay, even when staying is uncomfortable.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "hRFbItdJzaggh3ro2x6wY",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531835_144",
+   "createdAt": 1796614531835
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "🤨",
+    "targetEventId": "evt_seed_exposure_a060_tomas_vasco_159"
+   },
+   "sourceIntentId": "1keZjmhmUQNCSGOij9r9t",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_tomas_vasco_159"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531836_145",
+   "createdAt": 1796614531836
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "1keZjmhmUQNCSGOij9r9t",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531836_146",
+   "createdAt": 1796614531836
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531836_147",
+   "createdAt": 1796614531836
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reply_sent",
+   "payload": {
+    "content": "cara, isso não faz sentido",
+    "replyToEventId": "evt_1796614531835_143",
+    "addresseeIds": [
+     "tomas"
+    ],
+    "replyToActorId": "tomas"
+   },
+   "sourceIntentId": "uXhAw2jAXBilCrTGYZO8O",
+   "sourceEventIds": [
+    "evt_1796614531835_143"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531838_148",
+   "createdAt": 1796614531838
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I would rather be challenged than ignored.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "uXhAw2jAXBilCrTGYZO8O",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531838_149",
+   "createdAt": 1796614531838
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "cooldown-urge_to_provoke"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531838_14a",
+   "createdAt": 1796614531838
+  },
+  {
+   "simulationId": "exposure_a060_tomas_vasco",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531838_14b",
+   "createdAt": 1796614531838
+  }
+ ]
+}

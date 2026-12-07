@@ -1,0 +1,283 @@
+{
+ "rowKey": "engine-writer-knockout|exposure_a060_dario_vasco|1",
+ "arm": "engine-writer-knockout",
+ "scene": "exposure_a060_dario_vasco",
+ "rep": 1,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a060_dario_vasco_28",
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "message_sent",
+   "payload": {
+    "content": "dario, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "dario"
+    ]
+   },
+   "createdAt": 1796614529315,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "reply_sent",
+   "payload": {
+    "content": "pode ser",
+    "replyToEventId": "evt_seed_exposure_a060_dario_vasco_28",
+    "addresseeIds": [
+     "vasco"
+    ],
+    "replyToActorId": "vasco"
+   },
+   "sourceIntentId": "0Ac9hj9o875M6RGClBUCh",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_dario_vasco_28"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529316_6x",
+   "createdAt": 1796614529316
+  },
+  {
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "If I say less, people reveal more.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "0Ac9hj9o875M6RGClBUCh",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529316_6y",
+   "createdAt": 1796614529316
+  },
+  {
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "🤨",
+    "targetEventId": "evt_seed_exposure_a060_dario_vasco_28"
+   },
+   "sourceIntentId": "VIHL09D5Gv5Qb76K4tjjX",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_dario_vasco_28"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529318_6z",
+   "createdAt": 1796614529318
+  },
+  {
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "VIHL09D5Gv5Qb76K4tjjX",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529318_70",
+   "createdAt": 1796614529318
+  },
+  {
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529318_71",
+   "createdAt": 1796614529318
+  },
+  {
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reply_sent",
+   "payload": {
+    "content": "pera, explica direito",
+    "replyToEventId": "evt_1796614529316_6x",
+    "addresseeIds": [
+     "dario"
+    ],
+    "replyToActorId": "dario"
+   },
+   "sourceIntentId": "3tJzD2hFXCSBba0vjICDw",
+   "sourceEventIds": [
+    "evt_1796614529316_6x"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529320_72",
+   "createdAt": 1796614529320
+  },
+  {
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I need a reaction before the room feels real.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "3tJzD2hFXCSBba0vjICDw",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529320_73",
+   "createdAt": 1796614529320
+  },
+  {
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "cooldown-urge_to_provoke"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529321_74",
+   "createdAt": 1796614529321
+  },
+  {
+   "simulationId": "exposure_a060_dario_vasco",
+   "channelId": "ch_geral",
+   "actorId": "dario",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529321_75",
+   "createdAt": 1796614529321
+  }
+ ]
+}

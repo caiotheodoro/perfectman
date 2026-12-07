@@ -1,0 +1,275 @@
+{
+ "rowKey": "engine-writer-knockout|exposure_a065_renan_vasco|1",
+ "arm": "engine-writer-knockout",
+ "scene": "exposure_a065_renan_vasco",
+ "rep": 1,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a065_renan_vasco_40",
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "message_sent",
+   "payload": {
+    "content": "renan, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "renan"
+    ]
+   },
+   "createdAt": 1796614529403,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "🤨",
+    "targetEventId": "evt_seed_exposure_a065_renan_vasco_40"
+   },
+   "sourceIntentId": "iWJn7EKK72kvWuIBnNm3g",
+   "sourceEventIds": [
+    "evt_seed_exposure_a065_renan_vasco_40"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529405_a0",
+   "createdAt": 1796614529405
+  },
+  {
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "iWJn7EKK72kvWuIBnNm3g",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529405_a1",
+   "createdAt": 1796614529405
+  },
+  {
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "😂",
+    "targetEventId": "evt_seed_exposure_a065_renan_vasco_40"
+   },
+   "sourceIntentId": "ZwJjRT2qgdDFnhEn8qtMr",
+   "sourceEventIds": [
+    "evt_seed_exposure_a065_renan_vasco_40"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529406_a2",
+   "createdAt": 1796614529406
+  },
+  {
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "ZwJjRT2qgdDFnhEn8qtMr",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529406_a3",
+   "createdAt": 1796614529406
+  },
+  {
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529407_a4",
+   "createdAt": 1796614529407
+  },
+  {
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "cooldown-urge_to_show_off"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529407_a5",
+   "createdAt": 1796614529407
+  },
+  {
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529407_a6",
+   "createdAt": 1796614529407
+  },
+  {
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "😂",
+    "targetEventId": "evt_seed_exposure_a065_renan_vasco_40"
+   },
+   "sourceIntentId": "2UORXlmHAMfR0ID0eTT7z",
+   "sourceEventIds": [
+    "evt_seed_exposure_a065_renan_vasco_40"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529409_a7",
+   "createdAt": 1796614529409
+  },
+  {
+   "simulationId": "exposure_a065_renan_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "2UORXlmHAMfR0ID0eTT7z",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529409_a8",
+   "createdAt": 1796614529409
+  }
+ ]
+}

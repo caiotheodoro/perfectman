@@ -1,0 +1,283 @@
+{
+ "rowKey": "sequence-random-writer-knockout|exposure_a060_lara_vasco|2",
+ "arm": "sequence-random-writer-knockout",
+ "scene": "exposure_a060_lara_vasco",
+ "rep": 2,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a060_lara_vasco_163",
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "message_sent",
+   "payload": {
+    "content": "lara, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "lara"
+    ]
+   },
+   "createdAt": 1796614531861,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "🤨",
+    "targetEventId": "evt_seed_exposure_a060_lara_vasco_163"
+   },
+   "sourceIntentId": "irUUEaUEWgEqsDJ4VMHh9",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_lara_vasco_163"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531862_153",
+   "createdAt": 1796614531862
+  },
+  {
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "irUUEaUEWgEqsDJ4VMHh9",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531862_154",
+   "createdAt": 1796614531862
+  },
+  {
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "reply_sent",
+   "payload": {
+    "content": "entendi.",
+    "replyToEventId": "evt_seed_exposure_a060_lara_vasco_163",
+    "addresseeIds": [
+     "vasco"
+    ],
+    "replyToActorId": "vasco"
+   },
+   "sourceIntentId": "JimsGCBbBOVdNX7OAZwTA",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_lara_vasco_163"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531863_155",
+   "createdAt": 1796614531863
+  },
+  {
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want to stay in control of how I am seen.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "JimsGCBbBOVdNX7OAZwTA",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531863_156",
+   "createdAt": 1796614531863
+  },
+  {
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531863_157",
+   "createdAt": 1796614531863
+  },
+  {
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reply_sent",
+   "payload": {
+    "content": "não era provocação, era pergunta",
+    "replyToEventId": "evt_1796614531863_155",
+    "addresseeIds": [
+     "lara"
+    ],
+    "replyToActorId": "lara"
+   },
+   "sourceIntentId": "2M9ICoA6AHj5lqLlRYMlR",
+   "sourceEventIds": [
+    "evt_1796614531863_155"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531868_158",
+   "createdAt": 1796614531868
+  },
+  {
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want to stay in control of how I am seen.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "2M9ICoA6AHj5lqLlRYMlR",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531868_159",
+   "createdAt": 1796614531868
+  },
+  {
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531868_15a",
+   "createdAt": 1796614531868
+  },
+  {
+   "simulationId": "exposure_a060_lara_vasco",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "cooldown-urge_to_provoke"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531868_15b",
+   "createdAt": 1796614531868
+  }
+ ]
+}

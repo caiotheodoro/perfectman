@@ -1,0 +1,261 @@
+{
+ "rowKey": "engine|exposure_a070_vasco_lara|1",
+ "arm": "engine",
+ "scene": "exposure_a070_vasco_lara",
+ "rep": 1,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a070_vasco_lara_121",
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "message_sent",
+   "payload": {
+    "content": "vasco, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "vasco"
+    ]
+   },
+   "createdAt": 1796614531604,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "🤨",
+    "targetEventId": "evt_seed_exposure_a070_vasco_lara_121"
+   },
+   "sourceIntentId": "kytvmvtKzuVUUg0agbOma",
+   "sourceEventIds": [
+    "evt_seed_exposure_a070_vasco_lara_121"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531605_uj",
+   "createdAt": 1796614531605
+  },
+  {
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "kytvmvtKzuVUUg0agbOma",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531605_uk",
+   "createdAt": 1796614531605
+  },
+  {
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "message_sent",
+   "payload": {
+    "content": "vamos ver o próximo passo"
+   },
+   "sourceIntentId": "0zSaFzrjHXQVGJ1KzUD3g",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531606_ul",
+   "createdAt": 1796614531606
+  },
+  {
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "memory_written",
+   "payload": {
+    "memoryType": "social_theory",
+    "summary": "Rooms develop expectations about people, and those expectations shape the next exchange.",
+    "emotionalTone": "observant",
+    "confidence": 0.7,
+    "intensity": 0,
+    "unresolved": false,
+    "subjectAgentIds": [],
+    "proposalIndex": 0
+   },
+   "sourceIntentId": "0zSaFzrjHXQVGJ1KzUD3g",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531606_um",
+   "createdAt": 1796614531606
+  },
+  {
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I need the map before I move.",
+    "intentType": "send_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "0zSaFzrjHXQVGJ1KzUD3g",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531606_un",
+   "createdAt": 1796614531606
+  },
+  {
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531607_uo",
+   "createdAt": 1796614531607
+  },
+  {
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "delay-strategic_patience_hold"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531607_up",
+   "createdAt": 1796614531607
+  },
+  {
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "delay-strategic_patience_hold"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531607_uq",
+   "createdAt": 1796614531607
+  },
+  {
+   "simulationId": "exposure_a070_vasco_lara",
+   "channelId": "ch_geral",
+   "actorId": "vasco",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531607_ur",
+   "createdAt": 1796614531607
+  }
+ ]
+}

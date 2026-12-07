@@ -1,0 +1,283 @@
+{
+ "rowKey": "engine-writer-knockout|exposure_a070_lara_renan|2",
+ "arm": "engine-writer-knockout",
+ "scene": "exposure_a070_lara_renan",
+ "rep": 2,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a070_lara_renan_208",
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "message_sent",
+   "payload": {
+    "content": "lara, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "lara"
+    ]
+   },
+   "createdAt": 1796614532212,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "😂",
+    "targetEventId": "evt_seed_exposure_a070_lara_renan_208"
+   },
+   "sourceIntentId": "TSbm4EcU5hn5wce9UG5Oc",
+   "sourceEventIds": [
+    "evt_seed_exposure_a070_lara_renan_208"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614532214_1gx",
+   "createdAt": 1796614532214
+  },
+  {
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "TSbm4EcU5hn5wce9UG5Oc",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614532214_1gy",
+   "createdAt": 1796614532214
+  },
+  {
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "reply_sent",
+   "payload": {
+    "content": "vamos ver o próximo passo",
+    "replyToEventId": "evt_seed_exposure_a070_lara_renan_208",
+    "addresseeIds": [
+     "renan"
+    ],
+    "replyToActorId": "renan"
+   },
+   "sourceIntentId": "l2dLWK9XiTG3b9MUjCo4Z",
+   "sourceEventIds": [
+    "evt_seed_exposure_a070_lara_renan_208"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614532215_1gz",
+   "createdAt": 1796614532215
+  },
+  {
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want to stay in control of how I am seen.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "l2dLWK9XiTG3b9MUjCo4Z",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614532215_1h0",
+   "createdAt": 1796614532215
+  },
+  {
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reply_sent",
+   "payload": {
+    "content": "olha essa ideia",
+    "replyToEventId": "evt_1796614532215_1gz",
+    "addresseeIds": [
+     "lara"
+    ],
+    "replyToActorId": "lara"
+   },
+   "sourceIntentId": "lBAnLXJw0vx4di5RYun3P",
+   "sourceEventIds": [
+    "evt_1796614532215_1gz"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614532217_1h1",
+   "createdAt": 1796614532217
+  },
+  {
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want to stay in control of how I am seen.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "lBAnLXJw0vx4di5RYun3P",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614532217_1h2",
+   "createdAt": 1796614532217
+  },
+  {
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614532217_1h3",
+   "createdAt": 1796614532217
+  },
+  {
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "cooldown-urge_to_provoke"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614532218_1h4",
+   "createdAt": 1796614532218
+  },
+  {
+   "simulationId": "exposure_a070_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614532219_1h5",
+   "createdAt": 1796614532219
+  }
+ ]
+}

@@ -1,0 +1,283 @@
+{
+ "rowKey": "engine-writer-knockout|exposure_a060_tomas_renan|2",
+ "arm": "engine-writer-knockout",
+ "scene": "exposure_a060_tomas_renan",
+ "rep": 2,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a060_tomas_renan_162",
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "message_sent",
+   "payload": {
+    "content": "tomas, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "tomas"
+    ]
+   },
+   "createdAt": 1796614531854,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "😂",
+    "targetEventId": "evt_seed_exposure_a060_tomas_renan_162"
+   },
+   "sourceIntentId": "uVSfg18BRlFWOZzT5wMls",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_tomas_renan_162"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531855_14u",
+   "createdAt": 1796614531855
+  },
+  {
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "uVSfg18BRlFWOZzT5wMls",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531855_14v",
+   "createdAt": 1796614531855
+  },
+  {
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "reply_sent",
+   "payload": {
+    "content": "vamos ouvir todo mundo",
+    "replyToEventId": "evt_seed_exposure_a060_tomas_renan_162",
+    "addresseeIds": [
+     "renan"
+    ],
+    "replyToActorId": "renan"
+   },
+   "sourceIntentId": "qbFKQ1ieI2GFDSSNGbkVY",
+   "sourceEventIds": [
+    "evt_seed_exposure_a060_tomas_renan_162"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531856_14w",
+   "createdAt": 1796614531856
+  },
+  {
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "If I do not repair this, the room may split.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "qbFKQ1ieI2GFDSSNGbkVY",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531856_14x",
+   "createdAt": 1796614531856
+  },
+  {
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531856_14y",
+   "createdAt": 1796614531856
+  },
+  {
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reply_sent",
+   "payload": {
+    "content": "sim, sim, concordo",
+    "replyToEventId": "evt_1796614531856_14w",
+    "addresseeIds": [
+     "tomas"
+    ],
+    "replyToActorId": "tomas"
+   },
+   "sourceIntentId": "N6gspcOjGIX0p7133VYJ5",
+   "sourceEventIds": [
+    "evt_1796614531856_14w"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531859_14z",
+   "createdAt": 1796614531859
+  },
+  {
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want to stay in control of how I am seen.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "N6gspcOjGIX0p7133VYJ5",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531859_150",
+   "createdAt": 1796614531859
+  },
+  {
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531859_151",
+   "createdAt": 1796614531859
+  },
+  {
+   "simulationId": "exposure_a060_tomas_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "cooldown-urge_to_provoke"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531859_152",
+   "createdAt": 1796614531859
+  }
+ ]
+}

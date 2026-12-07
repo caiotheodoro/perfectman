@@ -1,0 +1,283 @@
+{
+ "rowKey": "engine|exposure_a065_lara_renan|1",
+ "arm": "engine",
+ "scene": "exposure_a065_lara_renan",
+ "rep": 1,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a065_lara_renan_110",
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "message_sent",
+   "payload": {
+    "content": "lara, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "lara"
+    ]
+   },
+   "createdAt": 1796614531523,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "reply_sent",
+   "payload": {
+    "content": "entendi.",
+    "replyToEventId": "evt_seed_exposure_a065_lara_renan_110",
+    "addresseeIds": [
+     "renan"
+    ],
+    "replyToActorId": "renan"
+   },
+   "sourceIntentId": "YPiFdfmsyZ8fq9CruT2j4",
+   "sourceEventIds": [
+    "evt_seed_exposure_a065_lara_renan_110"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531524_ro",
+   "createdAt": 1796614531524
+  },
+  {
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I need the map before I move.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "YPiFdfmsyZ8fq9CruT2j4",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531524_rp",
+   "createdAt": 1796614531524
+  },
+  {
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reaction_sent",
+   "payload": {
+    "emoji": "😂",
+    "targetEventId": "evt_seed_exposure_a065_lara_renan_110"
+   },
+   "sourceIntentId": "wSTRuOy9UCHsXvGC6XQBY",
+   "sourceEventIds": [
+    "evt_seed_exposure_a065_lara_renan_110"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531526_rq",
+   "createdAt": 1796614531526
+  },
+  {
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "No words needed — the reaction says it all.",
+    "intentType": "react",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "wSTRuOy9UCHsXvGC6XQBY",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531526_rr",
+   "createdAt": 1796614531526
+  },
+  {
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "reply_sent",
+   "payload": {
+    "content": "foi mal, me empolguei",
+    "replyToEventId": "evt_1796614531524_ro",
+    "addresseeIds": [
+     "lara"
+    ],
+    "replyToActorId": "lara"
+   },
+   "sourceIntentId": "40g1H7QDY4TkdrXJCIHkc",
+   "sourceEventIds": [
+    "evt_1796614531524_ro"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614531528_rs",
+   "createdAt": 1796614531528
+  },
+  {
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "I want proof that the room wants me here.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "40g1H7QDY4TkdrXJCIHkc",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531528_rt",
+   "createdAt": 1796614531528
+  },
+  {
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531528_ru",
+   "createdAt": 1796614531528
+  },
+  {
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "renan",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "cooldown-urge_to_provoke"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531528_rv",
+   "createdAt": 1796614531528
+  },
+  {
+   "simulationId": "exposure_a065_lara_renan",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614531528_rw",
+   "createdAt": 1796614531528
+  }
+ ]
+}

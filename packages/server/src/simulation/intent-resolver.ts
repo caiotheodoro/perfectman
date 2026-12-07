@@ -107,6 +107,8 @@ type ResolveContext = {
   bodyHandles?: BodyHandleMap;
   /** Hotel only: reasons the parser dropped the `body` block (ADR-0019). */
   bodyDropped?: BlockedReason[];
+  /** True when the parser substituted a controlled fallback for the model completion. */
+  parserFallbackApplied?: boolean;
   /** The event this decision answers. A whisper to the agent makes its spoken reply a whisper back (D44). */
   trigger?: CommittedEvent;
   /** Hotel: wall clock when the agent's view was taken. A human line that came in after it is not answered by this decision. */
@@ -515,6 +517,7 @@ function deriveFallbackIntent(
     actorId: primary.actorId,
     intentType: fallbackType,
     personTargets: primary.personTargets,
+    origin: "engine_resolution_fallback",
     privateMotiveSummary: primary.privateMotiveSummary,
     emotionDrivers: primary.emotionDrivers,
     motivationDrivers: primary.motivationDrivers,
@@ -624,7 +627,7 @@ export class IntentResolver {
     // the kind of private/public mismatch the spectator layer is for.
     return {
       ...resolved,
-      committedEvents: [...resolved.committedEvents, ...bodyEvents, this.privateMotiveEvent(intent, ctx)],
+      committedEvents: [...resolved.committedEvents, ...bodyEvents, this.privateMotiveEvent(intent, ctx, resolved.outcome)],
       ...(body ? { body } : {}),
     };
   }
@@ -1009,13 +1012,16 @@ export class IntentResolver {
    * was derived — the fallback copies the motive verbatim, and the reader
    * wants the thought behind the attempt, not the mechanics of the retry.
    */
-  private privateMotiveEvent(intent: ActionIntent, ctx: ResolveContext): SimulationEvent {
+  private privateMotiveEvent(intent: ActionIntent, ctx: ResolveContext, resolutionOutcome: ResolvedIntent["outcome"]): SimulationEvent {
     const payload: PrivateMotiveSummaryPayload = {
       summary: intent.privateMotiveSummary,
       intentType: intent.intentType,
       emotionDrivers: intent.emotionDrivers ?? [],
       motivationDrivers: intent.motivationDrivers ?? [],
       engineAuthored: isEngineAuthoredMotive(intent.privateMotiveSummary),
+      ...(intent.origin !== undefined ? { intentOrigin: intent.origin } : {}),
+      resolutionOutcome: resolutionOutcome,
+      ...(ctx.parserFallbackApplied !== undefined ? { parserFallbackApplied: ctx.parserFallbackApplied } : {}),
       ...(ctx.holdSuggested ? { holdSuggested: true } : {}),
     };
     return {

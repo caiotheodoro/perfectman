@@ -69,6 +69,12 @@ export type PrivateMotiveSummaryPayload = {
   emotionDrivers: string[];
   motivationDrivers: string[];
   engineAuthored: boolean;
+  /** Engine-stamped provenance of the intent object; measurement readers must use this rather than motive-text prefixes. */
+  intentOrigin?: "model" | "engine_parser_fallback" | "engine_resolution_fallback";
+  /** Resolver outcome for the primary/fallback chain that this motive explains. */
+  resolutionOutcome?: "committed" | "delayed" | "blocked" | "fallback_committed" | "operator_review";
+  /** True when the action-intent parser substituted a controlled fallback before resolution. */
+  parserFallbackApplied?: boolean;
   /** ADR-0017: this intent answered a hold consult — a `no_op` here is a voiced hold, anything else broke it. */
   holdSuggested?: boolean;
 };

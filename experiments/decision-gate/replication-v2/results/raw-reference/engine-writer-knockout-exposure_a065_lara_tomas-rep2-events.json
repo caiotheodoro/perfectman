@@ -1,0 +1,310 @@
+{
+ "rowKey": "engine-writer-knockout|exposure_a065_lara_tomas|2",
+ "arm": "engine-writer-knockout",
+ "scene": "exposure_a065_lara_tomas",
+ "rep": 2,
+ "mode": "mock",
+ "events": [
+  {
+   "id": "evt_seed_exposure_a065_lara_tomas_62",
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "message_sent",
+   "payload": {
+    "content": "lara, cadê você? sumiu?",
+    "mentionedAgentIds": [
+     "lara"
+    ]
+   },
+   "createdAt": 1796614529544,
+   "pulseIndex": 0,
+   "sourceEventIds": [],
+   "emotionalSalience": "medium",
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "scenario_seed"
+   }
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "message_sent",
+   "payload": {
+    "content": "como você tá vendo isso?"
+   },
+   "sourceIntentId": "R1P0YFwAxfsGrjgf6POl4",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529545_fm",
+   "createdAt": 1796614529545
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "memory_written",
+   "payload": {
+    "memoryType": "relationship",
+    "summary": "Dario once waited through a noisy exchange until Tomas explicitly invited him in.",
+    "emotionalTone": "mixed familiarity",
+    "confidence": 0.65,
+    "intensity": 0,
+    "unresolved": true,
+    "subjectAgentIds": [
+     "dario"
+    ],
+    "proposalIndex": 0
+   },
+   "sourceIntentId": "R1P0YFwAxfsGrjgf6POl4",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529545_fn",
+   "createdAt": 1796614529545
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "If I do not repair this, the room may split.",
+    "intentType": "send_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "R1P0YFwAxfsGrjgf6POl4",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529545_fo",
+   "createdAt": 1796614529545
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "reply_sent",
+   "payload": {
+    "content": "talvez, mas não agora",
+    "replyToEventId": "evt_seed_exposure_a065_lara_tomas_62",
+    "addresseeIds": [
+     "tomas"
+    ],
+    "replyToActorId": "tomas"
+   },
+   "sourceIntentId": "SpqI7TY1xrDSIR77bv4QO",
+   "sourceEventIds": [
+    "evt_seed_exposure_a065_lara_tomas_62"
+   ],
+   "emotionalSalience": "medium",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529546_fp",
+   "createdAt": 1796614529546
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "Being readable is a cost.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "SpqI7TY1xrDSIR77bv4QO",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 0,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529546_fq",
+   "createdAt": 1796614529546
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529546_fr",
+   "createdAt": 1796614529546
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "reply_sent",
+   "payload": {
+    "content": "boa, isso ajuda",
+    "replyToEventId": "evt_1796614529546_fp",
+    "addresseeIds": [
+     "lara"
+    ],
+    "replyToActorId": "lara"
+   },
+   "sourceIntentId": "NcRcCNrLm8W3gMDSMH3ge",
+   "sourceEventIds": [
+    "evt_1796614529546_fp"
+   ],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": true,
+    "visibleToOperators": true,
+    "visibilityReason": "public"
+   },
+   "id": "evt_1796614529548_fs",
+   "createdAt": 1796614529548
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "private_motive_summary",
+   "payload": {
+    "summary": "If I do not repair this, the room may split.",
+    "intentType": "reply_to_message",
+    "emotionDrivers": [
+     "warmth",
+     "irritation",
+     "jealousy"
+    ],
+    "motivationDrivers": [
+     "affinity",
+     "gossip",
+     "exclusion"
+    ],
+    "engineAuthored": false,
+    "intentOrigin": "model",
+    "resolutionOutcome": "committed",
+    "parserFallbackApplied": false
+   },
+   "sourceIntentId": "NcRcCNrLm8W3gMDSMH3ge",
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 1,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529548_ft",
+   "createdAt": 1796614529548
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "lara",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "felt_too_uncertain",
+    "privateMotiveSummary": "noop-social_anxiety_block"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529548_fu",
+   "createdAt": 1796614529548
+  },
+  {
+   "simulationId": "exposure_a065_lara_tomas",
+   "channelId": "ch_geral",
+   "actorId": "tomas",
+   "type": "no_op_recorded",
+   "payload": {
+    "reason": "delayed_intention",
+    "privateMotiveSummary": "delay-strategic_patience_hold"
+   },
+   "sourceEventIds": [],
+   "emotionalSalience": "low",
+   "pulseIndex": 2,
+   "visibility": {
+    "visibleToAgents": [],
+    "visibleToSpectators": false,
+    "visibleToOperators": true,
+    "visibilityReason": "operator_only"
+   },
+   "id": "evt_1796614529548_fv",
+   "createdAt": 1796614529548
+  }
+ ]
+}

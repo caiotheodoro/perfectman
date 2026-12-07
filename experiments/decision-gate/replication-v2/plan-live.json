@@ -1,0 +1,66 @@
+{
+ "families": {
+  "primary": [
+   {
+    "id": "P1",
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "holderSilent",
+    "question": "Does adaptive engine consult timing/content create more holder silence than joint-sequence-matched non-adaptive timing when writer-visible decision inputs are the same?"
+   },
+   {
+    "id": "P2",
+    "arm": "engine",
+    "reference": "engine-writer-knockout",
+    "metric": "holderSilent",
+    "question": "Does broad writer-visible decision-state/translated-state information change holder silence while engine timing is unchanged?"
+   }
+  ],
+  "secondary": [
+   {
+    "id": "S1",
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "holderSpeech"
+   },
+   {
+    "id": "S2",
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "holderAcceptedSpeechIntents"
+   },
+   {
+    "id": "S3",
+    "arm": "engine",
+    "reference": "engine-writer-knockout",
+    "metric": "holderSpeech"
+   },
+   {
+    "id": "S4",
+    "arm": "engine",
+    "reference": "engine-writer-knockout",
+    "metric": "holderAcceptedSpeechIntents"
+   }
+  ],
+  "manipulation": [
+   {
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "holderCalls",
+    "expected": "near zero within the registered live exposure tolerance"
+   },
+   {
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "speakerCalls",
+    "expected": "near zero within the registered live exposure tolerance"
+   },
+   {
+    "arm": "engine",
+    "reference": "engine-writer-knockout",
+    "metric": "holderCalls",
+    "expected": "exactly zero apart from separately realized live trajectory divergence"
+   }
+  ]
+ }
+}

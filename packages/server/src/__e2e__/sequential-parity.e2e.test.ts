@@ -13,9 +13,10 @@ import { SimulationHarness } from "./harness.js";
 
 const PULSES = 8;
 /** sha256 of the digest lines of the pre-integration run. */
-// Retaken after the persona rename (goulart -> vasco, etc.). The mock voices and the prompt examples are picked by a hash of the agent id,
-// so renaming the fixture ids changes the committed events; the scenario, seed and provider are otherwise unchanged.
-const PRE_INTEGRATION_DIGEST = "299d36678192d813b4d89d80d97c0ef174dd51fc8e23da162b452976ae450ab8";
+// Retaken after explicit intent provenance was added to operator-only private_motive_summary payloads.
+// The public events, event count, states and sequential scheduling are unchanged; the digest necessarily moves
+// because those operator payloads now carry resolutionOutcome/intentOrigin/parserFallbackApplied audit fields.
+const PRE_INTEGRATION_DIGEST = "5692230946e05a322bc1a922722eaa9da53443c66078271a9b28c467bb9ac2da";
 const PRE_INTEGRATION_EVENT_COUNT = 41;
 
 describe("sequential pulse parity (no hotel options)", () => {

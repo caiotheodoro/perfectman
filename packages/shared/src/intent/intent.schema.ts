@@ -63,6 +63,7 @@ export const ActionIntentSchema = z.object({
   personTargets: z.array(z.string()).default([]),
   visibleContent: z.string().optional(),
   privateMotiveSummary: z.string().min(1), // required, never empty
+  origin: z.enum(["model", "engine_parser_fallback", "engine_resolution_fallback"]).optional(),
   emotionDrivers: z.array(z.string()).default([]),
   motivationDrivers: z.array(z.string()).default([]),
   preferredDelay: z.number().nonnegative().optional(),

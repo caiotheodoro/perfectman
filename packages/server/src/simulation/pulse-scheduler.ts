@@ -873,6 +873,7 @@ export class PulseScheduler {
       agentNames: this.agentNamesByAgentId,
       decidedAt: decision.decidedAt,
       ...(stepResult.decision.holdSuggested === true ? { holdSuggested: true } : {}),
+      parserFallbackApplied: runtimeOutput.fallbackApplied,
       ...(decision.space ? { space: decision.space } : {}),
       ...(stepResult.perceptionPacket.bodyHandles ? { bodyHandles: stepResult.perceptionPacket.bodyHandles } : {}),
       ...(runtimeOutput.bodyDropped ? { bodyDropped: runtimeOutput.bodyDropped } : {}),

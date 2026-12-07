@@ -1,0 +1,50 @@
+{
+ "scenes": 24,
+ "replicatesPerScene": 3,
+ "primaryFamilySize": 2,
+ "alpha": 0.05,
+ "conservativeHolmIngredient": 0.025,
+ "homogeneousMagnitudeSignDecision": {
+  "maxNegativeResultsPassingWorstCaseHolm": 6,
+  "minimumPositiveResultsWhenNoTies": 18,
+  "exactPowerByPositiveSceneProbability": {
+   "0.50000": 0.011327922344207764,
+   "0.60000": 0.09596147136938642,
+   "0.70000": 0.38858912339313806,
+   "0.80000": 0.8110710551188801,
+   "0.83216": 0.9060574294518422,
+   "0.90000": 0.9925438530617366,
+   "0.95000": 0.9998730151767988,
+   "1.00000": 1
+  },
+  "exactPerTestTypeIAtPointNull": 0.011327922344207764
+ },
+ "illustrativeIndependentBinaryNoiseModel": {
+  "assumption": "three independent replicates in each arm, run-level success probabilities 0.70 versus 0.20, homogeneous across scenes; not an empirical claim and ties are not folded into the sign-model power rows",
+  "positiveSceneMeanDifferenceProbability": 0.8321600000000001,
+  "tiedSceneMeanDifferenceProbability": 0.13148000000000004
+ },
+ "computeCost": {
+  "rows": 216,
+  "basis": "experiment-4 committed Qwen effort.json: 406 completions, 24744.35 model CPU seconds, 26651.129 server wall seconds over 75 rows; token means scaled by the same per-completion rule",
+  "hardWireCallCapPerRow": 12,
+  "decisionConsultsBeforeGuardRetriesPerRow": 6,
+  "extrapolatedPlanningAtSixCompletionsPerRow": {
+   "modelCpuSeconds": 79100,
+   "serverWallSeconds": 85200,
+   "promptTokens": 3859747,
+   "completionTokens": 99087
+  },
+  "naiveLinearPlanningAtTwelveWireCallsPerRow": {
+   "modelCpuSeconds": 158200,
+   "serverWallSeconds": 170400,
+   "promptTokens": 7719493,
+   "completionTokens": 198173
+  },
+  "hardUpperBoundWarning": "Only the 12 provider-wire-call row cap is enforced. Token, CPU and wall figures are extrapolated planning values, not hard upper bounds.",
+  "gpuSeconds": 0,
+  "usd": 0,
+  "humanLabels": 0
+ },
+ "tiesAndMagnitudeWarning": "Ties reduce the effective sign count. Unequal magnitudes, holder clustering and adaptive dependence can move the registered sign-flip result in either direction; these numbers are exact only for the homogeneous directional model named in the pre-registration."
+}

@@ -23,6 +23,8 @@ export type ActionIntent = {
   personTargets: string[];
   visibleContent?: string;
   privateMotiveSummary: string; // required, never empty
+  /** Engine-stamped provenance of the intent object; never inferred from motive text. */
+  origin?: "model" | "engine_parser_fallback" | "engine_resolution_fallback";
   emotionDrivers: string[];
   motivationDrivers: string[];
   preferredDelay?: number; // ms

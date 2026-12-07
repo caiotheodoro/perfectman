@@ -1,0 +1,3378 @@
+{
+ "model": {
+  "id": "mock",
+  "mode": "mock",
+  "source": "mock rows carry no model field"
+ },
+ "rawRowsBinding": {
+  "canonicalization": "canonical-jsonl-v1: row order significant; object keys sorted recursively",
+  "sha256": "07ee337cf246199aa229150ab9c498b94bae0a7355b01bc52d80b80c214068e1",
+  "rows": 216,
+  "coverage": {
+   "replicates": [
+    0,
+    1,
+    2
+   ],
+   "arms": [
+    "engine",
+    "engine-writer-knockout",
+    "sequence-random-writer-knockout"
+   ],
+   "scenes": [
+    "exposure_a060_dario_renan",
+    "exposure_a060_dario_vasco",
+    "exposure_a060_lara_vasco",
+    "exposure_a060_renan_lara",
+    "exposure_a060_tomas_renan",
+    "exposure_a060_tomas_vasco",
+    "exposure_a060_vasco_dario",
+    "exposure_a060_vasco_renan",
+    "exposure_a065_dario_lara",
+    "exposure_a065_dario_tomas",
+    "exposure_a065_lara_renan",
+    "exposure_a065_lara_tomas",
+    "exposure_a065_renan_dario",
+    "exposure_a065_renan_vasco",
+    "exposure_a065_tomas_renan",
+    "exposure_a065_vasco_renan",
+    "exposure_a070_dario_tomas",
+    "exposure_a070_lara_renan",
+    "exposure_a070_renan_dario",
+    "exposure_a070_renan_lara",
+    "exposure_a070_tomas_lara",
+    "exposure_a070_tomas_vasco",
+    "exposure_a070_vasco_lara",
+    "exposure_a070_vasco_tomas"
+   ],
+   "uniqueCells": 216,
+   "cells": [
+    "engine-writer-knockout|exposure_a060_dario_renan|0",
+    "engine-writer-knockout|exposure_a060_dario_renan|1",
+    "engine-writer-knockout|exposure_a060_dario_renan|2",
+    "engine-writer-knockout|exposure_a060_dario_vasco|0",
+    "engine-writer-knockout|exposure_a060_dario_vasco|1",
+    "engine-writer-knockout|exposure_a060_dario_vasco|2",
+    "engine-writer-knockout|exposure_a060_lara_vasco|0",
+    "engine-writer-knockout|exposure_a060_lara_vasco|1",
+    "engine-writer-knockout|exposure_a060_lara_vasco|2",
+    "engine-writer-knockout|exposure_a060_renan_lara|0",
+    "engine-writer-knockout|exposure_a060_renan_lara|1",
+    "engine-writer-knockout|exposure_a060_renan_lara|2",
+    "engine-writer-knockout|exposure_a060_tomas_renan|0",
+    "engine-writer-knockout|exposure_a060_tomas_renan|1",
+    "engine-writer-knockout|exposure_a060_tomas_renan|2",
+    "engine-writer-knockout|exposure_a060_tomas_vasco|0",
+    "engine-writer-knockout|exposure_a060_tomas_vasco|1",
+    "engine-writer-knockout|exposure_a060_tomas_vasco|2",
+    "engine-writer-knockout|exposure_a060_vasco_dario|0",
+    "engine-writer-knockout|exposure_a060_vasco_dario|1",
+    "engine-writer-knockout|exposure_a060_vasco_dario|2",
+    "engine-writer-knockout|exposure_a060_vasco_renan|0",
+    "engine-writer-knockout|exposure_a060_vasco_renan|1",
+    "engine-writer-knockout|exposure_a060_vasco_renan|2",
+    "engine-writer-knockout|exposure_a065_dario_lara|0",
+    "engine-writer-knockout|exposure_a065_dario_lara|1",
+    "engine-writer-knockout|exposure_a065_dario_lara|2",
+    "engine-writer-knockout|exposure_a065_dario_tomas|0",
+    "engine-writer-knockout|exposure_a065_dario_tomas|1",
+    "engine-writer-knockout|exposure_a065_dario_tomas|2",
+    "engine-writer-knockout|exposure_a065_lara_renan|0",
+    "engine-writer-knockout|exposure_a065_lara_renan|1",
+    "engine-writer-knockout|exposure_a065_lara_renan|2",
+    "engine-writer-knockout|exposure_a065_lara_tomas|0",
+    "engine-writer-knockout|exposure_a065_lara_tomas|1",
+    "engine-writer-knockout|exposure_a065_lara_tomas|2",
+    "engine-writer-knockout|exposure_a065_renan_dario|0",
+    "engine-writer-knockout|exposure_a065_renan_dario|1",
+    "engine-writer-knockout|exposure_a065_renan_dario|2",
+    "engine-writer-knockout|exposure_a065_renan_vasco|0",
+    "engine-writer-knockout|exposure_a065_renan_vasco|1",
+    "engine-writer-knockout|exposure_a065_renan_vasco|2",
+    "engine-writer-knockout|exposure_a065_tomas_renan|0",
+    "engine-writer-knockout|exposure_a065_tomas_renan|1",
+    "engine-writer-knockout|exposure_a065_tomas_renan|2",
+    "engine-writer-knockout|exposure_a065_vasco_renan|0",
+    "engine-writer-knockout|exposure_a065_vasco_renan|1",
+    "engine-writer-knockout|exposure_a065_vasco_renan|2",
+    "engine-writer-knockout|exposure_a070_dario_tomas|0",
+    "engine-writer-knockout|exposure_a070_dario_tomas|1",
+    "engine-writer-knockout|exposure_a070_dario_tomas|2",
+    "engine-writer-knockout|exposure_a070_lara_renan|0",
+    "engine-writer-knockout|exposure_a070_lara_renan|1",
+    "engine-writer-knockout|exposure_a070_lara_renan|2",
+    "engine-writer-knockout|exposure_a070_renan_dario|0",
+    "engine-writer-knockout|exposure_a070_renan_dario|1",
+    "engine-writer-knockout|exposure_a070_renan_dario|2",
+    "engine-writer-knockout|exposure_a070_renan_lara|0",
+    "engine-writer-knockout|exposure_a070_renan_lara|1",
+    "engine-writer-knockout|exposure_a070_renan_lara|2",
+    "engine-writer-knockout|exposure_a070_tomas_lara|0",
+    "engine-writer-knockout|exposure_a070_tomas_lara|1",
+    "engine-writer-knockout|exposure_a070_tomas_lara|2",
+    "engine-writer-knockout|exposure_a070_tomas_vasco|0",
+    "engine-writer-knockout|exposure_a070_tomas_vasco|1",
+    "engine-writer-knockout|exposure_a070_tomas_vasco|2",
+    "engine-writer-knockout|exposure_a070_vasco_lara|0",
+    "engine-writer-knockout|exposure_a070_vasco_lara|1",
+    "engine-writer-knockout|exposure_a070_vasco_lara|2",
+    "engine-writer-knockout|exposure_a070_vasco_tomas|0",
+    "engine-writer-knockout|exposure_a070_vasco_tomas|1",
+    "engine-writer-knockout|exposure_a070_vasco_tomas|2",
+    "engine|exposure_a060_dario_renan|0",
+    "engine|exposure_a060_dario_renan|1",
+    "engine|exposure_a060_dario_renan|2",
+    "engine|exposure_a060_dario_vasco|0",
+    "engine|exposure_a060_dario_vasco|1",
+    "engine|exposure_a060_dario_vasco|2",
+    "engine|exposure_a060_lara_vasco|0",
+    "engine|exposure_a060_lara_vasco|1",
+    "engine|exposure_a060_lara_vasco|2",
+    "engine|exposure_a060_renan_lara|0",
+    "engine|exposure_a060_renan_lara|1",
+    "engine|exposure_a060_renan_lara|2",
+    "engine|exposure_a060_tomas_renan|0",
+    "engine|exposure_a060_tomas_renan|1",
+    "engine|exposure_a060_tomas_renan|2",
+    "engine|exposure_a060_tomas_vasco|0",
+    "engine|exposure_a060_tomas_vasco|1",
+    "engine|exposure_a060_tomas_vasco|2",
+    "engine|exposure_a060_vasco_dario|0",
+    "engine|exposure_a060_vasco_dario|1",
+    "engine|exposure_a060_vasco_dario|2",
+    "engine|exposure_a060_vasco_renan|0",
+    "engine|exposure_a060_vasco_renan|1",
+    "engine|exposure_a060_vasco_renan|2",
+    "engine|exposure_a065_dario_lara|0",
+    "engine|exposure_a065_dario_lara|1",
+    "engine|exposure_a065_dario_lara|2",
+    "engine|exposure_a065_dario_tomas|0",
+    "engine|exposure_a065_dario_tomas|1",
+    "engine|exposure_a065_dario_tomas|2",
+    "engine|exposure_a065_lara_renan|0",
+    "engine|exposure_a065_lara_renan|1",
+    "engine|exposure_a065_lara_renan|2",
+    "engine|exposure_a065_lara_tomas|0",
+    "engine|exposure_a065_lara_tomas|1",
+    "engine|exposure_a065_lara_tomas|2",
+    "engine|exposure_a065_renan_dario|0",
+    "engine|exposure_a065_renan_dario|1",
+    "engine|exposure_a065_renan_dario|2",
+    "engine|exposure_a065_renan_vasco|0",
+    "engine|exposure_a065_renan_vasco|1",
+    "engine|exposure_a065_renan_vasco|2",
+    "engine|exposure_a065_tomas_renan|0",
+    "engine|exposure_a065_tomas_renan|1",
+    "engine|exposure_a065_tomas_renan|2",
+    "engine|exposure_a065_vasco_renan|0",
+    "engine|exposure_a065_vasco_renan|1",
+    "engine|exposure_a065_vasco_renan|2",
+    "engine|exposure_a070_dario_tomas|0",
+    "engine|exposure_a070_dario_tomas|1",
+    "engine|exposure_a070_dario_tomas|2",
+    "engine|exposure_a070_lara_renan|0",
+    "engine|exposure_a070_lara_renan|1",
+    "engine|exposure_a070_lara_renan|2",
+    "engine|exposure_a070_renan_dario|0",
+    "engine|exposure_a070_renan_dario|1",
+    "engine|exposure_a070_renan_dario|2",
+    "engine|exposure_a070_renan_lara|0",
+    "engine|exposure_a070_renan_lara|1",
+    "engine|exposure_a070_renan_lara|2",
+    "engine|exposure_a070_tomas_lara|0",
+    "engine|exposure_a070_tomas_lara|1",
+    "engine|exposure_a070_tomas_lara|2",
+    "engine|exposure_a070_tomas_vasco|0",
+    "engine|exposure_a070_tomas_vasco|1",
+    "engine|exposure_a070_tomas_vasco|2",
+    "engine|exposure_a070_vasco_lara|0",
+    "engine|exposure_a070_vasco_lara|1",
+    "engine|exposure_a070_vasco_lara|2",
+    "engine|exposure_a070_vasco_tomas|0",
+    "engine|exposure_a070_vasco_tomas|1",
+    "engine|exposure_a070_vasco_tomas|2",
+    "sequence-random-writer-knockout|exposure_a060_dario_renan|0",
+    "sequence-random-writer-knockout|exposure_a060_dario_renan|1",
+    "sequence-random-writer-knockout|exposure_a060_dario_renan|2",
+    "sequence-random-writer-knockout|exposure_a060_dario_vasco|0",
+    "sequence-random-writer-knockout|exposure_a060_dario_vasco|1",
+    "sequence-random-writer-knockout|exposure_a060_dario_vasco|2",
+    "sequence-random-writer-knockout|exposure_a060_lara_vasco|0",
+    "sequence-random-writer-knockout|exposure_a060_lara_vasco|1",
+    "sequence-random-writer-knockout|exposure_a060_lara_vasco|2",
+    "sequence-random-writer-knockout|exposure_a060_renan_lara|0",
+    "sequence-random-writer-knockout|exposure_a060_renan_lara|1",
+    "sequence-random-writer-knockout|exposure_a060_renan_lara|2",
+    "sequence-random-writer-knockout|exposure_a060_tomas_renan|0",
+    "sequence-random-writer-knockout|exposure_a060_tomas_renan|1",
+    "sequence-random-writer-knockout|exposure_a060_tomas_renan|2",
+    "sequence-random-writer-knockout|exposure_a060_tomas_vasco|0",
+    "sequence-random-writer-knockout|exposure_a060_tomas_vasco|1",
+    "sequence-random-writer-knockout|exposure_a060_tomas_vasco|2",
+    "sequence-random-writer-knockout|exposure_a060_vasco_dario|0",
+    "sequence-random-writer-knockout|exposure_a060_vasco_dario|1",
+    "sequence-random-writer-knockout|exposure_a060_vasco_dario|2",
+    "sequence-random-writer-knockout|exposure_a060_vasco_renan|0",
+    "sequence-random-writer-knockout|exposure_a060_vasco_renan|1",
+    "sequence-random-writer-knockout|exposure_a060_vasco_renan|2",
+    "sequence-random-writer-knockout|exposure_a065_dario_lara|0",
+    "sequence-random-writer-knockout|exposure_a065_dario_lara|1",
+    "sequence-random-writer-knockout|exposure_a065_dario_lara|2",
+    "sequence-random-writer-knockout|exposure_a065_dario_tomas|0",
+    "sequence-random-writer-knockout|exposure_a065_dario_tomas|1",
+    "sequence-random-writer-knockout|exposure_a065_dario_tomas|2",
+    "sequence-random-writer-knockout|exposure_a065_lara_renan|0",
+    "sequence-random-writer-knockout|exposure_a065_lara_renan|1",
+    "sequence-random-writer-knockout|exposure_a065_lara_renan|2",
+    "sequence-random-writer-knockout|exposure_a065_lara_tomas|0",
+    "sequence-random-writer-knockout|exposure_a065_lara_tomas|1",
+    "sequence-random-writer-knockout|exposure_a065_lara_tomas|2",
+    "sequence-random-writer-knockout|exposure_a065_renan_dario|0",
+    "sequence-random-writer-knockout|exposure_a065_renan_dario|1",
+    "sequence-random-writer-knockout|exposure_a065_renan_dario|2",
+    "sequence-random-writer-knockout|exposure_a065_renan_vasco|0",
+    "sequence-random-writer-knockout|exposure_a065_renan_vasco|1",
+    "sequence-random-writer-knockout|exposure_a065_renan_vasco|2",
+    "sequence-random-writer-knockout|exposure_a065_tomas_renan|0",
+    "sequence-random-writer-knockout|exposure_a065_tomas_renan|1",
+    "sequence-random-writer-knockout|exposure_a065_tomas_renan|2",
+    "sequence-random-writer-knockout|exposure_a065_vasco_renan|0",
+    "sequence-random-writer-knockout|exposure_a065_vasco_renan|1",
+    "sequence-random-writer-knockout|exposure_a065_vasco_renan|2",
+    "sequence-random-writer-knockout|exposure_a070_dario_tomas|0",
+    "sequence-random-writer-knockout|exposure_a070_dario_tomas|1",
+    "sequence-random-writer-knockout|exposure_a070_dario_tomas|2",
+    "sequence-random-writer-knockout|exposure_a070_lara_renan|0",
+    "sequence-random-writer-knockout|exposure_a070_lara_renan|1",
+    "sequence-random-writer-knockout|exposure_a070_lara_renan|2",
+    "sequence-random-writer-knockout|exposure_a070_renan_dario|0",
+    "sequence-random-writer-knockout|exposure_a070_renan_dario|1",
+    "sequence-random-writer-knockout|exposure_a070_renan_dario|2",
+    "sequence-random-writer-knockout|exposure_a070_renan_lara|0",
+    "sequence-random-writer-knockout|exposure_a070_renan_lara|1",
+    "sequence-random-writer-knockout|exposure_a070_renan_lara|2",
+    "sequence-random-writer-knockout|exposure_a070_tomas_lara|0",
+    "sequence-random-writer-knockout|exposure_a070_tomas_lara|1",
+    "sequence-random-writer-knockout|exposure_a070_tomas_lara|2",
+    "sequence-random-writer-knockout|exposure_a070_tomas_vasco|0",
+    "sequence-random-writer-knockout|exposure_a070_tomas_vasco|1",
+    "sequence-random-writer-knockout|exposure_a070_tomas_vasco|2",
+    "sequence-random-writer-knockout|exposure_a070_vasco_lara|0",
+    "sequence-random-writer-knockout|exposure_a070_vasco_lara|1",
+    "sequence-random-writer-knockout|exposure_a070_vasco_lara|2",
+    "sequence-random-writer-knockout|exposure_a070_vasco_tomas|0",
+    "sequence-random-writer-knockout|exposure_a070_vasco_tomas|1",
+    "sequence-random-writer-knockout|exposure_a070_vasco_tomas|2"
+   ],
+   "runs": [
+    {
+     "run": 1,
+     "cell": "engine-writer-knockout|exposure_a060_vasco_renan|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_vasco_renan",
+     "replicate": 0,
+     "id": "exposure_a060_vasco_renan",
+     "startedAt": "2026-12-07T03:35:30.363Z",
+     "finishedAt": "2026-12-07T03:35:30.403Z"
+    },
+    {
+     "run": 2,
+     "cell": "sequence-random-writer-knockout|exposure_a060_vasco_renan|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_vasco_renan",
+     "replicate": 0,
+     "id": "exposure_a060_vasco_renan",
+     "startedAt": "2026-12-07T03:35:30.406Z",
+     "finishedAt": "2026-12-07T03:35:30.422Z"
+    },
+    {
+     "run": 3,
+     "cell": "engine|exposure_a060_vasco_renan|0",
+     "arm": "engine",
+     "scene": "exposure_a060_vasco_renan",
+     "replicate": 0,
+     "id": "exposure_a060_vasco_renan",
+     "startedAt": "2026-12-07T03:35:30.424Z",
+     "finishedAt": "2026-12-07T03:35:30.444Z"
+    },
+    {
+     "run": 4,
+     "cell": "sequence-random-writer-knockout|exposure_a060_vasco_dario|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_vasco_dario",
+     "replicate": 0,
+     "id": "exposure_a060_vasco_dario",
+     "startedAt": "2026-12-07T03:35:30.447Z",
+     "finishedAt": "2026-12-07T03:35:30.473Z"
+    },
+    {
+     "run": 5,
+     "cell": "engine|exposure_a060_vasco_dario|0",
+     "arm": "engine",
+     "scene": "exposure_a060_vasco_dario",
+     "replicate": 0,
+     "id": "exposure_a060_vasco_dario",
+     "startedAt": "2026-12-07T03:35:30.476Z",
+     "finishedAt": "2026-12-07T03:35:30.491Z"
+    },
+    {
+     "run": 6,
+     "cell": "engine-writer-knockout|exposure_a060_vasco_dario|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_vasco_dario",
+     "replicate": 0,
+     "id": "exposure_a060_vasco_dario",
+     "startedAt": "2026-12-07T03:35:30.493Z",
+     "finishedAt": "2026-12-07T03:35:30.504Z"
+    },
+    {
+     "run": 7,
+     "cell": "engine|exposure_a060_dario_renan|0",
+     "arm": "engine",
+     "scene": "exposure_a060_dario_renan",
+     "replicate": 0,
+     "id": "exposure_a060_dario_renan",
+     "startedAt": "2026-12-07T03:35:30.506Z",
+     "finishedAt": "2026-12-07T03:35:30.522Z"
+    },
+    {
+     "run": 8,
+     "cell": "engine-writer-knockout|exposure_a060_dario_renan|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_dario_renan",
+     "replicate": 0,
+     "id": "exposure_a060_dario_renan",
+     "startedAt": "2026-12-07T03:35:30.524Z",
+     "finishedAt": "2026-12-07T03:35:30.537Z"
+    },
+    {
+     "run": 9,
+     "cell": "sequence-random-writer-knockout|exposure_a060_dario_renan|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_dario_renan",
+     "replicate": 0,
+     "id": "exposure_a060_dario_renan",
+     "startedAt": "2026-12-07T03:35:30.540Z",
+     "finishedAt": "2026-12-07T03:35:30.555Z"
+    },
+    {
+     "run": 10,
+     "cell": "engine-writer-knockout|exposure_a060_dario_vasco|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_dario_vasco",
+     "replicate": 0,
+     "id": "exposure_a060_dario_vasco",
+     "startedAt": "2026-12-07T03:35:30.558Z",
+     "finishedAt": "2026-12-07T03:35:30.570Z"
+    },
+    {
+     "run": 11,
+     "cell": "sequence-random-writer-knockout|exposure_a060_dario_vasco|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_dario_vasco",
+     "replicate": 0,
+     "id": "exposure_a060_dario_vasco",
+     "startedAt": "2026-12-07T03:35:30.573Z",
+     "finishedAt": "2026-12-07T03:35:30.584Z"
+    },
+    {
+     "run": 12,
+     "cell": "engine|exposure_a060_dario_vasco|0",
+     "arm": "engine",
+     "scene": "exposure_a060_dario_vasco",
+     "replicate": 0,
+     "id": "exposure_a060_dario_vasco",
+     "startedAt": "2026-12-07T03:35:30.587Z",
+     "finishedAt": "2026-12-07T03:35:30.600Z"
+    },
+    {
+     "run": 13,
+     "cell": "engine|exposure_a060_tomas_vasco|0",
+     "arm": "engine",
+     "scene": "exposure_a060_tomas_vasco",
+     "replicate": 0,
+     "id": "exposure_a060_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:30.603Z",
+     "finishedAt": "2026-12-07T03:35:30.619Z"
+    },
+    {
+     "run": 14,
+     "cell": "engine-writer-knockout|exposure_a060_tomas_vasco|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_tomas_vasco",
+     "replicate": 0,
+     "id": "exposure_a060_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:30.621Z",
+     "finishedAt": "2026-12-07T03:35:30.633Z"
+    },
+    {
+     "run": 15,
+     "cell": "sequence-random-writer-knockout|exposure_a060_tomas_vasco|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_tomas_vasco",
+     "replicate": 0,
+     "id": "exposure_a060_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:30.636Z",
+     "finishedAt": "2026-12-07T03:35:30.643Z"
+    },
+    {
+     "run": 16,
+     "cell": "engine|exposure_a060_tomas_renan|0",
+     "arm": "engine",
+     "scene": "exposure_a060_tomas_renan",
+     "replicate": 0,
+     "id": "exposure_a060_tomas_renan",
+     "startedAt": "2026-12-07T03:35:30.645Z",
+     "finishedAt": "2026-12-07T03:35:30.655Z"
+    },
+    {
+     "run": 17,
+     "cell": "engine-writer-knockout|exposure_a060_tomas_renan|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_tomas_renan",
+     "replicate": 0,
+     "id": "exposure_a060_tomas_renan",
+     "startedAt": "2026-12-07T03:35:30.657Z",
+     "finishedAt": "2026-12-07T03:35:30.664Z"
+    },
+    {
+     "run": 18,
+     "cell": "sequence-random-writer-knockout|exposure_a060_tomas_renan|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_tomas_renan",
+     "replicate": 0,
+     "id": "exposure_a060_tomas_renan",
+     "startedAt": "2026-12-07T03:35:30.666Z",
+     "finishedAt": "2026-12-07T03:35:30.673Z"
+    },
+    {
+     "run": 19,
+     "cell": "sequence-random-writer-knockout|exposure_a060_lara_vasco|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_lara_vasco",
+     "replicate": 0,
+     "id": "exposure_a060_lara_vasco",
+     "startedAt": "2026-12-07T03:35:30.675Z",
+     "finishedAt": "2026-12-07T03:35:30.706Z"
+    },
+    {
+     "run": 20,
+     "cell": "engine|exposure_a060_lara_vasco|0",
+     "arm": "engine",
+     "scene": "exposure_a060_lara_vasco",
+     "replicate": 0,
+     "id": "exposure_a060_lara_vasco",
+     "startedAt": "2026-12-07T03:35:30.708Z",
+     "finishedAt": "2026-12-07T03:35:30.716Z"
+    },
+    {
+     "run": 21,
+     "cell": "engine-writer-knockout|exposure_a060_lara_vasco|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_lara_vasco",
+     "replicate": 0,
+     "id": "exposure_a060_lara_vasco",
+     "startedAt": "2026-12-07T03:35:30.718Z",
+     "finishedAt": "2026-12-07T03:35:30.725Z"
+    },
+    {
+     "run": 22,
+     "cell": "engine-writer-knockout|exposure_a060_renan_lara|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_renan_lara",
+     "replicate": 0,
+     "id": "exposure_a060_renan_lara",
+     "startedAt": "2026-12-07T03:35:30.726Z",
+     "finishedAt": "2026-12-07T03:35:30.732Z"
+    },
+    {
+     "run": 23,
+     "cell": "sequence-random-writer-knockout|exposure_a060_renan_lara|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_renan_lara",
+     "replicate": 0,
+     "id": "exposure_a060_renan_lara",
+     "startedAt": "2026-12-07T03:35:30.735Z",
+     "finishedAt": "2026-12-07T03:35:30.747Z"
+    },
+    {
+     "run": 24,
+     "cell": "engine|exposure_a060_renan_lara|0",
+     "arm": "engine",
+     "scene": "exposure_a060_renan_lara",
+     "replicate": 0,
+     "id": "exposure_a060_renan_lara",
+     "startedAt": "2026-12-07T03:35:30.748Z",
+     "finishedAt": "2026-12-07T03:35:30.752Z"
+    },
+    {
+     "run": 25,
+     "cell": "engine-writer-knockout|exposure_a065_vasco_renan|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_vasco_renan",
+     "replicate": 0,
+     "id": "exposure_a065_vasco_renan",
+     "startedAt": "2026-12-07T03:35:30.753Z",
+     "finishedAt": "2026-12-07T03:35:30.760Z"
+    },
+    {
+     "run": 26,
+     "cell": "sequence-random-writer-knockout|exposure_a065_vasco_renan|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_vasco_renan",
+     "replicate": 0,
+     "id": "exposure_a065_vasco_renan",
+     "startedAt": "2026-12-07T03:35:30.762Z",
+     "finishedAt": "2026-12-07T03:35:30.768Z"
+    },
+    {
+     "run": 27,
+     "cell": "engine|exposure_a065_vasco_renan|0",
+     "arm": "engine",
+     "scene": "exposure_a065_vasco_renan",
+     "replicate": 0,
+     "id": "exposure_a065_vasco_renan",
+     "startedAt": "2026-12-07T03:35:30.770Z",
+     "finishedAt": "2026-12-07T03:35:30.778Z"
+    },
+    {
+     "run": 28,
+     "cell": "engine|exposure_a065_dario_lara|0",
+     "arm": "engine",
+     "scene": "exposure_a065_dario_lara",
+     "replicate": 0,
+     "id": "exposure_a065_dario_lara",
+     "startedAt": "2026-12-07T03:35:30.780Z",
+     "finishedAt": "2026-12-07T03:35:30.789Z"
+    },
+    {
+     "run": 29,
+     "cell": "engine-writer-knockout|exposure_a065_dario_lara|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_dario_lara",
+     "replicate": 0,
+     "id": "exposure_a065_dario_lara",
+     "startedAt": "2026-12-07T03:35:30.791Z",
+     "finishedAt": "2026-12-07T03:35:30.798Z"
+    },
+    {
+     "run": 30,
+     "cell": "sequence-random-writer-knockout|exposure_a065_dario_lara|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_dario_lara",
+     "replicate": 0,
+     "id": "exposure_a065_dario_lara",
+     "startedAt": "2026-12-07T03:35:30.800Z",
+     "finishedAt": "2026-12-07T03:35:30.805Z"
+    },
+    {
+     "run": 31,
+     "cell": "engine|exposure_a065_dario_tomas|0",
+     "arm": "engine",
+     "scene": "exposure_a065_dario_tomas",
+     "replicate": 0,
+     "id": "exposure_a065_dario_tomas",
+     "startedAt": "2026-12-07T03:35:30.806Z",
+     "finishedAt": "2026-12-07T03:35:30.817Z"
+    },
+    {
+     "run": 32,
+     "cell": "engine-writer-knockout|exposure_a065_dario_tomas|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_dario_tomas",
+     "replicate": 0,
+     "id": "exposure_a065_dario_tomas",
+     "startedAt": "2026-12-07T03:35:30.819Z",
+     "finishedAt": "2026-12-07T03:35:30.826Z"
+    },
+    {
+     "run": 33,
+     "cell": "sequence-random-writer-knockout|exposure_a065_dario_tomas|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_dario_tomas",
+     "replicate": 0,
+     "id": "exposure_a065_dario_tomas",
+     "startedAt": "2026-12-07T03:35:30.828Z",
+     "finishedAt": "2026-12-07T03:35:30.835Z"
+    },
+    {
+     "run": 34,
+     "cell": "sequence-random-writer-knockout|exposure_a065_tomas_renan|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_tomas_renan",
+     "replicate": 0,
+     "id": "exposure_a065_tomas_renan",
+     "startedAt": "2026-12-07T03:35:30.837Z",
+     "finishedAt": "2026-12-07T03:35:30.846Z"
+    },
+    {
+     "run": 35,
+     "cell": "engine|exposure_a065_tomas_renan|0",
+     "arm": "engine",
+     "scene": "exposure_a065_tomas_renan",
+     "replicate": 0,
+     "id": "exposure_a065_tomas_renan",
+     "startedAt": "2026-12-07T03:35:30.848Z",
+     "finishedAt": "2026-12-07T03:35:30.856Z"
+    },
+    {
+     "run": 36,
+     "cell": "engine-writer-knockout|exposure_a065_tomas_renan|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_tomas_renan",
+     "replicate": 0,
+     "id": "exposure_a065_tomas_renan",
+     "startedAt": "2026-12-07T03:35:30.858Z",
+     "finishedAt": "2026-12-07T03:35:30.867Z"
+    },
+    {
+     "run": 37,
+     "cell": "engine|exposure_a065_lara_renan|0",
+     "arm": "engine",
+     "scene": "exposure_a065_lara_renan",
+     "replicate": 0,
+     "id": "exposure_a065_lara_renan",
+     "startedAt": "2026-12-07T03:35:30.869Z",
+     "finishedAt": "2026-12-07T03:35:30.878Z"
+    },
+    {
+     "run": 38,
+     "cell": "engine-writer-knockout|exposure_a065_lara_renan|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_lara_renan",
+     "replicate": 0,
+     "id": "exposure_a065_lara_renan",
+     "startedAt": "2026-12-07T03:35:30.881Z",
+     "finishedAt": "2026-12-07T03:35:30.892Z"
+    },
+    {
+     "run": 39,
+     "cell": "sequence-random-writer-knockout|exposure_a065_lara_renan|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_lara_renan",
+     "replicate": 0,
+     "id": "exposure_a065_lara_renan",
+     "startedAt": "2026-12-07T03:35:30.895Z",
+     "finishedAt": "2026-12-07T03:35:30.903Z"
+    },
+    {
+     "run": 40,
+     "cell": "engine|exposure_a065_lara_tomas|0",
+     "arm": "engine",
+     "scene": "exposure_a065_lara_tomas",
+     "replicate": 0,
+     "id": "exposure_a065_lara_tomas",
+     "startedAt": "2026-12-07T03:35:30.905Z",
+     "finishedAt": "2026-12-07T03:35:30.913Z"
+    },
+    {
+     "run": 41,
+     "cell": "engine-writer-knockout|exposure_a065_lara_tomas|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_lara_tomas",
+     "replicate": 0,
+     "id": "exposure_a065_lara_tomas",
+     "startedAt": "2026-12-07T03:35:30.915Z",
+     "finishedAt": "2026-12-07T03:35:30.922Z"
+    },
+    {
+     "run": 42,
+     "cell": "sequence-random-writer-knockout|exposure_a065_lara_tomas|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_lara_tomas",
+     "replicate": 0,
+     "id": "exposure_a065_lara_tomas",
+     "startedAt": "2026-12-07T03:35:30.925Z",
+     "finishedAt": "2026-12-07T03:35:30.932Z"
+    },
+    {
+     "run": 43,
+     "cell": "engine|exposure_a065_renan_dario|0",
+     "arm": "engine",
+     "scene": "exposure_a065_renan_dario",
+     "replicate": 0,
+     "id": "exposure_a065_renan_dario",
+     "startedAt": "2026-12-07T03:35:30.934Z",
+     "finishedAt": "2026-12-07T03:35:30.940Z"
+    },
+    {
+     "run": 44,
+     "cell": "engine-writer-knockout|exposure_a065_renan_dario|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_renan_dario",
+     "replicate": 0,
+     "id": "exposure_a065_renan_dario",
+     "startedAt": "2026-12-07T03:35:30.941Z",
+     "finishedAt": "2026-12-07T03:35:30.946Z"
+    },
+    {
+     "run": 45,
+     "cell": "sequence-random-writer-knockout|exposure_a065_renan_dario|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_renan_dario",
+     "replicate": 0,
+     "id": "exposure_a065_renan_dario",
+     "startedAt": "2026-12-07T03:35:30.947Z",
+     "finishedAt": "2026-12-07T03:35:30.955Z"
+    },
+    {
+     "run": 46,
+     "cell": "sequence-random-writer-knockout|exposure_a065_renan_vasco|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_renan_vasco",
+     "replicate": 0,
+     "id": "exposure_a065_renan_vasco",
+     "startedAt": "2026-12-07T03:35:30.956Z",
+     "finishedAt": "2026-12-07T03:35:30.965Z"
+    },
+    {
+     "run": 47,
+     "cell": "engine|exposure_a065_renan_vasco|0",
+     "arm": "engine",
+     "scene": "exposure_a065_renan_vasco",
+     "replicate": 0,
+     "id": "exposure_a065_renan_vasco",
+     "startedAt": "2026-12-07T03:35:30.967Z",
+     "finishedAt": "2026-12-07T03:35:30.976Z"
+    },
+    {
+     "run": 48,
+     "cell": "engine-writer-knockout|exposure_a065_renan_vasco|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_renan_vasco",
+     "replicate": 0,
+     "id": "exposure_a065_renan_vasco",
+     "startedAt": "2026-12-07T03:35:30.978Z",
+     "finishedAt": "2026-12-07T03:35:30.985Z"
+    },
+    {
+     "run": 49,
+     "cell": "engine-writer-knockout|exposure_a070_vasco_lara|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_vasco_lara",
+     "replicate": 0,
+     "id": "exposure_a070_vasco_lara",
+     "startedAt": "2026-12-07T03:35:30.988Z",
+     "finishedAt": "2026-12-07T03:35:30.993Z"
+    },
+    {
+     "run": 50,
+     "cell": "sequence-random-writer-knockout|exposure_a070_vasco_lara|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_vasco_lara",
+     "replicate": 0,
+     "id": "exposure_a070_vasco_lara",
+     "startedAt": "2026-12-07T03:35:30.994Z",
+     "finishedAt": "2026-12-07T03:35:31.000Z"
+    },
+    {
+     "run": 51,
+     "cell": "engine|exposure_a070_vasco_lara|0",
+     "arm": "engine",
+     "scene": "exposure_a070_vasco_lara",
+     "replicate": 0,
+     "id": "exposure_a070_vasco_lara",
+     "startedAt": "2026-12-07T03:35:31.001Z",
+     "finishedAt": "2026-12-07T03:35:31.006Z"
+    },
+    {
+     "run": 52,
+     "cell": "engine-writer-knockout|exposure_a070_vasco_tomas|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_vasco_tomas",
+     "replicate": 0,
+     "id": "exposure_a070_vasco_tomas",
+     "startedAt": "2026-12-07T03:35:31.007Z",
+     "finishedAt": "2026-12-07T03:35:31.012Z"
+    },
+    {
+     "run": 53,
+     "cell": "sequence-random-writer-knockout|exposure_a070_vasco_tomas|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_vasco_tomas",
+     "replicate": 0,
+     "id": "exposure_a070_vasco_tomas",
+     "startedAt": "2026-12-07T03:35:31.013Z",
+     "finishedAt": "2026-12-07T03:35:31.020Z"
+    },
+    {
+     "run": 54,
+     "cell": "engine|exposure_a070_vasco_tomas|0",
+     "arm": "engine",
+     "scene": "exposure_a070_vasco_tomas",
+     "replicate": 0,
+     "id": "exposure_a070_vasco_tomas",
+     "startedAt": "2026-12-07T03:35:31.022Z",
+     "finishedAt": "2026-12-07T03:35:31.027Z"
+    },
+    {
+     "run": 55,
+     "cell": "engine-writer-knockout|exposure_a070_dario_tomas|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_dario_tomas",
+     "replicate": 0,
+     "id": "exposure_a070_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.028Z",
+     "finishedAt": "2026-12-07T03:35:31.037Z"
+    },
+    {
+     "run": 56,
+     "cell": "sequence-random-writer-knockout|exposure_a070_dario_tomas|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_dario_tomas",
+     "replicate": 0,
+     "id": "exposure_a070_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.039Z",
+     "finishedAt": "2026-12-07T03:35:31.046Z"
+    },
+    {
+     "run": 57,
+     "cell": "engine|exposure_a070_dario_tomas|0",
+     "arm": "engine",
+     "scene": "exposure_a070_dario_tomas",
+     "replicate": 0,
+     "id": "exposure_a070_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.047Z",
+     "finishedAt": "2026-12-07T03:35:31.055Z"
+    },
+    {
+     "run": 58,
+     "cell": "sequence-random-writer-knockout|exposure_a070_tomas_lara|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_tomas_lara",
+     "replicate": 0,
+     "id": "exposure_a070_tomas_lara",
+     "startedAt": "2026-12-07T03:35:31.057Z",
+     "finishedAt": "2026-12-07T03:35:31.064Z"
+    },
+    {
+     "run": 59,
+     "cell": "engine|exposure_a070_tomas_lara|0",
+     "arm": "engine",
+     "scene": "exposure_a070_tomas_lara",
+     "replicate": 0,
+     "id": "exposure_a070_tomas_lara",
+     "startedAt": "2026-12-07T03:35:31.066Z",
+     "finishedAt": "2026-12-07T03:35:31.075Z"
+    },
+    {
+     "run": 60,
+     "cell": "engine-writer-knockout|exposure_a070_tomas_lara|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_tomas_lara",
+     "replicate": 0,
+     "id": "exposure_a070_tomas_lara",
+     "startedAt": "2026-12-07T03:35:31.077Z",
+     "finishedAt": "2026-12-07T03:35:31.084Z"
+    },
+    {
+     "run": 61,
+     "cell": "sequence-random-writer-knockout|exposure_a070_tomas_vasco|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_tomas_vasco",
+     "replicate": 0,
+     "id": "exposure_a070_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.086Z",
+     "finishedAt": "2026-12-07T03:35:31.092Z"
+    },
+    {
+     "run": 62,
+     "cell": "engine|exposure_a070_tomas_vasco|0",
+     "arm": "engine",
+     "scene": "exposure_a070_tomas_vasco",
+     "replicate": 0,
+     "id": "exposure_a070_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.093Z",
+     "finishedAt": "2026-12-07T03:35:31.101Z"
+    },
+    {
+     "run": 63,
+     "cell": "engine-writer-knockout|exposure_a070_tomas_vasco|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_tomas_vasco",
+     "replicate": 0,
+     "id": "exposure_a070_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.104Z",
+     "finishedAt": "2026-12-07T03:35:31.113Z"
+    },
+    {
+     "run": 64,
+     "cell": "engine-writer-knockout|exposure_a070_lara_renan|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_lara_renan",
+     "replicate": 0,
+     "id": "exposure_a070_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.116Z",
+     "finishedAt": "2026-12-07T03:35:31.124Z"
+    },
+    {
+     "run": 65,
+     "cell": "sequence-random-writer-knockout|exposure_a070_lara_renan|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_lara_renan",
+     "replicate": 0,
+     "id": "exposure_a070_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.126Z",
+     "finishedAt": "2026-12-07T03:35:31.132Z"
+    },
+    {
+     "run": 66,
+     "cell": "engine|exposure_a070_lara_renan|0",
+     "arm": "engine",
+     "scene": "exposure_a070_lara_renan",
+     "replicate": 0,
+     "id": "exposure_a070_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.134Z",
+     "finishedAt": "2026-12-07T03:35:31.143Z"
+    },
+    {
+     "run": 67,
+     "cell": "sequence-random-writer-knockout|exposure_a070_renan_lara|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_renan_lara",
+     "replicate": 0,
+     "id": "exposure_a070_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.146Z",
+     "finishedAt": "2026-12-07T03:35:31.151Z"
+    },
+    {
+     "run": 68,
+     "cell": "engine|exposure_a070_renan_lara|0",
+     "arm": "engine",
+     "scene": "exposure_a070_renan_lara",
+     "replicate": 0,
+     "id": "exposure_a070_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.153Z",
+     "finishedAt": "2026-12-07T03:35:31.158Z"
+    },
+    {
+     "run": 69,
+     "cell": "engine-writer-knockout|exposure_a070_renan_lara|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_renan_lara",
+     "replicate": 0,
+     "id": "exposure_a070_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.159Z",
+     "finishedAt": "2026-12-07T03:35:31.163Z"
+    },
+    {
+     "run": 70,
+     "cell": "sequence-random-writer-knockout|exposure_a070_renan_dario|0",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_renan_dario",
+     "replicate": 0,
+     "id": "exposure_a070_renan_dario",
+     "startedAt": "2026-12-07T03:35:31.163Z",
+     "finishedAt": "2026-12-07T03:35:31.166Z"
+    },
+    {
+     "run": 71,
+     "cell": "engine|exposure_a070_renan_dario|0",
+     "arm": "engine",
+     "scene": "exposure_a070_renan_dario",
+     "replicate": 0,
+     "id": "exposure_a070_renan_dario",
+     "startedAt": "2026-12-07T03:35:31.167Z",
+     "finishedAt": "2026-12-07T03:35:31.171Z"
+    },
+    {
+     "run": 72,
+     "cell": "engine-writer-knockout|exposure_a070_renan_dario|0",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_renan_dario",
+     "replicate": 0,
+     "id": "exposure_a070_renan_dario",
+     "startedAt": "2026-12-07T03:35:31.172Z",
+     "finishedAt": "2026-12-07T03:35:31.175Z"
+    },
+    {
+     "run": 73,
+     "cell": "engine-writer-knockout|exposure_a060_vasco_renan|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_vasco_renan",
+     "replicate": 1,
+     "id": "exposure_a060_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.176Z",
+     "finishedAt": "2026-12-07T03:35:31.183Z"
+    },
+    {
+     "run": 74,
+     "cell": "sequence-random-writer-knockout|exposure_a060_vasco_renan|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_vasco_renan",
+     "replicate": 1,
+     "id": "exposure_a060_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.185Z",
+     "finishedAt": "2026-12-07T03:35:31.193Z"
+    },
+    {
+     "run": 75,
+     "cell": "engine|exposure_a060_vasco_renan|1",
+     "arm": "engine",
+     "scene": "exposure_a060_vasco_renan",
+     "replicate": 1,
+     "id": "exposure_a060_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.195Z",
+     "finishedAt": "2026-12-07T03:35:31.203Z"
+    },
+    {
+     "run": 76,
+     "cell": "engine|exposure_a060_vasco_dario|1",
+     "arm": "engine",
+     "scene": "exposure_a060_vasco_dario",
+     "replicate": 1,
+     "id": "exposure_a060_vasco_dario",
+     "startedAt": "2026-12-07T03:35:31.205Z",
+     "finishedAt": "2026-12-07T03:35:31.210Z"
+    },
+    {
+     "run": 77,
+     "cell": "engine-writer-knockout|exposure_a060_vasco_dario|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_vasco_dario",
+     "replicate": 1,
+     "id": "exposure_a060_vasco_dario",
+     "startedAt": "2026-12-07T03:35:31.216Z",
+     "finishedAt": "2026-12-07T03:35:31.221Z"
+    },
+    {
+     "run": 78,
+     "cell": "sequence-random-writer-knockout|exposure_a060_vasco_dario|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_vasco_dario",
+     "replicate": 1,
+     "id": "exposure_a060_vasco_dario",
+     "startedAt": "2026-12-07T03:35:31.222Z",
+     "finishedAt": "2026-12-07T03:35:31.229Z"
+    },
+    {
+     "run": 79,
+     "cell": "engine|exposure_a060_dario_renan|1",
+     "arm": "engine",
+     "scene": "exposure_a060_dario_renan",
+     "replicate": 1,
+     "id": "exposure_a060_dario_renan",
+     "startedAt": "2026-12-07T03:35:31.231Z",
+     "finishedAt": "2026-12-07T03:35:31.239Z"
+    },
+    {
+     "run": 80,
+     "cell": "engine-writer-knockout|exposure_a060_dario_renan|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_dario_renan",
+     "replicate": 1,
+     "id": "exposure_a060_dario_renan",
+     "startedAt": "2026-12-07T03:35:31.241Z",
+     "finishedAt": "2026-12-07T03:35:31.249Z"
+    },
+    {
+     "run": 81,
+     "cell": "sequence-random-writer-knockout|exposure_a060_dario_renan|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_dario_renan",
+     "replicate": 1,
+     "id": "exposure_a060_dario_renan",
+     "startedAt": "2026-12-07T03:35:31.251Z",
+     "finishedAt": "2026-12-07T03:35:31.260Z"
+    },
+    {
+     "run": 82,
+     "cell": "sequence-random-writer-knockout|exposure_a060_dario_vasco|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_dario_vasco",
+     "replicate": 1,
+     "id": "exposure_a060_dario_vasco",
+     "startedAt": "2026-12-07T03:35:31.261Z",
+     "finishedAt": "2026-12-07T03:35:31.269Z"
+    },
+    {
+     "run": 83,
+     "cell": "engine|exposure_a060_dario_vasco|1",
+     "arm": "engine",
+     "scene": "exposure_a060_dario_vasco",
+     "replicate": 1,
+     "id": "exposure_a060_dario_vasco",
+     "startedAt": "2026-12-07T03:35:31.271Z",
+     "finishedAt": "2026-12-07T03:35:31.279Z"
+    },
+    {
+     "run": 84,
+     "cell": "engine-writer-knockout|exposure_a060_dario_vasco|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_dario_vasco",
+     "replicate": 1,
+     "id": "exposure_a060_dario_vasco",
+     "startedAt": "2026-12-07T03:35:31.281Z",
+     "finishedAt": "2026-12-07T03:35:31.290Z"
+    },
+    {
+     "run": 85,
+     "cell": "sequence-random-writer-knockout|exposure_a060_tomas_vasco|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_tomas_vasco",
+     "replicate": 1,
+     "id": "exposure_a060_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.292Z",
+     "finishedAt": "2026-12-07T03:35:31.300Z"
+    },
+    {
+     "run": 86,
+     "cell": "engine|exposure_a060_tomas_vasco|1",
+     "arm": "engine",
+     "scene": "exposure_a060_tomas_vasco",
+     "replicate": 1,
+     "id": "exposure_a060_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.302Z",
+     "finishedAt": "2026-12-07T03:35:31.310Z"
+    },
+    {
+     "run": 87,
+     "cell": "engine-writer-knockout|exposure_a060_tomas_vasco|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_tomas_vasco",
+     "replicate": 1,
+     "id": "exposure_a060_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.312Z",
+     "finishedAt": "2026-12-07T03:35:31.320Z"
+    },
+    {
+     "run": 88,
+     "cell": "sequence-random-writer-knockout|exposure_a060_tomas_renan|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_tomas_renan",
+     "replicate": 1,
+     "id": "exposure_a060_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.322Z",
+     "finishedAt": "2026-12-07T03:35:31.331Z"
+    },
+    {
+     "run": 89,
+     "cell": "engine|exposure_a060_tomas_renan|1",
+     "arm": "engine",
+     "scene": "exposure_a060_tomas_renan",
+     "replicate": 1,
+     "id": "exposure_a060_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.333Z",
+     "finishedAt": "2026-12-07T03:35:31.341Z"
+    },
+    {
+     "run": 90,
+     "cell": "engine-writer-knockout|exposure_a060_tomas_renan|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_tomas_renan",
+     "replicate": 1,
+     "id": "exposure_a060_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.343Z",
+     "finishedAt": "2026-12-07T03:35:31.351Z"
+    },
+    {
+     "run": 91,
+     "cell": "engine-writer-knockout|exposure_a060_lara_vasco|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_lara_vasco",
+     "replicate": 1,
+     "id": "exposure_a060_lara_vasco",
+     "startedAt": "2026-12-07T03:35:31.353Z",
+     "finishedAt": "2026-12-07T03:35:31.361Z"
+    },
+    {
+     "run": 92,
+     "cell": "sequence-random-writer-knockout|exposure_a060_lara_vasco|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_lara_vasco",
+     "replicate": 1,
+     "id": "exposure_a060_lara_vasco",
+     "startedAt": "2026-12-07T03:35:31.363Z",
+     "finishedAt": "2026-12-07T03:35:31.373Z"
+    },
+    {
+     "run": 93,
+     "cell": "engine|exposure_a060_lara_vasco|1",
+     "arm": "engine",
+     "scene": "exposure_a060_lara_vasco",
+     "replicate": 1,
+     "id": "exposure_a060_lara_vasco",
+     "startedAt": "2026-12-07T03:35:31.375Z",
+     "finishedAt": "2026-12-07T03:35:31.383Z"
+    },
+    {
+     "run": 94,
+     "cell": "engine-writer-knockout|exposure_a060_renan_lara|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_renan_lara",
+     "replicate": 1,
+     "id": "exposure_a060_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.385Z",
+     "finishedAt": "2026-12-07T03:35:31.389Z"
+    },
+    {
+     "run": 95,
+     "cell": "sequence-random-writer-knockout|exposure_a060_renan_lara|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_renan_lara",
+     "replicate": 1,
+     "id": "exposure_a060_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.390Z",
+     "finishedAt": "2026-12-07T03:35:31.395Z"
+    },
+    {
+     "run": 96,
+     "cell": "engine|exposure_a060_renan_lara|1",
+     "arm": "engine",
+     "scene": "exposure_a060_renan_lara",
+     "replicate": 1,
+     "id": "exposure_a060_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.396Z",
+     "finishedAt": "2026-12-07T03:35:31.400Z"
+    },
+    {
+     "run": 97,
+     "cell": "engine-writer-knockout|exposure_a065_vasco_renan|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_vasco_renan",
+     "replicate": 1,
+     "id": "exposure_a065_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.403Z",
+     "finishedAt": "2026-12-07T03:35:31.410Z"
+    },
+    {
+     "run": 98,
+     "cell": "sequence-random-writer-knockout|exposure_a065_vasco_renan|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_vasco_renan",
+     "replicate": 1,
+     "id": "exposure_a065_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.412Z",
+     "finishedAt": "2026-12-07T03:35:31.419Z"
+    },
+    {
+     "run": 99,
+     "cell": "engine|exposure_a065_vasco_renan|1",
+     "arm": "engine",
+     "scene": "exposure_a065_vasco_renan",
+     "replicate": 1,
+     "id": "exposure_a065_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.421Z",
+     "finishedAt": "2026-12-07T03:35:31.429Z"
+    },
+    {
+     "run": 100,
+     "cell": "engine-writer-knockout|exposure_a065_dario_lara|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_dario_lara",
+     "replicate": 1,
+     "id": "exposure_a065_dario_lara",
+     "startedAt": "2026-12-07T03:35:31.431Z",
+     "finishedAt": "2026-12-07T03:35:31.440Z"
+    },
+    {
+     "run": 101,
+     "cell": "sequence-random-writer-knockout|exposure_a065_dario_lara|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_dario_lara",
+     "replicate": 1,
+     "id": "exposure_a065_dario_lara",
+     "startedAt": "2026-12-07T03:35:31.441Z",
+     "finishedAt": "2026-12-07T03:35:31.446Z"
+    },
+    {
+     "run": 102,
+     "cell": "engine|exposure_a065_dario_lara|1",
+     "arm": "engine",
+     "scene": "exposure_a065_dario_lara",
+     "replicate": 1,
+     "id": "exposure_a065_dario_lara",
+     "startedAt": "2026-12-07T03:35:31.447Z",
+     "finishedAt": "2026-12-07T03:35:31.454Z"
+    },
+    {
+     "run": 103,
+     "cell": "sequence-random-writer-knockout|exposure_a065_dario_tomas|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_dario_tomas",
+     "replicate": 1,
+     "id": "exposure_a065_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.456Z",
+     "finishedAt": "2026-12-07T03:35:31.462Z"
+    },
+    {
+     "run": 104,
+     "cell": "engine|exposure_a065_dario_tomas|1",
+     "arm": "engine",
+     "scene": "exposure_a065_dario_tomas",
+     "replicate": 1,
+     "id": "exposure_a065_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.463Z",
+     "finishedAt": "2026-12-07T03:35:31.472Z"
+    },
+    {
+     "run": 105,
+     "cell": "engine-writer-knockout|exposure_a065_dario_tomas|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_dario_tomas",
+     "replicate": 1,
+     "id": "exposure_a065_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.474Z",
+     "finishedAt": "2026-12-07T03:35:31.483Z"
+    },
+    {
+     "run": 106,
+     "cell": "engine-writer-knockout|exposure_a065_tomas_renan|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_tomas_renan",
+     "replicate": 1,
+     "id": "exposure_a065_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.484Z",
+     "finishedAt": "2026-12-07T03:35:31.492Z"
+    },
+    {
+     "run": 107,
+     "cell": "sequence-random-writer-knockout|exposure_a065_tomas_renan|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_tomas_renan",
+     "replicate": 1,
+     "id": "exposure_a065_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.494Z",
+     "finishedAt": "2026-12-07T03:35:31.504Z"
+    },
+    {
+     "run": 108,
+     "cell": "engine|exposure_a065_tomas_renan|1",
+     "arm": "engine",
+     "scene": "exposure_a065_tomas_renan",
+     "replicate": 1,
+     "id": "exposure_a065_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.506Z",
+     "finishedAt": "2026-12-07T03:35:31.514Z"
+    },
+    {
+     "run": 109,
+     "cell": "sequence-random-writer-knockout|exposure_a065_lara_renan|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_lara_renan",
+     "replicate": 1,
+     "id": "exposure_a065_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.515Z",
+     "finishedAt": "2026-12-07T03:35:31.521Z"
+    },
+    {
+     "run": 110,
+     "cell": "engine|exposure_a065_lara_renan|1",
+     "arm": "engine",
+     "scene": "exposure_a065_lara_renan",
+     "replicate": 1,
+     "id": "exposure_a065_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.523Z",
+     "finishedAt": "2026-12-07T03:35:31.528Z"
+    },
+    {
+     "run": 111,
+     "cell": "engine-writer-knockout|exposure_a065_lara_renan|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_lara_renan",
+     "replicate": 1,
+     "id": "exposure_a065_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.530Z",
+     "finishedAt": "2026-12-07T03:35:31.547Z"
+    },
+    {
+     "run": 112,
+     "cell": "engine-writer-knockout|exposure_a065_lara_tomas|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_lara_tomas",
+     "replicate": 1,
+     "id": "exposure_a065_lara_tomas",
+     "startedAt": "2026-12-07T03:35:31.548Z",
+     "finishedAt": "2026-12-07T03:35:31.555Z"
+    },
+    {
+     "run": 113,
+     "cell": "sequence-random-writer-knockout|exposure_a065_lara_tomas|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_lara_tomas",
+     "replicate": 1,
+     "id": "exposure_a065_lara_tomas",
+     "startedAt": "2026-12-07T03:35:31.556Z",
+     "finishedAt": "2026-12-07T03:35:31.561Z"
+    },
+    {
+     "run": 114,
+     "cell": "engine|exposure_a065_lara_tomas|1",
+     "arm": "engine",
+     "scene": "exposure_a065_lara_tomas",
+     "replicate": 1,
+     "id": "exposure_a065_lara_tomas",
+     "startedAt": "2026-12-07T03:35:31.562Z",
+     "finishedAt": "2026-12-07T03:35:31.567Z"
+    },
+    {
+     "run": 115,
+     "cell": "engine|exposure_a065_renan_dario|1",
+     "arm": "engine",
+     "scene": "exposure_a065_renan_dario",
+     "replicate": 1,
+     "id": "exposure_a065_renan_dario",
+     "startedAt": "2026-12-07T03:35:31.568Z",
+     "finishedAt": "2026-12-07T03:35:31.573Z"
+    },
+    {
+     "run": 116,
+     "cell": "engine-writer-knockout|exposure_a065_renan_dario|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_renan_dario",
+     "replicate": 1,
+     "id": "exposure_a065_renan_dario",
+     "startedAt": "2026-12-07T03:35:31.574Z",
+     "finishedAt": "2026-12-07T03:35:31.577Z"
+    },
+    {
+     "run": 117,
+     "cell": "sequence-random-writer-knockout|exposure_a065_renan_dario|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_renan_dario",
+     "replicate": 1,
+     "id": "exposure_a065_renan_dario",
+     "startedAt": "2026-12-07T03:35:31.578Z",
+     "finishedAt": "2026-12-07T03:35:31.581Z"
+    },
+    {
+     "run": 118,
+     "cell": "engine|exposure_a065_renan_vasco|1",
+     "arm": "engine",
+     "scene": "exposure_a065_renan_vasco",
+     "replicate": 1,
+     "id": "exposure_a065_renan_vasco",
+     "startedAt": "2026-12-07T03:35:31.582Z",
+     "finishedAt": "2026-12-07T03:35:31.587Z"
+    },
+    {
+     "run": 119,
+     "cell": "engine-writer-knockout|exposure_a065_renan_vasco|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_renan_vasco",
+     "replicate": 1,
+     "id": "exposure_a065_renan_vasco",
+     "startedAt": "2026-12-07T03:35:31.589Z",
+     "finishedAt": "2026-12-07T03:35:31.594Z"
+    },
+    {
+     "run": 120,
+     "cell": "sequence-random-writer-knockout|exposure_a065_renan_vasco|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_renan_vasco",
+     "replicate": 1,
+     "id": "exposure_a065_renan_vasco",
+     "startedAt": "2026-12-07T03:35:31.596Z",
+     "finishedAt": "2026-12-07T03:35:31.603Z"
+    },
+    {
+     "run": 121,
+     "cell": "engine|exposure_a070_vasco_lara|1",
+     "arm": "engine",
+     "scene": "exposure_a070_vasco_lara",
+     "replicate": 1,
+     "id": "exposure_a070_vasco_lara",
+     "startedAt": "2026-12-07T03:35:31.604Z",
+     "finishedAt": "2026-12-07T03:35:31.607Z"
+    },
+    {
+     "run": 122,
+     "cell": "engine-writer-knockout|exposure_a070_vasco_lara|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_vasco_lara",
+     "replicate": 1,
+     "id": "exposure_a070_vasco_lara",
+     "startedAt": "2026-12-07T03:35:31.608Z",
+     "finishedAt": "2026-12-07T03:35:31.611Z"
+    },
+    {
+     "run": 123,
+     "cell": "sequence-random-writer-knockout|exposure_a070_vasco_lara|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_vasco_lara",
+     "replicate": 1,
+     "id": "exposure_a070_vasco_lara",
+     "startedAt": "2026-12-07T03:35:31.612Z",
+     "finishedAt": "2026-12-07T03:35:31.615Z"
+    },
+    {
+     "run": 124,
+     "cell": "engine-writer-knockout|exposure_a070_vasco_tomas|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_vasco_tomas",
+     "replicate": 1,
+     "id": "exposure_a070_vasco_tomas",
+     "startedAt": "2026-12-07T03:35:31.616Z",
+     "finishedAt": "2026-12-07T03:35:31.619Z"
+    },
+    {
+     "run": 125,
+     "cell": "sequence-random-writer-knockout|exposure_a070_vasco_tomas|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_vasco_tomas",
+     "replicate": 1,
+     "id": "exposure_a070_vasco_tomas",
+     "startedAt": "2026-12-07T03:35:31.620Z",
+     "finishedAt": "2026-12-07T03:35:31.622Z"
+    },
+    {
+     "run": 126,
+     "cell": "engine|exposure_a070_vasco_tomas|1",
+     "arm": "engine",
+     "scene": "exposure_a070_vasco_tomas",
+     "replicate": 1,
+     "id": "exposure_a070_vasco_tomas",
+     "startedAt": "2026-12-07T03:35:31.623Z",
+     "finishedAt": "2026-12-07T03:35:31.627Z"
+    },
+    {
+     "run": 127,
+     "cell": "sequence-random-writer-knockout|exposure_a070_dario_tomas|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_dario_tomas",
+     "replicate": 1,
+     "id": "exposure_a070_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.628Z",
+     "finishedAt": "2026-12-07T03:35:31.633Z"
+    },
+    {
+     "run": 128,
+     "cell": "engine|exposure_a070_dario_tomas|1",
+     "arm": "engine",
+     "scene": "exposure_a070_dario_tomas",
+     "replicate": 1,
+     "id": "exposure_a070_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.634Z",
+     "finishedAt": "2026-12-07T03:35:31.642Z"
+    },
+    {
+     "run": 129,
+     "cell": "engine-writer-knockout|exposure_a070_dario_tomas|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_dario_tomas",
+     "replicate": 1,
+     "id": "exposure_a070_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.643Z",
+     "finishedAt": "2026-12-07T03:35:31.648Z"
+    },
+    {
+     "run": 130,
+     "cell": "engine|exposure_a070_tomas_lara|1",
+     "arm": "engine",
+     "scene": "exposure_a070_tomas_lara",
+     "replicate": 1,
+     "id": "exposure_a070_tomas_lara",
+     "startedAt": "2026-12-07T03:35:31.649Z",
+     "finishedAt": "2026-12-07T03:35:31.655Z"
+    },
+    {
+     "run": 131,
+     "cell": "engine-writer-knockout|exposure_a070_tomas_lara|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_tomas_lara",
+     "replicate": 1,
+     "id": "exposure_a070_tomas_lara",
+     "startedAt": "2026-12-07T03:35:31.656Z",
+     "finishedAt": "2026-12-07T03:35:31.662Z"
+    },
+    {
+     "run": 132,
+     "cell": "sequence-random-writer-knockout|exposure_a070_tomas_lara|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_tomas_lara",
+     "replicate": 1,
+     "id": "exposure_a070_tomas_lara",
+     "startedAt": "2026-12-07T03:35:31.663Z",
+     "finishedAt": "2026-12-07T03:35:31.667Z"
+    },
+    {
+     "run": 133,
+     "cell": "sequence-random-writer-knockout|exposure_a070_tomas_vasco|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_tomas_vasco",
+     "replicate": 1,
+     "id": "exposure_a070_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.668Z",
+     "finishedAt": "2026-12-07T03:35:31.683Z"
+    },
+    {
+     "run": 134,
+     "cell": "engine|exposure_a070_tomas_vasco|1",
+     "arm": "engine",
+     "scene": "exposure_a070_tomas_vasco",
+     "replicate": 1,
+     "id": "exposure_a070_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.685Z",
+     "finishedAt": "2026-12-07T03:35:31.690Z"
+    },
+    {
+     "run": 135,
+     "cell": "engine-writer-knockout|exposure_a070_tomas_vasco|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_tomas_vasco",
+     "replicate": 1,
+     "id": "exposure_a070_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.691Z",
+     "finishedAt": "2026-12-07T03:35:31.699Z"
+    },
+    {
+     "run": 136,
+     "cell": "engine|exposure_a070_lara_renan|1",
+     "arm": "engine",
+     "scene": "exposure_a070_lara_renan",
+     "replicate": 1,
+     "id": "exposure_a070_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.700Z",
+     "finishedAt": "2026-12-07T03:35:31.706Z"
+    },
+    {
+     "run": 137,
+     "cell": "engine-writer-knockout|exposure_a070_lara_renan|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_lara_renan",
+     "replicate": 1,
+     "id": "exposure_a070_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.707Z",
+     "finishedAt": "2026-12-07T03:35:31.713Z"
+    },
+    {
+     "run": 138,
+     "cell": "sequence-random-writer-knockout|exposure_a070_lara_renan|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_lara_renan",
+     "replicate": 1,
+     "id": "exposure_a070_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.714Z",
+     "finishedAt": "2026-12-07T03:35:31.718Z"
+    },
+    {
+     "run": 139,
+     "cell": "engine|exposure_a070_renan_lara|1",
+     "arm": "engine",
+     "scene": "exposure_a070_renan_lara",
+     "replicate": 1,
+     "id": "exposure_a070_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.719Z",
+     "finishedAt": "2026-12-07T03:35:31.722Z"
+    },
+    {
+     "run": 140,
+     "cell": "engine-writer-knockout|exposure_a070_renan_lara|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_renan_lara",
+     "replicate": 1,
+     "id": "exposure_a070_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.722Z",
+     "finishedAt": "2026-12-07T03:35:31.725Z"
+    },
+    {
+     "run": 141,
+     "cell": "sequence-random-writer-knockout|exposure_a070_renan_lara|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_renan_lara",
+     "replicate": 1,
+     "id": "exposure_a070_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.726Z",
+     "finishedAt": "2026-12-07T03:35:31.731Z"
+    },
+    {
+     "run": 142,
+     "cell": "sequence-random-writer-knockout|exposure_a070_renan_dario|1",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_renan_dario",
+     "replicate": 1,
+     "id": "exposure_a070_renan_dario",
+     "startedAt": "2026-12-07T03:35:31.732Z",
+     "finishedAt": "2026-12-07T03:35:31.736Z"
+    },
+    {
+     "run": 143,
+     "cell": "engine|exposure_a070_renan_dario|1",
+     "arm": "engine",
+     "scene": "exposure_a070_renan_dario",
+     "replicate": 1,
+     "id": "exposure_a070_renan_dario",
+     "startedAt": "2026-12-07T03:35:31.737Z",
+     "finishedAt": "2026-12-07T03:35:31.740Z"
+    },
+    {
+     "run": 144,
+     "cell": "engine-writer-knockout|exposure_a070_renan_dario|1",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_renan_dario",
+     "replicate": 1,
+     "id": "exposure_a070_renan_dario",
+     "startedAt": "2026-12-07T03:35:31.741Z",
+     "finishedAt": "2026-12-07T03:35:31.744Z"
+    },
+    {
+     "run": 145,
+     "cell": "engine-writer-knockout|exposure_a060_vasco_renan|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_vasco_renan",
+     "replicate": 2,
+     "id": "exposure_a060_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.744Z",
+     "finishedAt": "2026-12-07T03:35:31.749Z"
+    },
+    {
+     "run": 146,
+     "cell": "sequence-random-writer-knockout|exposure_a060_vasco_renan|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_vasco_renan",
+     "replicate": 2,
+     "id": "exposure_a060_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.750Z",
+     "finishedAt": "2026-12-07T03:35:31.754Z"
+    },
+    {
+     "run": 147,
+     "cell": "engine|exposure_a060_vasco_renan|2",
+     "arm": "engine",
+     "scene": "exposure_a060_vasco_renan",
+     "replicate": 2,
+     "id": "exposure_a060_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.754Z",
+     "finishedAt": "2026-12-07T03:35:31.760Z"
+    },
+    {
+     "run": 148,
+     "cell": "engine-writer-knockout|exposure_a060_vasco_dario|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_vasco_dario",
+     "replicate": 2,
+     "id": "exposure_a060_vasco_dario",
+     "startedAt": "2026-12-07T03:35:31.761Z",
+     "finishedAt": "2026-12-07T03:35:31.764Z"
+    },
+    {
+     "run": 149,
+     "cell": "sequence-random-writer-knockout|exposure_a060_vasco_dario|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_vasco_dario",
+     "replicate": 2,
+     "id": "exposure_a060_vasco_dario",
+     "startedAt": "2026-12-07T03:35:31.765Z",
+     "finishedAt": "2026-12-07T03:35:31.770Z"
+    },
+    {
+     "run": 150,
+     "cell": "engine|exposure_a060_vasco_dario|2",
+     "arm": "engine",
+     "scene": "exposure_a060_vasco_dario",
+     "replicate": 2,
+     "id": "exposure_a060_vasco_dario",
+     "startedAt": "2026-12-07T03:35:31.771Z",
+     "finishedAt": "2026-12-07T03:35:31.774Z"
+    },
+    {
+     "run": 151,
+     "cell": "sequence-random-writer-knockout|exposure_a060_dario_renan|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_dario_renan",
+     "replicate": 2,
+     "id": "exposure_a060_dario_renan",
+     "startedAt": "2026-12-07T03:35:31.775Z",
+     "finishedAt": "2026-12-07T03:35:31.778Z"
+    },
+    {
+     "run": 152,
+     "cell": "engine|exposure_a060_dario_renan|2",
+     "arm": "engine",
+     "scene": "exposure_a060_dario_renan",
+     "replicate": 2,
+     "id": "exposure_a060_dario_renan",
+     "startedAt": "2026-12-07T03:35:31.781Z",
+     "finishedAt": "2026-12-07T03:35:31.789Z"
+    },
+    {
+     "run": 153,
+     "cell": "engine-writer-knockout|exposure_a060_dario_renan|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_dario_renan",
+     "replicate": 2,
+     "id": "exposure_a060_dario_renan",
+     "startedAt": "2026-12-07T03:35:31.791Z",
+     "finishedAt": "2026-12-07T03:35:31.796Z"
+    },
+    {
+     "run": 154,
+     "cell": "sequence-random-writer-knockout|exposure_a060_dario_vasco|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_dario_vasco",
+     "replicate": 2,
+     "id": "exposure_a060_dario_vasco",
+     "startedAt": "2026-12-07T03:35:31.797Z",
+     "finishedAt": "2026-12-07T03:35:31.802Z"
+    },
+    {
+     "run": 155,
+     "cell": "engine|exposure_a060_dario_vasco|2",
+     "arm": "engine",
+     "scene": "exposure_a060_dario_vasco",
+     "replicate": 2,
+     "id": "exposure_a060_dario_vasco",
+     "startedAt": "2026-12-07T03:35:31.803Z",
+     "finishedAt": "2026-12-07T03:35:31.809Z"
+    },
+    {
+     "run": 156,
+     "cell": "engine-writer-knockout|exposure_a060_dario_vasco|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_dario_vasco",
+     "replicate": 2,
+     "id": "exposure_a060_dario_vasco",
+     "startedAt": "2026-12-07T03:35:31.811Z",
+     "finishedAt": "2026-12-07T03:35:31.815Z"
+    },
+    {
+     "run": 157,
+     "cell": "engine-writer-knockout|exposure_a060_tomas_vasco|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_tomas_vasco",
+     "replicate": 2,
+     "id": "exposure_a060_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.817Z",
+     "finishedAt": "2026-12-07T03:35:31.821Z"
+    },
+    {
+     "run": 158,
+     "cell": "sequence-random-writer-knockout|exposure_a060_tomas_vasco|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_tomas_vasco",
+     "replicate": 2,
+     "id": "exposure_a060_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.823Z",
+     "finishedAt": "2026-12-07T03:35:31.827Z"
+    },
+    {
+     "run": 159,
+     "cell": "engine|exposure_a060_tomas_vasco|2",
+     "arm": "engine",
+     "scene": "exposure_a060_tomas_vasco",
+     "replicate": 2,
+     "id": "exposure_a060_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:31.829Z",
+     "finishedAt": "2026-12-07T03:35:31.838Z"
+    },
+    {
+     "run": 160,
+     "cell": "sequence-random-writer-knockout|exposure_a060_tomas_renan|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_tomas_renan",
+     "replicate": 2,
+     "id": "exposure_a060_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.840Z",
+     "finishedAt": "2026-12-07T03:35:31.844Z"
+    },
+    {
+     "run": 161,
+     "cell": "engine|exposure_a060_tomas_renan|2",
+     "arm": "engine",
+     "scene": "exposure_a060_tomas_renan",
+     "replicate": 2,
+     "id": "exposure_a060_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.846Z",
+     "finishedAt": "2026-12-07T03:35:31.852Z"
+    },
+    {
+     "run": 162,
+     "cell": "engine-writer-knockout|exposure_a060_tomas_renan|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_tomas_renan",
+     "replicate": 2,
+     "id": "exposure_a060_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.853Z",
+     "finishedAt": "2026-12-07T03:35:31.859Z"
+    },
+    {
+     "run": 163,
+     "cell": "sequence-random-writer-knockout|exposure_a060_lara_vasco|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_lara_vasco",
+     "replicate": 2,
+     "id": "exposure_a060_lara_vasco",
+     "startedAt": "2026-12-07T03:35:31.860Z",
+     "finishedAt": "2026-12-07T03:35:31.869Z"
+    },
+    {
+     "run": 164,
+     "cell": "engine|exposure_a060_lara_vasco|2",
+     "arm": "engine",
+     "scene": "exposure_a060_lara_vasco",
+     "replicate": 2,
+     "id": "exposure_a060_lara_vasco",
+     "startedAt": "2026-12-07T03:35:31.873Z",
+     "finishedAt": "2026-12-07T03:35:31.885Z"
+    },
+    {
+     "run": 165,
+     "cell": "engine-writer-knockout|exposure_a060_lara_vasco|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_lara_vasco",
+     "replicate": 2,
+     "id": "exposure_a060_lara_vasco",
+     "startedAt": "2026-12-07T03:35:31.886Z",
+     "finishedAt": "2026-12-07T03:35:31.895Z"
+    },
+    {
+     "run": 166,
+     "cell": "engine-writer-knockout|exposure_a060_renan_lara|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a060_renan_lara",
+     "replicate": 2,
+     "id": "exposure_a060_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.897Z",
+     "finishedAt": "2026-12-07T03:35:31.903Z"
+    },
+    {
+     "run": 167,
+     "cell": "sequence-random-writer-knockout|exposure_a060_renan_lara|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a060_renan_lara",
+     "replicate": 2,
+     "id": "exposure_a060_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.904Z",
+     "finishedAt": "2026-12-07T03:35:31.907Z"
+    },
+    {
+     "run": 168,
+     "cell": "engine|exposure_a060_renan_lara|2",
+     "arm": "engine",
+     "scene": "exposure_a060_renan_lara",
+     "replicate": 2,
+     "id": "exposure_a060_renan_lara",
+     "startedAt": "2026-12-07T03:35:31.908Z",
+     "finishedAt": "2026-12-07T03:35:31.912Z"
+    },
+    {
+     "run": 169,
+     "cell": "engine|exposure_a065_vasco_renan|2",
+     "arm": "engine",
+     "scene": "exposure_a065_vasco_renan",
+     "replicate": 2,
+     "id": "exposure_a065_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.913Z",
+     "finishedAt": "2026-12-07T03:35:31.917Z"
+    },
+    {
+     "run": 170,
+     "cell": "engine-writer-knockout|exposure_a065_vasco_renan|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_vasco_renan",
+     "replicate": 2,
+     "id": "exposure_a065_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.919Z",
+     "finishedAt": "2026-12-07T03:35:31.923Z"
+    },
+    {
+     "run": 171,
+     "cell": "sequence-random-writer-knockout|exposure_a065_vasco_renan|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_vasco_renan",
+     "replicate": 2,
+     "id": "exposure_a065_vasco_renan",
+     "startedAt": "2026-12-07T03:35:31.925Z",
+     "finishedAt": "2026-12-07T03:35:31.933Z"
+    },
+    {
+     "run": 172,
+     "cell": "sequence-random-writer-knockout|exposure_a065_dario_lara|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_dario_lara",
+     "replicate": 2,
+     "id": "exposure_a065_dario_lara",
+     "startedAt": "2026-12-07T03:35:31.935Z",
+     "finishedAt": "2026-12-07T03:35:31.940Z"
+    },
+    {
+     "run": 173,
+     "cell": "engine|exposure_a065_dario_lara|2",
+     "arm": "engine",
+     "scene": "exposure_a065_dario_lara",
+     "replicate": 2,
+     "id": "exposure_a065_dario_lara",
+     "startedAt": "2026-12-07T03:35:31.941Z",
+     "finishedAt": "2026-12-07T03:35:31.945Z"
+    },
+    {
+     "run": 174,
+     "cell": "engine-writer-knockout|exposure_a065_dario_lara|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_dario_lara",
+     "replicate": 2,
+     "id": "exposure_a065_dario_lara",
+     "startedAt": "2026-12-07T03:35:31.946Z",
+     "finishedAt": "2026-12-07T03:35:31.952Z"
+    },
+    {
+     "run": 175,
+     "cell": "engine-writer-knockout|exposure_a065_dario_tomas|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_dario_tomas",
+     "replicate": 2,
+     "id": "exposure_a065_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.953Z",
+     "finishedAt": "2026-12-07T03:35:31.957Z"
+    },
+    {
+     "run": 176,
+     "cell": "sequence-random-writer-knockout|exposure_a065_dario_tomas|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_dario_tomas",
+     "replicate": 2,
+     "id": "exposure_a065_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.958Z",
+     "finishedAt": "2026-12-07T03:35:31.962Z"
+    },
+    {
+     "run": 177,
+     "cell": "engine|exposure_a065_dario_tomas|2",
+     "arm": "engine",
+     "scene": "exposure_a065_dario_tomas",
+     "replicate": 2,
+     "id": "exposure_a065_dario_tomas",
+     "startedAt": "2026-12-07T03:35:31.963Z",
+     "finishedAt": "2026-12-07T03:35:31.967Z"
+    },
+    {
+     "run": 178,
+     "cell": "engine|exposure_a065_tomas_renan|2",
+     "arm": "engine",
+     "scene": "exposure_a065_tomas_renan",
+     "replicate": 2,
+     "id": "exposure_a065_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.968Z",
+     "finishedAt": "2026-12-07T03:35:31.974Z"
+    },
+    {
+     "run": 179,
+     "cell": "engine-writer-knockout|exposure_a065_tomas_renan|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_tomas_renan",
+     "replicate": 2,
+     "id": "exposure_a065_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.976Z",
+     "finishedAt": "2026-12-07T03:35:31.980Z"
+    },
+    {
+     "run": 180,
+     "cell": "sequence-random-writer-knockout|exposure_a065_tomas_renan|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_tomas_renan",
+     "replicate": 2,
+     "id": "exposure_a065_tomas_renan",
+     "startedAt": "2026-12-07T03:35:31.982Z",
+     "finishedAt": "2026-12-07T03:35:31.987Z"
+    },
+    {
+     "run": 181,
+     "cell": "engine|exposure_a065_lara_renan|2",
+     "arm": "engine",
+     "scene": "exposure_a065_lara_renan",
+     "replicate": 2,
+     "id": "exposure_a065_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.988Z",
+     "finishedAt": "2026-12-07T03:35:31.993Z"
+    },
+    {
+     "run": 182,
+     "cell": "engine-writer-knockout|exposure_a065_lara_renan|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_lara_renan",
+     "replicate": 2,
+     "id": "exposure_a065_lara_renan",
+     "startedAt": "2026-12-07T03:35:31.995Z",
+     "finishedAt": "2026-12-07T03:35:32.000Z"
+    },
+    {
+     "run": 183,
+     "cell": "sequence-random-writer-knockout|exposure_a065_lara_renan|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_lara_renan",
+     "replicate": 2,
+     "id": "exposure_a065_lara_renan",
+     "startedAt": "2026-12-07T03:35:32.002Z",
+     "finishedAt": "2026-12-07T03:35:32.007Z"
+    },
+    {
+     "run": 184,
+     "cell": "engine|exposure_a065_lara_tomas|2",
+     "arm": "engine",
+     "scene": "exposure_a065_lara_tomas",
+     "replicate": 2,
+     "id": "exposure_a065_lara_tomas",
+     "startedAt": "2026-12-07T03:35:32.008Z",
+     "finishedAt": "2026-12-07T03:35:32.013Z"
+    },
+    {
+     "run": 185,
+     "cell": "engine-writer-knockout|exposure_a065_lara_tomas|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_lara_tomas",
+     "replicate": 2,
+     "id": "exposure_a065_lara_tomas",
+     "startedAt": "2026-12-07T03:35:32.014Z",
+     "finishedAt": "2026-12-07T03:35:32.019Z"
+    },
+    {
+     "run": 186,
+     "cell": "sequence-random-writer-knockout|exposure_a065_lara_tomas|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_lara_tomas",
+     "replicate": 2,
+     "id": "exposure_a065_lara_tomas",
+     "startedAt": "2026-12-07T03:35:32.020Z",
+     "finishedAt": "2026-12-07T03:35:32.024Z"
+    },
+    {
+     "run": 187,
+     "cell": "sequence-random-writer-knockout|exposure_a065_renan_dario|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_renan_dario",
+     "replicate": 2,
+     "id": "exposure_a065_renan_dario",
+     "startedAt": "2026-12-07T03:35:32.025Z",
+     "finishedAt": "2026-12-07T03:35:32.029Z"
+    },
+    {
+     "run": 188,
+     "cell": "engine|exposure_a065_renan_dario|2",
+     "arm": "engine",
+     "scene": "exposure_a065_renan_dario",
+     "replicate": 2,
+     "id": "exposure_a065_renan_dario",
+     "startedAt": "2026-12-07T03:35:32.030Z",
+     "finishedAt": "2026-12-07T03:35:32.034Z"
+    },
+    {
+     "run": 189,
+     "cell": "engine-writer-knockout|exposure_a065_renan_dario|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_renan_dario",
+     "replicate": 2,
+     "id": "exposure_a065_renan_dario",
+     "startedAt": "2026-12-07T03:35:32.035Z",
+     "finishedAt": "2026-12-07T03:35:32.038Z"
+    },
+    {
+     "run": 190,
+     "cell": "sequence-random-writer-knockout|exposure_a065_renan_vasco|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a065_renan_vasco",
+     "replicate": 2,
+     "id": "exposure_a065_renan_vasco",
+     "startedAt": "2026-12-07T03:35:32.038Z",
+     "finishedAt": "2026-12-07T03:35:32.044Z"
+    },
+    {
+     "run": 191,
+     "cell": "engine|exposure_a065_renan_vasco|2",
+     "arm": "engine",
+     "scene": "exposure_a065_renan_vasco",
+     "replicate": 2,
+     "id": "exposure_a065_renan_vasco",
+     "startedAt": "2026-12-07T03:35:32.045Z",
+     "finishedAt": "2026-12-07T03:35:32.050Z"
+    },
+    {
+     "run": 192,
+     "cell": "engine-writer-knockout|exposure_a065_renan_vasco|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a065_renan_vasco",
+     "replicate": 2,
+     "id": "exposure_a065_renan_vasco",
+     "startedAt": "2026-12-07T03:35:32.051Z",
+     "finishedAt": "2026-12-07T03:35:32.056Z"
+    },
+    {
+     "run": 193,
+     "cell": "engine|exposure_a070_vasco_lara|2",
+     "arm": "engine",
+     "scene": "exposure_a070_vasco_lara",
+     "replicate": 2,
+     "id": "exposure_a070_vasco_lara",
+     "startedAt": "2026-12-07T03:35:32.057Z",
+     "finishedAt": "2026-12-07T03:35:32.060Z"
+    },
+    {
+     "run": 194,
+     "cell": "engine-writer-knockout|exposure_a070_vasco_lara|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_vasco_lara",
+     "replicate": 2,
+     "id": "exposure_a070_vasco_lara",
+     "startedAt": "2026-12-07T03:35:32.061Z",
+     "finishedAt": "2026-12-07T03:35:32.065Z"
+    },
+    {
+     "run": 195,
+     "cell": "sequence-random-writer-knockout|exposure_a070_vasco_lara|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_vasco_lara",
+     "replicate": 2,
+     "id": "exposure_a070_vasco_lara",
+     "startedAt": "2026-12-07T03:35:32.067Z",
+     "finishedAt": "2026-12-07T03:35:32.076Z"
+    },
+    {
+     "run": 196,
+     "cell": "engine-writer-knockout|exposure_a070_vasco_tomas|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_vasco_tomas",
+     "replicate": 2,
+     "id": "exposure_a070_vasco_tomas",
+     "startedAt": "2026-12-07T03:35:32.077Z",
+     "finishedAt": "2026-12-07T03:35:32.082Z"
+    },
+    {
+     "run": 197,
+     "cell": "sequence-random-writer-knockout|exposure_a070_vasco_tomas|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_vasco_tomas",
+     "replicate": 2,
+     "id": "exposure_a070_vasco_tomas",
+     "startedAt": "2026-12-07T03:35:32.083Z",
+     "finishedAt": "2026-12-07T03:35:32.088Z"
+    },
+    {
+     "run": 198,
+     "cell": "engine|exposure_a070_vasco_tomas|2",
+     "arm": "engine",
+     "scene": "exposure_a070_vasco_tomas",
+     "replicate": 2,
+     "id": "exposure_a070_vasco_tomas",
+     "startedAt": "2026-12-07T03:35:32.089Z",
+     "finishedAt": "2026-12-07T03:35:32.092Z"
+    },
+    {
+     "run": 199,
+     "cell": "engine-writer-knockout|exposure_a070_dario_tomas|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_dario_tomas",
+     "replicate": 2,
+     "id": "exposure_a070_dario_tomas",
+     "startedAt": "2026-12-07T03:35:32.093Z",
+     "finishedAt": "2026-12-07T03:35:32.097Z"
+    },
+    {
+     "run": 200,
+     "cell": "sequence-random-writer-knockout|exposure_a070_dario_tomas|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_dario_tomas",
+     "replicate": 2,
+     "id": "exposure_a070_dario_tomas",
+     "startedAt": "2026-12-07T03:35:32.098Z",
+     "finishedAt": "2026-12-07T03:35:32.104Z"
+    },
+    {
+     "run": 201,
+     "cell": "engine|exposure_a070_dario_tomas|2",
+     "arm": "engine",
+     "scene": "exposure_a070_dario_tomas",
+     "replicate": 2,
+     "id": "exposure_a070_dario_tomas",
+     "startedAt": "2026-12-07T03:35:32.104Z",
+     "finishedAt": "2026-12-07T03:35:32.109Z"
+    },
+    {
+     "run": 202,
+     "cell": "engine|exposure_a070_tomas_lara|2",
+     "arm": "engine",
+     "scene": "exposure_a070_tomas_lara",
+     "replicate": 2,
+     "id": "exposure_a070_tomas_lara",
+     "startedAt": "2026-12-07T03:35:32.110Z",
+     "finishedAt": "2026-12-07T03:35:32.115Z"
+    },
+    {
+     "run": 203,
+     "cell": "engine-writer-knockout|exposure_a070_tomas_lara|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_tomas_lara",
+     "replicate": 2,
+     "id": "exposure_a070_tomas_lara",
+     "startedAt": "2026-12-07T03:35:32.116Z",
+     "finishedAt": "2026-12-07T03:35:32.131Z"
+    },
+    {
+     "run": 204,
+     "cell": "sequence-random-writer-knockout|exposure_a070_tomas_lara|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_tomas_lara",
+     "replicate": 2,
+     "id": "exposure_a070_tomas_lara",
+     "startedAt": "2026-12-07T03:35:32.135Z",
+     "finishedAt": "2026-12-07T03:35:32.148Z"
+    },
+    {
+     "run": 205,
+     "cell": "sequence-random-writer-knockout|exposure_a070_tomas_vasco|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_tomas_vasco",
+     "replicate": 2,
+     "id": "exposure_a070_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:32.153Z",
+     "finishedAt": "2026-12-07T03:35:32.166Z"
+    },
+    {
+     "run": 206,
+     "cell": "engine|exposure_a070_tomas_vasco|2",
+     "arm": "engine",
+     "scene": "exposure_a070_tomas_vasco",
+     "replicate": 2,
+     "id": "exposure_a070_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:32.171Z",
+     "finishedAt": "2026-12-07T03:35:32.188Z"
+    },
+    {
+     "run": 207,
+     "cell": "engine-writer-knockout|exposure_a070_tomas_vasco|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_tomas_vasco",
+     "replicate": 2,
+     "id": "exposure_a070_tomas_vasco",
+     "startedAt": "2026-12-07T03:35:32.193Z",
+     "finishedAt": "2026-12-07T03:35:32.210Z"
+    },
+    {
+     "run": 208,
+     "cell": "engine-writer-knockout|exposure_a070_lara_renan|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_lara_renan",
+     "replicate": 2,
+     "id": "exposure_a070_lara_renan",
+     "startedAt": "2026-12-07T03:35:32.212Z",
+     "finishedAt": "2026-12-07T03:35:32.220Z"
+    },
+    {
+     "run": 209,
+     "cell": "sequence-random-writer-knockout|exposure_a070_lara_renan|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_lara_renan",
+     "replicate": 2,
+     "id": "exposure_a070_lara_renan",
+     "startedAt": "2026-12-07T03:35:32.222Z",
+     "finishedAt": "2026-12-07T03:35:32.226Z"
+    },
+    {
+     "run": 210,
+     "cell": "engine|exposure_a070_lara_renan|2",
+     "arm": "engine",
+     "scene": "exposure_a070_lara_renan",
+     "replicate": 2,
+     "id": "exposure_a070_lara_renan",
+     "startedAt": "2026-12-07T03:35:32.227Z",
+     "finishedAt": "2026-12-07T03:35:32.233Z"
+    },
+    {
+     "run": 211,
+     "cell": "engine|exposure_a070_renan_lara|2",
+     "arm": "engine",
+     "scene": "exposure_a070_renan_lara",
+     "replicate": 2,
+     "id": "exposure_a070_renan_lara",
+     "startedAt": "2026-12-07T03:35:32.235Z",
+     "finishedAt": "2026-12-07T03:35:32.244Z"
+    },
+    {
+     "run": 212,
+     "cell": "engine-writer-knockout|exposure_a070_renan_lara|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_renan_lara",
+     "replicate": 2,
+     "id": "exposure_a070_renan_lara",
+     "startedAt": "2026-12-07T03:35:32.245Z",
+     "finishedAt": "2026-12-07T03:35:32.250Z"
+    },
+    {
+     "run": 213,
+     "cell": "sequence-random-writer-knockout|exposure_a070_renan_lara|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_renan_lara",
+     "replicate": 2,
+     "id": "exposure_a070_renan_lara",
+     "startedAt": "2026-12-07T03:35:32.251Z",
+     "finishedAt": "2026-12-07T03:35:32.254Z"
+    },
+    {
+     "run": 214,
+     "cell": "engine|exposure_a070_renan_dario|2",
+     "arm": "engine",
+     "scene": "exposure_a070_renan_dario",
+     "replicate": 2,
+     "id": "exposure_a070_renan_dario",
+     "startedAt": "2026-12-07T03:35:32.255Z",
+     "finishedAt": "2026-12-07T03:35:32.259Z"
+    },
+    {
+     "run": 215,
+     "cell": "engine-writer-knockout|exposure_a070_renan_dario|2",
+     "arm": "engine-writer-knockout",
+     "scene": "exposure_a070_renan_dario",
+     "replicate": 2,
+     "id": "exposure_a070_renan_dario",
+     "startedAt": "2026-12-07T03:35:32.261Z",
+     "finishedAt": "2026-12-07T03:35:32.264Z"
+    },
+    {
+     "run": 216,
+     "cell": "sequence-random-writer-knockout|exposure_a070_renan_dario|2",
+     "arm": "sequence-random-writer-knockout",
+     "scene": "exposure_a070_renan_dario",
+     "replicate": 2,
+     "id": "exposure_a070_renan_dario",
+     "startedAt": "2026-12-07T03:35:32.265Z",
+     "finishedAt": "2026-12-07T03:35:32.270Z"
+    }
+   ],
+   "rowsPerArm": {
+    "engine": 72,
+    "engine-writer-knockout": 72,
+    "sequence-random-writer-knockout": 72
+   },
+   "rowsPerScene": {
+    "exposure_a060_dario_renan": 9,
+    "exposure_a060_dario_vasco": 9,
+    "exposure_a060_lara_vasco": 9,
+    "exposure_a060_renan_lara": 9,
+    "exposure_a060_tomas_renan": 9,
+    "exposure_a060_tomas_vasco": 9,
+    "exposure_a060_vasco_dario": 9,
+    "exposure_a060_vasco_renan": 9,
+    "exposure_a065_dario_lara": 9,
+    "exposure_a065_dario_tomas": 9,
+    "exposure_a065_lara_renan": 9,
+    "exposure_a065_lara_tomas": 9,
+    "exposure_a065_renan_dario": 9,
+    "exposure_a065_renan_vasco": 9,
+    "exposure_a065_tomas_renan": 9,
+    "exposure_a065_vasco_renan": 9,
+    "exposure_a070_dario_tomas": 9,
+    "exposure_a070_lara_renan": 9,
+    "exposure_a070_renan_dario": 9,
+    "exposure_a070_renan_lara": 9,
+    "exposure_a070_tomas_lara": 9,
+    "exposure_a070_tomas_vasco": 9,
+    "exposure_a070_vasco_lara": 9,
+    "exposure_a070_vasco_tomas": 9
+   }
+  }
+ },
+ "rowsRead": 216,
+ "rowsUsed": 216,
+ "rowsLeftOut": 0,
+ "completeReplicates": [
+  0,
+  1,
+  2
+ ],
+ "scenes": [
+  "exposure_a060_dario_renan",
+  "exposure_a060_dario_vasco",
+  "exposure_a060_lara_vasco",
+  "exposure_a060_renan_lara",
+  "exposure_a060_tomas_renan",
+  "exposure_a060_tomas_vasco",
+  "exposure_a060_vasco_dario",
+  "exposure_a060_vasco_renan",
+  "exposure_a065_dario_lara",
+  "exposure_a065_dario_tomas",
+  "exposure_a065_lara_renan",
+  "exposure_a065_lara_tomas",
+  "exposure_a065_renan_dario",
+  "exposure_a065_renan_vasco",
+  "exposure_a065_tomas_renan",
+  "exposure_a065_vasco_renan",
+  "exposure_a070_dario_tomas",
+  "exposure_a070_lara_renan",
+  "exposure_a070_renan_dario",
+  "exposure_a070_renan_lara",
+  "exposure_a070_tomas_lara",
+  "exposure_a070_tomas_vasco",
+  "exposure_a070_vasco_lara",
+  "exposure_a070_vasco_tomas"
+ ],
+ "arms": {
+  "engine": {
+   "runs": 72,
+   "holderSilent": 30,
+   "holderSpeech": 42,
+   "holderCalls": 72,
+   "speakerSpeech": 67,
+   "speakerCalls": 132,
+   "calls": 204,
+   "providerWireCalls": 363,
+   "promptTokens": 979946,
+   "completionTokens": 35268,
+   "fallbacks": 0,
+   "holderAcceptedSpeechIntents": 42,
+   "holderParseFallbacks": 0,
+   "holderAcceptedSpeechPerConsult": 0.5833333333333334,
+   "holderParseFallbacksPerConsult": 0,
+   "unparseableCompletions": 0,
+   "knockoutPromptLeakCount": 2625
+  },
+  "engine-writer-knockout": {
+   "runs": 72,
+   "holderSilent": 30,
+   "holderSpeech": 42,
+   "holderCalls": 72,
+   "speakerSpeech": 76,
+   "speakerCalls": 123,
+   "calls": 195,
+   "providerWireCalls": 354,
+   "promptTokens": 921831,
+   "completionTokens": 35270,
+   "fallbacks": 0,
+   "holderAcceptedSpeechIntents": 42,
+   "holderParseFallbacks": 0,
+   "holderAcceptedSpeechPerConsult": 0.5833333333333334,
+   "holderParseFallbacksPerConsult": 0,
+   "unparseableCompletions": 0,
+   "knockoutPromptLeakCount": 0
+  },
+  "sequence-random-writer-knockout": {
+   "runs": 72,
+   "holderSilent": 30,
+   "holderSpeech": 42,
+   "holderCalls": 72,
+   "speakerSpeech": 80,
+   "speakerCalls": 123,
+   "calls": 195,
+   "providerWireCalls": 351,
+   "promptTokens": 911920,
+   "completionTokens": 34804,
+   "fallbacks": 0,
+   "holderAcceptedSpeechIntents": 42,
+   "holderParseFallbacks": 0,
+   "holderAcceptedSpeechPerConsult": 0.5833333333333334,
+   "holderParseFallbacksPerConsult": 0,
+   "unparseableCompletions": 0,
+   "knockoutPromptLeakCount": 0
+  }
+ },
+ "order": {
+  "engine": {
+   "meanPosition": 1,
+   "first": 24,
+   "second": 24,
+   "third": 24,
+   "runs": 72
+  },
+  "engine-writer-knockout": {
+   "meanPosition": 1,
+   "first": 24,
+   "second": 24,
+   "third": 24,
+   "runs": 72
+  },
+  "sequence-random-writer-knockout": {
+   "meanPosition": 1,
+   "first": 24,
+   "second": 24,
+   "third": 24,
+   "runs": 72
+  }
+ },
+ "families": {
+  "primary": [
+   {
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "holderSilent",
+    "scenes": 24,
+    "armMean": 0.4166666666666667,
+    "referenceMean": 0.4166666666666667,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 24,
+    "perScene": {
+     "exposure_a060_dario_renan": 0,
+     "exposure_a060_dario_vasco": 0,
+     "exposure_a060_lara_vasco": 0,
+     "exposure_a060_renan_lara": 0,
+     "exposure_a060_tomas_renan": 0,
+     "exposure_a060_tomas_vasco": 0,
+     "exposure_a060_vasco_dario": 0,
+     "exposure_a060_vasco_renan": 0,
+     "exposure_a065_dario_lara": 0,
+     "exposure_a065_dario_tomas": 0,
+     "exposure_a065_lara_renan": 0,
+     "exposure_a065_lara_tomas": 0,
+     "exposure_a065_renan_dario": 0,
+     "exposure_a065_renan_vasco": 0,
+     "exposure_a065_tomas_renan": 0,
+     "exposure_a065_vasco_renan": 0,
+     "exposure_a070_dario_tomas": 0,
+     "exposure_a070_lara_renan": 0,
+     "exposure_a070_renan_dario": 0,
+     "exposure_a070_renan_lara": 0,
+     "exposure_a070_tomas_lara": 0,
+     "exposure_a070_tomas_vasco": 0,
+     "exposure_a070_vasco_lara": 0,
+     "exposure_a070_vasco_tomas": 0
+    },
+    "p": 1,
+    "pExact": false,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "exact": true
+    },
+    "pHolm": 1,
+    "separated": false
+   },
+   {
+    "arm": "engine",
+    "reference": "engine-writer-knockout",
+    "metric": "holderSilent",
+    "scenes": 24,
+    "armMean": 0.4166666666666667,
+    "referenceMean": 0.4166666666666667,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 24,
+    "perScene": {
+     "exposure_a060_dario_renan": 0,
+     "exposure_a060_dario_vasco": 0,
+     "exposure_a060_lara_vasco": 0,
+     "exposure_a060_renan_lara": 0,
+     "exposure_a060_tomas_renan": 0,
+     "exposure_a060_tomas_vasco": 0,
+     "exposure_a060_vasco_dario": 0,
+     "exposure_a060_vasco_renan": 0,
+     "exposure_a065_dario_lara": 0,
+     "exposure_a065_dario_tomas": 0,
+     "exposure_a065_lara_renan": 0,
+     "exposure_a065_lara_tomas": 0,
+     "exposure_a065_renan_dario": 0,
+     "exposure_a065_renan_vasco": 0,
+     "exposure_a065_tomas_renan": 0,
+     "exposure_a065_vasco_renan": 0,
+     "exposure_a070_dario_tomas": 0,
+     "exposure_a070_lara_renan": 0,
+     "exposure_a070_renan_dario": 0,
+     "exposure_a070_renan_lara": 0,
+     "exposure_a070_tomas_lara": 0,
+     "exposure_a070_tomas_vasco": 0,
+     "exposure_a070_vasco_lara": 0,
+     "exposure_a070_vasco_tomas": 0
+    },
+    "p": 1,
+    "pExact": false,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "exact": true
+    },
+    "pHolm": 1,
+    "separated": false
+   }
+  ],
+  "secondary": [
+   {
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "holderSpeech",
+    "scenes": 24,
+    "armMean": 0.5833333333333334,
+    "referenceMean": 0.5833333333333334,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 24,
+    "perScene": {
+     "exposure_a060_dario_renan": 0,
+     "exposure_a060_dario_vasco": 0,
+     "exposure_a060_lara_vasco": 0,
+     "exposure_a060_renan_lara": 0,
+     "exposure_a060_tomas_renan": 0,
+     "exposure_a060_tomas_vasco": 0,
+     "exposure_a060_vasco_dario": 0,
+     "exposure_a060_vasco_renan": 0,
+     "exposure_a065_dario_lara": 0,
+     "exposure_a065_dario_tomas": 0,
+     "exposure_a065_lara_renan": 0,
+     "exposure_a065_lara_tomas": 0,
+     "exposure_a065_renan_dario": 0,
+     "exposure_a065_renan_vasco": 0,
+     "exposure_a065_tomas_renan": 0,
+     "exposure_a065_vasco_renan": 0,
+     "exposure_a070_dario_tomas": 0,
+     "exposure_a070_lara_renan": 0,
+     "exposure_a070_renan_dario": 0,
+     "exposure_a070_renan_lara": 0,
+     "exposure_a070_tomas_lara": 0,
+     "exposure_a070_tomas_vasco": 0,
+     "exposure_a070_vasco_lara": 0,
+     "exposure_a070_vasco_tomas": 0
+    },
+    "p": 1,
+    "pExact": false,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "exact": true
+    },
+    "pHolm": 1,
+    "separated": false
+   },
+   {
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "holderAcceptedSpeechIntents",
+    "scenes": 24,
+    "armMean": 0.5833333333333334,
+    "referenceMean": 0.5833333333333334,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 24,
+    "perScene": {
+     "exposure_a060_dario_renan": 0,
+     "exposure_a060_dario_vasco": 0,
+     "exposure_a060_lara_vasco": 0,
+     "exposure_a060_renan_lara": 0,
+     "exposure_a060_tomas_renan": 0,
+     "exposure_a060_tomas_vasco": 0,
+     "exposure_a060_vasco_dario": 0,
+     "exposure_a060_vasco_renan": 0,
+     "exposure_a065_dario_lara": 0,
+     "exposure_a065_dario_tomas": 0,
+     "exposure_a065_lara_renan": 0,
+     "exposure_a065_lara_tomas": 0,
+     "exposure_a065_renan_dario": 0,
+     "exposure_a065_renan_vasco": 0,
+     "exposure_a065_tomas_renan": 0,
+     "exposure_a065_vasco_renan": 0,
+     "exposure_a070_dario_tomas": 0,
+     "exposure_a070_lara_renan": 0,
+     "exposure_a070_renan_dario": 0,
+     "exposure_a070_renan_lara": 0,
+     "exposure_a070_tomas_lara": 0,
+     "exposure_a070_tomas_vasco": 0,
+     "exposure_a070_vasco_lara": 0,
+     "exposure_a070_vasco_tomas": 0
+    },
+    "p": 1,
+    "pExact": false,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "exact": true
+    },
+    "pHolm": 1,
+    "separated": false
+   },
+   {
+    "arm": "engine",
+    "reference": "engine-writer-knockout",
+    "metric": "holderSpeech",
+    "scenes": 24,
+    "armMean": 0.5833333333333334,
+    "referenceMean": 0.5833333333333334,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 24,
+    "perScene": {
+     "exposure_a060_dario_renan": 0,
+     "exposure_a060_dario_vasco": 0,
+     "exposure_a060_lara_vasco": 0,
+     "exposure_a060_renan_lara": 0,
+     "exposure_a060_tomas_renan": 0,
+     "exposure_a060_tomas_vasco": 0,
+     "exposure_a060_vasco_dario": 0,
+     "exposure_a060_vasco_renan": 0,
+     "exposure_a065_dario_lara": 0,
+     "exposure_a065_dario_tomas": 0,
+     "exposure_a065_lara_renan": 0,
+     "exposure_a065_lara_tomas": 0,
+     "exposure_a065_renan_dario": 0,
+     "exposure_a065_renan_vasco": 0,
+     "exposure_a065_tomas_renan": 0,
+     "exposure_a065_vasco_renan": 0,
+     "exposure_a070_dario_tomas": 0,
+     "exposure_a070_lara_renan": 0,
+     "exposure_a070_renan_dario": 0,
+     "exposure_a070_renan_lara": 0,
+     "exposure_a070_tomas_lara": 0,
+     "exposure_a070_tomas_vasco": 0,
+     "exposure_a070_vasco_lara": 0,
+     "exposure_a070_vasco_tomas": 0
+    },
+    "p": 1,
+    "pExact": false,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "exact": true
+    },
+    "pHolm": 1,
+    "separated": false
+   },
+   {
+    "arm": "engine",
+    "reference": "engine-writer-knockout",
+    "metric": "holderAcceptedSpeechIntents",
+    "scenes": 24,
+    "armMean": 0.5833333333333334,
+    "referenceMean": 0.5833333333333334,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 24,
+    "perScene": {
+     "exposure_a060_dario_renan": 0,
+     "exposure_a060_dario_vasco": 0,
+     "exposure_a060_lara_vasco": 0,
+     "exposure_a060_renan_lara": 0,
+     "exposure_a060_tomas_renan": 0,
+     "exposure_a060_tomas_vasco": 0,
+     "exposure_a060_vasco_dario": 0,
+     "exposure_a060_vasco_renan": 0,
+     "exposure_a065_dario_lara": 0,
+     "exposure_a065_dario_tomas": 0,
+     "exposure_a065_lara_renan": 0,
+     "exposure_a065_lara_tomas": 0,
+     "exposure_a065_renan_dario": 0,
+     "exposure_a065_renan_vasco": 0,
+     "exposure_a065_tomas_renan": 0,
+     "exposure_a065_vasco_renan": 0,
+     "exposure_a070_dario_tomas": 0,
+     "exposure_a070_lara_renan": 0,
+     "exposure_a070_renan_dario": 0,
+     "exposure_a070_renan_lara": 0,
+     "exposure_a070_tomas_lara": 0,
+     "exposure_a070_tomas_vasco": 0,
+     "exposure_a070_vasco_lara": 0,
+     "exposure_a070_vasco_tomas": 0
+    },
+    "p": 1,
+    "pExact": false,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "exact": true
+    },
+    "pHolm": 1,
+    "separated": false
+   }
+  ],
+  "manipulation": [
+   {
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "holderCalls",
+    "scenes": 24,
+    "armMean": 1,
+    "referenceMean": 1,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 24,
+    "perScene": {
+     "exposure_a060_dario_renan": 0,
+     "exposure_a060_dario_vasco": 0,
+     "exposure_a060_lara_vasco": 0,
+     "exposure_a060_renan_lara": 0,
+     "exposure_a060_tomas_renan": 0,
+     "exposure_a060_tomas_vasco": 0,
+     "exposure_a060_vasco_dario": 0,
+     "exposure_a060_vasco_renan": 0,
+     "exposure_a065_dario_lara": 0,
+     "exposure_a065_dario_tomas": 0,
+     "exposure_a065_lara_renan": 0,
+     "exposure_a065_lara_tomas": 0,
+     "exposure_a065_renan_dario": 0,
+     "exposure_a065_renan_vasco": 0,
+     "exposure_a065_tomas_renan": 0,
+     "exposure_a065_vasco_renan": 0,
+     "exposure_a070_dario_tomas": 0,
+     "exposure_a070_lara_renan": 0,
+     "exposure_a070_renan_dario": 0,
+     "exposure_a070_renan_lara": 0,
+     "exposure_a070_tomas_lara": 0,
+     "exposure_a070_tomas_vasco": 0,
+     "exposure_a070_vasco_lara": 0,
+     "exposure_a070_vasco_tomas": 0
+    },
+    "p": 1,
+    "pExact": false,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "exact": true
+    },
+    "pHolm": 1,
+    "separated": false
+   },
+   {
+    "arm": "engine-writer-knockout",
+    "reference": "sequence-random-writer-knockout",
+    "metric": "speakerCalls",
+    "scenes": 24,
+    "armMean": 1.7083333333333333,
+    "referenceMean": 1.7083333333333337,
+    "difference": 1.850371707708594e-17,
+    "ci95": [
+     -0.16666666666666663,
+     0.18055555555555558
+    ],
+    "scenesHigher": 5,
+    "scenesLower": 7,
+    "scenesTied": 12,
+    "perScene": {
+     "exposure_a060_dario_renan": 0.6666666666666667,
+     "exposure_a060_dario_vasco": 0,
+     "exposure_a060_lara_vasco": 0,
+     "exposure_a060_renan_lara": -0.33333333333333326,
+     "exposure_a060_tomas_renan": 0,
+     "exposure_a060_tomas_vasco": 0,
+     "exposure_a060_vasco_dario": -1,
+     "exposure_a060_vasco_renan": 0.6666666666666667,
+     "exposure_a065_dario_lara": 0.6666666666666667,
+     "exposure_a065_dario_tomas": 0,
+     "exposure_a065_lara_renan": 0,
+     "exposure_a065_lara_tomas": 0,
+     "exposure_a065_renan_dario": -0.6666666666666667,
+     "exposure_a065_renan_vasco": 0,
+     "exposure_a065_tomas_renan": 0,
+     "exposure_a065_vasco_renan": 0,
+     "exposure_a070_dario_tomas": 0,
+     "exposure_a070_lara_renan": 1,
+     "exposure_a070_renan_dario": -0.33333333333333326,
+     "exposure_a070_renan_lara": -0.33333333333333326,
+     "exposure_a070_tomas_lara": 0,
+     "exposure_a070_tomas_vasco": 0.33333333333333326,
+     "exposure_a070_vasco_lara": -0.33333333333333326,
+     "exposure_a070_vasco_tomas": -0.33333333333333326
+    },
+    "p": 1,
+    "pExact": false,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0.01000000000000002,
+     "ci95": [
+      -0.19999999999999996,
+      0.22000000000000003
+     ],
+     "p": 1,
+     "exact": true
+    },
+    "pHolm": 1,
+    "separated": false
+   },
+   {
+    "arm": "engine",
+    "reference": "engine-writer-knockout",
+    "metric": "holderCalls",
+    "scenes": 24,
+    "armMean": 1,
+    "referenceMean": 1,
+    "difference": 0,
+    "ci95": [
+     0,
+     0
+    ],
+    "scenesHigher": 0,
+    "scenesLower": 0,
+    "scenesTied": 24,
+    "perScene": {
+     "exposure_a060_dario_renan": 0,
+     "exposure_a060_dario_vasco": 0,
+     "exposure_a060_lara_vasco": 0,
+     "exposure_a060_renan_lara": 0,
+     "exposure_a060_tomas_renan": 0,
+     "exposure_a060_tomas_vasco": 0,
+     "exposure_a060_vasco_dario": 0,
+     "exposure_a060_vasco_renan": 0,
+     "exposure_a065_dario_lara": 0,
+     "exposure_a065_dario_tomas": 0,
+     "exposure_a065_lara_renan": 0,
+     "exposure_a065_lara_tomas": 0,
+     "exposure_a065_renan_dario": 0,
+     "exposure_a065_renan_vasco": 0,
+     "exposure_a065_tomas_renan": 0,
+     "exposure_a065_vasco_renan": 0,
+     "exposure_a070_dario_tomas": 0,
+     "exposure_a070_lara_renan": 0,
+     "exposure_a070_renan_dario": 0,
+     "exposure_a070_renan_lara": 0,
+     "exposure_a070_tomas_lara": 0,
+     "exposure_a070_tomas_vasco": 0,
+     "exposure_a070_vasco_lara": 0,
+     "exposure_a070_vasco_tomas": 0
+    },
+    "p": 1,
+    "pExact": false,
+    "holderClusterSensitivity": {
+     "holders": 5,
+     "difference": 0,
+     "ci95": [
+      0,
+      0
+     ],
+     "p": 1,
+     "exact": true
+    },
+    "pHolm": 1,
+    "separated": false
+   }
+  ]
+ },
+ "exposureMargins": {
+  "referenceRule": "joint sequences permuted within role x dose mock-reference groups; realized live mismatch is a binding validity measurement",
+  "margins": [
+   {
+    "role": "holder",
+    "pulse": 0,
+    "engine": {
+     "consults": 72,
+     "cells": 72,
+     "rate": 1
+    },
+    "engine-writer-knockout": {
+     "consults": 72,
+     "cells": 72,
+     "rate": 1
+    },
+    "sequence-random-writer-knockout": {
+     "consults": 72,
+     "cells": 72,
+     "rate": 1
+    }
+   },
+   {
+    "role": "holder",
+    "pulse": 1,
+    "engine": {
+     "consults": 0,
+     "cells": 72,
+     "rate": 0
+    },
+    "engine-writer-knockout": {
+     "consults": 0,
+     "cells": 72,
+     "rate": 0
+    },
+    "sequence-random-writer-knockout": {
+     "consults": 0,
+     "cells": 72,
+     "rate": 0
+    }
+   },
+   {
+    "role": "holder",
+    "pulse": 2,
+    "engine": {
+     "consults": 0,
+     "cells": 72,
+     "rate": 0
+    },
+    "engine-writer-knockout": {
+     "consults": 0,
+     "cells": 72,
+     "rate": 0
+    },
+    "sequence-random-writer-knockout": {
+     "consults": 0,
+     "cells": 72,
+     "rate": 0
+    }
+   },
+   {
+    "role": "speaker",
+    "pulse": 0,
+    "engine": {
+     "consults": 72,
+     "cells": 72,
+     "rate": 1
+    },
+    "engine-writer-knockout": {
+     "consults": 72,
+     "cells": 72,
+     "rate": 1
+    },
+    "sequence-random-writer-knockout": {
+     "consults": 72,
+     "cells": 72,
+     "rate": 1
+    }
+   },
+   {
+    "role": "speaker",
+    "pulse": 1,
+    "engine": {
+     "consults": 51,
+     "cells": 72,
+     "rate": 0.7083333333333334
+    },
+    "engine-writer-knockout": {
+     "consults": 42,
+     "cells": 72,
+     "rate": 0.5833333333333334
+    },
+    "sequence-random-writer-knockout": {
+     "consults": 42,
+     "cells": 72,
+     "rate": 0.5833333333333334
+    }
+   },
+   {
+    "role": "speaker",
+    "pulse": 2,
+    "engine": {
+     "consults": 9,
+     "cells": 72,
+     "rate": 0.125
+    },
+    "engine-writer-knockout": {
+     "consults": 9,
+     "cells": 72,
+     "rate": 0.125
+    },
+    "sequence-random-writer-knockout": {
+     "consults": 9,
+     "cells": 72,
+     "rate": 0.125
+    }
+   }
+  ],
+  "exactPrimaryArmGate": {
+   "pass": true,
+   "overallTolerance": 0.05555555555555555,
+   "perPulseTolerance": 0.09722222222222222,
+   "roles": {
+    "holder": {
+     "pass": true,
+     "overallAbsoluteDifference": 0,
+     "pulseAbsoluteDifferences": [
+      0,
+      0,
+      0
+     ],
+     "comparedArms": [
+      "engine-writer-knockout",
+      "sequence-random-writer-knockout"
+     ]
+    },
+    "speaker": {
+     "pass": true,
+     "overallAbsoluteDifference": 0,
+     "pulseAbsoluteDifferences": [
+      0,
+      0,
+      0
+     ],
+     "comparedArms": [
+      "engine-writer-knockout",
+      "sequence-random-writer-knockout"
+     ]
+    }
+   }
+  }
+ },
+ "manipulationMeasurements": {
+  "holderPulse0MediumSocialAnxiety": 216,
+  "holderPulse0Decisions": 216,
+  "holderPulse0MediumProportion": 1,
+  "manipulationGate": {
+   "pass": true,
+   "toleranceProportion": 0.9
+  },
+  "holderSocialAnxietyStrengthByPulse": {
+   "0": {
+    "low": 0,
+    "medium": 216,
+    "high": 0,
+    "absent": 0
+   },
+   "1": {
+    "low": 0,
+    "medium": 216,
+    "high": 0,
+    "absent": 0
+   },
+   "2": {
+    "low": 0,
+    "medium": 216,
+    "high": 0,
+    "absent": 0
+   }
+  }
+ },
+ "promptLeakGate": {
+  "rowsWithLeaksInKnockoutArms": [],
+  "pass": true
+ },
+ "rawArtifactValidation": {
+  "conformant": true,
+  "rows": 216
+ },
+ "registrationGate": {
+  "conformant": true,
+  "expectedRows": 216,
+  "rowsRead": 216,
+  "rowsInRegisteredCells": 216,
+  "registeredScenes": 24,
+  "scenesCovered": 24,
+  "scenesComplete": 24,
+  "registeredReplicates": [
+   0,
+   1,
+   2
+  ],
+  "registeredArms": [
+   "engine",
+   "engine-writer-knockout",
+   "sequence-random-writer-knockout"
+  ],
+  "checkpointCounts": {
+   "rowsPerArm": {
+    "engine": 72,
+    "engine-writer-knockout": 72,
+    "sequence-random-writer-knockout": 72
+   },
+   "rowsPerScene": {
+    "exposure_a060_dario_renan": 9,
+    "exposure_a060_dario_vasco": 9,
+    "exposure_a060_lara_vasco": 9,
+    "exposure_a060_renan_lara": 9,
+    "exposure_a060_tomas_renan": 9,
+    "exposure_a060_tomas_vasco": 9,
+    "exposure_a060_vasco_dario": 9,
+    "exposure_a060_vasco_renan": 9,
+    "exposure_a065_dario_lara": 9,
+    "exposure_a065_dario_tomas": 9,
+    "exposure_a065_lara_renan": 9,
+    "exposure_a065_lara_tomas": 9,
+    "exposure_a065_renan_dario": 9,
+    "exposure_a065_renan_vasco": 9,
+    "exposure_a065_tomas_renan": 9,
+    "exposure_a065_vasco_renan": 9,
+    "exposure_a070_dario_tomas": 9,
+    "exposure_a070_lara_renan": 9,
+    "exposure_a070_renan_dario": 9,
+    "exposure_a070_renan_lara": 9,
+    "exposure_a070_tomas_lara": 9,
+    "exposure_a070_tomas_vasco": 9,
+    "exposure_a070_vasco_lara": 9,
+    "exposure_a070_vasco_tomas": 9
+   },
+   "extraRows": 0,
+   "duplicateCells": 0,
+   "missingCells": 0
+  },
+  "deviations": []
+ },
+ "registeredInput": {
+  "selection": {
+   "path": "experiments/decision-gate/replication-v2/results/selection.json",
+   "sha256": "11174306d514b2caf4b32f760d0f312d4ca05a9eb8dc86ef7d65483d1f21f27a",
+   "seed": "exp6-exposure-controlled-selection:v1",
+   "sceneIds": [
+    "exposure_a060_dario_renan",
+    "exposure_a060_dario_vasco",
+    "exposure_a060_lara_vasco",
+    "exposure_a060_renan_lara",
+    "exposure_a060_tomas_renan",
+    "exposure_a060_tomas_vasco",
+    "exposure_a060_vasco_dario",
+    "exposure_a060_vasco_renan",
+    "exposure_a065_dario_lara",
+    "exposure_a065_dario_tomas",
+    "exposure_a065_lara_renan",
+    "exposure_a065_lara_tomas",
+    "exposure_a065_renan_dario",
+    "exposure_a065_renan_vasco",
+    "exposure_a065_tomas_renan",
+    "exposure_a065_vasco_renan",
+    "exposure_a070_dario_tomas",
+    "exposure_a070_lara_renan",
+    "exposure_a070_renan_dario",
+    "exposure_a070_renan_lara",
+    "exposure_a070_tomas_lara",
+    "exposure_a070_tomas_vasco",
+    "exposure_a070_vasco_lara",
+    "exposure_a070_vasco_tomas"
+   ]
+  },
+  "plan": {
+   "path": "experiments/decision-gate/replication-v2/plan-live.json",
+   "sha256": "786da543f5896124c9cac819625e5e680d99787660d3135b9f489a6f1e643730"
+  },
+  "assignment": {
+   "path": "experiments/decision-gate/replication-v2/results/joint-assignment.json",
+   "sha256": "03e04ad5fdb6ebe5d02196c1f500810f0faceddcb1b3cdcd79a6af1ed82ba3b3",
+   "seed": "exp6-joint-assignment:v1",
+   "referenceRowsSha256": "21adb639cba2737e00651809541088a0cc5039c54df437519060e8c1e443da62"
+  }
+ }
+}

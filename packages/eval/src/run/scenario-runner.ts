@@ -53,6 +53,15 @@ export type RunnerOpts = {
   repetition?: import("@perfectman/server").RepetitionPolicy;
   /** Sampling seed for local-mode LLM calls; defaults to `benchSeed()` (PERFECTMAN_LLM_SEED or 42). */
   seed?: number;
+  /**
+   * Measurement-control seam only: transform the provider-visible runtime input
+   * after the engine step is fixed and before prompt construction. Unlike
+   * stepWrap this must not mutate engine bookkeeping or the returned step.
+   */
+  runtimeInputWrap?: (
+    input: Parameters<AgentRuntime["generateIntent"]>[0],
+    context: Parameters<AgentRuntime["generateIntent"]>[1],
+  ) => Parameters<AgentRuntime["generateIntent"]>[0];
 };
 
 export type ScenarioRunArtifact = {
@@ -106,6 +115,7 @@ class TrackingRuntime {
     registry: AgentConfigRegistry,
     factory: ((llmConfig: import("@perfectman/server").LLMConfig, agentId: string) => LLMProvider) | undefined,
     repetition?: import("@perfectman/server").RepetitionPolicy,
+    private readonly runtimeInputWrap?: RunnerOpts["runtimeInputWrap"],
   ) {
     this.inner = new AgentRuntime(
       undefined,
@@ -149,7 +159,8 @@ class TrackingRuntime {
     context: Parameters<AgentRuntime["generateIntent"]>[1],
   ): ReturnType<AgentRuntime["generateIntent"]> {
     this.calls.set(input.agentId, (this.calls.get(input.agentId) ?? 0) + 1);
-    const output = await this.inner.generateIntent(input, context);
+    const visibleInput = this.runtimeInputWrap ? this.runtimeInputWrap(input, context) : input;
+    const output = await this.inner.generateIntent(visibleInput, context);
     if (output.llmUsage?.promptVersion) this.versions.add(output.llmUsage.promptVersion);
     if (output.llmUsage?.promptTemplateVersion) this.templateVersions.add(output.llmUsage.promptTemplateVersion);
     return output;
@@ -195,7 +206,7 @@ export class ScenarioRunner {
       scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed),
       {
         agentRuntimeFactory: (registry) => {
-          tracking = new TrackingRuntime(registry, providerFactory, opts.repetition);
+          tracking = new TrackingRuntime(registry, providerFactory, opts.repetition, opts.runtimeInputWrap);
           return tracking;
         },
         ...(opts.ablation || opts.stepWrap

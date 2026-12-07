@@ -1,0 +1,240 @@
+{
+ "seed": "exp6-exposure-controlled-selection:v1",
+ "rule": "one shuffled speaker per dose x holder stratum plus the lowest-hash valid nine-stratum subset constrained to holder increments 1/2 and exactly three additions per dose",
+ "doses": [
+  0.6,
+  0.65,
+  0.7
+ ],
+ "holderIncrementQuotas": {
+  "vasco": 2,
+  "dario": 2,
+  "tomas": 2,
+  "lara": 1,
+  "renan": 2
+ },
+ "singleIncrementHolder": "lara",
+ "subsetHash": "06b9db2d14eee87413cd441a9960fffb",
+ "moderateInhibitionDefinition": "seed social anxiety dose x (0.6 + 0.4 x arousal 0.55), all in [0.40,0.65) and at least 0.042 from either boundary; later-pulse strength is measured, not assumed",
+ "frameCells": 60,
+ "frameSha256": "6f49506f2151ec0dad1b645fb772f59c3287793bc5b02e575488a04ee87a2a2a",
+ "selectedScenes": [
+  {
+   "stratum": "a060:vasco",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "vasco",
+   "speaker": "renan",
+   "id": "exposure_a060_vasco_renan",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:vasco",
+   "secondInStratum": true,
+   "dose": 0.6,
+   "holder": "vasco",
+   "speaker": "dario",
+   "id": "exposure_a060_vasco_dario",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:dario",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "dario",
+   "speaker": "renan",
+   "id": "exposure_a060_dario_renan",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:dario",
+   "secondInStratum": true,
+   "dose": 0.6,
+   "holder": "dario",
+   "speaker": "vasco",
+   "id": "exposure_a060_dario_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:tomas",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "tomas",
+   "speaker": "vasco",
+   "id": "exposure_a060_tomas_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:tomas",
+   "secondInStratum": true,
+   "dose": 0.6,
+   "holder": "tomas",
+   "speaker": "renan",
+   "id": "exposure_a060_tomas_renan",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:lara",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "lara",
+   "speaker": "vasco",
+   "id": "exposure_a060_lara_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a060:renan",
+   "secondInStratum": false,
+   "dose": 0.6,
+   "holder": "renan",
+   "speaker": "lara",
+   "id": "exposure_a060_renan_lara",
+   "seedSocialAnxietyInhibitionScore": 0.49199999999999994
+  },
+  {
+   "stratum": "a065:vasco",
+   "secondInStratum": false,
+   "dose": 0.65,
+   "holder": "vasco",
+   "speaker": "renan",
+   "id": "exposure_a065_vasco_renan",
+   "seedSocialAnxietyInhibitionScore": 0.533
+  },
+  {
+   "stratum": "a065:dario",
+   "secondInStratum": false,
+   "dose": 0.65,
+   "holder": "dario",
+   "speaker": "lara",
+   "id": "exposure_a065_dario_lara",
+   "seedSocialAnxietyInhibitionScore": 0.533
+  },
+  {
+   "stratum": "a065:dario",
+   "secondInStratum": true,
+   "dose": 0.65,
+   "holder": "dario",
+   "speaker": "tomas",
+   "id": "exposure_a065_dario_tomas",
+   "seedSocialAnxietyInhibitionScore": 0.533
+  },
+  {
+   "stratum": "a065:tomas",
+   "secondInStratum": false,
+   "dose": 0.65,
+   "holder": "tomas",
+   "speaker": "renan",
+   "id": "exposure_a065_tomas_renan",
+   "seedSocialAnxietyInhibitionScore": 0.533
+  },
+  {
+   "stratum": "a065:lara",
+   "secondInStratum": false,
+   "dose": 0.65,
+   "holder": "lara",
+   "speaker": "renan",
+   "id": "exposure_a065_lara_renan",
+   "seedSocialAnxietyInhibitionScore": 0.533
+  },
+  {
+   "stratum": "a065:lara",
+   "secondInStratum": true,
+   "dose": 0.65,
+   "holder": "lara",
+   "speaker": "tomas",
+   "id": "exposure_a065_lara_tomas",
+   "seedSocialAnxietyInhibitionScore": 0.533
+  },
+  {
+   "stratum": "a065:renan",
+   "secondInStratum": false,
+   "dose": 0.65,
+   "holder": "renan",
+   "speaker": "dario",
+   "id": "exposure_a065_renan_dario",
+   "seedSocialAnxietyInhibitionScore": 0.533
+  },
+  {
+   "stratum": "a065:renan",
+   "secondInStratum": true,
+   "dose": 0.65,
+   "holder": "renan",
+   "speaker": "vasco",
+   "id": "exposure_a065_renan_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.533
+  },
+  {
+   "stratum": "a070:vasco",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "vasco",
+   "speaker": "lara",
+   "id": "exposure_a070_vasco_lara",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:vasco",
+   "secondInStratum": true,
+   "dose": 0.7,
+   "holder": "vasco",
+   "speaker": "tomas",
+   "id": "exposure_a070_vasco_tomas",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:dario",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "dario",
+   "speaker": "tomas",
+   "id": "exposure_a070_dario_tomas",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:tomas",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "tomas",
+   "speaker": "lara",
+   "id": "exposure_a070_tomas_lara",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:tomas",
+   "secondInStratum": true,
+   "dose": 0.7,
+   "holder": "tomas",
+   "speaker": "vasco",
+   "id": "exposure_a070_tomas_vasco",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:lara",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "lara",
+   "speaker": "renan",
+   "id": "exposure_a070_lara_renan",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:renan",
+   "secondInStratum": false,
+   "dose": 0.7,
+   "holder": "renan",
+   "speaker": "lara",
+   "id": "exposure_a070_renan_lara",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  },
+  {
+   "stratum": "a070:renan",
+   "secondInStratum": true,
+   "dose": 0.7,
+   "holder": "renan",
+   "speaker": "dario",
+   "id": "exposure_a070_renan_dario",
+   "seedSocialAnxietyInhibitionScore": 0.574
+  }
+ ],
+ "outcomeDataRead": false
+}

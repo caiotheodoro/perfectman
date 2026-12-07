@@ -1,0 +1,1636 @@
+{
+ "seed": "exp6-joint-assignment:v1",
+ "rule": "within each role x dose group, seeded Fisher-Yates permutation of the 24 length-three engineNeedsLLM joint sequences across scene x replicate cells",
+ "referenceRule": "engine-writer-knockout scripted mock rows; assignment inputs and regression pins only, never live evidence",
+ "referenceRowsSha256": "21adb639cba2737e00651809541088a0cc5039c54df437519060e8c1e443da62",
+ "margins": [
+  {
+   "role": "holder",
+   "pulse": 0,
+   "referenceConsults": 72,
+   "assignedConsults": 72,
+   "exact": true
+  },
+  {
+   "role": "holder",
+   "pulse": 1,
+   "referenceConsults": 0,
+   "assignedConsults": 0,
+   "exact": true
+  },
+  {
+   "role": "holder",
+   "pulse": 2,
+   "referenceConsults": 0,
+   "assignedConsults": 0,
+   "exact": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 0,
+   "referenceConsults": 72,
+   "assignedConsults": 72,
+   "exact": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 1,
+   "referenceConsults": 42,
+   "assignedConsults": 42,
+   "exact": true
+  },
+  {
+   "role": "speaker",
+   "pulse": 2,
+   "referenceConsults": 9,
+   "assignedConsults": 9,
+   "exact": true
+  }
+ ],
+ "jointSequences": [
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_lara_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_lara_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_lara_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_renan_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_renan_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_renan_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_dario",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_dario",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_dario",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_tomas",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_tomas",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_tomas",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_tomas",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_tomas",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_tomas",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_dario",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_dario",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_dario",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_tomas_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_tomas_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_tomas_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_vasco_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_vasco_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.65,
+   "scene": "exposure_a065_vasco_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_dario_tomas",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_dario_tomas",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_dario_tomas",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_lara_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_lara_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_lara_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_dario",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_dario",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_dario",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_tomas",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_tomas",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "holder",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_tomas",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_dario_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_lara_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_lara_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_lara_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_renan_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_renan_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_renan_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_tomas_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_dario",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_dario",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_dario",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.6,
+   "scene": "exposure_a060_vasco_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_tomas",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_tomas",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_dario_tomas",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_tomas",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_tomas",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_lara_tomas",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_dario",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_dario",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_dario",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_renan_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_tomas_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_tomas_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_tomas_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_vasco_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_vasco_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    true
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.65,
+   "scene": "exposure_a065_vasco_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_dario_tomas",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_dario_tomas",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_dario_tomas",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_lara_renan",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_lara_renan",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_lara_renan",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_dario",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_dario",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_dario",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_renan_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_vasco",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_vasco",
+   "rep": 1,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_tomas_vasco",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_lara",
+   "rep": 0,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_lara",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_lara",
+   "rep": 2,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_tomas",
+   "rep": 0,
+   "sequence": [
+    true,
+    true,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_tomas",
+   "rep": 1,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  },
+  {
+   "role": "speaker",
+   "dose": 0.7,
+   "scene": "exposure_a070_vasco_tomas",
+   "rep": 2,
+   "sequence": [
+    true,
+    false,
+    false
+   ]
+  }
+ ]
+}
