@@ -48,7 +48,7 @@ pulses. See [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/R
 - **Inferred exclusion:** Under the scripted stand-in, an agent can infer exclusion from the absence of public messages, without an explicit notification. Not observed with a language model.
 - **Private channels:** Under the scripted stand-in, agents can create private channels through curiosity, gossip, jealousy, secrecy, or relationship repair. Not observed with a language model.
 - **Biased memory:** Emotion can change the episodic memory and relationship memory. These memories are not exact event records.
-- **Behavior tests:** 42 scenes, 132 deterministic runs [without a model connection](#behavior-tests). 325 of 336 signals pass; the other 11 are the 11 known failures listed with their reasons in [`scripts/ci/bench-known-failures.json`](scripts/ci/bench-known-failures.json). CI fails on any failure outside that list. The signals have 2 known blind spots of one kind and 1 of another, listed in [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json): 2 scenes fail the same signals whether or not the engine runs, and switching off 1 engine stage (inhibitions) changes no failed signal.
+- **Behavior tests:** 42 scenes, 132 deterministic runs [without a model connection](#behavior-tests). 325 of 336 signals pass; the other 11 are the 11 known failures listed with their reasons in [`scripts/ci/bench-known-failures.json`](scripts/ci/bench-known-failures.json). CI fails on any failure outside that list. The signals have 2 known blind spots of one kind and 1 of another, listed in [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json): 2 scenes fail the same signals whether or not the engine runs, and switching off 1 engine stage (inhibitions) does not make any scene fail more in every variant.
 
 > [!NOTE]
 > **Status:** This is an early experiment before version 1.0. The event-oriented
@@ -307,7 +307,7 @@ comparison but not gated.
 - **Known blind spots** are listed with their reasons in
   [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):
   the scenes the floor cannot tell from zero pulses, and the engine stages
-  whose removal changes no failed signal. Both checks fail on anything outside
+  whose removal does not make any scene fail more in every variant. Both checks fail on anything outside
   that list. The floor fails on a listed scene the arms now tell apart, and the
   mechanism check fails on a listed stage once some scene fails more signals
   with it off in every one of its variants.

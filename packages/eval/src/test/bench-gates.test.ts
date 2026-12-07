@@ -220,6 +220,6 @@ describe("the README's bench figures", () => {
   it("states the number of blind spots the ledger holds", () => {
     const spots = JSON.parse(readFileSync(BLIND_SPOTS, "utf8")) as { indistinctFromZeroPulses: unknown[]; insensitiveToMechanismOff: Array<{ mechanism: string }> };
     expect(readme).toContain(`${spots.indistinctFromZeroPulses.length} scenes fail the same signals whether or not the engine runs`);
-    expect(readme).toContain(`switching off ${spots.insensitiveToMechanismOff.length} engine stage (${spots.insensitiveToMechanismOff.map((e) => e.mechanism).join(", ")}) changes no failed signal`);
+    expect(readme).toContain(`switching off ${spots.insensitiveToMechanismOff.length} engine stage (${spots.insensitiveToMechanismOff.map((e) => e.mechanism).join(", ")}) does not make any scene fail more in every variant`);
   });
 });
