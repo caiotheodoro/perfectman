@@ -221,6 +221,8 @@ Characters are fictional. Do not model real people.
 
 Real-model configs are gated before provider health probes: every non-mock agent must carry provenance sufficient for research-local inference, and non-loopback endpoints require the stricter provider-egress boundary. The committed `qwen3-local`, `qwen3-8b`, and `freellmapi` examples omit provenance ledgers and are expected to fail preflight; they show configuration shape only. Loopback classification is a heuristic rather than custody proof, and structural gate passage is not consent evidence or deployment-safety evidence. See [`persona-provenance.md`](persona-provenance.md).
 
+The bounded exception is [`examples/simulations/live-quickstart/`](../examples/simulations/live-quickstart/README.md), a registered non-measurement smoke subset with two clean-room synthetic personas, exact input pins, run-time commit capture, and an exact Qwen2.5 GGUF identity. It does not make the older examples runnable, does not reopen the registered experiments, and does not claim publication, deployment, or safety clearance.
+
 For the FreeLLMAPI config, run the local proxy first:
 
 ```bash

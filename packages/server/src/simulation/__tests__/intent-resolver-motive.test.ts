@@ -170,6 +170,20 @@ describe("private_motive_summary per resolved intent", () => {
     expect(result.committedEvents.some(e => e.type === "no_op_recorded")).toBe(true);
   });
 
+  it("flags a provenance-blocked no-op as engine-authored so aggregates exclude it from provider silence", async () => {
+    const intent = makeIntent({
+      intentType: "no_op",
+      channelTarget: undefined,
+      visibleContent: undefined,
+      privateMotiveSummary: "Persona provenance blocked research_local: persona provenance is missing",
+    });
+    const result = await resolver.resolve(intent, ctx());
+    const motive = motiveEvents(result.committedEvents)[0];
+    expect(motive?.payload["engineAuthored"]).toBe(true);
+    expect(motive?.payload["intentType"]).toBe("no_op");
+    expect(result.committedEvents.some((e) => e.type === "no_op_recorded")).toBe(true);
+  });
+
   it("stamps holdSuggested on the motive only when the context says the engine consulted on a hold (ADR-0017)", async () => {
     const plain = await resolver.resolve(makeIntent({ intentType: "no_op", channelTarget: undefined }), ctx());
     const plainMotive = plain.committedEvents.find((e) => e.type === "private_motive_summary");

@@ -31,7 +31,7 @@ export type FreellmApiHealthCheckDeps = {
  * This preflight mirrors only the static identity/research/egress boundary;
  * human presence is a runtime fact and can still impose the stricter deployment gate.
  */
-function assertRealModelProvenancePreflight(config: SimulationAppConfig): void {
+export function assertRealModelProvenancePreflight(config: SimulationAppConfig): void {
   const problems: string[] = [];
   for (const agent of config.agents) {
     if (agent.llm.providerType === "mock") continue;

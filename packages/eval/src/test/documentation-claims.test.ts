@@ -38,6 +38,24 @@ describe("documentation claims about real models, provenance, and consult exposu
     }
   });
 
+  it("keeps the registered live quickstart bounded to non-measurement replication infrastructure", () => {
+    for (const text of [readme, docsReadme, experiments]) {
+      expect(text).toContain("non-measurement");
+      expect(text).toContain("clean-room synthetic personas");
+    }
+    expect(readme).toContain("exact Qwen2.5 GGUF artifact identity");
+    expect(readme).toContain("not a behavioral benchmark");
+    expect(readme).toContain("Provenance-blocked no-op rows are setup failures");
+    expect(experiments).toContain("would not make the frozen experiment personas");
+    expect(examplesReadme).toContain("exact hash-pinned local GGUF server");
+
+    const quickstart = compact(read("examples/simulations/live-quickstart/README.md"));
+    expect(quickstart).toContain("No live model was run to create this registration");
+    expect(quickstart).toContain("git rev-parse HEAD");
+    expect(quickstart).toContain("qwen2.5-1.5b-instruct-q4_k_m.gguf");
+    expect(quickstart).toContain("Rows containing one are setup failures");
+  });
+
   it("does not restore the overbroad claim that no person's data was used", () => {
     expect(experiments).not.toContain("no person's data is used");
     expect(experiments).toContain("unresolved pre-round-17 source whose consent status is unknown");

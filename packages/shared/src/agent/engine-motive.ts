@@ -39,6 +39,9 @@ export const ENGINE_MOTIVE_PREFIXES: readonly string[] = [
   CHAIN_GUARD_MARKER,
   "LLM budget exceeded:",
   "Provider failed:",
+  // A provenance gate refusal is an engine/policy outcome, never the actor's
+  // chosen silence; measurement-shaped readers must not count it as a provider answer.
+  "Persona provenance blocked",
   "Retry call failed.",
   "Reaction target unresolvable",
   "unresolvable ",

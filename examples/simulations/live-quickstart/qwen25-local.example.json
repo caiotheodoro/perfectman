@@ -1,0 +1,85 @@
+{
+  "simulation": {
+    "id": "live-quickstart-qwen25-local",
+    "name": "Hallway Light Local Research Quickstart",
+    "seed": 76,
+    "settings": {
+      "omniscientSpectatorMode": false,
+      "allowPrivateChannels": true,
+      "maxPrivateChannelsPerAgent": 2,
+      "maxMessagesPerMinutePerAgent": 12,
+      "llmCallBudgetPerMinute": 8,
+      "pulseIntervalMs": 5000,
+      "tokenBudgetPerHour": 30000
+    }
+  },
+  "persistence": {
+    "type": "memory"
+  },
+  "debug": {
+    "operatorEvents": true,
+    "pulseMetrics": true,
+    "stdoutDelivery": true
+  },
+  "deliveryGateways": [
+    {
+      "id": "stdout",
+      "type": "stdout",
+      "debug": true
+    }
+  ],
+  "channels": [
+    {
+      "id": "hallway",
+      "type": "public_channel",
+      "name": "hallway-light",
+      "default": true,
+      "memberAgentIds": [
+        "mara",
+        "pio"
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "id": "mara",
+      "presence": "active",
+      "personaFile": "personas/mara.persona.json",
+      "llm": {
+        "providerType": "openai-compatible",
+        "baseUrl": "http://127.0.0.1:18881/v1",
+        "modelName": "qwen2.5-1.5b-instruct-q4_k_m",
+        "maxInputTokens": 4096,
+        "maxOutputTokens": 400,
+        "temperature": 0.7,
+        "timeoutMs": 900000,
+        "retryCount": 0,
+        "responseFormatJson": true,
+        "extraBody": {
+          "top_p": 0.95,
+          "seed": 76
+        }
+      }
+    },
+    {
+      "id": "pio",
+      "presence": "active",
+      "personaFile": "personas/pio.persona.json",
+      "llm": {
+        "providerType": "openai-compatible",
+        "baseUrl": "http://127.0.0.1:18881/v1",
+        "modelName": "qwen2.5-1.5b-instruct-q4_k_m",
+        "maxInputTokens": 4096,
+        "maxOutputTokens": 400,
+        "temperature": 0.7,
+        "timeoutMs": 900000,
+        "retryCount": 0,
+        "responseFormatJson": true,
+        "extraBody": {
+          "top_p": 0.95,
+          "seed": 76
+        }
+      }
+    }
+  ]
+}

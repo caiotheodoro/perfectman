@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "local-research-quickstart-qwen25-v1",
+  "kind": "nonmeasurement_live_quickstart_registration",
+  "status": "active",
+  "registeredAt": "2026-12-08T00:00:00.000Z",
+  "purpose": "Smoke the real local-model configuration path with two clean-room synthetic personas. This registration is replication infrastructure only; it is not a behavioral measurement, benchmark cell, deployment approval, or safety claim.",
+  "repositoryBinding": {
+    "repository": "caiotheodoro/perfectman",
+    "baseCommitAtRegistration": "f6741b4aa6dff5219a955eafdb272ddc80893261",
+    "bindingRule": "The committed manifest pins exact input-file sha256 values. Because a manifest cannot contain the hash of the future commit that adds it, every live replication attempt must also record the checkout commit and worktree state with the commands below before starting the model server.",
+    "commitCommand": "git rev-parse HEAD",
+    "worktreeCommand": "git status --porcelain",
+    "commitCaptureRequiredAtRunTime": true
+  },
+  "subset": {
+    "sceneId": "hallway-light-check-in",
+    "measurement": false,
+    "agentIds": [
+      "mara",
+      "pio"
+    ],
+    "config": {
+      "path": "examples/simulations/live-quickstart/qwen25-local.example.json",
+      "sha256": "aa50642565ae26a38c9fb83ae763363e0cf170d8e6da23ff7e45e16981d2e3dc"
+    },
+    "personas": [
+      {
+        "agentId": "mara",
+        "path": "examples/simulations/live-quickstart/personas/mara.persona.json",
+        "sha256": "b96082a9b93cc988899323c547a34bfa3e5dfaa71c190c3ecc4c0b8701964418",
+        "requiredUse": "research_local"
+      },
+      {
+        "agentId": "pio",
+        "path": "examples/simulations/live-quickstart/personas/pio.persona.json",
+        "sha256": "87bb1a8b90ab7167b47ad4a99ea264793a942a800a2d306a05562e5cdc709148",
+        "requiredUse": "research_local"
+      }
+    ]
+  },
+  "documentation": {
+    "path": "examples/simulations/live-quickstart/README.md",
+    "sha256": "bb82ae95b5b839aefd54b4c4808905645dc964a27ad84a40d98fdfafcd2ef13d"
+  },
+  "model": {
+    "servedModelId": "qwen2.5-1.5b-instruct-q4_k_m",
+    "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "bytes": 1117320736,
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "upstreamDeclaredLicense": "Apache-2.0",
+    "runtime": "llama-cpp-python 0.3.38 on CPU",
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "seed": 76,
+      "maxOutputTokens": 400
+    }
+  },
+  "serving": {
+    "endpoint": "http://127.0.0.1:18881/v1",
+    "endpointClass": "loopback",
+    "loopbackCustodyCaveat": "Loopback classification is a boundary heuristic, not proof that a local service never proxies traffic elsewhere.",
+    "serverScript": {
+      "path": "experiments/decision-gate/serve_llama.py",
+      "sha256": "3b85f09719cd5b77c55605174ffeb0a210599c50a18f31125368dd920f8300b9"
+    },
+    "requirements": {
+      "path": "experiments/decision-gate/requirements-live.txt",
+      "sha256": "99e5941860a2fa640f44082491c267423bea1fd4bc978969ee50c4c042fbea3a"
+    },
+    "commandTemplate": "python experiments/decision-gate/serve_llama.py --port 18881 --threads 1 --log out/live-quickstart-calls.jsonl --model-id qwen2.5-1.5b-instruct-q4_k_m --gguf /path/to/qwen2.5-1.5b-instruct-q4_k_m.gguf --sha256 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+  },
+  "measurementBoundary": {
+    "measurementShapedUse": "prohibited_by_this_registration",
+    "blockedNoOpPolicy": "A no-op whose motive begins 'Persona provenance blocked' is an engine/policy fallback, never actor-chosen silence or a provider answer. Rows containing one are ineligible for measurement-shaped aggregation and must be excluded or reported as invalid setup evidence rather than model evidence.",
+    "noLiveRunPerformedForRegistration": true,
+    "deploymentSafetyClaim": false,
+    "publicationClearanceClaim": false,
+    "humanDeploymentClearanceClaim": false
+  },
+  "validation": {
+    "staticCommand": "node scripts/ci/check-live-quickstart.mjs",
+    "semanticTestCommand": "pnpm --filter @perfectman/server exec vitest run src/config/__tests__/live-quickstart.test.ts"
+  }
+}
