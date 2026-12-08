@@ -219,13 +219,15 @@ cp examples/simulations/mock.persona-file.example.json config/index.json
 
 Characters are fictional. Do not model real people.
 
+Real-model configs are gated before provider health probes: every non-mock agent must carry provenance sufficient for research-local inference, and non-loopback endpoints require the stricter provider-egress boundary. The committed `qwen3-local`, `qwen3-8b`, and `freellmapi` examples omit provenance ledgers and are expected to fail preflight; they show configuration shape only. Loopback classification is a heuristic rather than custody proof, and structural gate passage is not consent evidence or deployment-safety evidence. See [`persona-provenance.md`](persona-provenance.md).
+
 For the FreeLLMAPI config, run the local proxy first:
 
 ```bash
 pnpm freellm:dev
 ```
 
-The script builds the FreeLLMAPI container from `https://github.com/tashfeenahmed/freellmapi`, reads this repo's `.env`, exposes the API on `http://localhost:3001/v1`, and exposes the dashboard on `http://localhost:5173`. Set `FREELLMAPI_ENCRYPTION_KEY` in `.env` before first run so FreeLLMAPI can store provider keys. Use the dashboard to add provider keys and create the unified key, then store that value in `.env` as `FREELLMAPI_KEY`.
+The script builds the FreeLLMAPI container from `https://github.com/tashfeenahmed/freellmapi`, reads this repo's `.env`, exposes the API on `http://localhost:3001/v1`, and exposes the dashboard on `http://localhost:5173`. Set `FREELLMAPI_ENCRYPTION_KEY` in `.env` before first run so FreeLLMAPI can store provider keys. Use the dashboard to add provider keys and create the unified key, then store that value in `.env` as `FREELLMAPI_KEY`. This loopback service is a proxy to external providers: treat it as provider egress because the endpoint classifier cannot prove what it does with prompts.
 
 For the local Qwen3 config, run Ollama first. On macOS, prefer native
 Ollama (`brew install ollama && ollama pull qwen3:1.7b && ollama serve`) —
@@ -237,7 +239,7 @@ path:
 pnpm qwen:dev
 ```
 
-The script starts `ollama/ollama` from the portable base compose file, pulls `qwen3:1.7b` by default into a Docker-managed volume, and exposes the OpenAI-compatible API on `http://localhost:11434/v1`. Use it with `config/index.json` copied from `examples/simulations/qwen3-local.example.json`. For the 8B model, run `pnpm qwen:dev:8b` and use a config with `modelName: "qwen3:8b"`. NVIDIA machines can opt into GPU passthrough with `-f docker/qwen3/qwen3.gpu.compose.yml` (see the root README).
+The script starts `ollama/ollama` from the portable base compose file, pulls `qwen3:1.7b` by default into a Docker-managed volume, and exposes the OpenAI-compatible API on `http://localhost:11434/v1`. `examples/simulations/qwen3-local.example.json` shows the matching configuration shape, but as committed it has no provenance ledgers and must fail the preflight above. For the 8B model, run `pnpm qwen:dev:8b` and use a config with `modelName: "qwen3:8b"`. NVIDIA machines can opt into GPU passthrough with `-f docker/qwen3/qwen3.gpu.compose.yml` (see the root README). A container-network address such as `http://qwen3:11434/v1` is non-loopback to the gate and must satisfy the provider-egress gate.
 
 For running the simulation runtime itself as a container (multi-stage build from this repo, same CLI entrypoint as the pnpm workflow), see **Simulation in Docker** and **Releases** in the root README.
 

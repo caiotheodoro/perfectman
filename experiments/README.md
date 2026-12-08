@@ -7,7 +7,7 @@ One folder, four experiments on the same question: is the engine's decision what
 | 1. Mock, 42 scenes | [`decision-gate/PRE-REGISTRATION.md`](decision-gate/PRE-REGISTRATION.md) | [`decision-gate/RESULTS.md`](decision-gate/RESULTS.md) | Descriptive. The mock repeats the engine's rule. |
 | 2. Live, 8 scenes, knockout of the decision's view of inhibition | same file | same file | **Not established.** The registered separation depended on a harness fault and did not survive a rerun. |
 | 3. Hold scenes: mock gate, and live `always-act` and `coin-act` floors | [`decision-gate/hold/PRE-REGISTRATION.md`](decision-gate/hold/PRE-REGISTRATION.md) | [`decision-gate/hold/RESULTS.md`](decision-gate/hold/RESULTS.md) | **Not established.** One replicate; P1 and P3 were not separated. It does not change the verdict of experiment 2. |
-| 4. Sampled hold scenes, two local models, consult-equal controls | [`decision-gate/sampled/PRE-REGISTRATION.md`](decision-gate/sampled/PRE-REGISTRATION.md) | [`decision-gate/sampled/RESULTS.md`](decision-gate/sampled/RESULTS.md) | **Mixed bounded live evidence.** Qwen meets the registered rule on these sampled scenes; Llama does not. Neither consult-equal control separates, and the 6-of-15 scene-validity caveat remains. |
+| 4. Sampled hold scenes, two local models, consult-equal controls | [`decision-gate/sampled/PRE-REGISTRATION.md`](decision-gate/sampled/PRE-REGISTRATION.md) | [`decision-gate/sampled/RESULTS.md`](decision-gate/sampled/RESULTS.md) | **Mixed bounded live evidence.** Qwen meets the registered rule on these sampled scenes; Llama does not. The primary contrasts have unequal holder-consult exposure and no consult-rate-matched random-decision arm, so opportunity to speak remains a confound. Neither consult-equal control separates, and the 6-of-15 scene-validity caveat remains. |
 
 Changes after a freeze are dated entries in [`decision-gate/DECISIONS.md`](decision-gate/DECISIONS.md).
 
@@ -39,6 +39,10 @@ node experiments/decision-gate/hold/kill-matrix.mjs   # which broken decision st
 pnpm check:sampled-decision                          # experiment 4 selection, power, mock rows and generated report
 ```
 
+## Current live-rerun boundary
+
+The live commands below are retained as the frozen protocols' reproduction instructions, not as a currently usable measurement path. At this revision the canonical experiment persona packs still carry an unresolved unknown-consent source, so the runtime's `research_local` gate blocks real model inference. A run in this state can produce provenance-blocked no-op rows rather than evidence about the model; do not treat such rows as a rerun or bypass the gate to make them look cleaner.
+
 ## Run experiment 3's live part again
 
 ```bash
@@ -67,4 +71,4 @@ The script starts one server per model at one worker thread each, appends rows o
 
 ## What none of this is
 
-No human rated any output, and no person's data is used. The characters are fictional and the scenes are written for the tests. The experiments count messages; they do not show that the simulated behavior resembles people.
+No human rated any output. The active persona packs were rewritten as synthetic composites, but their ledgers still carry an unresolved pre-round-17 source whose consent status is unknown, and the repository documents historical real-person-derived lineage; the stronger claim that no person's data was ever used in that lineage is not supported. The test scenes themselves are synthetic, and the experiments count messages; they do not show that the simulated behavior resembles people.
