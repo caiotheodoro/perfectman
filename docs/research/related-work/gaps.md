@@ -1,0 +1,8 @@
+# Related Work Gaps
+
+- **Not systematic.** The five external systems were selected because they are adjacent and their primary sources are accessible. The pack is not a complete census of multi-agent frameworks, social simulators, game-master systems, or evaluation environments.
+- **Negative cells are narrow.** "Not reported" means the cited paper did not describe the feature as a first-class primitive or measured behavior. It does not prove that a downstream implementation, later version, plug-in, or scenario cannot provide it.
+- **No external code was executed.** The comparison reads primary papers and Perfectman's local source. It does not benchmark external systems or inspect every implementation branch.
+- **Different objects of study.** Generative Agents emphasizes believable continuity, CAMEL autonomous cooperation, SOTOPIA social-intelligence evaluation, AgentSims evaluation infrastructure, and Concordia grounded generative agent-based modeling. The table should not be read as a leaderboard.
+- **Perfectman evidence is narrower than the design.** The live decision-gate result is mixed across two small quantized local models and has scene-validity/execution caveats. The pack must not be used to claim human-like silence, model-general causality, or validated social intelligence.
+- **Private-channel terminology is unstable across fields.** Some systems model asymmetric information, private goals, whispers, direct messages, or restricted observations without naming a private-channel abstraction. This pack reserves "private channel" for a durable visibility-scoped conversation object; related but different mechanisms belong in a future wider review.

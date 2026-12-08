@@ -9,6 +9,7 @@ One pack per topic in `docs/research/<topic>/`: README.md (pack index), source-m
 ## Packs
 
 - [Goal Layer](goal-layer/README.md) — emergent goal layer with world-level judgment (R1-R4; decisions D-17..D-23, ADR-0008..0010).
+- [Related Work](related-work/README.md) — primary-source comparison of agent/social simulation systems on turn allocation, silence, private channels, memory, and evaluation.
 
 ## Adoption of the LLM-Wiki Pattern (D-45)
 

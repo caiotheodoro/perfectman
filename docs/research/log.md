@@ -11,3 +11,5 @@ Append-only chronology of research runs. One entry per run, prefix `## [YYYY-MM-
 ## [2026-08-27] docs-research-readiness | citation re-derivation + docs-lint gate (issue #98)
 
 5 citations backfilled with re-derivable rows, personality-assessment-research.md dead-link repair, docs-lint L1-L5 gate shipped (decisions D-37..D-45).
+
+## [2026-12-08] related-work-agent-social-simulation | primary-source comparison of turn allocation, silence, private channels, memory, and evaluation

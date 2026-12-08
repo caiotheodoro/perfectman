@@ -36,11 +36,16 @@ a private channel, or silence) and writes the words.
 The model uses event visibility, attention, interpretation, motivation, emotion,
 pressure, and inhibition. Pressure pushes an agent toward acting and inhibition
 holds it back; the engine weighs the two before it gives the agent a turn. The
-rule has exceptions in code: an agent that is addressed directly gets a turn
-whatever its inhibition. Whether this weighing is what keeps a message from
-being sent has been tested on 8 scenes with one small model. No scene went the
-other way, and the result is not established at the test's own threshold: see
-[`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md).
+rule has exceptions in code: being addressed directly can lift a delay-favoring
+inhibition, but never a no-op-favoring one. Whether the engine's decision,
+rather than inhibition text in the prompt, is what keeps a message from being
+sent has been tested in registered experiments. An early 8-scene live experiment
+did not establish the claim at its own threshold. The later 15-scene sampled
+experiment holds the holder's provider-consult count equal in two blind-control
+contrasts; its two small local models disagree, so the result is mixed bounded
+evidence with scene-validity and execution caveats: see
+[`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md) and
+[`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md).
 
 Under the scripted stand-in this model produces delayed messages, private
 channels, and inferred exclusion. The system does not use a script for each
@@ -69,6 +74,7 @@ pulses. See [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/R
 ## Table of contents
 
 - [What this is](#what-this-is)
+- [Related work](#related-work)
 - [Quickstart](#quickstart)
 - [Watch a run in the browser](#watch-a-run-in-the-browser)
 - [Turn a saved run into video](#turn-a-saved-run-into-video)
@@ -104,6 +110,13 @@ The pipeline supports these behaviors:
 
 A rule-based spectator layer uses the committed event log to give a narrative
 summary of social changes. This summary does not contain backend metrics.
+
+## Related work
+
+A primary-source comparison with Generative Agents, CAMEL, SOTOPIA, AgentSims,
+and Concordia is in [`docs/research/related-work/README.md`](docs/research/related-work/README.md).
+It compares turn allocation, silence, private channels, memory, and evaluation,
+and it is explicit about what the comparison does not establish.
 
 ## Quickstart
 
@@ -273,6 +286,8 @@ docker compose -f docker/app/app.compose.yml run --rm \
 Casts and scenes are Markdown under [`examples/presets/`](examples/presets/).
 Copy a cast, give each character a personality, a voice and a private goal, and
 pick it in the web runner. Characters are fictional; do not model real people.
+The exact file contract and embedding boundary are in
+[`docs/scenario-authoring.md`](docs/scenario-authoring.md).
 
 ## Behavior tests
 
@@ -316,9 +331,14 @@ comparison but not gated.
   that run does not show that the signal reads the engine's decision when a
   language model writes the turn:
   [`experiments/decision-gate/hold/RESULTS.md`](experiments/decision-gate/hold/RESULTS.md).
-  Experiment 4 is the registered sampled-scene live study designed to retest
-  that narrow question with two local models and consult-equal controls; until
-  its results file says otherwise it has no confirmatory live result:
+  Experiment 4 retested that narrow question on 15 sampled scenes with two
+  local models and two controls whose holder-consult differences were exactly
+  zero. The models disagree under the registered rule: Qwen2.5-1.5B has both
+  primary contrasts positive and separated on the sampled scenes, while
+  Llama-3.2-1B does not. Neither consult-equal control is positive and
+  separated, and both models carry the same scene-validity caveat (the engine
+  passed both hold signals in 6 of 15 runs). Read the pair as mixed bounded
+  evidence, not model-general support:
   [`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md).
 - **Known blind spots** are listed with their reasons in
   [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):
