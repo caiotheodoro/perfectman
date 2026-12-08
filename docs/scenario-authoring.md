@@ -25,7 +25,7 @@ A persona file is YAML frontmatter plus Markdown sections. The compiler requires
 - a complete active `provenance` ledger;
 - `## Identity` prose;
 - at least one bullet under `## Voice`;
-- at least one bullet under `## Style Examples`.
+- at least three bullets under `## Style Examples`.
 
 Useful optional frontmatter includes `language`, `writingStyle`, `calibrationFrom`, `chaosCap`, `sampling`, and `presence`. Structured sections such as `## Memories`, `## Pending Intentions`, and `## Triggers` must contain fenced YAML lists; prose there is ignored with a warning.
 
