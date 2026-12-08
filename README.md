@@ -22,7 +22,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-    <img src="docs/assets/hero-light.svg" alt="Four connected personas with ties of uneven strength, one amber private alliance between two of them, and a fifth persona drawn as a dashed outline, sitting apart with no tie at all." width="880">
+    <img src="docs/assets/hero-light.svg" alt="Four personas joined by ties whose thickness shows attention, one amber tie labelled private alliance, and a fifth persona drawn as a dashed outline apart from the group, joined only by a dotted line and labelled inferred exclusion." width="880">
   </picture>
 </p>
 
