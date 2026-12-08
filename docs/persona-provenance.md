@@ -42,6 +42,12 @@ Markdown/frontmatter provenance is self-declared metadata supplied inside the sa
 
 Accordingly, `real_person_derived` material fails closed for `published`, `human_deployment`, and non-local `provider_egress` even if a self-declared ledger says deployment consent is documented. A future implementation must add a separate trusted/reviewer-attested authorization representation before making any real-person-derived publication or deployment claim. Synthetic or licensed fictional personas may pass the structural use gate, but that still means only “self-declared metadata satisfied the schema and scope rule”, never “the underlying authorship claim was independently verified”.
 
+## Registered non-measurement quickstart subset
+
+`examples/simulations/live-quickstart/` registers two synthetic-original personas (`mara`, `pio`) whose ledgers declare only non-human-derived authoring sources with `consentScope: none` and `consentStatus: not_applicable`. Their bodies were written for that subset rather than copied from the quarantined pre-round-17 prompt bodies. The subset manifest pins the exact persona/config/documentation/server-script bytes, requires run-time capture of the checkout commit and worktree state, and names the exact Qwen2.5 GGUF repository, revision, file size, sha256, runtime, and sampling values. It is a replication smoke path only: no live model was run to register it, and it is not a measurement cell, publication clearance, human-deployment clearance, or deployment-safety claim.
+
+A provenance gate refusal is not model behavior. A no-op motive beginning `Persona provenance blocked` is engine-authored fallback output, so measurement-shaped readers exclude it from provider-answer/provider-silence accounting and treat any row containing it as invalid setup evidence rather than model evidence.
+
 ## Wired boundaries and their assumptions
 
 - publish/deployable uses fail closed on missing provenance;

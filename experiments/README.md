@@ -41,7 +41,9 @@ pnpm check:sampled-decision                          # experiment 4 selection, p
 
 ## Current live-rerun boundary
 
-The live commands below are retained as the frozen protocols' reproduction instructions, not as a currently usable measurement path. At this revision the canonical experiment persona packs still carry an unresolved unknown-consent source, so the runtime's `research_local` gate blocks real model inference. A run in this state can produce provenance-blocked no-op rows rather than evidence about the model; do not treat such rows as a rerun or bypass the gate to make them look cleaner.
+The live commands below are retained as the frozen protocols' reproduction instructions, not as a currently usable measurement path. At this revision the canonical experiment persona packs still carry an unresolved unknown-consent source, so the runtime's `research_local` gate blocks real model inference. A run in this state can produce provenance-blocked no-op rows rather than evidence about the model; do not treat such rows as a rerun or bypass the gate to make them look cleaner. Those blocked rows are engine-authored setup failures and are excluded from provider-answer/provider-silence accounting and measurement-shaped aggregation.
+
+The separate `examples/simulations/live-quickstart/` subset is not a repair of these experiments: it uses different clean-room synthetic personas and a different non-measurement scene, so passing its replication smoke path would not make the frozen experiment personas, scenes, rows, or causal claims usable.
 
 ## Run experiment 3's live part again
 

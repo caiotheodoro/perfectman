@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import type {
-  AgentRuntimeInput,
-  LLMProviderResult,
+import {
+  isEngineAuthoredMotive,
+  type AgentRuntimeInput,
+  type LLMProviderResult,
 } from "@perfectman/shared";
 import type { LLMConfig } from "../../llm/llm-config.js";
 import { ActionIntentStep, inputHasHumanPresence, nonLocalProviderEgress } from "../action-intent-step.js";
@@ -573,7 +574,10 @@ describe("persona provenance execution gates", () => {
     const { outcome, provider } = await executeWith({ ...EXAMPLE_PROMPT_PROFILE, provenance }, makeInput());
     expect(provider.generateIntent).not.toHaveBeenCalled();
     expect(outcome.ok).toBe(false);
-    if (!outcome.ok) expect(outcome.fallback?.operatorEvents?.[0]?.data).toMatchObject({ mode: "research_local" });
+    if (!outcome.ok) {
+      expect(outcome.fallback?.operatorEvents?.[0]?.data).toMatchObject({ mode: "research_local" });
+      expect(isEngineAuthoredMotive(outcome.fallback?.intent.privateMotiveSummary ?? "")).toBe(true);
+    }
   });
 
   it("blocks a real provider in a human-present deployment when provenance is missing", async () => {

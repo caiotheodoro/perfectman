@@ -213,6 +213,16 @@ proof, and passing this structural gate is not consent evidence or a
 deployment-safety claim. See
 [`docs/persona-provenance.md`](docs/persona-provenance.md).
 
+One bounded non-measurement exception is registered in
+[`examples/simulations/live-quickstart/`](examples/simulations/live-quickstart/README.md):
+two clean-room synthetic personas, one two-agent smoke configuration, exact
+input-file hashes, a commit-capture rule, and the exact Qwen2.5 GGUF artifact
+identity. It exists to smoke the replication path with a hash-checked loopback
+server. It is not a behavioral benchmark, a rerun of any registered experiment,
+a publication/deployment clearance, or a safety claim. Provenance-blocked
+no-op rows are setup failures and are excluded from measurement-shaped
+aggregation rather than counted as model silence.
+
 <details>
 <summary><strong>Native Ollama</strong> — recommended on macOS / Apple Silicon</summary>
 
