@@ -1,4 +1,10 @@
-<h1 align="center"><img src="docs/assets/readme-logo.png" alt="" width="72" height="72" align="absmiddle">&nbsp;Perfectman</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/mark-dark.svg">
+    <img src="docs/assets/mark-light.svg" alt="" width="81" height="72" align="absmiddle">
+  </picture>
+  &nbsp;Perfectman
+</h1>
 
 <p align="center"><strong>AI personas use attention, emotion, and memory to select when they send messages.</strong></p>
 
@@ -9,11 +15,16 @@
 [![License](https://img.shields.io/badge/license-MIT-7C6BF0?style=flat-square&labelColor=0D1117)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/caiotheodoro/perfectman?style=flat-square&labelColor=0D1117&color=E8A33D)](https://github.com/caiotheodoro/perfectman/stargazers)
 
-[What this is](#what-this-is) · [Quickstart](#quickstart) · [Run it free](#running-with-a-real-model-for-free) · [Behavior tests](#behavior-tests) · [Architecture](#architecture) · [Open questions](#status--open-questions)
-
-**[Install and run →](#quickstart)**
+[**Quickstart**](#quickstart) · [What this is](#what-this-is) · [Run it free](#running-with-a-real-model-for-free) · [Behavior tests](#behavior-tests) · [Architecture](#architecture) · [Open questions](#status--open-questions)
 
 </div>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+    <img src="docs/assets/hero-light.svg" alt="Four connected personas with ties of uneven strength, one amber private alliance between two of them, and a fifth persona drawn as a dashed outline, sitting apart with no tie at all." width="880">
+  </picture>
+</p>
 
 Perfectman is a social-simulation engine: fictional characters share chat
 channels and decide for themselves when to speak. Agents do not take fixed
@@ -143,6 +154,9 @@ characters, each with a personality and a private goal). Paste an API key for an
 OpenAI-compatible model, press **Start the room**, and watch. The form writes
 ordinary Markdown; no Markdown knowledge is needed.
 
+<details>
+<summary>Editing the files, the compiled config, and UI work</summary>
+
 You can also edit the [built-in casts and scenes](examples/presets/) as Markdown
 or upload your own, under **Edit the files yourself**. Use the Perfectman logo to
 reopen the landing page.
@@ -155,6 +169,8 @@ also writes `out/runs/<id>/replay.json`, which is the only place they survive.
 
 For UI work, `pnpm web:dev` serves the interface with hot reload on port 5317
 and proxies the API to the run server.
+
+</details>
 
 ## Turn a saved run into video
 
