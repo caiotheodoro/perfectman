@@ -7,7 +7,7 @@ One folder, four experiments on the same question: is the engine's decision what
 | 1. Mock, 42 scenes | [`decision-gate/PRE-REGISTRATION.md`](decision-gate/PRE-REGISTRATION.md) | [`decision-gate/RESULTS.md`](decision-gate/RESULTS.md) | Descriptive. The mock repeats the engine's rule. |
 | 2. Live, 8 scenes, knockout of the decision's view of inhibition | same file | same file | **Not established.** The registered separation depended on a harness fault and did not survive a rerun. |
 | 3. Hold scenes: mock gate, and live `always-act` and `coin-act` floors | [`decision-gate/hold/PRE-REGISTRATION.md`](decision-gate/hold/PRE-REGISTRATION.md) | [`decision-gate/hold/RESULTS.md`](decision-gate/hold/RESULTS.md) | **Not established.** One replicate; P1 and P3 were not separated. It does not change the verdict of experiment 2. |
-| 4. Sampled hold scenes, two local models, consult-equal controls | [`decision-gate/sampled/PRE-REGISTRATION.md`](decision-gate/sampled/PRE-REGISTRATION.md) | [`decision-gate/sampled/RESULTS.md`](decision-gate/sampled/RESULTS.md) | Registered; no confirmatory live result yet. |
+| 4. Sampled hold scenes, two local models, consult-equal controls | [`decision-gate/sampled/PRE-REGISTRATION.md`](decision-gate/sampled/PRE-REGISTRATION.md) | [`decision-gate/sampled/RESULTS.md`](decision-gate/sampled/RESULTS.md) | **Mixed bounded live evidence.** Qwen meets the registered rule on these sampled scenes; Llama does not. Neither consult-equal control separates, and the 6-of-15 scene-validity caveat remains. |
 
 Changes after a freeze are dated entries in [`decision-gate/DECISIONS.md`](decision-gate/DECISIONS.md).
 
