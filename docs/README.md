@@ -29,6 +29,8 @@ Read these in order:
 - [`plans/script-likeness.md`](plans/script-likeness.md) - dialogue measured against real plays: the benchmark, the norms, the length, novelty, motif and question checks in the actor loop, the scene spine, and the score in each run's replay manifest.
 - [`plans/beat-sheet.md`](plans/beat-sheet.md) - the scene's shape written at compile (arc, blocking, props, planted information, camera, a physical climax by 4:00), the director step that writes it, and how a run plays it.
 - [`video/README.md`](video/README.md) - convert saved runs, narratives, and scripts into video.
+- [`scenario-authoring.md`](scenario-authoring.md) - scenario/persona Markdown input contract and the exact local package boundary for compiling it.
+- [`research/related-work/README.md`](research/related-work/README.md) - primary-source comparison of agent/social simulation systems on turn allocation, silence, private channels, memory, and evaluation.
 
 ## Core Thesis
 
