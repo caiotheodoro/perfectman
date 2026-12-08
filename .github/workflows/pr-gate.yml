@@ -17,6 +17,8 @@ jobs:
       CORE_SCENARIOS: v1_casual_chat,v1_exclusion_inferred,v1_private_motive,motive_gossip,edge_public_mock,edge_exclusion_cascade,edge_gossip_catalyst,edge_mutation_pressure,stagnation_resentment_loop,calibration_quiet_room,motive_flirting
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # The pnpm version comes from package.json's packageManager field; a
       # version input here as well makes the action fail on the mismatch.
