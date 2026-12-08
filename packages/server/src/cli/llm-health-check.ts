@@ -1,5 +1,7 @@
+import { personaProvenanceUseProblem } from "@perfectman/shared";
 import type { SimulationAppConfig } from "../config/simulation-config.js";
 import type { LLMConfig } from "../llm/llm-config.js";
+import { nonLocalProviderEgress } from "../llm/provider-egress.js";
 import { resolveEndpointShape } from "../llm/provider-factory.js";
 import { buildOpenAiCompatibleRequestBody } from "../llm/sdk-transport.js";
 
@@ -21,10 +23,60 @@ export type FreellmApiHealthCheckDeps = {
   timeoutMs?: number;
 };
 
+/**
+ * Fail closed before even the constant tiny-generation health probes when a
+ * real provider cannot pass the persona-use gate that the generation surface
+ * will apply. The probe carries no persona bytes, but starting a run whose
+ * every actor is already blocked makes the failure look like model silence.
+ * This preflight mirrors only the static identity/research/egress boundary;
+ * human presence is a runtime fact and can still impose the stricter deployment gate.
+ */
+function assertRealModelProvenancePreflight(config: SimulationAppConfig): void {
+  const problems: string[] = [];
+  for (const agent of config.agents) {
+    if (agent.llm.providerType === "mock") continue;
+    const provenance = agent.promptProfile.provenance;
+    if (provenance !== undefined && provenance.personaId !== agent.promptProfile.personaId) {
+      problems.push(
+        `agent ${agent.id}: identity: persona provenance belongs to ${provenance.personaId}, ` +
+          `not prompt profile persona ${agent.promptProfile.personaId}`,
+      );
+      continue;
+    }
+    const egress = nonLocalProviderEgress(agent.llm);
+    const checks: Array<["provider_egress" | "research_local", string | undefined]> = [];
+    if (egress) {
+      checks.push([
+        "provider_egress",
+        personaProvenanceUseProblem(agent.promptProfile.provenance, "provider_egress", {
+          nonLocalProvider: true,
+        }),
+      ]);
+    }
+    // The generation surface applies the research-local rung after any stricter
+    // egress check, so a non-local endpoint must satisfy both before a probe.
+    checks.push([
+      "research_local",
+      personaProvenanceUseProblem(agent.promptProfile.provenance, "research_local"),
+    ]);
+    const agentProblems = checks.flatMap(([mode, problem]) => problem ? [`${mode}: ${problem}`] : []);
+    if (agentProblems.length > 0) problems.push(`agent ${agent.id}: ${agentProblems.join("; ")}`);
+  }
+  if (problems.length > 0) {
+    throw new Error(
+      "Real-model preflight blocked by the persona provenance gate; no provider health probe was sent. " +
+        problems.join("; ") +
+        ". See docs/persona-provenance.md.",
+    );
+  }
+}
+
 export async function assertRequiredLLMServicesAvailable(
   config: SimulationAppConfig,
   deps: FreellmApiHealthCheckDeps = {},
 ): Promise<void> {
+  assertRealModelProvenancePreflight(config);
+
   const seen = new Map<string, LLMConfig>();
   for (const agent of config.agents) {
     if (!agent.llm.baseUrl) continue;

@@ -1,3 +1,4 @@
+import type { PersonaProvenance } from "@perfectman/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   assertQwenAvailable,
@@ -21,6 +22,44 @@ function okJsonResponse(content: string): Response {
     JSON.stringify({ choices: [{ message: { content } }], model: "m" }),
     { status: 200, headers: { "content-type": "application/json" } },
   );
+}
+
+function testProvenance(personaId: string, displayName: string): PersonaProvenance {
+  return {
+    schemaVersion: 1 as const,
+    personaId,
+    displayName,
+    originKind: "synthetic_original" as const,
+    status: "active" as const,
+    authoredBy: "llm-health-check test fixture",
+    createdAt: "2026-12-08T00:00:00.000Z",
+    updatedAt: "2026-12-08T00:00:00.000Z",
+    sourceRefs: [{
+      kind: "none" as const,
+      ref: "test-fixture-no-derived-input",
+      consentScope: "none" as const,
+      consentStatus: "not_applicable" as const,
+    }],
+    transformation: {
+      method: "none" as const,
+      identifiersRemoved: true,
+      incidentsRemovedOrFictionalized: true,
+      relationshipGraphFictionalized: true,
+      styleParaphrased: true,
+    },
+    sensitivity: {
+      psychologicalInferences: false,
+      relationshipInferences: false,
+      incidentReferences: false,
+      directStyleEvidence: false,
+    },
+    permissions: {
+      mayUseInLocalResearch: true,
+      mayUseInPublishedArtifacts: false,
+      mayUseInHumanDeployment: false,
+    },
+    decisionRefs: ["llm-health-check-test"],
+  };
 }
 
 function baseConfig(): SimulationAppConfig {
@@ -70,6 +109,7 @@ function baseConfig(): SimulationAppConfig {
         styleExamples: { default: [], animated: [], dryOrLowEnergy: [], conflict: [] },
         relationshipBiases: {},
         language: "en",
+        provenance: testProvenance("ana", "Ana"),
       },
       llm: {
         providerType: "openai-compatible",
@@ -88,6 +128,64 @@ function baseConfig(): SimulationAppConfig {
 }
 
 describe("LLM health checks", () => {
+  it("preflight-blocks a real local provider with missing persona provenance before any probe", async () => {
+    const config = baseConfig();
+    delete config.agents[0]!.promptProfile.provenance;
+    const fetch = vi.fn();
+
+    await expect(assertRequiredLLMServicesAvailable(config, { fetch, timeoutMs: 1000 }))
+      .rejects.toThrow("Real-model preflight blocked by the persona provenance gate");
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps mock-only configs exempt from the real-model provenance preflight", async () => {
+    const config = baseConfig();
+    config.agents[0]!.llm.providerType = "mock";
+    delete config.agents[0]!.llm.baseUrl;
+    delete config.agents[0]!.promptProfile.provenance;
+    const fetch = vi.fn();
+
+    await assertRequiredLLMServicesAvailable(config, { fetch, timeoutMs: 1000 });
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("preflight-blocks a provenance ledger bound to another persona before any probe", async () => {
+    const config = baseConfig();
+    config.agents[0]!.promptProfile.provenance!.personaId = "dario";
+    const fetch = vi.fn();
+
+    await expect(assertRequiredLLMServicesAvailable(config, { fetch, timeoutMs: 1000 }))
+      .rejects.toThrow(/identity: persona provenance belongs to dario, not prompt profile persona ana/);
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("preflight applies the stricter provider-egress gate to a non-loopback endpoint", async () => {
+    const config = baseConfig();
+    config.agents[0]!.llm.baseUrl = "http://192.168.1.10:11434/v1";
+    const fetch = vi.fn();
+
+    await expect(assertRequiredLLMServicesAvailable(config, { fetch, timeoutMs: 1000 }))
+      .rejects.toThrow(/provider_egress: persona is not cleared to leave the machine/);
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("preflight keeps the research-local gate on a non-loopback endpoint", async () => {
+    const config = baseConfig();
+    config.agents[0]!.llm.baseUrl = "http://192.168.1.10:11434/v1";
+    config.agents[0]!.promptProfile.provenance!.permissions.mayUseInHumanDeployment = true;
+    config.agents[0]!.promptProfile.provenance!.permissions.mayUseInLocalResearch = false;
+    const fetch = vi.fn();
+
+    await expect(assertRequiredLLMServicesAvailable(config, { fetch, timeoutMs: 1000 }))
+      .rejects.toThrow(/research_local: persona is not cleared for local research use/);
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("performs a Qwen generation health check", async () => {
     const fetch = vi.fn().mockResolvedValue({
       ok: true,

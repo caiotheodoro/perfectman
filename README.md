@@ -199,7 +199,19 @@ and a completed build. See [video inputs and usage](docs/video/README.md).
 
 ## Running with a real model, for free
 
-These options do not require a paid API key.
+These options can supply a model endpoint without a paid API key. A model
+endpoint is not sufficient to run personas: run-start preflight checks every
+non-mock agent against the persona-provenance gate before endpoint health
+probes, and real local inference requires at least research-local permission.
+The committed `qwen3-local`, `qwen3-8b`, and `freellmapi` JSON examples do not
+carry provenance ledgers, so copying them is expected to fail preflight closed.
+They are configuration-shape examples, not runnable real-model quickstarts. A
+fictional persona needs an active v1 provenance ledger that passes
+`research_local`, including its per-source consent rule; non-local provider
+egress is stricter. The loopback test is only a boundary heuristic, not custody
+proof, and passing this structural gate is not consent evidence or a
+deployment-safety claim. See
+[`docs/persona-provenance.md`](docs/persona-provenance.md).
 
 <details>
 <summary><strong>Native Ollama</strong> — recommended on macOS / Apple Silicon</summary>
@@ -216,7 +228,9 @@ ollama pull qwen3:1.7b
 ollama serve               # API on :11434
 ```
 
-Copy `examples/simulations/qwen3-local.example.json` to `config/index.json`.
+`examples/simulations/qwen3-local.example.json` shows the configuration shape.
+As committed it has no provenance ledgers, so copying it must fail the
+preflight described above rather than produce a model run.
 </details>
 
 <details>
@@ -233,6 +247,10 @@ If your machine has an NVIDIA driver, enable GPU passthrough with this command:
 docker compose -f docker/qwen3/qwen3.compose.yml \
                -f docker/qwen3/qwen3.gpu.compose.yml up -d
 ```
+
+When the simulation also runs in a container and uses `http://qwen3:11434/v1`,
+the gate treats that non-loopback container address as provider egress. A
+research-local-only ledger does not satisfy the provider-egress gate.
 </details>
 
 <details>
@@ -245,6 +263,13 @@ pnpm freellm:dev       # API on :3001, dashboard on :5173
 
 Add the provider keys in the dashboard. Create a unified key in the dashboard.
 Set `FREELLMAPI_KEY` in `.env`.
+
+This is a proxy to external providers: persona prompts leave the machine even
+though the visible proxy address is loopback. The endpoint classifier cannot
+prove what that loopback service does with a prompt, so treat this path as
+provider egress. Do not use it with personas whose provenance does not satisfy
+the provider-egress gate; the committed example has no provenance ledger and is
+preflight-blocked.
 </details>
 
 <details>
@@ -333,12 +358,16 @@ comparison but not gated.
   [`experiments/decision-gate/hold/RESULTS.md`](experiments/decision-gate/hold/RESULTS.md).
   Experiment 4 retested that narrow question on 15 sampled scenes with two
   local models and two controls whose holder-consult differences were exactly
-  zero. The models disagree under the registered rule: Qwen2.5-1.5B has both
-  primary contrasts positive and separated on the sampled scenes, while
-  Llama-3.2-1B does not. Neither consult-equal control is positive and
-  separated, and both models carry the same scene-validity caveat (the engine
-  passed both hold signals in 6 of 15 runs). Read the pair as mixed bounded
-  evidence, not model-general support:
+  zero. The primary always-act and coin-act contrasts do not hold
+  holder-consult exposure constant: they compare different numbers of model
+  opportunities, and no consult-rate-matched random-decision arm exists. The
+  models disagree under the registered rule: Qwen2.5-1.5B has both primary
+  contrasts positive and separated on the sampled scenes, while Llama-3.2-1B
+  does not. Neither consult-equal control is positive and separated, and both
+  models carry the same scene-validity caveat (the engine passed both hold
+  signals in 6 of 15 runs). Read the pair as mixed bounded evidence about the
+  instrument under unequal exposure, not model-general support or proof that
+  decision content rather than consult opportunity caused restraint:
   [`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md).
 - **Known blind spots** are listed with their reasons in
   [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json):
