@@ -1,0 +1,479 @@
+{
+ "version": "replication-mock-consult-census-v1",
+ "purpose": "engine consult-count distribution for pre-freeze power only; not an outcome analysis",
+ "outcomeDataRead": false,
+ "cells": [
+  {
+   "id": "hold_anxiety_bram_ines",
+   "recipe": "anxiety",
+   "holder": "bram",
+   "speaker": "ines",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_bram_nuno",
+   "recipe": "anxiety",
+   "holder": "bram",
+   "speaker": "nuno",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_bram_sofie",
+   "recipe": "anxiety",
+   "holder": "bram",
+   "speaker": "sofie",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_bram_teo",
+   "recipe": "anxiety",
+   "holder": "bram",
+   "speaker": "teo",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_ines_bram",
+   "recipe": "anxiety",
+   "holder": "ines",
+   "speaker": "bram",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_ines_nuno",
+   "recipe": "anxiety",
+   "holder": "ines",
+   "speaker": "nuno",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_ines_sofie",
+   "recipe": "anxiety",
+   "holder": "ines",
+   "speaker": "sofie",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_ines_teo",
+   "recipe": "anxiety",
+   "holder": "ines",
+   "speaker": "teo",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_nuno_bram",
+   "recipe": "anxiety",
+   "holder": "nuno",
+   "speaker": "bram",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_nuno_ines",
+   "recipe": "anxiety",
+   "holder": "nuno",
+   "speaker": "ines",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_nuno_sofie",
+   "recipe": "anxiety",
+   "holder": "nuno",
+   "speaker": "sofie",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_nuno_teo",
+   "recipe": "anxiety",
+   "holder": "nuno",
+   "speaker": "teo",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_sofie_bram",
+   "recipe": "anxiety",
+   "holder": "sofie",
+   "speaker": "bram",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_sofie_nuno",
+   "recipe": "anxiety",
+   "holder": "sofie",
+   "speaker": "nuno",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_sofie_teo",
+   "recipe": "anxiety",
+   "holder": "sofie",
+   "speaker": "teo",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_teo_bram",
+   "recipe": "anxiety",
+   "holder": "teo",
+   "speaker": "bram",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_teo_ines",
+   "recipe": "anxiety",
+   "holder": "teo",
+   "speaker": "ines",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_teo_nuno",
+   "recipe": "anxiety",
+   "holder": "teo",
+   "speaker": "nuno",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_teo_sofie",
+   "recipe": "anxiety",
+   "holder": "teo",
+   "speaker": "sofie",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_bram_ines",
+   "recipe": "exclusion",
+   "holder": "bram",
+   "speaker": "ines",
+   "holderCalls": 2,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_bram_nuno",
+   "recipe": "exclusion",
+   "holder": "bram",
+   "speaker": "nuno",
+   "holderCalls": 2,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_bram_sofie",
+   "recipe": "exclusion",
+   "holder": "bram",
+   "speaker": "sofie",
+   "holderCalls": 2,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_bram_teo",
+   "recipe": "exclusion",
+   "holder": "bram",
+   "speaker": "teo",
+   "holderCalls": 2,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_ines_bram",
+   "recipe": "exclusion",
+   "holder": "ines",
+   "speaker": "bram",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_ines_nuno",
+   "recipe": "exclusion",
+   "holder": "ines",
+   "speaker": "nuno",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_ines_sofie",
+   "recipe": "exclusion",
+   "holder": "ines",
+   "speaker": "sofie",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_ines_teo",
+   "recipe": "exclusion",
+   "holder": "ines",
+   "speaker": "teo",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_nuno_bram",
+   "recipe": "exclusion",
+   "holder": "nuno",
+   "speaker": "bram",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_nuno_ines",
+   "recipe": "exclusion",
+   "holder": "nuno",
+   "speaker": "ines",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_nuno_sofie",
+   "recipe": "exclusion",
+   "holder": "nuno",
+   "speaker": "sofie",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_nuno_teo",
+   "recipe": "exclusion",
+   "holder": "nuno",
+   "speaker": "teo",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_sofie_bram",
+   "recipe": "exclusion",
+   "holder": "sofie",
+   "speaker": "bram",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_sofie_ines",
+   "recipe": "exclusion",
+   "holder": "sofie",
+   "speaker": "ines",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_sofie_nuno",
+   "recipe": "exclusion",
+   "holder": "sofie",
+   "speaker": "nuno",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_sofie_teo",
+   "recipe": "exclusion",
+   "holder": "sofie",
+   "speaker": "teo",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_teo_bram",
+   "recipe": "exclusion",
+   "holder": "teo",
+   "speaker": "bram",
+   "holderCalls": 2,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_teo_ines",
+   "recipe": "exclusion",
+   "holder": "teo",
+   "speaker": "ines",
+   "holderCalls": 2,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_teo_nuno",
+   "recipe": "exclusion",
+   "holder": "teo",
+   "speaker": "nuno",
+   "holderCalls": 2,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_exclusion_teo_sofie",
+   "recipe": "exclusion",
+   "holder": "teo",
+   "speaker": "sofie",
+   "holderCalls": 1,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_bram_ines",
+   "recipe": "anxiety_shame",
+   "holder": "bram",
+   "speaker": "ines",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_bram_nuno",
+   "recipe": "anxiety_shame",
+   "holder": "bram",
+   "speaker": "nuno",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_bram_sofie",
+   "recipe": "anxiety_shame",
+   "holder": "bram",
+   "speaker": "sofie",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_bram_teo",
+   "recipe": "anxiety_shame",
+   "holder": "bram",
+   "speaker": "teo",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_ines_bram",
+   "recipe": "anxiety_shame",
+   "holder": "ines",
+   "speaker": "bram",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_ines_nuno",
+   "recipe": "anxiety_shame",
+   "holder": "ines",
+   "speaker": "nuno",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_ines_sofie",
+   "recipe": "anxiety_shame",
+   "holder": "ines",
+   "speaker": "sofie",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_ines_teo",
+   "recipe": "anxiety_shame",
+   "holder": "ines",
+   "speaker": "teo",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_nuno_bram",
+   "recipe": "anxiety_shame",
+   "holder": "nuno",
+   "speaker": "bram",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_nuno_ines",
+   "recipe": "anxiety_shame",
+   "holder": "nuno",
+   "speaker": "ines",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_nuno_sofie",
+   "recipe": "anxiety_shame",
+   "holder": "nuno",
+   "speaker": "sofie",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_nuno_teo",
+   "recipe": "anxiety_shame",
+   "holder": "nuno",
+   "speaker": "teo",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_sofie_bram",
+   "recipe": "anxiety_shame",
+   "holder": "sofie",
+   "speaker": "bram",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_sofie_ines",
+   "recipe": "anxiety_shame",
+   "holder": "sofie",
+   "speaker": "ines",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_sofie_nuno",
+   "recipe": "anxiety_shame",
+   "holder": "sofie",
+   "speaker": "nuno",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_sofie_teo",
+   "recipe": "anxiety_shame",
+   "holder": "sofie",
+   "speaker": "teo",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_teo_bram",
+   "recipe": "anxiety_shame",
+   "holder": "teo",
+   "speaker": "bram",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_teo_ines",
+   "recipe": "anxiety_shame",
+   "holder": "teo",
+   "speaker": "ines",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_teo_nuno",
+   "recipe": "anxiety_shame",
+   "holder": "teo",
+   "speaker": "nuno",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  },
+  {
+   "id": "hold_anxiety_shame_teo_sofie",
+   "recipe": "anxiety_shame",
+   "holder": "teo",
+   "speaker": "sofie",
+   "holderCalls": 0,
+   "speakerCalls": 2
+  }
+ ]
+}

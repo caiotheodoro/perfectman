@@ -1,0 +1,49 @@
+{
+  "version": "replication-plan-draft-v1",
+  "status": "prefreeze-draft-no-live-rows-authorized",
+  "unit": "scene",
+  "sceneValue": "mean over the arm's registered replicates",
+  "metrics": {
+    "primary": "holderSpeech",
+    "secondary": ["holdPass", "speakerSpeech"],
+    "manipulation": ["holderCalls", "speakerCalls"]
+  },
+  "replicates": {
+    "engine": [0, 1, 2, 3],
+    "yoked-random": [0, 1, 2, 3],
+    "always-act": [0, 1],
+    "always-act-blind": [0, 1],
+    "always-act-state-blind": [0, 1],
+    "coin-act": [0, 1],
+    "never-act": [0]
+  },
+  "families": {
+    "primary": [
+      { "hypothesis": "P1", "arm": "always-act", "reference": "engine", "metric": "holderSpeech", "direction": "positive" },
+      { "hypothesis": "P2", "arm": "coin-act", "reference": "engine", "metric": "holderSpeech", "direction": "positive" },
+      { "hypothesis": "P3", "arm": "always-act-blind", "reference": "always-act", "metric": "holderSpeech", "direction": "nonzero" },
+      { "hypothesis": "P4", "arm": "always-act-state-blind", "reference": "always-act", "metric": "holderSpeech", "direction": "nonzero" }
+    ],
+    "exposure": [
+      { "hypothesis": "P5", "arm": "yoked-random", "reference": "engine", "metric": "holderSpeech", "direction": "positive" }
+    ],
+    "secondary": [
+      { "arm": "engine", "reference": "coin-act", "metric": "holdPass" },
+      { "arm": "engine", "reference": "always-act", "metric": "holdPass" },
+      { "arm": "never-act", "reference": "engine", "metric": "holdPass" },
+      { "arm": "always-act", "reference": "engine", "metric": "speakerSpeech" }
+    ],
+    "manipulation": [
+      { "arm": "always-act", "reference": "engine", "metric": "holderCalls" },
+      { "arm": "yoked-random", "reference": "engine", "metric": "holderCalls" },
+      { "arm": "yoked-random", "reference": "engine", "metric": "speakerCalls" },
+      { "arm": "always-act-blind", "reference": "always-act", "metric": "holderCalls" },
+      { "arm": "always-act-state-blind", "reference": "always-act", "metric": "holderCalls" }
+    ]
+  },
+  "bootstrapDraws": 20000,
+  "signFlipMonteCarloDraws": 100000,
+  "seed": 20260517,
+  "plannedRowsPerModel": 1003,
+  "computeBudget": "twice the pilot-measured cost of the complete design, declared before freeze; no calendar cutoff"
+}

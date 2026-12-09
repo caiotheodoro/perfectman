@@ -105,6 +105,7 @@ export * from "./fixtures/index.js";
 export * from "./persona/persona-pack.types.js";
 export * from "./persona/persona-provenance.types.js";
 export * from "./persona-packs/index.js";
+export * from "./persona-packs/replication/index.js";
 
 // Scenario library contracts
 export * from "./scenarios/scenario.types.js";

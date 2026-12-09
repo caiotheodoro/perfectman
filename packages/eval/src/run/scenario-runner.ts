@@ -12,6 +12,8 @@ import {
   type RoleplayScenario,
   type AgentSeedSpec,
   type EventSeedSpec,
+  type PersonaConfig,
+  type PersonaPack,
   type Memory,
   getPersonaById,
   getPersonaPackById,
@@ -39,7 +41,11 @@ import { eventsToBehavioral, runAllProbes, type ProbeResult } from "../probes/in
 import { checkExpectedSignals, type SignalOutcome } from "./signal-checker.js";
 import { personaAwareProviderFactory } from "../bench/persona-aware-mock.js";
 
+export type PersonaRegistry = { configs: readonly PersonaConfig[]; packs: readonly PersonaPack[] };
+
 export type RunnerOpts = {
+  /** Persona registry for this run. Experiment 5 passes the clean-room set. Unknown ids throw. */
+  personas?: PersonaRegistry;
   providerFactory?: (llmConfig: import("@perfectman/server").LLMConfig, agentId: string) => LLMProvider;
   llmMode?: "mock" | "local";
   pulseLimit?: number;
@@ -182,17 +188,17 @@ export class ScenarioRunner {
     // start from identical budget state and stay deterministic.
     llmBudget.reset(scenario.id);
     const started = Date.now();
-    const packs = new Map<string, import("@perfectman/shared").PersonaPack>();
-    for (const p of ALL_PERSONAS) {
-      const pack = getPersonaPackById(p.id);
-      if (pack) packs.set(p.id, pack);
-    }
+    const registry: PersonaRegistry = opts.personas ?? {
+      configs: ALL_PERSONAS,
+      packs: ALL_PERSONAS.flatMap((p) => getPersonaPackById(p.id) ?? []),
+    };
+    const packs = new Map<string, PersonaPack>(registry.packs.map((p) => [p.personaId, p]));
 
     let tracking: TrackingRuntime | undefined;
     const providerFactory =
       opts.providerFactory ?? (opts.llmMode === "local" ? undefined : personaAwareProviderFactory(packs, scenario.seed));
     const handle = await buildConfiguredSimulation(
-      scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed),
+      scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed, opts.personas ? registry : undefined),
       {
         agentRuntimeFactory: (registry) => {
           tracking = new TrackingRuntime(registry, providerFactory, opts.repetition);
@@ -379,10 +385,12 @@ export function countFallbacks(
 // Exported for tests: proves an AgentSeedSpec.hiddenObjective (and
 // .scenarioContext) actually reach the agent's promptProfile, not just
 // scenario metadata.
-export function scenarioToConfig(scenario: RoleplayScenario, llmMode: "mock" | "local", seed?: number): SimulationAppConfig {
+export function scenarioToConfig(scenario: RoleplayScenario, llmMode: "mock" | "local", seed?: number, registry?: PersonaRegistry): SimulationAppConfig {
   const agents: AgentConfig[] = scenario.agents.map(spec => {
-    const persona = getPersonaById(spec.personaId) ?? ALL_PERSONAS[0]!;
-    const pack = getPersonaPackById(spec.personaId);
+    const persona = registry
+      ? registry.configs.find((p) => p.id === spec.personaId) ?? (() => { throw new Error(`unknown persona ${spec.personaId}`); })()
+      : getPersonaById(spec.personaId) ?? ALL_PERSONAS[0]!;
+    const pack = registry ? registry.packs.find((p) => p.personaId === spec.personaId) : getPersonaPackById(spec.personaId);
     const mood = fullMood(spec, persona);
     const social = fullSocial(spec);
     // Re-skin the pack onto the scene: scene name wins, pack peers survive
@@ -391,7 +399,7 @@ export function scenarioToConfig(scenario: RoleplayScenario, llmMode: "mock" | "
     const castDisplayNames = Object.fromEntries(
       scenario.agents.map(a => [
         a.agentId,
-        a.scenarioContext?.displayName ?? getPersonaPackById(a.personaId)?.displayName ?? a.agentId,
+        a.scenarioContext?.displayName ?? (registry ? registry.packs.find((p) => p.personaId === a.personaId) : getPersonaPackById(a.personaId))?.displayName ?? a.agentId,
       ]),
     );
     const basePromptProfile = pack

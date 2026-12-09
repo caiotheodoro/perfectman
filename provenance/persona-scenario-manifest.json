@@ -2254,6 +2254,30 @@
         "providerEgress": false
       },
       "notes": "Fixture for compiler/runtime tests only; test fixture use is not authorship or deployment clearance."
+    },
+    {
+      "path": "packages/shared/src/persona-packs/replication/index.ts",
+      "artifactKind": "persona_source",
+      "sha256": "2dc1bb4c47dbd235a3b34676a4143b0e04d9a168fa0ded8b351d96d49b36a2f9",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "executable experiment-5 persona population newly written for the replication without human-source inputs; no text copied from quarantined persona bodies",
+        "sourceKinds": [
+          "none"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Executable TypeScript source for the experiment-5 clean-room persona population. Self-declared metadata, not independent authorship proof; publication and deployment remain closed."
     }
   ]
 }

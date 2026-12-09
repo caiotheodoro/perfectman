@@ -61,6 +61,7 @@ This page is the stranger's index to what was decided, when, and what remains op
 | 2026-12-06 | experiment 4 result-report enforcement correction after independent verification | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-08 | related-work-agent-social-simulation \| primary-source comparison of turn allocation, silence, private channels, memory, and evaluation | docs/research/log.md | research run | logged |
 | 2026-12-09 | decision-gate mutant kill rule made strict | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
+| 2026-12-09 | experiment 5 uses a new clean-room persona population | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-09 | portable live reproduction path beside the frozen experiment-4 runner | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 <!-- generated:end -->
 

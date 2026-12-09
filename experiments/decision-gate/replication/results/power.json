@@ -1,0 +1,77 @@
+{
+ "version": "replication-power-draft-v1",
+ "status": "prefreeze-draft; live pilot cost and contentless-speech measurements unavailable",
+ "scenes": 59,
+ "bootstrapSeed": 20260517,
+ "primaryFamilyWorstCaseHolmIngredient": 0.0125,
+ "mockConsultCensus": {
+  "cells": 59,
+  "holderCallsMean": 0.4576271186440678,
+  "holderCallsVariance": 0.485492674518816,
+  "zeroHolderConsultCells": 39
+ },
+ "models": {
+  "qwen15": {
+   "experiment4EngineConsultDistribution": {
+    "mean": 0.6666666666666666,
+    "variance": 0.7555555555555558
+   },
+   "signDecisionPower": {
+    "P1": {
+     "experiment4TieRate": 0.26666666666666666,
+     "experiment4PositiveRateGivenNonTie": 1,
+     "n59": 1.0000000000000064
+    },
+    "P2": {
+     "experiment4TieRate": 0.2,
+     "experiment4PositiveRateGivenNonTie": 0.9166666666666666,
+     "n59": 0.9999924326742122
+    }
+   },
+   "exposurePower": {
+    "perConsultHolderSpeechAlwaysAct": 0.4888888888888889,
+    "perConsultHolderSpeechEngine": 0.3,
+    "replicationReplicates": 4,
+    "mockConsultK": {
+     "mean": 0.4576271186440678,
+     "variance": 0.485492674518816
+    },
+    "expectedDifference": 0.08644067796610169,
+    "variance": 0.06993489347817604,
+    "z": 2.510713810158356,
+    "power": 0.7090889907148576
+   }
+  },
+  "llama1b": {
+   "experiment4EngineConsultDistribution": {
+    "mean": 0.6666666666666666,
+    "variance": 0.7555555555555558
+   },
+   "signDecisionPower": {
+    "P1": {
+     "experiment4TieRate": 0.26666666666666666,
+     "experiment4PositiveRateGivenNonTie": 1,
+     "n59": 1.0000000000000064
+    },
+    "P2": {
+     "experiment4TieRate": 0.5333333333333333,
+     "experiment4PositiveRateGivenNonTie": 0.8571428571428571,
+     "n59": 0.9170776226685274
+    }
+   },
+   "exposurePower": {
+    "perConsultHolderSpeechAlwaysAct": 0.4,
+    "perConsultHolderSpeechEngine": 0.5,
+    "replicationReplicates": 4,
+    "mockConsultK": {
+     "mean": 0.4576271186440678,
+     "variance": 0.485492674518816
+    },
+    "expectedDifference": -0.04576271186440677,
+    "variance": 0.06091424877908646,
+    "z": -1.4242240396422368,
+    "power": 0.29641363047679886
+   }
+  }
+ }
+}
