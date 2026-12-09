@@ -135,4 +135,3 @@ export abstract class PulseDecideOps extends PulseSchedulerCore {
     return { agent, agentState, stepResult, channelAnchorId, addressed, priority, decidedAt, ...(space ? { space } : {}) };
   }
 }
-

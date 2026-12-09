@@ -452,4 +452,3 @@ function makeAgentState(agent: AgentConfig, simulationId: string): AgentState {
     updatedAt: now,
   };
 }
-

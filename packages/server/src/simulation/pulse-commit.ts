@@ -139,4 +139,3 @@ export abstract class PulseCommitOps extends PulseDecideOps {
     }
   }
 }
-

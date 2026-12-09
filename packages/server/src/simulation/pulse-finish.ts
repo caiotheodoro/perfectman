@@ -222,4 +222,3 @@ export abstract class PulseFinishOps extends PulseCommitOps {
     }
   }
 }
-

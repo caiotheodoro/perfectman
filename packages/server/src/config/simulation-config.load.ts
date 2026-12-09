@@ -143,4 +143,3 @@ async function hydrateAgentPersonaFiles(
     agents: hydratedAgents,
   };
 }
-
