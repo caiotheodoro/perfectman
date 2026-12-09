@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@10.34.9",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "build": "pnpm -r build",
@@ -27,7 +27,8 @@
     "video": "node packages/eval/dist/cli/video.js",
     "web": "pnpm --filter @perfectman/server web",
     "web:dev": "pnpm --filter @perfectman/web dev",
-    "check:sampled-decision": "node experiments/decision-gate/sampled/check-sampled.mjs && node experiments/decision-gate/sampled/report-sampled.mjs --check"
+    "check:sampled-decision": "node experiments/decision-gate/sampled/check-sampled.mjs && node experiments/decision-gate/sampled/report-sampled.mjs --check",
+    "repro:headline": "node scripts/repro/headline.mjs"
   },
   "devDependencies": {
     "typescript": "^5.5.0",
