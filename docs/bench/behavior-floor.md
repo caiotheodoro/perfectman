@@ -1,6 +1,6 @@
 # Behavior tests: the floor, the mechanism-off arm, two control engines, the known failures and the dice
 
-What the behavior tests' pass rate means, measured. The declared-seed figures were rerun on the current tree on Node 22 with the mock provider; historical control-arm figures say so where they appear. No model is involved, so the figures describe the engine under the bench mock and say nothing about a language model.
+What the behavior tests' pass rate means, measured. The declared-seed figures were rerun on the current tree on Node 22 with the mock provider; historical control-arm and seed-spread figures say so where they appear. No model is involved, so the figures describe the engine under the bench mock and say nothing about a language model.
 
 ## The numbers
 
@@ -124,7 +124,7 @@ The first three surfaced when `event_committed` stopped counting seeded history.
 
 ## The dice
 
-The bench runs each scenario once, at the seed it declares. `scripts/ci/bench-seed-spread.mjs` reruns the registry at that seed plus 0 to 19:
+The bench runs each scenario once, at the seed it declares. `scripts/ci/bench-seed-spread.mjs` reruns the registry at that seed plus 0 to 19. The figures below are historical: no committed machine-readable artifact at this revision reproduces them, so they are not current point measurements:
 
 ```bash
 node scripts/ci/bench-seed-spread.mjs --offsets 20   # about 5 minutes
@@ -139,7 +139,7 @@ node scripts/ci/bench-seed-spread.mjs --offsets 20   # about 5 minutes
 
 Three things follow.
 
-- The `stagnation_rumination_spiral` floor of 0.6 sits inside the spread of the dice. In the current 20-offset study it fails 9 of 60 seed-by-variant runs. The current declared-seed engine run passes it, while the inhibitions-off declared-seed run fails it in variant 1.
+- The `stagnation_rumination_spiral` floor of 0.6 sits inside the spread of the dice. In that historical 20-offset study it fails 9 of 60 seed-by-variant runs. The current declared-seed engine run passes it, while the inhibitions-off declared-seed run fails it in variant 1.
 - `hoc_heranca_do_sitio` passes at its declared seed and fails `message_sent` at 14 of 60 others. The spiral likewise passes at its declared seed and fails at 9 of 60 seed-by-variant runs, so both signals are seed-sensitive.
 - The seed feeds the engine's RNG and the mock's, so this is the spread of the whole stack.
 

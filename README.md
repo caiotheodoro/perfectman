@@ -6,7 +6,7 @@
   &nbsp;Perfectman
 </h1>
 
-<p align="center"><strong>AI personas use attention, emotion, and memory to select when they send messages.</strong></p>
+<p align="center"><strong>A chat engine decides when AI characters may speak; a language model writes what they say. Whether the engine's decision, rather than the prompt, keeps a character silent is tested in registered experiments, with mixed results across two small local models.</strong></p>
 
 <div align="center">
 
@@ -26,45 +26,29 @@
   </picture>
 </p>
 
-Perfectman is a social-simulation engine: fictional characters share chat
-channels and decide for themselves when to speak. Agents do not take fixed
-turns. Each one runs an internal model of attention and emotion to pick an
-action, and silence is a valid pick. The engine decides when an agent gets a
-turn; the language model then picks what the turn is (a message, a reaction,
-a private channel, or silence) and writes the words.
+## What was asked and what was found
 
-The model uses event visibility, attention, interpretation, motivation, emotion,
-pressure, and inhibition. Pressure pushes an agent toward acting and inhibition
-holds it back; the engine weighs the two before it gives the agent a turn. The
-rule has exceptions in code: being addressed directly can lift a delay-favoring
-inhibition, but never a no-op-favoring one. Whether the engine's decision,
-rather than inhibition text in the prompt, is what keeps a message from being
-sent has been tested in registered experiments. An early 8-scene live experiment
-did not establish the claim at its own threshold. The later 15-scene sampled
-experiment holds the holder's provider-consult count equal in two blind-control
-contrasts; its two small local models disagree, so the result is mixed bounded
-evidence with scene-validity and execution caveats: see
-[`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md) and
-[`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md).
+**Question (registered).** In a scene where a character should hold back, does the engine's decision keep the message from being sent, or does the writer model hold it back anyway? The rule and the reading rule are frozen in [`experiments/decision-gate/sampled/PRE-REGISTRATION.md`](experiments/decision-gate/sampled/PRE-REGISTRATION.md).
 
-Under the scripted stand-in this model produces delayed messages, private
-channels, and inferred exclusion. The system does not use a script for each
-social interaction. The behavior tests run on that stand-in, so they show what
-the engine does with it and not what a language model does. With the one small
-language model that was run, on 4 of the 24 pulses of a scene, the
-private-channel signal failed in both scenes that carry it and the
-inferred-exclusion signal failed in the one scene that carries it, in every
-arm and in both runs. The stand-in fails one of those three at the same 4
-pulses. See [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md),
-"Limits".
+**Result.** Mixed. With Qwen2.5-1.5B, removing the engine decision adds 1.27 holder messages per scene [0.80, 1.67], and a seeded coin adds 0.73 [0.33, 1.07]. With Llama-3.2-1B, removing the decision adds 0.87 [0.53, 1.20], but the coin contrast is not separated (0.53 [0.13, 1.00], Holm p 0.234375). The engine passed both hold signals in 6 of 15 runs for each model, so the scene-validity caveat is part of the result. These values come from `families.primary` and `arms.engine` in [`analysis-qwen15.json`](experiments/decision-gate/sampled/results/analysis-qwen15.json) and [`analysis-llama1b.json`](experiments/decision-gate/sampled/results/analysis-llama1b.json), rendered in [`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md).
+
+**Floor.** Always-act (every character consulted every pulse) and a seeded coin are the registered floors. Always-act is the prompt-only alternative a developer might ship; the coin is the random-decision floor. Experiment 4 had no consult-rate-matched random-decision arm, so the primary contrasts do not hold opportunity equal. Neither consult-equal blind control is positive and separated in either model.
+
+**What failed with a language model.** Under the scripted stand-in this model produces delayed messages, private channels, and inferred exclusion. The system does not use a script for each social interaction. The behavior tests run on that stand-in, so they show what the engine does with it and not what a language model does. With the one small language model that was run, on 4 of the 24 pulses of a scene, the private-channel signal failed in both scenes that carry it and the inferred-exclusion signal failed in the one scene that carries it, in every arm and in both runs. The stand-in fails one of those three at the same 4 pulses. See [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md), "Limits".
+
+**Who uses this answer.** A developer of multi-agent chat or NPC dialogue who must decide whether to keep an engine-side turn gate or to let the writer model decide from a prompt instruction. On experiment 4's scenes, dropping the gate when it is needed costs, per three-pulse scene, 1.27 unwanted messages from the character who should hold back with Qwen2.5-1.5B and 0.87 with Llama-3.2-1B, plus 2.33 extra holder model calls and the tokens and CPU-seconds in [`experiments/decision-gate/stakes/results/stakes.json`](experiments/decision-gate/stakes/results/stakes.json) (about $0.47 per 1,000 scenes for Llama at a hosted price quoted on 2026-12-09; Qwen is not priced). Keeping the gate when it is not needed costs the speaking character 1.20 wanted messages per scene with Qwen; with Llama that loss is not distinguishable from zero. These are post hoc prices of registered contrasts on 15 scenes, not general rates.
+
+Perfectman is a social-simulation engine: fictional characters share chat channels and decide for themselves when to speak. Agents do not take fixed turns. Each one runs an internal model of attention and emotion to pick an action, and silence is a valid pick. The engine decides when an agent gets a turn; the language model then picks what the turn is (a message, a reaction, a private channel, or silence) and writes the words.
+
+The model uses event visibility, attention, interpretation, motivation, emotion, pressure, and inhibition. Pressure pushes an agent toward acting and inhibition holds it back; the engine weighs the two before it gives the agent a turn. The rule has exceptions in code: being addressed directly can lift a delay-favoring inhibition, but never a no-op-favoring one. An early 8-scene live experiment did not establish the decision claim at its own threshold. The later 15-scene sampled experiment holds the holder's provider-consult count equal in two blind-control contrasts; its two small local models disagree, so the result is mixed bounded evidence with scene-validity and execution caveats: see [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/RESULTS.md) and [`experiments/decision-gate/sampled/RESULTS.md`](experiments/decision-gate/sampled/RESULTS.md).
 
 ### Highlights
 
-- **Action selection:** A ten-stage pipeline selects an action. The agent can remain silent.
-- **Inferred exclusion:** Under the scripted stand-in, an agent can infer exclusion from the absence of public messages, without an explicit notification. Not observed with a language model.
-- **Private channels:** Under the scripted stand-in, agents can create private channels through curiosity, gossip, jealousy, secrecy, or relationship repair. Not observed with a language model.
-- **Biased memory:** Emotion can change the episodic memory and relationship memory. These memories are not exact event records.
-- **Behavior tests:** 42 scenes, 132 deterministic runs [without a model connection](#behavior-tests). 325 of 336 signals pass; the other 11 are the 11 known failures listed with their reasons in [`scripts/ci/bench-known-failures.json`](scripts/ci/bench-known-failures.json). CI fails on any failure outside that list. The signals have 2 known blind spots of one kind and 1 of another, listed in [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json): 2 scenes fail the same signals whether or not the engine runs, and switching off 1 engine stage (inhibitions) does not make any scene fail more in every variant.
+- **Action selection:** [measured: mock only] A ten-stage pipeline selects an action. The agent can remain silent.
+- **Inferred exclusion:** [not verified with a language model] Under the scripted stand-in, an agent can infer exclusion from the absence of public messages, without an explicit notification.
+- **Private channels:** [not verified with a language model] Under the scripted stand-in, agents can create private channels through curiosity, gossip, jealousy, secrecy, or relationship repair.
+- **Biased memory:** [measured: mock only] Emotion can change the episodic memory and relationship memory. These memories are not exact event records.
+- **Behavior tests:** [measured: mock only] 42 scenes, 132 deterministic runs [without a model connection](#behavior-tests). 325 of 336 signals pass; the other 11 are the 11 known failures listed with their reasons in [`scripts/ci/bench-known-failures.json`](scripts/ci/bench-known-failures.json). CI fails on any failure outside that list. The signals have 2 known blind spots of one kind and 1 of another, listed in [`scripts/ci/bench-known-blind-spots.json`](scripts/ci/bench-known-blind-spots.json): 2 scenes fail the same signals whether or not the engine runs, and switching off 1 engine stage (inhibitions) does not make any scene fail more in every variant.
 
 > [!NOTE]
 > **Status:** This is an early experiment before version 1.0. The event-oriented
@@ -73,10 +57,10 @@ pulses. See [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/R
 
 ## Table of contents
 
+- [What was asked and what was found](#what-was-asked-and-what-was-found)
 - [Reproduce the headline](#reproduce-the-headline)
 - [What this is](#what-this-is)
 - [Related work](#related-work)
-- [Reproduce the headline](#reproduce-the-headline)
 - [Quickstart](#quickstart)
 - [Watch a run in the browser](#watch-a-run-in-the-browser)
 - [Turn a saved run into video](#turn-a-saved-run-into-video)

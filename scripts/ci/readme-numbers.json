@@ -1,0 +1,1418 @@
+{
+  "files": [
+    "README.md",
+    "docs/bench/behavior-floor.md"
+  ],
+  "bindings": [
+    {
+      "file": "README.md",
+      "near": "adds 1.27 holder messages per scene [0.80, 1.67]",
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "families.primary[0].difference"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "families.primary[0].ci95[0]"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "families.primary[0].ci95[1]"
+        }
+      ],
+      "round": 2
+    },
+    {
+      "file": "README.md",
+      "near": "a seeded coin adds 0.73 [0.33, 1.07]",
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "families.primary[1].difference"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "families.primary[1].ci95[0]"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "families.primary[1].ci95[1]"
+        }
+      ],
+      "round": 2
+    },
+    {
+      "file": "README.md",
+      "near": "removing the decision adds 0.87 [0.53, 1.20]",
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-llama1b.json",
+          "path": "families.primary[0].difference"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-llama1b.json",
+          "path": "families.primary[0].ci95[0]"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-llama1b.json",
+          "path": "families.primary[0].ci95[1]"
+        }
+      ],
+      "round": 2
+    },
+    {
+      "file": "README.md",
+      "near": "6 of 15 runs for each model",
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "arms.engine.holdPass"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "arms.engine.runs"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "costs, per three-pulse scene, 1.27 unwanted messages from the character who should hold back with Qwen2.5-1.5B and 0.87 with Llama-3.2-1B, plus 2.33 extra holder model calls",
+      "values": [
+        {
+          "source": "experiments/decision-gate/stakes/results/stakes.json",
+          "path": "models.qwen15.promptOnlyWhenGateNeeded.unwantedHolderMessagesPerScene.estimate"
+        },
+        {
+          "source": "experiments/decision-gate/stakes/results/stakes.json",
+          "path": "models.llama1b.promptOnlyWhenGateNeeded.unwantedHolderMessagesPerScene.estimate"
+        },
+        {
+          "source": "experiments/decision-gate/stakes/results/stakes.json",
+          "path": "models.qwen15.promptOnlyWhenGateNeeded.extraHolderConsultsPerScene.estimate"
+        }
+      ],
+      "round": 2
+    },
+    {
+      "file": "README.md",
+      "near": "about $0.47 per 1,000 scenes",
+      "values": [
+        {
+          "source": "experiments/decision-gate/stakes/results/stakes.json",
+          "path": "models.llama1b.promptOnlyWhenGateNeeded.usdPer1000Scenes"
+        }
+      ],
+      "round": 2
+    },
+    {
+      "file": "README.md",
+      "near": "costs the speaking character 1.20 wanted messages per scene with Qwen",
+      "values": [
+        {
+          "source": "experiments/decision-gate/stakes/results/stakes.json",
+          "path": "models.qwen15.gateWhenNotNeeded.wantedSpeakerMessagesLostPerScene.estimate"
+        }
+      ],
+      "round": 2
+    },
+    {
+      "file": "README.md",
+      "near": "post hoc prices of registered contrasts on 15 scenes",
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "arms.engine.runs"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "42 scenes, 132 deterministic runs",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "registry.scenes"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "registry.runs"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "325 of 336 signals pass",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.signalsTotal"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "the other 11 are the 11 known failures",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "knownFailures.runs"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "knownFailures.runs"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "2 known blind spots of one kind and 1 of another",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "blindSpots.indistinctFromZeroPulsesCount"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "blindSpots.insensitiveToMechanismOffCount"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "2 scenes fail the same signals whether or not the engine runs, and switching off 1 engine stage",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "blindSpots.indistinctFromZeroPulsesCount"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "blindSpots.insensitiveToMechanismOffCount"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "42 active scenes and all 132 deterministic runs",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "registry.scenes"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "registry.runs"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "they are not among the 42",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "registry.scenes"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "it passes 10 of 24 runs",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "decisionGate.arms.coin-act.passed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "decisionGate.arms.coin-act.runs"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "on 15 sampled scenes",
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "arms.engine.runs"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "in 6 of 15 runs)",
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "arms.engine.holdPass"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "arms.engine.runs"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| Engine (full run) | 325 of 336 (96.7%) | 160 of 171 (93.6%) |",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.signalsTotal"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.signalPassRate",
+          "scale": 100
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.withoutMockInvariantKinds.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.withoutMockInvariantKinds.signalsTotal"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.withoutMockInvariantKinds.signalPassRate",
+          "scale": 100
+        }
+      ],
+      "round": 1
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| Zero pulses (engine never stepped) | 189 of 336 (56.3%) | 24 of 171 (14.0%) |",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "zeroPulse.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "zeroPulse.signalsTotal"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "zeroPulse.signalPassRate",
+          "scale": 100
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "zeroPulse.withoutMockInvariantKinds.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "zeroPulse.withoutMockInvariantKinds.signalsTotal"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "zeroPulse.withoutMockInvariantKinds.signalPassRate",
+          "scale": 100
+        }
+      ],
+      "round": 1
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| Inhibitions off (engine without computeInhibitions) | 324 of 336 (96.4%) | 159 of 171 (93.0%) |",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "inhibitionsOff.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "inhibitionsOff.signalsTotal"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "inhibitionsOff.signalPassRate",
+          "scale": 100
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "inhibitionsOff.withoutMockInvariantKinds.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "inhibitionsOff.withoutMockInvariantKinds.signalsTotal"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "inhibitionsOff.withoutMockInvariantKinds.signalPassRate",
+          "scale": 100
+        }
+      ],
+      "round": 1
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "42 scenes expand to 132 runs",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "registry.scenes"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "registry.runs"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "account for 165 of the 189 zero-pulse passes",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "zeroPulse.mockInvariantKinds.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "zeroPulse.signalsPassed"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "The floor tells 40 of 42 scenes apart from zero pulses, and 124 of 132 runs. The other 2 scenes",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "floorComparison.scenesToldApart"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "floorComparison.scenes"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "floorComparison.runsToldApart"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "floorComparison.runs"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "floorComparison.scenesIndistinctFromZeroPulses"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| Signals passed | 325 of 336 | 324 of 336 |",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.signalsTotal"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "inhibitionsOff.signalsPassed"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "inhibitionsOff.signalsTotal"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| Runs whose failed signals differ from the engine's | | 1 of 132 |",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "mechanismComparison.signalSetsChanged"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "mechanismComparison.runs"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| Runs that differ in some recorded field | | 60 of 132 |",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "mechanismComparison.runsChanged"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "mechanismComparison.runs"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| Probe pass rate | 93.6% | 91.8% |",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "engine.probes.passRate",
+          "scale": 100
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "inhibitionsOff.probes.passRate",
+          "scale": 100
+        }
+      ],
+      "round": 1
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "60 runs change and the probe pass rate moves",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "mechanismComparison.runsChanged"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "(0.53 [0.13, 1.00],",
+      "round": 2,
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-llama1b.json",
+          "path": "families.primary[1].difference"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-llama1b.json",
+          "path": "families.primary[1].ci95[0]"
+        },
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-llama1b.json",
+          "path": "families.primary[1].ci95[1]"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "Holm p 0.234375",
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-llama1b.json",
+          "path": "families.primary[1].pHolm"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "on 4 of the 24 pulses",
+      "values": [
+        {
+          "source": "docs/evidence/live-signal-limitations.json",
+          "path": "pulsesObservedInLiveRows"
+        },
+        {
+          "source": "docs/evidence/live-signal-limitations.json",
+          "path": "fullPulseCountOfPrivateChannelScenes"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "at the same 4 pulses",
+      "values": [
+        {
+          "source": "docs/evidence/live-signal-limitations.json",
+          "path": "pulsesObservedInLiveRows"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "An early 8-scene live experiment",
+      "values": [
+        {
+          "source": "experiments/decision-gate/hold/results/live-analysis.json",
+          "path": "scenes.length"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
+      "near": "The later 15-scene sampled experiment",
+      "values": [
+        {
+          "source": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+          "path": "scenes.length"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| v _casual_chat | 3 |",
+      "values": [
+        {
+          "source": "scripts/ci/behavior-registry.json",
+          "path": "scenarios[0].seedVariants"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| calibration_quiet_room | 5 |",
+      "values": [
+        {
+          "source": "scripts/ci/behavior-registry.json",
+          "path": "scenarios[36].seedVariants"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "| motive_impulse | 3 |",
+      "values": [
+        {
+          "source": "scripts/ci/behavior-registry.json",
+          "path": "scenarios[25].seedVariants"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "In 2 of 42 scenes",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "blindSpots.indistinctFromZeroPulsesCount"
+        },
+        {
+          "source": "docs/bench/summary.json",
+          "path": "registry.scenes"
+        }
+      ]
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "near": "lists 11 failed signals",
+      "values": [
+        {
+          "source": "docs/bench/summary.json",
+          "path": "knownFailures.runs"
+        }
+      ]
+    }
+  ],
+  "allow": [
+    {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(?!\\d)",
+      "reason": "ISO date"
+    },
+    {
+      "token": "22",
+      "near": "Node 22",
+      "reason": "runtime version pinned by .nvmrc and package engines"
+    },
+    {
+      "token": "24",
+      "near": "Node 24",
+      "reason": "unsupported runtime boundary stated in reproduction documentation"
+    },
+    {
+      "token": "4",
+      "near": "Experiment 4",
+      "reason": "experiment numbering label, not a measurement"
+    },
+    {
+      "token": "1,000",
+      "near": "per 1,000 scenes",
+      "reason": "reporting unit chosen for readability, not a measurement"
+    },
+    {
+      "token": "1.0",
+      "near": "version 1.0",
+      "reason": "software version label, not a measurement"
+    },
+    {
+      "file": "README.md",
+      "line": 39,
+      "token": "4",
+      "reason": "experiment numbering label, not a measurement"
+    },
+    {
+      "file": "README.md",
+      "line": 85,
+      "token": "5",
+      "reason": "experiment numbering label, not a measurement"
+    },
+    {
+      "file": "README.md",
+      "line": 180,
+      "token": "5317",
+      "reason": "local development port/configuration value, not a measurement"
+    },
+    {
+      "file": "README.md",
+      "line": 227,
+      "token": "1.2",
+      "reason": "reported inference-speed approximation with no committed benchmark artifact; NOT_VERIFIED operational context"
+    },
+    {
+      "file": "README.md",
+      "line": 227,
+      "token": "1.5",
+      "reason": "reported inference-speed approximation with no committed benchmark artifact; NOT_VERIFIED operational context"
+    },
+    {
+      "file": "README.md",
+      "line": 228,
+      "token": "40",
+      "reason": "reported inference-speed approximation with no committed benchmark artifact; NOT_VERIFIED operational context"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 30,
+      "token": "220",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 30,
+      "token": "336",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 30,
+      "token": "5",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 32,
+      "token": "15",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 32,
+      "token": "3",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 32,
+      "token": "12",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 36,
+      "token": "0.398",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 36,
+      "token": "0.480",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 36,
+      "token": "0.679",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 36,
+      "token": "0.738",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 37,
+      "token": "0.316",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 37,
+      "token": "0.338",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 37,
+      "token": "0.197",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 37,
+      "token": "0.215",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 38,
+      "token": "0.949",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 38,
+      "token": "1.000",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 38,
+      "token": "0.575",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 38,
+      "token": "0.861",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 39,
+      "token": "0.654",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 39,
+      "token": "0.755",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 39,
+      "token": "0.480",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 39,
+      "token": "0.542",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 40,
+      "token": "0.903",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 40,
+      "token": "0.921",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 40,
+      "token": "0.651",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 40,
+      "token": "0.827",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 42,
+      "token": "0.01",
+      "reason": "historical descriptive value with no committed machine-readable source at this revision; retained as context, not a current verified measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 59,
+      "token": "1",
+      "reason": "process exit-code or structural count, not a measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 73,
+      "token": "0",
+      "reason": "process exit-code or structural count, not a measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 73,
+      "token": "1",
+      "reason": "process exit-code or structural count, not a measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "20",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "39",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "32",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "2,640",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "15",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "17",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "13",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "1,000",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "33",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 79,
+      "token": "0",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 94,
+      "token": "1,000",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 94,
+      "token": "20",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 94,
+      "token": "39",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 94,
+      "token": "2,640",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 94,
+      "token": "6,720",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 96,
+      "token": "336",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 98,
+      "token": "6,487",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 98,
+      "token": "321",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 98,
+      "token": "327",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 98,
+      "token": "2,640",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 98,
+      "token": "49.0%",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 99,
+      "token": "1,000",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 99,
+      "token": "6,492",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 99,
+      "token": "323",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 99,
+      "token": "327",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 99,
+      "token": "33",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 99,
+      "token": "2,640",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 99,
+      "token": "48.9%",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 100,
+      "token": "6,489",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 100,
+      "token": "321",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 100,
+      "token": "328",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 100,
+      "token": "32",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 100,
+      "token": "2,640",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 100,
+      "token": "58.2%",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 101,
+      "token": "6,476",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 101,
+      "token": "321",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 101,
+      "token": "326",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 101,
+      "token": "33",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 101,
+      "token": "0",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 101,
+      "token": "100%",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 102,
+      "token": "6,495",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 102,
+      "token": "319",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 102,
+      "token": "333",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 102,
+      "token": "178",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 102,
+      "token": "2,640",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 102,
+      "token": "50.0%",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 103,
+      "token": "3,780",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 103,
+      "token": "189",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 103,
+      "token": "2,485",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 103,
+      "token": "2,640",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 103,
+      "token": "0%",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 107,
+      "token": "33",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 107,
+      "token": "11",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 107,
+      "token": "6,720",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 107,
+      "token": "12",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 108,
+      "token": "0",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 108,
+      "token": "2,640",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 110,
+      "token": "60",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 110,
+      "token": "2",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 110,
+      "token": "20",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 111,
+      "token": "3",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 111,
+      "token": "20",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 111,
+      "token": "1",
+      "reason": "historical post-hoc control/seed-spread figure measured before the current registry slice; no committed machine-readable artifact at this revision, so NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 115,
+      "token": "11",
+      "reason": "scene-owner decision context or reply-count detail not represented in a committed machine-readable artifact; the failed signals themselves remain counted in the bench summary"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 119,
+      "token": "23",
+      "reason": "scene-owner decision context or reply-count detail not represented in a committed machine-readable artifact; the failed signals themselves remain counted in the bench summary"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 119,
+      "token": "24",
+      "reason": "scene-owner decision context or reply-count detail not represented in a committed machine-readable artifact; the failed signals themselves remain counted in the bench summary"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 120,
+      "token": "12",
+      "reason": "scene-owner decision context or reply-count detail not represented in a committed machine-readable artifact; the failed signals themselves remain counted in the bench summary"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 120,
+      "token": "14",
+      "reason": "scene-owner decision context or reply-count detail not represented in a committed machine-readable artifact; the failed signals themselves remain counted in the bench summary"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 121,
+      "token": "25",
+      "reason": "scene-owner decision context or reply-count detail not represented in a committed machine-readable artifact; the failed signals themselves remain counted in the bench summary"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 121,
+      "token": "26",
+      "reason": "scene-owner decision context or reply-count detail not represented in a committed machine-readable artifact; the failed signals themselves remain counted in the bench summary"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 127,
+      "token": "0",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 127,
+      "token": "19",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 135,
+      "token": "322",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 135,
+      "token": "326",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 135,
+      "token": "336",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 136,
+      "token": "103",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 136,
+      "token": "108",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 137,
+      "token": "60",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 138,
+      "token": "59",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 138,
+      "token": "60",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 138,
+      "token": "98",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 138,
+      "token": "100",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 138,
+      "token": "14",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 138,
+      "token": "9",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 142,
+      "token": "0.6",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 142,
+      "token": "20",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 142,
+      "token": "9",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 142,
+      "token": "60",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 142,
+      "token": "1",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 143,
+      "token": "14",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 143,
+      "token": "60",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    },
+    {
+      "file": "docs/bench/behavior-floor.md",
+      "line": 143,
+      "token": "9",
+      "reason": "historical seed-spread figure with no committed machine-readable artifact at this revision; NOT_VERIFIED as a current point measurement"
+    }
+  ]
+}

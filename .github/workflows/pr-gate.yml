@@ -96,11 +96,15 @@ jobs:
       # The committed experiment files are what the documents quote.
       - name: Experiment results match their checksums
         run: |
-          node scripts/repro/checksums.mjs experiments/decision-gate/results experiments/decision-gate/hold/results experiments/decision-gate/sampled/results
+          node scripts/repro/checksums.mjs experiments/decision-gate/results experiments/decision-gate/hold/results experiments/decision-gate/sampled/results experiments/decision-gate/stakes/results
           node experiments/decision-gate/hold/report-hold.mjs --check
           node experiments/decision-gate/report.mjs && git diff --exit-code experiments/decision-gate/RESULTS.md
           node experiments/decision-gate/sampled/check-sampled.mjs
           node experiments/decision-gate/sampled/report-sampled.mjs --check
+          node experiments/decision-gate/stakes/stakes.mjs --check
+
+      - name: Bench summary matches committed artifact
+        run: node scripts/ci/bench-summary.mjs --check
 
       - name: One-command headline reproduction (from committed rows)
         run: pnpm repro:headline

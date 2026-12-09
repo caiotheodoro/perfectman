@@ -79,4 +79,22 @@ describe("documentation claims about real models, provenance, and consult exposu
     expect(experiments).toContain("opportunity to speak remains a confound");
     expect(experiments.indexOf("unequal holder-consult exposure")).toBeLessThan(experiments.indexOf("Neither consult-equal control separates"));
   });
+  it("every highlight carries a status label", () => {
+    const raw = read("README.md");
+    const section = raw.slice(raw.indexOf("### Highlights"), raw.indexOf("> [!NOTE]"));
+    const lines = section.split("\n").filter((line) => line.startsWith("- **"));
+    expect(lines.length).toBeGreaterThanOrEqual(5);
+    for (const line of lines) {
+      expect(line).toMatch(/\[(measured: mock only|measured: live models|not verified with a language model)\]/);
+    }
+  });
+
+  it("the red-team file has a row for every highlight", () => {
+    const raw = read("README.md");
+    const section = raw.slice(raw.indexOf("### Highlights"), raw.indexOf("> [!NOTE]"));
+    const titles = [...section.matchAll(/^- \*\*([^*]+)\*\*/gm)].map((m) => m[1]!.replace(/:$/, ""));
+    const redTeam = read("docs/RED-TEAM.md");
+    for (const title of titles) expect(redTeam).toContain(title);
+  });
+
 });
