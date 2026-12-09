@@ -43,6 +43,9 @@ jobs:
       - name: Typecheck (lint)
         run: pnpm lint
 
+      - name: Dependency dedupe check
+        run: pnpm dedupe --check
+
       - name: Unit + hygiene tests
         run: pnpm test:all
 

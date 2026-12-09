@@ -37,7 +37,7 @@ describe("ModelIntentPacket", () => {
   it("composeIntentPacket stamps engine fields and carries model decisions", () => {
     const intent = composeIntentPacket({
       kind: "model",
-      packet: { intentType: "send_message", channelTarget: "c1", visibleContent: "oi", privateMotiveSummary: "why", memoryWrites: [] },
+      packet: { intentType: "send_message", channelTarget: "c1", visibleContent: "oi", privateMotiveSummary: "why", personTargets: [], emotionDrivers: [], motivationDrivers: [], memoryWrites: [] },
       agentId: "a1",
     });
     expect(intent.actorId).toBe("a1");
@@ -70,7 +70,7 @@ describe("ModelIntentPacket", () => {
   it("composeIntentPacket assigns no fallback for types the engine can't usefully soften", () => {
     const intent = composeIntentPacket({
       kind: "model",
-      packet: { intentType: "no_op", privateMotiveSummary: "why", memoryWrites: [] },
+      packet: { intentType: "no_op", privateMotiveSummary: "why", personTargets: [], emotionDrivers: [], motivationDrivers: [], memoryWrites: [] },
       agentId: "a1",
     });
     expect(intent.fallbackIfBlocked).toBeUndefined();

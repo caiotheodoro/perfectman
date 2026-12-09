@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catReplay } from "./fixtures/cat-replay.js";
-import { buildTimeline, STAGE } from "../timeline.js";
+import { buildTimeline, STAGE, type Timeline, type PoseKey } from "../timeline.js";
 import { sampleTimeline, stripOmniscient } from "../sample.js";
 import { PACES } from "../timing.js";
 import type { DirectorReplay } from "../types.js";
@@ -199,7 +199,7 @@ describe("who stands where when a few people slip away", () => {
   });
 
   const placed = (T: Timeline, scene: Timeline["scenes"][number]) => Object.fromEntries(T.agents.map((id) => {
-    const at = T.keys[id]!.filter((k) => k.t <= scene.t0 + 1.3 + 1e-6).at(-1)!;
+    const at = T.keys[id]!.filter((k: PoseKey) => k.t <= scene.t0 + 1.3 + 1e-6).at(-1)!;
     return [id, { x: at.v.x, w: at.v.w }];
   }));
 
