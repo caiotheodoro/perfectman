@@ -113,7 +113,7 @@ describe("computeStagnationMetrics", () => {
       makeEvent("2", "a2", "reply_sent", "ch1"),
       makeEvent("3", "a3", "message_sent", "ch2"),
       makeEvent("4", "a1", "channel_created", "ch3"),
-      makeEvent("5", "a2", "react", "ch2"),
+      makeEvent("5", "a2", "reaction_sent", "ch2"),
       makeEvent("6", "a3", "message_sent", "ch1"),
     ];
     const result = computeStagnationMetrics("sim1", 5, events, agents);

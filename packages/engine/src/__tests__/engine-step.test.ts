@@ -128,8 +128,6 @@ const DEFAULT_RATE_LIMIT: RateLimitStatus = {
   messagesThisMinute: 0,
   privateChannelsCreated: 0,
   lastActionAt: null,
-    lastRuminationPulse: null,
-    arrivalPulse: null,
   blocked: false,
 };
 
