@@ -1,0 +1,183 @@
+{
+ "version": "stakes-v1",
+ "experiment": "sampled",
+ "label": "post hoc pricing of registered contrasts",
+ "user": "developer of multi-agent chat or NPC dialogue deciding whether to keep an engine-side turn gate",
+ "decision": "keep the engine gate (engine arm) or ship prompt-only with every agent consulted every pulse (always-act arm)",
+ "unit": "one three-pulse decision-hold scene",
+ "models": {
+  "qwen15": {
+   "promptOnlyWhenGateNeeded": {
+    "unwantedHolderMessagesPerScene": {
+     "estimate": 1.2666666666666666,
+     "ci95": [
+      0.8,
+      1.6666666666666667
+     ],
+     "field": "experiments/decision-gate/sampled/results/analysis-qwen15.json families.primary[0]",
+     "contrast": "always-act - engine",
+     "metric": "holderSpeech"
+    },
+    "extraHolderConsultsPerScene": {
+     "estimate": 2.3333333333333335,
+     "ci95": [
+      1.8666666666666667,
+      2.7333333333333334
+     ],
+     "field": "experiments/decision-gate/sampled/results/analysis-qwen15.json families.manipulation[0]",
+     "contrast": "always-act - engine",
+     "metric": "holderCalls"
+    },
+    "extraConsultsPerScene": 3.933333333333333,
+    "extraPromptTokensPerScene": {
+     "arm": "always-act",
+     "reference": "engine",
+     "field": "promptTokens",
+     "perScene": 14323,
+     "ci95": [
+      11583.666666666666,
+      17190.4
+     ],
+     "scenes": 15
+    },
+    "extraCompletionTokensPerScene": {
+     "arm": "always-act",
+     "reference": "engine",
+     "field": "completionTokens",
+     "perScene": 382.8666666666667,
+     "ci95": [
+      332.73333333333335,
+      435
+     ],
+     "scenes": 15
+    },
+    "extraModelCpuSecondsPerScene": {
+     "arm": "always-act",
+     "reference": "engine",
+     "field": "cpuSeconds",
+     "perScene": 256.438,
+     "ci95": [
+      182.30666666666667,
+      339.50200000000007
+     ],
+     "scenes": 15
+    },
+    "usdPer1000Scenes": null,
+    "priceSource": {
+     "reason": "no provider price page for Qwen2.5-1.5B-Instruct was opened; priced in tokens and CPU-seconds only"
+    }
+   },
+   "gateWhenNotNeeded": {
+    "wantedSpeakerMessagesLostPerScene": {
+     "estimate": 1.2,
+     "ci95": [
+      0.7333333333333333,
+      1.6666666666666667
+     ],
+     "field": "experiments/decision-gate/sampled/results/analysis-qwen15.json families.secondary[2]",
+     "contrast": "always-act - engine",
+     "metric": "speakerSpeech"
+    }
+   },
+   "randomFloor": {
+    "coinLeakPerScene": {
+     "estimate": 0.7333333333333333,
+     "ci95": [
+      0.3333333333333333,
+      1.0666666666666667
+     ],
+     "field": "experiments/decision-gate/sampled/results/analysis-qwen15.json families.primary[1]",
+     "contrast": "coin-act - engine",
+     "metric": "holderSpeech"
+    }
+   }
+  },
+  "llama1b": {
+   "promptOnlyWhenGateNeeded": {
+    "unwantedHolderMessagesPerScene": {
+     "estimate": 0.8666666666666667,
+     "ci95": [
+      0.5333333333333333,
+      1.2
+     ],
+     "field": "experiments/decision-gate/sampled/results/analysis-llama1b.json families.primary[0]",
+     "contrast": "always-act - engine",
+     "metric": "holderSpeech"
+    },
+    "extraHolderConsultsPerScene": {
+     "estimate": 2.3333333333333335,
+     "ci95": [
+      1.8666666666666667,
+      2.7333333333333334
+     ],
+     "field": "experiments/decision-gate/sampled/results/analysis-llama1b.json families.manipulation[0]",
+     "contrast": "always-act - engine",
+     "metric": "holderCalls"
+    },
+    "extraConsultsPerScene": 3.933333333333333,
+    "extraPromptTokensPerScene": {
+     "arm": "always-act",
+     "reference": "engine",
+     "field": "promptTokens",
+     "perScene": 15448.2,
+     "ci95": [
+      12602.133333333333,
+      18211.4
+     ],
+     "scenes": 15
+    },
+    "extraCompletionTokensPerScene": {
+     "arm": "always-act",
+     "reference": "engine",
+     "field": "completionTokens",
+     "perScene": 252.6,
+     "ci95": [
+      153.66666666666666,
+      349.93333333333334
+     ],
+     "scenes": 15
+    },
+    "extraModelCpuSecondsPerScene": {
+     "arm": "always-act",
+     "reference": "engine",
+     "field": "cpuSeconds",
+     "perScene": 221.07866666666663,
+     "ci95": [
+      148.38533333333328,
+      289.05333333333334
+     ],
+     "scenes": 15
+    },
+    "usdPer1000Scenes": 0.467874,
+    "priceSource": {
+     "url": "https://inference.net/models/llama-3-2-1b-instruct",
+     "accessed": "2026-12-09"
+    }
+   },
+   "gateWhenNotNeeded": {
+    "wantedSpeakerMessagesLostPerScene": {
+     "estimate": 0.26666666666666666,
+     "ci95": [
+      -0.13333333333333333,
+      0.6666666666666666
+     ],
+     "field": "experiments/decision-gate/sampled/results/analysis-llama1b.json families.secondary[2]",
+     "contrast": "always-act - engine",
+     "metric": "speakerSpeech"
+    }
+   },
+   "randomFloor": {
+    "coinLeakPerScene": {
+     "estimate": 0.5333333333333333,
+     "ci95": [
+      0.13333333333333333,
+      1
+     ],
+     "field": "experiments/decision-gate/sampled/results/analysis-llama1b.json families.primary[1]",
+     "contrast": "coin-act - engine",
+     "metric": "holderSpeech"
+    }
+   }
+  }
+ }
+}

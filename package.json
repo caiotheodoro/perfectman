@@ -20,15 +20,18 @@
     "bench:decision": "node scripts/ci/check-decision-gate.mjs --json out/decision-gate.json",
     "check:live-quickstart": "node scripts/ci/check-live-quickstart.mjs",
     "check:provenance": "node scripts/ci/check-provenance-manifest.mjs",
-    "test:gate": "node scripts/audit-tests.mjs --check && node scripts/docs-lint.mjs --check && node scripts/ci/check-live-quickstart.mjs && node scripts/ci/check-provenance-manifest.mjs && pnpm --filter @perfectman/hotel check:director",
-    "test:all": "pnpm test && pnpm test:gate && pnpm check:sampled-decision",
+    "test:gate": "node scripts/audit-tests.mjs --check && node scripts/docs-lint.mjs --check && node scripts/ci/check-live-quickstart.mjs && node scripts/ci/check-provenance-manifest.mjs && node scripts/ci/live-signal-limitations.mjs --check && node scripts/ci/check-readme-numbers.mjs && node scripts/docs-decisions-index.mjs --check && pnpm --filter @perfectman/hotel check:director",
+    "test:all": "pnpm test && pnpm test:gate && pnpm check:sampled-decision && pnpm check:stakes",
     "test:watch": "vitest",
     "lint": "pnpm -r typecheck",
     "video": "node packages/eval/dist/cli/video.js",
     "web": "pnpm --filter @perfectman/server web",
     "web:dev": "pnpm --filter @perfectman/web dev",
     "check:sampled-decision": "node experiments/decision-gate/sampled/check-sampled.mjs && node experiments/decision-gate/sampled/report-sampled.mjs --check",
-    "repro:headline": "node scripts/repro/headline.mjs"
+    "repro:headline": "node scripts/repro/headline.mjs",
+    "bench:summary": "node scripts/ci/bench-summary.mjs",
+    "check:stakes": "node experiments/decision-gate/stakes/stakes.mjs --check",
+    "check:live-signal-limitations": "node scripts/ci/live-signal-limitations.mjs --check"
   },
   "devDependencies": {
     "typescript": "^5.5.0",

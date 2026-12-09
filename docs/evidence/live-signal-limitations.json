@@ -1,0 +1,17 @@
+{
+ "version": "live-signal-limitations-v1",
+ "sourceArtifacts": [
+  "experiments/decision-gate/results/live-rows.jsonl",
+  "experiments/decision-gate/hold/results/exp2-signal-failures.json",
+  "experiments/decision-gate/hold/results/exp2-mock-4-pulses.jsonl"
+ ],
+ "pulsesObservedInLiveRows": 4,
+ "fullPulseCountOfPrivateChannelScenes": 24,
+ "privateChannelScenesExpected": 2,
+ "privateChannelSignalsFailedInEveryArmAndBothRuns": 2,
+ "exclusionScenesExpected": 1,
+ "exclusionSignalFailedInEveryArmAndBothRuns": 1,
+ "armsPerRun": 4,
+ "liveRunsCompared": 2,
+ "mockRelevantSignalsFailedAtSamePulseCount": 1
+}
