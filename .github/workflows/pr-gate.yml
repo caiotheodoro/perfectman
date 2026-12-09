@@ -13,8 +13,6 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      CORE_SCENARIOS: v1_casual_chat,v1_exclusion_inferred,v1_private_motive,motive_gossip,edge_public_mock,edge_exclusion_cascade,edge_gossip_catalyst,edge_mutation_pressure,stagnation_resentment_loop,calibration_quiet_room,motive_flirting
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,8 +43,9 @@ jobs:
         run: pnpm test:all
 
       # Behavior tests: every run uses the mock provider, so no model and no
-      # API key. This is the whole registry, the same command the README
-      # gives. A failed signal must be listed in
+      # API key. This is the whole frozen registry, the same command the README
+      # gives; the gate checks exact ordered coverage, not only the former core slice.
+      # A failed signal must be listed in
       # scripts/ci/bench-known-failures.json or the gate is red, and the drama
       # scenarios ride on the same report and gate.
       # NOTE: pnpm --filter runs inside packages/eval, so --out gets an
@@ -55,7 +54,7 @@ jobs:
         run: pnpm --filter @perfectman/eval behavior --out "$GITHUB_WORKSPACE/out/behavior.json"
 
       - name: Assert behavior gate
-        run: node scripts/ci/check-bench-gate.mjs --require-drama out/behavior.json "$CORE_SCENARIOS"
+        run: node scripts/ci/check-bench-gate.mjs --require-drama out/behavior.json
 
       # The floor: the same scenarios with the engine never run. A scene whose
       # signals all pass here, or whose failed signals are the same in both

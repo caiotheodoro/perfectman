@@ -27,13 +27,39 @@ const exec = (script: string, args: string[]): { code: number; out: string } => 
 };
 
 const SIG = { kind: "emotion_stays", agentId: "ana", field: "resentment", min: 0.6 };
-const failing = (id: string, signal: unknown = SIG) => ({ id, signalPassRate: 0.5, signalsPassed: 1, signalsTotal: 2, signalsFailed: [{ signal: JSON.stringify(signal), detail: `${id} fell` }] });
-const clean = (id: string) => ({ id, signalPassRate: 1, signalsPassed: 2, signalsTotal: 2 });
-const report = (perScenario: unknown[], signalPassRate: number) => ({ version: "behavior-report-v1", scenariosRun: perScenario.length, scenariosFailed: 0, signalPassRate, probePassRate: 1, perScenario });
+const failing = (id: string, signal: unknown = SIG) => ({ id, mode: "mock", name: id.split("__")[0], category: "test", signalPassRate: 0.5, signalsPassed: 1, signalsTotal: 2, signalsFailed: [{ signal: JSON.stringify(signal), detail: `${id} fell` }] });
+const clean = (id: string) => ({ id, mode: "mock", name: id.split("__")[0], category: "test", signalPassRate: 1, signalsPassed: 2, signalsTotal: 2 });
+const report = (perScenario: unknown[], signalPassRate: number) => ({ version: "behavior-report-v1", mode: "mock", scenariosRun: perScenario.length, scenariosFailed: 0, signalPassRate, probePassRate: 1, perScenario });
 const ledger = (runs: string[], signal: unknown = SIG, reason = "inside the mock's dice spread") => ({ knownFailures: runs.length ? [{ runs, signal, reason }] : [] });
 
+/** Exact slice registry for these focused gate tests; the committed full-registry contract is tested separately. */
+const registryForRows = (rows: Array<{ id: string; name?: string; category?: string }>) => {
+  const byBase = new Map<string, { row: { id: string; name?: string; category?: string }; maxVariant: number }>();
+  for (const row of rows) {
+    const base = row.id.split("__")[0]!;
+    const variant = Number(/(?:__v(\d+))?$/.exec(row.id)?.[1] ?? 0);
+    const prior = byBase.get(base);
+    if (!prior || variant > prior.maxVariant) byBase.set(base, { row, maxVariant: variant });
+  }
+  return {
+    version: "perfectman-behavior-registry-v1",
+    source: "focused test slice",
+    mode: "mock",
+    scenarios: [...byBase.entries()].map(([base, { row, maxVariant }]) => ({
+      id: base,
+      name: row.name ?? base,
+      category: row.category ?? "test",
+      status: "active",
+      seedVariants: maxVariant + 1,
+      runs: Array.from({ length: maxVariant + 1 }, (_, variant) => ({ id: `${base}__v${variant}`, mode: "mock" })),
+    })),
+    exclusions: [],
+  };
+};
+const registryArg = (rep: unknown) => ["--registry", tmp("registry.json", registryForRows((rep as { perScenario?: Array<{ id: string; name?: string; category?: string }> }).perScenario ?? []))];
+
 describe("the bench gate's known-failures ledger", () => {
-  const gate = (rep: unknown, led: unknown) => exec(GATE, ["--known-failures", tmp("ledger.json", led), tmp("bench.json", rep)]);
+  const gate = (rep: unknown, led: unknown) => exec(GATE, ["--known-failures", tmp("ledger.json", led), ...registryArg(rep), tmp("bench.json", rep)]);
 
   it("fails on a failed signal the ledger does not list, naming the run", () => {
     const g = gate(report([failing("a__v0"), clean("b__v0")], 0.75), ledger([]));
@@ -92,7 +118,7 @@ describe("the zero-pulse floor check (scripts/ci/check-bench-floor.mjs)", () => 
   const floorOf = (perScenario: unknown[], eventPassed: number, pulseLimit = 0) => ({ ...report(perScenario, 0.5), pulseLimit, signalsByKind: kinds(eventPassed) });
   const MESSAGE_SENT = { kind: "event_committed", eventType: "message_sent" };
   const half = (id: string) => failing(id, MESSAGE_SENT);
-  const floor = (eng: unknown, flo: unknown, ...flags: string[]) => exec(FLOOR, [...flags, tmp("engine.json", eng), tmp("floor.json", flo)]);
+  const floor = (eng: unknown, flo: unknown, ...flags: string[]) => exec(FLOOR, [...flags, ...registryArg(eng), tmp("engine.json", eng), tmp("floor.json", flo)]);
   const spots = (scenes: string[], reason = "the scene's only failing signal fails in both arms") =>
     ["--blind-spots", tmp("spots.json", { indistinctFromZeroPulses: scenes.map((scenario) => ({ scenario, reason })) })];
   /** The two core-slice scenes as they run today: every variant fails message_sent, and only that, in both arms. */

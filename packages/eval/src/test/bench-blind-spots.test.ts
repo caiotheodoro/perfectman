@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { SCENARIO_REGISTRY } from "@perfectman/shared";
 import { runBehavior } from "../cli/behavior.js";
+import { BENCH_SLICES } from "../bench-slices.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const FLOOR = join(ROOT, "scripts/ci/check-bench-floor.mjs");
@@ -28,20 +29,45 @@ const exec = (script: string, args: string[]): { code: number; out: string } => 
 };
 
 const SIG = { kind: "emotion_stays", agentId: "ana", field: "resentment", min: 0.6 };
-const failing = (id: string, signal: unknown = SIG) => ({ id, signalPassRate: 0.5, signalsPassed: 1, signalsTotal: 2, signalsFailed: [{ signal: JSON.stringify(signal), detail: `${id} fell` }] });
-const clean = (id: string) => ({ id, signalPassRate: 1, signalsPassed: 2, signalsTotal: 2 });
-const report = (perScenario: unknown[], signalPassRate: number) => ({ version: "behavior-report-v1", scenariosRun: perScenario.length, scenariosFailed: 0, signalPassRate, probePassRate: 1, perScenario });
+const failing = (id: string, signal: unknown = SIG) => ({ id, mode: "mock", name: id.split("__")[0], category: "test", signalPassRate: 0.5, signalsPassed: 1, signalsTotal: 2, signalsFailed: [{ signal: JSON.stringify(signal), detail: `${id} fell` }] });
+const clean = (id: string) => ({ id, mode: "mock", name: id.split("__")[0], category: "test", signalPassRate: 1, signalsPassed: 2, signalsTotal: 2 });
+const report = (perScenario: unknown[], signalPassRate: number) => ({ version: "behavior-report-v1", mode: "mock", scenariosRun: perScenario.length, scenariosFailed: 0, signalPassRate, probePassRate: 1, perScenario });
+
+/** Exact slice registry for these focused comparator tests; the committed full-registry contract is tested separately. */
+const registryForRows = (rows: Array<{ id: string; name?: string; category?: string }>) => {
+  const byBase = new Map<string, { row: { id: string; name?: string; category?: string }; maxVariant: number }>();
+  for (const row of rows) {
+    const base = row.id.split("__")[0]!;
+    const variant = Number(/(?:__v(\d+))?$/.exec(row.id)?.[1] ?? 0);
+    const prior = byBase.get(base);
+    if (!prior || variant > prior.maxVariant) byBase.set(base, { row, maxVariant: variant });
+  }
+  return {
+    version: "perfectman-behavior-registry-v1",
+    source: "focused test slice",
+    mode: "mock",
+    scenarios: [...byBase.entries()].map(([base, { row, maxVariant }]) => ({
+      id: base,
+      name: row.name ?? base,
+      category: row.category ?? "test",
+      status: "active",
+      seedVariants: maxVariant + 1,
+      runs: Array.from({ length: maxVariant + 1 }, (_, variant) => ({ id: `${base}__v${variant}`, mode: "mock" })),
+    })),
+    exclusions: [],
+  };
+};
+const registryArg = (rep: unknown) => ["--registry", tmp("registry.json", registryForRows((rep as { perScenario?: Array<{ id: string; name?: string; category?: string }> }).perScenario ?? []))];
 
 describe("the two core-slice scenes the engine and zero pulses cannot be told apart on, run for real", () => {
   const SCENES = ["v1_casual_chat", "calibration_quiet_room", "v1_exclusion_inferred"];
-  const workflow = readFileSync(join(ROOT, ".github/workflows/pr-gate.yml"), "utf8");
-  const core = /CORE_SCENARIOS: (\S+)/.exec(workflow)![1]!.split(",");
+  const core = BENCH_SLICES.core;
   const committed = JSON.parse(readFileSync(BLIND_SPOTS, "utf8")) as {
     indistinctFromZeroPulses: Array<{ scenario: string; reason: string }>;
     insensitiveToMechanismOff: Array<{ mechanism: string; reason: string }>;
   };
 
-  it("are both in the core slice the gate requires", () => {
+  it("are both in the small core review slice", () => {
     expect(core).toContain("v1_casual_chat");
     expect(core).toContain("calibration_quiet_room");
   });
@@ -58,11 +84,11 @@ describe("the two core-slice scenes the engine and zero pulses cannot be told ap
     expect(failedOf(eng, "v1_exclusion_inferred")).not.toEqual(failedOf(zero, "v1_exclusion_inferred"));
 
     const args = [tmp("engine.json", eng), tmp("floor.json", zero)];
-    const bare = exec(FLOOR, ["--blind-spots", tmp("spots.json", NO_BLIND_SPOTS), ...args]);
+    const bare = exec(FLOOR, ["--blind-spots", tmp("spots.json", NO_BLIND_SPOTS), ...registryArg(eng as never), ...args]);
     expect(bare.code).toBe(1);
     expect(bare.out).toContain("so no signal tells the two apart: calibration_quiet_room, v1_casual_chat");
     expect(bare.out).toContain("scenes the arms tell apart: 1 of 3   runs: 3 of 11");
-    const declared = exec(FLOOR, args);
+    const declared = exec(FLOOR, [...registryArg(eng as never), ...args]);
     expect(declared.code).toBe(0);
     expect(declared.out).toContain("2 scene(s) fail the same signals in both arms, allowed by the blind-spots ledger");
   }, 60_000);
@@ -81,7 +107,7 @@ describe("the mechanism-off check (scripts/ci/check-bench-mechanism.mjs)", () =>
   const offOf = (perScenario: unknown[], extra: Record<string, unknown> = { mechanismOff: ["inhibitions"] }) => ({ ...report(perScenario, 1), probePassRate: 0.9, ...extra });
   const insensitive = (mechanisms: string[], reason = "no expected signal depends on this stage") =>
     ["--blind-spots", tmp("spots.json", { insensitiveToMechanismOff: mechanisms.map((mechanism) => ({ mechanism, reason })) })];
-  const mech = (eng: unknown, off: unknown, ...flags: string[]) => exec(MECHANISM, [...flags, tmp("engine.json", eng), tmp("off.json", off)]);
+  const mech = (eng: unknown, off: unknown, ...flags: string[]) => exec(MECHANISM, [...flags, ...registryArg(eng), tmp("engine.json", eng), tmp("off.json", off)]);
 
   it("passes when switching the stage off changes some run's failed signals", () => {
     const m = mech(engine, offOf([row("a__v0", 7, SIG), row("b__v0", 8)]), ...insensitive([]));
@@ -163,7 +189,7 @@ describe("the mechanism-off check (scripts/ci/check-bench-mechanism.mjs)", () =>
     const scenes = ["motive_flirting", "edge_public_mock"];
     const eng = await runBehavior({ scenarios: scenes, drama: false });
     const off = await runBehavior({ scenarios: scenes, drama: false, mechanismOff: ["inhibitions"] });
-    const args = [tmp("engine.json", eng), tmp("off.json", off)];
+    const args = [...registryArg(eng), tmp("engine.json", eng), tmp("off.json", off)];
     const bare = exec(MECHANISM, ["--blind-spots", tmp("spots.json", NO_BLIND_SPOTS), ...args]);
     expect(bare.out).toContain("runs whose failed signals changed: 0 of");
     expect(bare.out).not.toContain("runs changed in a recorded field: 0 of");
