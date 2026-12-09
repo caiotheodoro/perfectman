@@ -49,6 +49,10 @@ Other limits: `at` from 0 to 3600 s, at most 40 scripted beats, a cut reason of 
 9. A steered rung 4 or above beat only exists in a cast of three or more. In a duet, the peak is `SCRIPTED`.
 10. The victim of a kill starts standing, and never sits before the kill.
 
+## Provenance and manipulation boundary
+
+The drafting skill writes fictional agents only. It never writes `@human`, never turns a real user or private person's dispute into a hidden objective, and never uses a persona/scenario to manipulate, profile, or deceive a real participant. If a human-facing deployment cannot provide informed opt-in, a visible contest/opt-out path, audit logs, and platform/rate-limit enforcement, that deployment is outside this skill's boundary. Persona provenance is required, but self-declared provenance is not consent evidence.
+
 ## Tone
 
 The violence is stylized (the verb bible calls it telenovela): a slap is a hand across the face and a gasp, a death is a swoon and a fall. No blood, no weapons, no gore in prose either. Keep the camera on the status shift and the aftermath, not on the harm.

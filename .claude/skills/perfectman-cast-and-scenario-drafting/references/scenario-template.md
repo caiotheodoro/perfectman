@@ -1,6 +1,6 @@
 # Scenario file template (`<scene>.scenario.md`) and preset files
 
-Compiled by `packages/server/src/authoring/scenario-md-compiler.ts`; `drama` by `packages/hotel/src/authoring/scenario-drama.ts`; `beats` by `scenario-beats.ts`. Copy the shape from `examples/presets/scenes/assassinato-na-festa` (conflict, death) and `reencontro-abraco` (affection).
+Compiled by `packages/server/src/authoring/scenario-md-compiler.ts`; `drama` by `packages/hotel/src/authoring/scenario-drama.ts`; `beats` by `scenario-beats.ts`. Copy the shape from the clean-room drafting examples `examples/kill-scene/scenes/ultima-receita` (conflict, death) and `examples/kiss-scene/scenes/garden-key` (affection). The older preset scenes are restricted remediation examples, not clean-room quickstarts.
 
 ```markdown
 ---
@@ -77,3 +77,7 @@ Every scripted beat's actor and `with` are agent ids from `cast`. `with` is omit
 Scene preset, `scenes/<scene>/preset.json`: `{ "title": "...", "blurb": "...", "cast": "<cast folder id>" }`.
 Cast preset, `casts/<cast>/preset.json`: `{ "title": "...", "blurb": "..." }`.
 Both are in the user's language.
+
+## Provenance and human-target boundary
+
+A scenario is fiction. Do not encode a real user's dispute, relationship, vulnerability, private message, or desired manipulation outcome as the scene premise, hidden objective, prior event, or beat. Never write `@human`; a human target is not an authoring shortcut. The scenario file has no embedded provenance ledger yet, so the repository-level manifest in `provenance/persona-scenario-manifest.json` is the machine-readable boundary for shipped examples. A scenario may compile only when every referenced persona has its own active ledger; that compilation is not deployment consent.

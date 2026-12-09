@@ -78,12 +78,17 @@ it("streams an earlier agent's committed line while the next agent's provider re
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const persona = await readFile(join(__dirname, "../../authoring/__tests__/fixtures/iris.persona.md"), "utf8");
+    // The checked-in compiler fixture is closed to real-model research. This
+    // transport test uses a deterministic in-process fixture server rather than
+    // a model, so it restores the local-research bit only in memory rather than
+    // weakening the artifact's checked-in boundary.
+    const localFixturePersona = persona.replace("mayUseInLocalResearch: false", "mayUseInLocalResearch: true");
     const request: StartRunRequest = {
       inputs: {
         kind: "markdown", scenario: { filename: "dinner.scenario.md", text: FIXTURE },
         personas: [
-          { filename: "iris.persona.md", text: persona },
-          { filename: "dario.persona.md", text: persona.replace(/personaId: iris/g, "personaId: dario").replace(/displayName: Íris/g, "displayName: Dario") },
+          { filename: "iris.persona.md", text: localFixturePersona },
+          { filename: "dario.persona.md", text: localFixturePersona.replace(/personaId: iris/g, "personaId: dario").replace(/displayName: Íris/g, "displayName: Dario") },
         ],
       },
       llm: { providerType: "openai-compatible", modelName: "local-fixture", baseUrl: `http://127.0.0.1:${address.port}/v1` },

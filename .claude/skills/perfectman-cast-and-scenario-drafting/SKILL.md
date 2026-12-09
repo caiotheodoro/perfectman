@@ -15,7 +15,7 @@ Before writing, read, in this order:
 4. `references/localization.md` (what follows the user's language).
 5. The runtime skill's `references/status-and-space.md` (status and the stage frame).
 
-Examples to copy the shape from: `examples/kiss-scene/` (English) and `examples/kill-scene/` (pt-BR). Each has `casts/<cast>/` and `scenes/<scene>/` laid out like the presets, so a copy pairs scene to cast. Existing scenes: `examples/presets/scenes/*` and `examples/presets/casts/*`.
+Examples to copy the shape from: `examples/kiss-scene/` (English) and `examples/kill-scene/` (pt-BR). Those two were rewritten as clean-room synthetic examples with embedded persona provenance. Each has `casts/<cast>/` and `scenes/<scene>/` laid out like the presets, so a copy pairs scene to cast. The older `examples/presets/scenes/*` and `examples/presets/casts/*` are restricted/remediation examples, not clean-room quickstarts.
 
 ## Output
 
@@ -108,7 +108,7 @@ cd packages/kb && node dist/cli.js query --tactic "to intimidate" --action KILLI
 
 ### 6. Emit the files
 
-- **Persona** per `persona-template.md`. Status goes into `Voice`, `social` and `mood`. Never write a verb id, "act", "character", "actor" or "role" in a persona.
+- **Persona** per `persona-template.md`, including the complete provenance ledger. Status goes into `Voice`, `social` and `mood`. Never write a verb id, "act", "character", "actor" or "role" in a persona. Never model a real person or copy user-supplied evidence into the persona.
 - **Scenario** per `scenario-template.md`. `SCRIPTED` beats with an act become `beats:` entries, in seconds. `drama:` has the smallest block that covers the plan: `max_rung` equal to the highest rung used (0 for an affection scene), only the needed `may_target` pairs, only the victim in `may_die`, `permadeath` as the story says, and at least one cut after a death. `STEERED` beats go into `Hidden Objective`, `Constraint`, `Breaking point`, `First Move` and persona `Triggers`.
 - **plan.json** per `plan.schema.json`. `reference_beats` is `[]`.
 - Prose in the user's language. Machine keys in English. `language` in the frontmatter is `en` or `pt-BR` only; the true tag goes in `plan.json` (`localization.md`).
@@ -121,7 +121,7 @@ Hand-off message, short: what was written and where, the cast in one line each w
 
 ## Never
 
-- Write `@human`, or aim a physical beat at a visitor.
+- Write `@human`, aim a physical beat at a visitor, or encode a real user/person as the target of manipulation.
 - Add or rename a verb, or edit `verb-vocab.json`.
 - Plan a second kill, or two physical beats less than 20 s apart.
 - Script a beat whose actor, target or verb is not valid. A targeted verb always names a target; an untargeted verb never does.

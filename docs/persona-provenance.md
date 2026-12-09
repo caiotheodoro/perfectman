@@ -48,6 +48,14 @@ Accordingly, `real_person_derived` material fails closed for `published`, `human
 
 A provenance gate refusal is not model behavior. A no-op motive beginning `Persona provenance blocked` is engine-authored fallback output, so measurement-shaped readers exclude it from provider-answer/provider-silence accounting and treat any row containing it as invalid setup evidence rather than model evidence.
 
+## Repository example provenance manifest
+
+Round-78 decision entry: 2026-12-09. `provenance/persona-scenario-manifest.json` is the machine-readable inventory for shipped persona, scenario, and JSON example artifacts covered by the provenance audit. It pins exact file bytes with SHA-256, records a conservative use boundary for each artifact, and is enforced by `pnpm check:provenance` / `scripts/ci/check-provenance-manifest.mjs` inside `test:gate`. A covered artifact added or edited without a matching manifest entry and hash fails that gate.
+
+The manifest does not make self-declared provenance true. It distinguishes the round-78 clean-room drafting examples and the registered live quickstart from legacy material whose consent or authorship remains unresolved. Legacy preset personas remain restricted synthetic composites; preset scenarios without embedded provenance are quarantined for deterministic mock/compile/remediation inspection only. The old drafting-skill examples had no provenance ledgers, so their creative content was replaced wholesale rather than retroactively relabeled: the current drafting-skill `kiss-scene` and `kill-scene` example bodies are newly written synthetic originals, carry embedded persona ledgers, permit only local research use, and do not claim publication, human-deployment, or provider-egress clearance.
+
+Scenario Markdown still has no embedded provenance schema. The manifest is therefore a repository-level boundary, not a substitute for per-persona runtime gates: every referenced persona must independently satisfy the mode being attempted. Its no-real-user/real-person boundary accordingly records aggregate `runtimeEnforced: false` with persona-only partial runtime scope rather than claiming runtime enforcement over scenario premises, hidden objectives, prior events, or beats. `localMock` in the manifest means deterministic mock/compile/remediation inspection only, never real-model inference.
+
 ## Wired boundaries and their assumptions
 
 - publish/deployable uses fail closed on missing provenance;

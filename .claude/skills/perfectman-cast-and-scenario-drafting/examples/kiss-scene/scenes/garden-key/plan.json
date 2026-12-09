@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "language": "en",
+  "render_mode": "staged",
+  "scene_metadata": {
+    "title": "The garden key",
+    "logline": "On the closing night of a rooftop garden, two fictional neighbors must decide whether care was a duty or an invitation before the key is surrendered.",
+    "given_circumstances": "Noor kept the garden open after Sena stopped coming. Pax only needs to return the spare key. The lease ends at midnight.",
+    "macro_conflict": "Both want the truth without being the first to risk it.",
+    "setting": "rooftop",
+    "props": [
+      "planter",
+      "watering-can",
+      "string-lights",
+      "stair-door"
+    ],
+    "time_of_day": "night, 22:10",
+    "target_beat_count": 4,
+    "export_format": "NONE"
+  },
+  "stage_frame": {
+    "audience_edge": "S",
+    "note": "Spectate camera assumed south; check before filming."
+  },
+  "characters": [
+    {
+      "character_id": "noor",
+      "name": "Noor",
+      "archetype_or_role": "caretaker who hides in chores",
+      "baseline_status": 0.45,
+      "super_objective": "To be chosen rather than merely relied on.",
+      "scene_goal": "Make Sena say why they returned.",
+      "obstacle": "Noor keeps reaching for practical tasks.",
+      "expectation": "If Sena speaks plainly, the answer can be trusted.",
+      "start_zone": "center",
+      "dramatic_function": "target"
+    },
+    {
+      "character_id": "sena",
+      "name": "Sena",
+      "archetype_or_role": "proud returner",
+      "baseline_status": 0.55,
+      "super_objective": "To leave nowhere wondering whether they mattered.",
+      "scene_goal": "Learn whether Noor shut them out deliberately.",
+      "obstacle": "Noor avoids the first honest answer.",
+      "expectation": "If Noor is avoiding them, leaving again is justified.",
+      "start_zone": "mid_right",
+      "dramatic_function": "driver"
+    },
+    {
+      "character_id": "pax",
+      "name": "Pax",
+      "archetype_or_role": "reluctant witness",
+      "baseline_status": 0.5,
+      "super_objective": "To stop being the excuse people use not to speak.",
+      "scene_goal": "Return the key without rescuing either person from the conversation.",
+      "obstacle": "Both keep making the errand useful as an exit.",
+      "expectation": "One plain question will make the avoidance visible.",
+      "start_zone": "upstage_left",
+      "dramatic_function": "observer"
+    }
+  ],
+  "dramatic_beats": [
+    {
+      "beat_id": "b1",
+      "at_s": 20,
+      "delivery": "SCRIPTED",
+      "active_character_id": "noor",
+      "target_character_id": "sena",
+      "observer_character_id": "pax",
+      "active_tactic_verb": "to deflect",
+      "tactic_label": "to deflect",
+      "emotion_vector": {
+        "primary_emotion": "fear",
+        "secondary_emotion": "love",
+        "intensity": 0.5
+      },
+      "status_transaction": "MAINTAIN_STATUS",
+      "status_delta": "EQUAL_STALEMATE",
+      "physical_action_tag": "PHYSICAL_RETREAT",
+      "act": "turn_back",
+      "intensity": 0.5,
+      "staged_as": null,
+      "ideal_action": null,
+      "subtext_prompt": "If I look at you, I will ask for too much."
+    },
+    {
+      "beat_id": "b2",
+      "at_s": 55,
+      "delivery": "SCRIPTED",
+      "active_character_id": "sena",
+      "target_character_id": null,
+      "observer_character_id": "pax",
+      "active_tactic_verb": "to expose",
+      "tactic_label": "to expose",
+      "emotion_vector": {
+        "primary_emotion": "sadness",
+        "secondary_emotion": "shame",
+        "intensity": 0.7
+      },
+      "status_transaction": "LOWER_STATUS",
+      "status_delta": "LOW_STABLE",
+      "physical_action_tag": "CRYING",
+      "act": "cry",
+      "intensity": 0.55,
+      "staged_as": null,
+      "ideal_action": null,
+      "subtext_prompt": "This is what your silence cost, whether you meant it or not."
+    },
+    {
+      "beat_id": "b3",
+      "at_s": 80,
+      "delivery": "STEERED",
+      "active_character_id": "pax",
+      "target_character_id": "noor",
+      "observer_character_id": "sena",
+      "active_tactic_verb": "to clarify",
+      "tactic_label": "to clarify",
+      "emotion_vector": {
+        "primary_emotion": "resolve",
+        "intensity": 0.45
+      },
+      "status_transaction": "RAISE_STATUS",
+      "physical_action_tag": "NONE",
+      "act": null,
+      "staged_as": null,
+      "ideal_action": null,
+      "subtext_prompt": "Stop handing me the key as if that ends the conversation."
+    },
+    {
+      "beat_id": "b4",
+      "at_s": 105,
+      "delivery": "SCRIPTED",
+      "active_character_id": "noor",
+      "target_character_id": "sena",
+      "observer_character_id": "pax",
+      "active_tactic_verb": "to yield",
+      "tactic_label": "to yield",
+      "emotion_vector": {
+        "primary_emotion": "love",
+        "secondary_emotion": "relief",
+        "intensity": 0.8
+      },
+      "status_transaction": "LOWER_STATUS",
+      "status_delta": "EQUALIZE",
+      "physical_action_tag": "KISSING",
+      "act": "kiss",
+      "intensity": 0.6,
+      "staged_as": null,
+      "ideal_action": null,
+      "subtext_prompt": "I do not want the key back. I want you to stay."
+    }
+  ],
+  "drama": {
+    "max_rung": 0,
+    "may_target": [],
+    "may_die": [],
+    "permadeath": false
+  },
+  "scene_cuts": [
+    {
+      "at_s": 135,
+      "reason": "the key leaves the roof"
+    }
+  ],
+  "reference_beats": []
+}

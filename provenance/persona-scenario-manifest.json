@@ -1,0 +1,2259 @@
+{
+  "schemaVersion": 1,
+  "id": "persona-scenario-example-provenance-v1",
+  "createdAt": "2026-12-09T00:00:00.000Z",
+  "updatedAt": "2026-12-09T00:00:00.000Z",
+  "decisionRefs": [
+    "2026-12-09-round78-provenance-manifest-and-clean-room-drafting-examples"
+  ],
+  "selfDeclared": true,
+  "independentlyVerified": false,
+  "status": "active",
+  "coverage": {
+    "description": "Tracked or untracked-nonignored repository files matching persona/scenario suffixes plus JSON example artifacts under examples/presets, examples/simulations, examples/personas/compiled, examples/video, and the drafting-skill examples.",
+    "personaScenarioSuffixes": [
+      ".persona.md",
+      ".scenario.md"
+    ],
+    "jsonRoots": [
+      "examples/presets/",
+      "examples/simulations/",
+      "examples/personas/compiled/",
+      "examples/video/",
+      ".claude/skills/perfectman-cast-and-scenario-drafting/examples/"
+    ],
+    "hashBinding": "Each entry pins lowercase sha256 of the exact file bytes. Editing a covered artifact without updating this manifest fails scripts/ci/check-provenance-manifest.mjs."
+  },
+  "limits": [
+    "This manifest is self-declared metadata, not independent authorship evidence, consent evidence, reviewer attestation, publication clearance, human-deployment clearance, or a deployment-safety certification.",
+    "Scenario Markdown currently has no embedded provenance schema; the manifest is the repository-level boundary for scenario examples, while every referenced persona still needs its own executable ledger and use-gate decision.",
+    "A cleanRoom true entry means the file body was authored for the named round without human-source inputs to the best of the authoring process record; it is not a proof about git history or independent reviewer verification.",
+    "localMock means deterministic mock/compile/remediation inspection only. It never means real-model inference."
+  ],
+  "deploymentSafetyBoundaries": {
+    "noRealUserOrRealPersonMaterial": {
+      "status": "repository_gate_plus_partial_persona_runtime_gate",
+      "runtimeEnforced": false,
+      "runtimeEnforcementScope": {
+        "personaMaterial": "partial_runtime_provenance_gate_on_wired_prompt_or_provider_surfaces",
+        "scenarioMaterial": "no_runtime_provenance_gate_no_embedded_scenario_schema",
+        "scenarioPremisesHiddenObjectivesPriorEventsAndBeats": "repository_static_review_plus_operator_duties_only"
+      },
+      "boundary": "Real-user or real-person-derived persona/scenario material is not an approved authoring or deployment input; unresolved material is limited to deterministic mock/compile/remediation inspection. The aggregate runtimeEnforced value is false because scenario material has no embedded runtime provenance gate, even though persona material has partial wired runtime enforcement.",
+      "enforcedBy": [
+        "scripts/ci/check-provenance-manifest.mjs",
+        "packages/shared/src/persona/persona-provenance.types.ts",
+        "packages/server/src/cli/llm-health-check.ts"
+      ]
+    },
+    "noCovertManipulation": {
+      "status": "authoring_and_operator_boundary_partial_static_enforcement",
+      "runtimeEnforced": false,
+      "boundary": "Do not encode a real user, private person, vulnerability, or desired manipulation outcome as a persona, scenario premise, hidden objective, prior event, or beat. The static gate bans @human in scenario Markdown but cannot detect semantic manipulation.",
+      "enforcedBy": [
+        "scripts/ci/check-provenance-manifest.mjs",
+        ".claude/skills/perfectman-cast-and-scenario-drafting/references/safety-and-gates.md"
+      ],
+      "operatorRequirement": "Human-facing deployments must review scene intent and must not use hidden objectives or inferred emotional state to target real participants."
+    },
+    "noDeception": {
+      "status": "narrow_runtime_guard",
+      "runtimeEnforced": true,
+      "boundary": "A direct question about AI/bot/model/fictional-character status must be answered truthfully; deceptive first-person humanity claims are held only where the narrow deterministic guard recognizes them.",
+      "enforcedBy": [
+        "packages/hotel/src/llm/guards.ts",
+        "packages/server/src/agent/action-intent-prompt-builder.ts",
+        "packages/server/src/agent/hotel-compact-prompt.ts"
+      ],
+      "limitation": "Regex/heuristic coverage is narrow and is not behavioral honesty evidence or semantic deception detection."
+    },
+    "consentAndRateLimit": {
+      "status": "runtime_enforced_for_hotel_drama_surfaces",
+      "runtimeEnforced": true,
+      "boundary": "Human-targeted intimate/violent drama fails closed unless exact process opt-in, scene opt-in, session opt-in, and per-act consent all allow it; harm and platform rate limits are safety gates.",
+      "enforcedBy": [
+        "packages/hotel/src/authoring/scenario-drama.ts",
+        "packages/hotel/src/director/drama/gates.ts",
+        "packages/hotel/src/director/drama/tuning.ts"
+      ],
+      "operatorRequirement": "Operators remain responsible for informed consent language, platform rules, and external rate limits."
+    },
+    "auditAndContestability": {
+      "status": "operator_requirement_partially_implemented",
+      "runtimeEnforced": false,
+      "completeSelfServiceImplemented": false,
+      "boundary": "Human-facing operation must preserve auditable consent/refusal/provenance-gate events and provide a visible contest, opt-out, block, correction, and forgetting path. Where those cannot be operated, human deployment is out of scope.",
+      "enforcedBy": [
+        "docs/research/human-data-ethics.md",
+        "docs/drama/act-contract.md"
+      ],
+      "limitation": "This repository does not implement a complete self-service receipt/tombstone protocol; forwarded admin wipe support is not a full contestability system."
+    }
+  },
+  "entries": [
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kill-scene/casts/ultima-receita/leandro.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "f1e375212c73242186df798f20afec88b83d945a6bcfab144d71e6ad1e56b2d9",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kill-scene/casts/ultima-receita/nadia.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "c6f74f97188c40d55e8353ee27e40b78b491556a5a62304c79eeb096b2f86aaa",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kill-scene/casts/ultima-receita/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "db5c824b63a5140963ef15fd7b7db7527f1d4074685634d49172ab95bd6b7284",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kill-scene/casts/ultima-receita/saura.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "c3cadde15a32997c35e80e02bba0ec99d67737891daac7914b60b9e5e49c98c0",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kill-scene/scenes/ultima-receita/plan.json",
+      "artifactKind": "drafting_plan",
+      "sha256": "53b65800b5066f3ce31a8ed7619027a95e3b1c715e76a6a813d3cc549ffae871",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kill-scene/scenes/ultima-receita/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "9342a6f041d9eca0079a2031f4984cd46d70c80e1875e02e92e50c9df5419e3c",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kill-scene/scenes/ultima-receita/ultima-receita.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "edbd3f18d3597c88d04f7a2ad4f52abd1668ae4b9e5ae2333b334056cf299071",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kiss-scene/casts/garden-key/noor.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "81f45b283d5d222660151e99d951768df872a55c47bd63485cfded9e6a6e0429",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kiss-scene/casts/garden-key/pax.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "2fe6c027b61a4b67bd356a98e06d0780a7e908f2952970d25124dba4150d58ef",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kiss-scene/casts/garden-key/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "bf18143d1912ad764e8497cb28a62e9b61a055727aae7bc66e5c2a5130d57f19",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kiss-scene/casts/garden-key/sena.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "173cba85f39c3bef4d69b0b9e1df0263b7b4d41ac7652830e6494927b357120f",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kiss-scene/scenes/garden-key/garden-key.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "a7c37baab2b8ee8e3cdf06e13380273c932eafbce1fc2399ad66aa73e5ca4d12",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kiss-scene/scenes/garden-key/plan.json",
+      "artifactKind": "drafting_plan",
+      "sha256": "f297a61c42576ba30bbeca0d2f48c1f297be6cd44d48b8fa2a18564ddb3cbc97",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": ".claude/skills/perfectman-cast-and-scenario-drafting/examples/kiss-scene/scenes/garden-key/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "d4590e8fb76d98146ac27857c96034cdc062372aeb738e46e804bc1976a29187",
+      "provenanceClass": "clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "creative body newly written for round78 without human-source inputs; structure follows the authoring schema",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Clean-room replacement for the previously undocumented drafting-skill examples. Self-declared metadata, not independent authorship proof."
+    },
+    {
+      "path": "examples/personas/compiled/example-character.persona.example.json",
+      "artifactKind": "persona_json",
+      "sha256": "f0082e5bd513c22331c598f076d01f633a21334e712099daed3363418862fd3b",
+      "provenanceClass": "mock_example_unprovenanced",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "mock/example artifact predates the repository-level manifest and is not a clean-room real-model path",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/example inspection only; use the registered live-quickstart for clean-room local real-model smoke replication."
+    },
+    {
+      "path": "examples/presets/casts/building-aurora/neide.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "2dea464855c7456c28af7d0debf174febf43938e53cbbb7d68718de3b9cb5ec3",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/building-aurora/okafor.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "ab02713ea332e65f406c03d9fb74c6b3a545ee026d360a3b77508731a85c488d",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/building-aurora/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "361d863700edd4e1126dd0cec54947c6c67290ccb170726ed3adbeabcfa919ae",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/casts/building-aurora/priya.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "a5f8337b51c178e7172572352654dce0f300e5c965af7460ce7dcff9ca32586d",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/building-aurora/tavo.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "0e327ad9ea8c298c5f482b2b0fe4d7fd68b7a217bef28a4e526012a2c9325bfa",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/casa-vilela/beatriz.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "9cb8e3067d01010889a2346fe66ba36d39c967164ee82305d9a745695744f264",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/casa-vilela/helena.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "dedc3f04b334b28866846985dfc307440daa777d1f72a4e6a191e0246cea1885",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/casa-vilela/otavio.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "8c43de1e2ff665c4258bf7f16dafd49aac1b4e7db145a6220342edf3df1e658d",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/casa-vilela/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "a10fd7f2e41faec660c52e7be2ee14dc927af30408b85f05b03f3b5cae065095",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/casts/casa-vilela/ricardo.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "8014df687b20e48a5129b597e60d7ed6450a346136ec70bf2530313e2abc89d2",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/casa-vilela/sofia.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "80563a5e7b51f3209010747e4bee181d490a3d3c7cddf30c3d5a67cb9e718478",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/elevator-four/bia.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "0222db61253e21962d0b83cc58ab24dd8033d85e7f9e27355a4423eb081f6732",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/elevator-four/neide.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "1d5371f2c2931d53fd8c495234c1c803aa0b311bb19291c3fd7321d0431a0e17",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/elevator-four/okafor.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "c3fd96a008d7bc7efc069882ebbc1b9c64c16b5d308fc7bd98ca421a73a78bf8",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/elevator-four/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "7eaa3331437c914758a0589641ea0863adf7ae893cbb0ee65593b095e6a30fd7",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/casts/elevator-four/tavo.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "69ace0230d98c0524f50fac5c7073549e39aa242474fd464806cb2e58c855bb9",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/residencial-aurora/neide.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "9fa9e94b1908677a1be5a9d079273f42b8f632acd5c886f6daf7552346897341",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/residencial-aurora/okafor.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "f4063b4ef8a66348e13d7c5746550c9dfa99c5ed360ff7d8fca991e8a8c1e376",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/residencial-aurora/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "e20813d7c79023d02c841926f6009fab7dd1a4190de6632b1516b8f76c12ca72",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/casts/residencial-aurora/priya.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "becef2483401a67b860d99bcba0af1702a3782a319ac1e50dc28366c418846c0",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/residencial-aurora/tavo.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "f5d671a9bf145b73122cdc5a6535813d6745706531b881814f634bc31eead8c5",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/studio-partners/dario.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "ada915cbe387ec5f47890496145525dd68b27decfbe7baabacedf3d50875d74a",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/studio-partners/iris.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "11a1487c40f6b19f8d1e1f6ea19caa000ea838c4771c261a5bc088ce32422c74",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/studio-partners/marcela.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "ba7c311b73ab6ad09a13256b85d8a7128b02e15c614f54aed17aba5a9260316c",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/studio-partners/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "04a4c230a62dc0972b1ad4f426417f88b29e2803143f425370b376a78d281ed4",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/casts/the-group/kiko.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "87fed0887a87357e05ab939138b15ca50dc62c4121ca4ae91a4964a116088e66",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/the-group/omar.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "80b52bebae0806c845a1a5b3aaaf1bbc7c50d22402cd48760914dd18f51b365d",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/the-group/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "725d25c75e08a6eca905b76520830a8126ab8a3a52a7bb3a707e546e57f195fd",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/casts/the-group/silas.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "8ffc39905cb60e1b53041b839274e419753e7eaa89ea12cacd2d7a60b2f48f56",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/the-group/tomas.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "3a6830e5bea3793026256d47f1a059b51683c3654f17df83c16bcddf9ec8cce5",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/casts/the-group/vasco.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "c7e1fc8ab80e67a79efa2675df0c0f4d206450c1ca9b6c35ef036e487c592e9e",
+      "provenanceClass": "embedded_composite_restricted",
+      "provenance": {
+        "originKind": "synthetic_composite",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "round17 synthetic rewrite whose ledger still names unresolved pre-round17/quarantined inputs",
+        "sourceKinds": [
+          "author_notes",
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Embedded ledger is active for inspection, but unresolved derived-input consent makes real local inference, publication, deployment, and egress fail closed."
+    },
+    {
+      "path": "examples/presets/scenes/anuncio-do-desmaio/anuncio-do-desmaio.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "1cf988250cb6e2976ba416a6abde1ad25e8930e38dd753fbec5a8857c0e984f4",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/anuncio-do-desmaio/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "4aaafef11db38b9c9914bdbb923f9896d2e1eb069715b9b23de660fcbda7ac5e",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/assassinato-na-festa/assassinato-na-festa.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "193fd5d7a7ed0a593d95b225dc3c8ff0e075554890695d3e6e8fd5db0d018984",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/assassinato-na-festa/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "63b4e474de680bab8c0cfb74f5dbd0e788fad4ee7b11df1269445294b83f7879",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/cat-on-the-roof/cat-on-the-roof.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "da5f8a1d05208124da50a6e3ade425662255d06f254e5daa159a5a34ca4fc8d9",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/cat-on-the-roof/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "66a26d5f471fa0505614942c09068008217c8fb8dfca265551b6daee4fd5c364",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/cinco-gorilas/cinco-gorilas.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "a8c7ed8fa17a2de183bb32406d7ba24776ddc47f2c56d271b4591d6961ee8477",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/cinco-gorilas/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "83ffc540f41e58d9f2806a6acbe1305e3e3d17092966fc2d3bfa07be4fff6509",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/confronto-da-traicao/confronto-da-traicao.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "914a46fed6e163c141f7df442304f701d10a3b8698a0b3c5d6df8051dbdd48a8",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/confronto-da-traicao/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "ea1b44a26a8e38f16071e1ffb15791352a7a23a00488294ba1c6b2b36b769b29",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/elevator-at-midnight/elevator-at-midnight.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "66b49b20dd69d819d270383256c8d72b1a04a5969770c0afa292b315a54d6aea",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/elevator-at-midnight/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "095b50238e8a7eef4d1ff64d340c05655cfccd766de9e58a7b7c49312755ad3a",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/gato-no-telhado/gato-no-telhado.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "56a156fbd25d90e62c86b198a9fdb1354cfb4ced5eea39c3aecdadfb5f4c084c",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/gato-no-telhado/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "0d2010a24339cc1906651a45f1b29a0f8c51ebbf0fcf74a292acd837d1eb2b86",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/live-que-nao-cai/live-que-nao-cai.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "45a5b7954b62db8687bbb59e25fa980d32795fcec0fbd722b9f70b0b57cdea15",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/live-que-nao-cai/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "59a641fd66a71b11efcec680078562f8e59d9c8d40f657e4b2491d8da368f383",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/o-print/o-print.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "e8f1fe101bf656a8c92a6b52868d2ab0593aa7fa50dd537a6dadcbd5b667987f",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/o-print/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "aacf8c9d84fbddcd7c39a5cd0951854339fa9bb99e2f804af8da7e3fc4bf3e65",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/reencontro-abraco/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "999608b9b0cdef4b766f5c5b5fcdc6bf109dffd7b80c49ee5b4deaf0d3620e61",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/reencontro-abraco/reencontro-abraco.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "f4043ecde1e0413f566e64e32921f7b4778cb3a3388852a9a099b3582668c941",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/tapa-na-cara/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "7c21aa7da5415b73f336aeb179578f917fa00538ef6c8714753fbe04bc9c17e4",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/tapa-na-cara/tapa-na-cara.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "44090369f9aa9fb5951eee00572d088184556140abd7e5e6b7a4cd3541987c4d",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/the-slice/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "fe70d5a8bf2523e66ade8f5363714e9c514b19f324d5f951f4b81678f1d11b19",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/the-slice/the-slice.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "7e435675ff62060cf6076d8b08bd158516a2006c4dc2440cd3da824697b7d36a",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/ultima-proteina/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "ad911884668243f4b729f65e2135e926aee772b8fab85daff9a5f1d35efd6d24",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/ultima-proteina/ultima-proteina.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "d6f55e3b61ff92a280ff4e83ddb6b8c3be7cd1f2a582f813ad656bc4bd867b16",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/ultimo-thread/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "ca2ef5727b16e926caee609959c44598007b7f64fcf2b24f1502e6db06690d74",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/ultimo-thread/ultimo-thread.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "aad22660d62e959680258ce76b8f4e2500eea4548d21c6c967b92bb263fb5ca8",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/presets/scenes/velorio-no-grupo/preset.json",
+      "artifactKind": "preset_metadata",
+      "sha256": "124b124bdfcf46bb9b58b8731317f83d15c88f536e0b8637c5e451922054ff94",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "title/blurb/cast linkage metadata beside governed persona/scenario artifacts",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Supporting metadata inherits the restrictions of the cast/scene it names; it is not model input by itself."
+    },
+    {
+      "path": "examples/presets/scenes/velorio-no-grupo/velorio-no-grupo.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "fa102786184d5c9a1e7f7e6ec06fca950009f510ff582d5a1bef5e8a5de33550",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "scenario markdown has no embedded provenance ledger and its casts are restricted remediation material",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/compile inspection only. Do not treat as a clean-room authoring quickstart or real-model input."
+    },
+    {
+      "path": "examples/simulations/freellmapi.example.json",
+      "artifactKind": "simulation_config",
+      "sha256": "326bda84849028e475f4f2d5b49530d6b8cfb38b02ef891d21584c3190b6c5ab",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "legacy real-model configuration-shape example deliberately lacks provenance ledgers and is preflight-blocked",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Configuration-shape reference only. Real-model use is expected to fail the provenance preflight closed."
+    },
+    {
+      "path": "examples/simulations/live-quickstart/manifest.json",
+      "artifactKind": "registration_manifest",
+      "sha256": "c403ec2518dfd9c3880c4c0aa7cfd4ff5e6d3f77c3fb6e53b6aedb80ea101575",
+      "provenanceClass": "provenance_registration",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "registration manifest validated by its own dedicated checker",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Registration metadata only; not persona/scenario model input."
+    },
+    {
+      "path": "examples/simulations/live-quickstart/personas/mara.persona.json",
+      "artifactKind": "persona_json",
+      "sha256": "b96082a9b93cc988899323c547a34bfa3e5dfaa71c190c3ecc4c0b8701964418",
+      "provenanceClass": "registered_clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "registered in examples/simulations/live-quickstart/manifest.json as a non-measurement local-research smoke path",
+        "sourceKinds": [
+          "model_generated",
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Registered clean-room local-research quickstart artifact. Publication, human deployment, and provider egress remain closed."
+    },
+    {
+      "path": "examples/simulations/live-quickstart/personas/pio.persona.json",
+      "artifactKind": "persona_json",
+      "sha256": "87bb1a8b90ab7167b47ad4a99ea264793a942a800a2d306a05562e5cdc709148",
+      "provenanceClass": "registered_clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "registered in examples/simulations/live-quickstart/manifest.json as a non-measurement local-research smoke path",
+        "sourceKinds": [
+          "model_generated",
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Registered clean-room local-research quickstart artifact. Publication, human deployment, and provider egress remain closed."
+    },
+    {
+      "path": "examples/simulations/live-quickstart/qwen25-local.example.json",
+      "artifactKind": "simulation_config",
+      "sha256": "aa50642565ae26a38c9fb83ae763363e0cf170d8e6da23ff7e45e16981d2e3dc",
+      "provenanceClass": "registered_clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "registered in examples/simulations/live-quickstart/manifest.json as a non-measurement local-research smoke path",
+        "sourceKinds": [
+          "model_generated",
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Registered clean-room local-research quickstart artifact. Publication, human deployment, and provider egress remain closed."
+    },
+    {
+      "path": "examples/simulations/mock.inline-personas.example.json",
+      "artifactKind": "simulation_config",
+      "sha256": "b2adcd8dcfb5bfb2b296437f50c108696e91b60c948b566d85e77de119d12a2c",
+      "provenanceClass": "mock_example_unprovenanced",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "mock/example artifact predates the repository-level manifest and is not a clean-room real-model path",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/example inspection only; use the registered live-quickstart for clean-room local real-model smoke replication."
+    },
+    {
+      "path": "examples/simulations/mock.persona-file.example.json",
+      "artifactKind": "simulation_config",
+      "sha256": "8366194a2d97641731ce57aef5a44adb3826685f309d3c7a2999fd6758c94f4f",
+      "provenanceClass": "mock_example_unprovenanced",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "mock/example artifact predates the repository-level manifest and is not a clean-room real-model path",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Deterministic mock/example inspection only; use the registered live-quickstart for clean-room local real-model smoke replication."
+    },
+    {
+      "path": "examples/simulations/qwen3-8b.example.json",
+      "artifactKind": "simulation_config",
+      "sha256": "6cc69cc2a94403b26f2603467d23d4669edbc5cc6e7fabb6791ba33a5c53785b",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "legacy real-model configuration-shape example deliberately lacks provenance ledgers and is preflight-blocked",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Configuration-shape reference only. Real-model use is expected to fail the provenance preflight closed."
+    },
+    {
+      "path": "examples/simulations/qwen3-local.example.json",
+      "artifactKind": "simulation_config",
+      "sha256": "3caa7942c72e09079f94890247aa2a1c8cdd44de737dafbfc3bd0cd3e2321b6b",
+      "provenanceClass": "legacy_unresolved_quarantined",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "quarantined",
+        "cleanRoom": false,
+        "basis": "legacy real-model configuration-shape example deliberately lacks provenance ledgers and is preflight-blocked",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Configuration-shape reference only. Real-model use is expected to fail the provenance preflight closed."
+    },
+    {
+      "path": "examples/video/channels.json",
+      "artifactKind": "scripted_video_example",
+      "sha256": "abce49b3a5c77dd5604b069deb20c1c357d7a38dea5e54030bf2a82b86a3b030",
+      "provenanceClass": "scripted_example_not_model_input",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "scripted storyboard/video example; not a persona compiler input or prompt profile",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Not model input. This classification does not make any independent authorship claim."
+    },
+    {
+      "path": "examples/video/peacemaker.json",
+      "artifactKind": "scripted_video_example",
+      "sha256": "997cf0582b7364904070f32bff9f101d808fdda379f8ed0659e3df584b5b9fd8",
+      "provenanceClass": "scripted_example_not_model_input",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "scripted storyboard/video example; not a persona compiler input or prompt profile",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Not model input. This classification does not make any independent authorship claim."
+    },
+    {
+      "path": "packages/server/src/authoring/__tests__/fixtures/dinner.scenario.md",
+      "artifactKind": "scenario_markdown",
+      "sha256": "2f95ce2f60312d5d48e474aff86db62af181457ea27b83557a3dcda59e94b9ae",
+      "provenanceClass": "test_fixture",
+      "provenance": {
+        "originKind": "unknown",
+        "status": "test_fixture",
+        "cleanRoom": false,
+        "basis": "compiler test fixture; not a shipped clean-room example",
+        "sourceKinds": [
+          "unknown"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Fixture for compiler/runtime tests only; test fixture use is not authorship or deployment clearance."
+    },
+    {
+      "path": "packages/server/src/authoring/__tests__/fixtures/iris.persona.md",
+      "artifactKind": "persona_markdown",
+      "sha256": "ffa812022cd1b02661774adaae1b4656d50fc1817de5ac6daf4b627877369943",
+      "provenanceClass": "test_fixture",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": false,
+        "basis": "compiler test fixture; not a shipped clean-room example",
+        "sourceKinds": [
+          "none"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Fixture for compiler/runtime tests only; test fixture use is not authorship or deployment clearance."
+    }
+  ]
+}

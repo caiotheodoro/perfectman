@@ -19,7 +19,8 @@
     "bench:mechanism": "pnpm --filter @perfectman/eval behavior --mechanism-off inhibitions --no-drama --out \"$PWD/out/behavior-inhibitions-off.json\" && node scripts/ci/check-bench-mechanism.mjs out/behavior.json out/behavior-inhibitions-off.json",
     "bench:decision": "node scripts/ci/check-decision-gate.mjs --json out/decision-gate.json",
     "check:live-quickstart": "node scripts/ci/check-live-quickstart.mjs",
-    "test:gate": "node scripts/audit-tests.mjs --check && node scripts/docs-lint.mjs --check && node scripts/ci/check-live-quickstart.mjs && pnpm --filter @perfectman/hotel check:director",
+    "check:provenance": "node scripts/ci/check-provenance-manifest.mjs",
+    "test:gate": "node scripts/audit-tests.mjs --check && node scripts/docs-lint.mjs --check && node scripts/ci/check-live-quickstart.mjs && node scripts/ci/check-provenance-manifest.mjs && pnpm --filter @perfectman/hotel check:director",
     "test:all": "pnpm test && pnpm test:gate && pnpm check:sampled-decision",
     "test:watch": "vitest",
     "lint": "pnpm -r typecheck",
@@ -31,7 +32,8 @@
   "devDependencies": {
     "typescript": "^5.5.0",
     "vitest": "^2.0.0",
-    "@vitest/coverage-v8": "^2.0.0"
+    "@vitest/coverage-v8": "^2.0.0",
+    "yaml": "^2.9.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

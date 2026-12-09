@@ -1,6 +1,6 @@
 # Persona file template (`<agentId>.persona.md`)
 
-Compiled by `packages/server/src/authoring/persona-md-compiler.ts`. Copy the shape from `examples/presets/casts/casa-vilela/*.persona.md`. Prose is in the user's language (see `localization.md`).
+Compiled by `packages/server/src/authoring/persona-md-compiler.ts`. Copy the shape from the clean-room drafting examples under `examples/kiss-scene/` and `examples/kill-scene/`; the older preset casts are restricted remediation examples, not clean-room quickstarts. Prose is in the user's language (see `localization.md`).
 
 ```markdown
 ---
@@ -19,6 +19,37 @@ presence:
   silenceTolerancePulses: <0 to 3>
   messageLength: <short | medium | long>
   punctuationTells: ["!", "..."]
+provenance:
+  schemaVersion: 1
+  personaId: <same agentId>
+  displayName: <same display name>
+  originKind: synthetic_original
+  status: active
+  authoredBy: <team role or pseudonymous maintainer id>
+  createdAt: "<ISO date-time>"
+  updatedAt: "<ISO date-time>"
+  sourceRefs:
+    - kind: none
+      ref: <stable authoring decision id>
+      consentScope: none
+      consentStatus: not_applicable
+  transformation:
+    method: none
+    identifiersRemoved: true
+    incidentsRemovedOrFictionalized: true
+    relationshipGraphFictionalized: true
+    styleParaphrased: true
+  sensitivity:
+    psychologicalInferences: false
+    relationshipInferences: false
+    incidentReferences: false
+    directStyleEvidence: false
+  permissions:
+    mayUseInLocalResearch: true
+    mayUseInPublishedArtifacts: false
+    mayUseInHumanDeployment: false
+  decisionRefs:
+    - <dated decision id>
 ---
 
 ## Identity
@@ -68,3 +99,7 @@ presence:
 | Scene goal | scenario `Hidden Objective` (see `scenario-template.md`), not the persona, because a persona is reused across scenes |
 
 Never write a `body.act` instruction or a verb id into a persona. Verbs are taught by the hotel's own hint. Never write that the persona is a character, an actor or a role (D43).
+
+## Provenance boundary
+
+Never model a real person, a user, a tenant, a customer, or an identifiable composite of one. If the user supplies chat logs, interview notes, or "write like me/them" material, do not copy style evidence, incidents, relationships, or identifying facts into the persona; offer an independently invented fictional alternative instead. The ledger is required executable metadata, but it is self-declared: it is not consent evidence, reviewer attestation, publication clearance, or human-deployment clearance. Leave publication and deployment permissions false unless a separate governed decision explicitly changes them.

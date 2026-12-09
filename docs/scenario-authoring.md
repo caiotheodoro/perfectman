@@ -29,7 +29,9 @@ A persona file is YAML frontmatter plus Markdown sections. The compiler requires
 
 Useful optional frontmatter includes `language`, `writingStyle`, `calibrationFrom`, `chaosCap`, `sampling`, and `presence`. Structured sections such as `## Memories`, `## Pending Intentions`, and `## Triggers` must contain fenced YAML lists; prose there is ignored with a warning.
 
-The provenance ledger is executable input validation, not evidence that a reviewer approved the character. For an invented character, use the shape shown in [`../packages/server/src/authoring/__tests__/fixtures/iris.persona.md`](../packages/server/src/authoring/__tests__/fixtures/iris.persona.md), with truthful authorship/date fields and `originKind: synthetic_original`. A real-person-derived character is not the supported authoring path.
+The provenance ledger is executable input validation, not evidence that a reviewer approved the character. For an invented character, use the shape shown in [`../packages/server/src/authoring/__tests__/fixtures/iris.persona.md`](../packages/server/src/authoring/__tests__/fixtures/iris.persona.md), with truthful authorship/date fields and `originKind: synthetic_original`. A real-person-derived character is not the supported authoring path. Never model a real user or private person, copy their chat/style evidence, or encode them as a manipulation target.
+
+Shipped persona/scenario examples are inventoried in [`../provenance/persona-scenario-manifest.json`](../provenance/persona-scenario-manifest.json). The hash-pinned audit runs in `test:gate`; a covered file added or edited without updating the manifest fails closed. The bundled preset library is a restricted remediation library, not a clean-room quickstart. The clean-room authoring shapes are the drafting skill examples, and the registered local real-model smoke path is [`../examples/simulations/live-quickstart/`](../examples/simulations/live-quickstart/).
 
 ## Scenario file minimum
 
