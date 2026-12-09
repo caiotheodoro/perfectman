@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
+import type { MoodImpulse } from "@perfectman/shared";
 import { updateCoreMood } from "../emotion/update-core-mood.js";
 import { makeMood, makePersona } from "./fixtures.js";
 
-function impulse(deltaValence: number, deltaArousal: number, magnitude = 0.5) {
-  return { deltaValence, deltaArousal, magnitude };
+function impulse(deltaValence: number, deltaArousal: number, magnitude = 0.5): MoodImpulse {
+  return { deltaValence, deltaArousal, magnitude, sourceEventId: "test-event" };
 }
 
 describe("updateCoreMood", () => {

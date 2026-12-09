@@ -19,7 +19,7 @@ const attention: AttentionResult = {
   dueScore: 1,
   reasons: [],
   needsLLM: true,
-  triggeringReason: "direct_mention",
+  triggeringReason: "attention_event",
 };
 
 describe("buildPerceptionPacket eventHandles", () => {

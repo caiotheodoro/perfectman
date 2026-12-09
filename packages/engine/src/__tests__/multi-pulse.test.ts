@@ -126,11 +126,11 @@ describe("multi-pulse simulation loop", () => {
         const syntheticEvent: CommittedEvent = {
           id: `evt_p${pulse}_${persona.id}`,
           simulationId: fixture.simulation.id,
-          channelId: fixture.channels[0].id,
+          channelId: fixture.channels[0]!.id,
           actorId: persona.id,
           type: "no_op_recorded",
           payload: {
-            privateMotiveSeed: result.noOpRecord?.privateMotiveSeed ?? "idle",
+            privateMotiveSeed: result.noOpRecord?.privateMotiveSummary ?? "idle",
           },
           createdAt: Date.now() + pulse * 1000 + fixture.personas.indexOf(persona),
           pulseIndex: pulse,
