@@ -28,9 +28,19 @@ function messages(diagnostics: readonly Diagnostic[], level: Diagnostic["level"]
 describe("compilePersonaMarkdown — the golden fixture", () => {
   const result = compile(FIXTURE);
 
-  it("compiles without errors", () => {
+  it("compiles without errors and keeps the compiler fixture closed to real-model use", () => {
     expect(result.pack).not.toBeNull();
     expect(messages(result.diagnostics, "error")).toEqual([]);
+    const provenance = result.pack?.provenance;
+    expect(provenance?.permissions).toMatchObject({
+      mayUseInLocalResearch: false,
+      mayUseInPublishedArtifacts: false,
+      mayUseInHumanDeployment: false,
+    });
+    expect(personaProvenanceUseProblem(provenance, "research_local")).toContain("not cleared for local research use");
+    expect(personaProvenanceUseProblem(provenance, "published")).toContain("not cleared for published artifacts");
+    expect(personaProvenanceUseProblem(provenance, "human_deployment")).toContain("not cleared for human deployment");
+    expect(personaProvenanceUseProblem(provenance, "provider_egress", { nonLocalProvider: true })).toContain("not cleared to leave the machine");
   });
 
   it("maps frontmatter identity fields onto the pack", () => {
@@ -160,7 +170,15 @@ describe("compilePersonaMarkdown — provenance fail-closed", () => {
   });
 
   it("treats a self-declared real-person ledger as metadata and fails publication/deployment/egress closed", () => {
-    const result = compilePersonaMarkdown(FIXTURE.replace("originKind: synthetic_original", "originKind: real_person_derived"), "iris.persona.md");
+    // The golden fixture itself is a closed compiler fixture. Restore broad
+    // self-declared permissions only in memory here so this test isolates the
+    // stronger real-person-derived closure rather than the permission check.
+    const deployableFixture = FIXTURE
+      .replace("originKind: synthetic_original", "originKind: real_person_derived")
+      .replace("mayUseInLocalResearch: false", "mayUseInLocalResearch: true")
+      .replace("mayUseInPublishedArtifacts: false", "mayUseInPublishedArtifacts: true")
+      .replace("mayUseInHumanDeployment: false", "mayUseInHumanDeployment: true");
+    const result = compilePersonaMarkdown(deployableFixture, "iris.persona.md");
     expect(messages(result.diagnostics, "error")).toEqual([]);
     expect(messages(result.diagnostics, "warning").join(" ")).toContain("not reviewer-attested authorization");
     expect(result.pack?.provenance?.originKind).toBe("real_person_derived");

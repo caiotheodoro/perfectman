@@ -17,6 +17,9 @@ importers:
       vitest:
         specifier: ^2.0.0
         version: 2.1.9(@types/node@26.2.0)(jsdom@30.0.1)
+      yaml:
+        specifier: ^2.9.0
+        version: 2.9.0
 
   packages/engine:
     dependencies:

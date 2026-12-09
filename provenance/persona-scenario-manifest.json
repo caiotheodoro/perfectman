@@ -32,9 +32,14 @@
   ],
   "deploymentSafetyBoundaries": {
     "noRealUserOrRealPersonMaterial": {
-      "status": "repository_gate_plus_runtime_provenance_gate",
-      "runtimeEnforced": true,
-      "boundary": "Real-user or real-person-derived persona/scenario material is not an approved authoring or deployment input; unresolved material is limited to deterministic mock/compile/remediation inspection.",
+      "status": "repository_gate_plus_partial_persona_runtime_gate",
+      "runtimeEnforced": false,
+      "runtimeEnforcementScope": {
+        "personaMaterial": "partial_runtime_provenance_gate_on_wired_prompt_or_provider_surfaces",
+        "scenarioMaterial": "no_runtime_provenance_gate_no_embedded_scenario_schema",
+        "scenarioPremisesHiddenObjectivesPriorEventsAndBeats": "repository_static_review_plus_operator_duties_only"
+      },
+      "boundary": "Real-user or real-person-derived persona/scenario material is not an approved authoring or deployment input; unresolved material is limited to deterministic mock/compile/remediation inspection. The aggregate runtimeEnforced value is false because scenario material has no embedded runtime provenance gate, even though persona material has partial wired runtime enforcement.",
       "enforcedBy": [
         "scripts/ci/check-provenance-manifest.mjs",
         "packages/shared/src/persona/persona-provenance.types.ts",
@@ -2229,7 +2234,7 @@
     {
       "path": "packages/server/src/authoring/__tests__/fixtures/iris.persona.md",
       "artifactKind": "persona_markdown",
-      "sha256": "ea6850091b96378288a9da66b0e6f21c8483888ff023ef14ef4fb79811de7767",
+      "sha256": "ffa812022cd1b02661774adaae1b4656d50fc1817de5ac6daf4b627877369943",
       "provenanceClass": "test_fixture",
       "provenance": {
         "originKind": "synthetic_original",
@@ -2237,7 +2242,7 @@
         "cleanRoom": false,
         "basis": "compiler test fixture; not a shipped clean-room example",
         "sourceKinds": [
-          "unknown"
+          "none"
         ],
         "independentlyVerified": false
       },

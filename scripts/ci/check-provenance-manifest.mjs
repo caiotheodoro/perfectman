@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "yaml";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const MANIFEST_PATH = "provenance/persona-scenario-manifest.json";
@@ -47,9 +48,133 @@ function covered(path) {
   return undefined;
 }
 
-function yamlScalar(text, key) {
-  const match = new RegExp(`^\\s+${key}:\\s*([^\\s#]+)\\s*$`, "m").exec(text);
-  return match?.[1]?.replace(/^['"]|['"]$/g, "");
+function embeddedPersonaProvenance(artifactKind, text) {
+  if (artifactKind === "persona_markdown") {
+    const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text);
+    if (!match) return { error: "missing YAML frontmatter" };
+    try {
+      const document = parseYaml(match[1]);
+      return { provenance: document?.provenance };
+    } catch (error) {
+      return { error: `frontmatter YAML does not parse: ${error instanceof Error ? error.message : String(error)}` };
+    }
+  }
+  if (artifactKind === "persona_json") {
+    try {
+      const document = JSON.parse(text);
+      return { provenance: document?.promptProfile?.provenance ?? document?.provenance };
+    } catch (error) {
+      return { error: `persona JSON does not parse: ${error instanceof Error ? error.message : String(error)}` };
+    }
+  }
+  return {};
+}
+
+/* Static mirror of the fail-closed semantics in
+ * packages/shared/src/persona/persona-provenance.types.ts. The checker cannot
+ * import ignored dist output, so it evaluates the embedded ledger rather than
+ * trusting either the manifest or the ledger's permission booleans alone. */
+const HUMAN_DERIVED_SOURCE_KINDS = new Set(["interview", "peer_description", "chat_history"]);
+const KNOWN_SYNTHETIC_OR_LICENSED = new Set(["synthetic_original", "synthetic_composite", "licensed_fictional"]);
+const CONSENT_SCOPE_GRANTS = {
+  none: [],
+  research_local: ["research_local"],
+  publication: ["research_local", "publication"],
+  deployment: ["research_local", "deployment"],
+  provider_egress: ["research_local", "provider_egress"],
+};
+const REQUIRED_CONSENT_USE = {
+  research_local: "research_local",
+  published: "publication",
+  human_deployment: "deployment",
+  provider_egress: "provider_egress",
+};
+
+function consentScopeGrants(scope) {
+  return CONSENT_SCOPE_GRANTS[scope] ?? [];
+}
+
+function sourceGrantedUses(source) {
+  const granted = new Set();
+  if (source?.consentScope !== undefined) for (const use of consentScopeGrants(source.consentScope)) granted.add(use);
+  for (const use of source?.consentUses ?? []) for (const covered of consentScopeGrants(use)) granted.add(covered);
+  return granted;
+}
+
+function sourceConsentProblem(source, index, required, useLabel) {
+  if (source?.kind === "none") return undefined;
+  const humanDerived = HUMAN_DERIVED_SOURCE_KINDS.has(source?.kind);
+  if (!humanDerived && source?.consentScope === "none" && source?.consentStatus === "not_applicable" && (source?.consentUses?.length ?? 0) === 0) return undefined;
+  const terminal = source?.consentStatus === "documented" || (source?.consentStatus === "not_applicable" && !humanDerived);
+  if (source?.consentScope === undefined || !terminal) {
+    return `${useLabel} requires every derived input to have documented or not-applicable consent; sourceRefs[${index}] is unresolved`;
+  }
+  if (!sourceGrantedUses(source).has(required)) {
+    return `${useLabel} requires explicit ${required} consent for every derived input; sourceRefs[${index}] does not grant it`;
+  }
+  return undefined;
+}
+
+function firstSourceConsentProblem(provenance, required, useLabel) {
+  for (const [index, source] of provenance.sourceRefs.entries()) {
+    const problem = sourceConsentProblem(source, index, required, useLabel);
+    if (problem) return problem;
+  }
+  return undefined;
+}
+
+function embeddedUseProblem(provenance, mode) {
+  if (!provenance || typeof provenance !== "object" || Array.isArray(provenance)) return "persona provenance is missing";
+  if (provenance.status !== "active") return `persona provenance status is ${String(provenance.status)}`;
+  if (!Array.isArray(provenance.sourceRefs)) return "persona provenance sourceRefs are missing or invalid";
+  const permissions = provenance.permissions && typeof provenance.permissions === "object" ? provenance.permissions : {};
+  const realPersonClosed = "real-person-derived material is closed because self-declared provenance is not reviewer-attested authorization evidence";
+  if (mode === "published") {
+    if (permissions.mayUseInPublishedArtifacts !== true) return "persona is not cleared for published artifacts";
+    if (provenance.originKind === "real_person_derived") return realPersonClosed;
+    if (!KNOWN_SYNTHETIC_OR_LICENSED.has(provenance.originKind)) return "published artifacts require synthetic or licensed fictional provenance";
+    return firstSourceConsentProblem(provenance, REQUIRED_CONSENT_USE.published, "published artifacts");
+  }
+  if (mode === "research_local") {
+    if (permissions.mayUseInLocalResearch !== true) return "persona is not cleared for local research use";
+    if (provenance.originKind === "unknown") return "unknown provenance may not be used for real local model inference";
+    return firstSourceConsentProblem(provenance, REQUIRED_CONSENT_USE.research_local, "real local model inference");
+  }
+  if (mode === "human_deployment") {
+    if (permissions.mayUseInHumanDeployment !== true) return "persona is not cleared for human deployment";
+    if (provenance.originKind === "real_person_derived") return realPersonClosed;
+    if (!KNOWN_SYNTHETIC_OR_LICENSED.has(provenance.originKind)) return "human deployment requires known synthetic/licensed provenance";
+    return firstSourceConsentProblem(provenance, REQUIRED_CONSENT_USE.human_deployment, "human deployment");
+  }
+  if (mode === "provider_egress") {
+    if (provenance.originKind === "unknown") return "unknown provenance may not be sent to a non-local provider";
+    if (permissions.mayUseInHumanDeployment !== true) return "persona is not cleared to leave the machine through a non-local provider";
+    if (provenance.originKind === "real_person_derived") return realPersonClosed;
+    return firstSourceConsentProblem(provenance, REQUIRED_CONSENT_USE.provider_egress, "provider egress");
+  }
+  return `unknown provenance use mode ${mode}`;
+}
+
+function compareEmbeddedBoundary(path, entry, provenance) {
+  if (provenance) {
+    const embeddedKinds = new Set((Array.isArray(provenance.sourceRefs) ? provenance.sourceRefs : []).map((source) => source?.kind).filter(Boolean));
+    const manifestKinds = new Set(Array.isArray(entry.provenance?.sourceKinds) ? entry.provenance.sourceKinds : []);
+    for (const kind of embeddedKinds) {
+      check(manifestKinds.has(kind), `${path} embedded sourceRefs kind ${kind} is absent from manifest provenance.sourceKinds`);
+    }
+  }
+  const modes = [
+    ["researchLocal", "research_local"],
+    ["publication", "published"],
+    ["humanDeployment", "human_deployment"],
+    ["providerEgress", "provider_egress"],
+  ];
+  for (const [boundaryKey, mode] of modes) {
+    const problem = embeddedUseProblem(provenance, mode);
+    const allowed = problem === undefined;
+    const declared = entry.useBoundary?.[boundaryKey] === true;
+    check(allowed === declared, `${path} manifest useBoundary.${boundaryKey}=${declared} but the embedded provenance gate ${allowed ? "permits" : `denies (${problem})`}`);
+  }
 }
 
 function main() {
@@ -134,14 +259,23 @@ function main() {
   for (const [path, inferredKind] of coveredFiles) {
     if (!existsSync(join(ROOT, path))) continue;
     const text = readText(path);
-    if (inferredKind === "persona_markdown") {
-      check(/^provenance:\s*$/m.test(text), `${path} persona markdown has no embedded provenance ledger`);
+    if (inferredKind === "persona_markdown" || inferredKind === "persona_json") {
+      if (inferredKind === "persona_markdown") {
+        check(/^provenance:\s*$/m.test(text), `${path} persona markdown has no embedded provenance ledger`);
+      }
+      const artifact = embeddedPersonaProvenance(inferredKind, text);
+      check(artifact.error === undefined, `${path} ${artifact.error ?? ""}`);
       const entry = entries.get(path);
-      if (entry) {
-        const origin = yamlScalar(text, "originKind");
-        const status = yamlScalar(text, "status");
-        check(origin === entry.provenance?.originKind, `${path} embedded originKind ${origin ?? "missing"} does not match manifest ${entry.provenance?.originKind}`);
-        check(status === entry.provenance?.status, `${path} embedded status ${status ?? "missing"} does not match manifest ${entry.provenance?.status}`);
+      if (entry && artifact.error === undefined) {
+        const provenance = artifact.provenance;
+        if (inferredKind === "persona_markdown") {
+          check(provenance && typeof provenance === "object" && !Array.isArray(provenance), `${path} embedded provenance ledger is missing or not an object`);
+        }
+        if (provenance && typeof provenance === "object" && !Array.isArray(provenance)) {
+          check(provenance.originKind === entry.provenance?.originKind, `${path} embedded originKind ${provenance.originKind ?? "missing"} does not match manifest ${entry.provenance?.originKind}`);
+          check(provenance.status === entry.provenance?.status, `${path} embedded status ${provenance.status ?? "missing"} does not match manifest ${entry.provenance?.status}`);
+        }
+        compareEmbeddedBoundary(path, entry, provenance);
       }
     }
     if (inferredKind === "scenario_markdown") {
@@ -153,6 +287,10 @@ function main() {
   check(safety && typeof safety === "object", "manifest missing deploymentSafetyBoundaries");
   const requiredSafetyKeys = ["noRealUserOrRealPersonMaterial", "noCovertManipulation", "noDeception", "consentAndRateLimit", "auditAndContestability"];
   for (const key of requiredSafetyKeys) check(safety?.[key] && typeof safety[key] === "object", `deploymentSafetyBoundaries.${key} missing`);
+  const noReal = safety?.noRealUserOrRealPersonMaterial;
+  check(noReal?.runtimeEnforced === false, "noRealUserOrRealPersonMaterial must not claim aggregate runtime enforcement while scenario material has no runtime provenance gate");
+  check(noReal?.runtimeEnforcementScope?.personaMaterial === "partial_runtime_provenance_gate_on_wired_prompt_or_provider_surfaces", "noRealUserOrRealPersonMaterial must scope persona runtime enforcement as partial");
+  check(noReal?.runtimeEnforcementScope?.scenarioMaterial === "no_runtime_provenance_gate_no_embedded_scenario_schema", "noRealUserOrRealPersonMaterial must state that scenario material has no runtime provenance gate");
   check(safety?.noCovertManipulation?.runtimeEnforced === false, "noCovertManipulation must remain an authoring/operator boundary, not an overclaimed runtime control");
   check(safety?.auditAndContestability?.completeSelfServiceImplemented === false, "auditAndContestability must not claim complete self-service implementation");
 

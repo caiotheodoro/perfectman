@@ -42,9 +42,9 @@ provenance:
     incidentReferences: false
     directStyleEvidence: false
   permissions:
-    mayUseInLocalResearch: true
-    mayUseInPublishedArtifacts: true
-    mayUseInHumanDeployment: true
+    mayUseInLocalResearch: false
+    mayUseInPublishedArtifacts: false
+    mayUseInHumanDeployment: false
   decisionRefs:
     - test-fixture
 ---
