@@ -4,9 +4,9 @@
  * Post hoc for experiment 4; registered for experiment 5 once its protocol and rows exist.
  * Usage: node experiments/decision-gate/stakes/stakes.mjs [--experiment sampled|replication] [--check]
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { bootstrapCI } from "../analyze.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -96,7 +96,9 @@ export function stakes(experiment = "sampled") {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+const invokedPath = process.argv[1] ? realpathSync(process.argv[1]) : "";
+const modulePath = realpathSync(fileURLToPath(import.meta.url));
+if (modulePath === invokedPath) {
   const i = process.argv.indexOf("--experiment");
   const experiment = i === -1 ? "sampled" : process.argv[i + 1];
   const out = join(HERE, "results", experiment === "sampled" ? "stakes.json" : `stakes-${experiment}.json`);

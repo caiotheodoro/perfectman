@@ -73,7 +73,9 @@ describe("decision-hold stakes pricing", () => {
     }
     const original = readFileSync(join(ROOT, "experiments/decision-gate/stakes/results/stakes.json"), "utf8");
     writeFileSync(join(exp, "stakes/results/stakes.json"), original.replace("1.2666666666666666", "1.2666666666666667"));
-    const r = spawnSync(process.execPath, [join(exp, "stakes/stakes.mjs"), "--check"], { encoding: "utf8", cwd: tmp });
+    const expAlias = join(tmp, "exp-alias");
+    symlinkSync(exp, expAlias, { type: "junction" });
+    const r = spawnSync(process.execPath, [join(expAlias, "stakes/stakes.mjs"), "--check"], { encoding: "utf8", cwd: tmp });
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("does not match");
   });
