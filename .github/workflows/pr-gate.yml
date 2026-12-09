@@ -11,7 +11,11 @@ concurrency:
 
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -92,19 +96,20 @@ jobs:
       # The committed experiment files are what the documents quote.
       - name: Experiment results match their checksums
         run: |
-          (cd experiments/decision-gate/results && sha256sum -c --quiet SHA256SUMS)
-          (cd experiments/decision-gate/hold/results && sha256sum -c --quiet SHA256SUMS)
-          (cd experiments/decision-gate/sampled/results && sha256sum -c --quiet SHA256SUMS)
+          node scripts/repro/checksums.mjs experiments/decision-gate/results experiments/decision-gate/hold/results experiments/decision-gate/sampled/results
           node experiments/decision-gate/hold/report-hold.mjs --check
           node experiments/decision-gate/report.mjs && git diff --exit-code experiments/decision-gate/RESULTS.md
           node experiments/decision-gate/sampled/check-sampled.mjs
           node experiments/decision-gate/sampled/report-sampled.mjs --check
 
+      - name: One-command headline reproduction (from committed rows)
+        run: pnpm repro:headline
+
       - name: Upload behavior reports
         if: always() && hashFiles('out/behavior.json') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: behavior-pr-gate
+          name: behavior-pr-gate-${{ matrix.os }}
           path: |
             out/behavior.json
             out/behavior-zero-pulse.json

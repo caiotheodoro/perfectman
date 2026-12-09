@@ -11,7 +11,7 @@
 <div align="center">
 
 [![PR Gate](https://img.shields.io/github/actions/workflow/status/caiotheodoro/perfectman/pr-gate.yml?branch=main&style=flat-square&label=PR%20gate&labelColor=0D1117&color=7C6BF0)](https://github.com/caiotheodoro/perfectman/actions/workflows/pr-gate.yml)
-[![Node](https://img.shields.io/badge/Node-22%2B-7C6BF0?style=flat-square&labelColor=0D1117)](https://nodejs.org)
+[![Node](https://img.shields.io/badge/Node-22-7C6BF0?style=flat-square&labelColor=0D1117)](https://nodejs.org)
 [![License](https://img.shields.io/badge/license-MIT-7C6BF0?style=flat-square&labelColor=0D1117)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/caiotheodoro/perfectman?style=flat-square&labelColor=0D1117&color=E8A33D)](https://github.com/caiotheodoro/perfectman/stargazers)
 
@@ -73,8 +73,10 @@ pulses. See [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/R
 
 ## Table of contents
 
+- [Reproduce the headline](#reproduce-the-headline)
 - [What this is](#what-this-is)
 - [Related work](#related-work)
+- [Reproduce the headline](#reproduce-the-headline)
 - [Quickstart](#quickstart)
 - [Watch a run in the browser](#watch-a-run-in-the-browser)
 - [Turn a saved run into video](#turn-a-saved-run-into-video)
@@ -86,6 +88,17 @@ pulses. See [`experiments/decision-gate/RESULTS.md`](experiments/decision-gate/R
 - [Releases](#releases)
 - [Contributing](#contributing)
 - [License](#license)
+
+
+## Reproduce the headline
+
+Needs Node 22 exactly (see `.nvmrc`; Node 24 and later fail to build `better-sqlite3` at this lockfile).
+
+```bash
+pnpm install --frozen-lockfile && pnpm -r build && pnpm repro:headline
+```
+
+This verifies every committed experiment-result checksum, regenerates each registered sampled-experiment analysis from its committed rows, requires byte equality with the committed analysis file, runs the report checks, and prints each model's verdicts. `pnpm repro:headline --live --experiment replication` is the reserved live path for experiment 5 after its freeze and committed rows; it is not available before then. Rows differ between live runs because the local inference servers are stochastic; verdicts and intervals are what a live rerun compares. Experiment 4 has no live rerun at this revision: its personas fail the `research_local` provenance gate.
 
 ## What this is
 

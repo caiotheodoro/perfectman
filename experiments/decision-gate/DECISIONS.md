@@ -252,3 +252,9 @@ What the strict rule exposes. At the CI grid (8 scenes, replicates 0 to 2) every
 Nothing else changes: no scene, arm, seed, signal, expectation, or behavioral threshold; no frozen protocol text; no results artifact or checksum. The mutant arms themselves are untouched, so the kill counts reproduce the pre-change rows exactly — only the verdict rule reading them is stricter.
 
 Reversal clause: if a future scene set is selected to be sensitive to a random decision rather than only to removal of the decision, this entry's K1/K2 majorities should be revisited as a registered property of that selection, with this entry named.
+
+## 2026-12-09: portable live reproduction path beside the frozen experiment-4 runner
+
+`experiments/decision-gate/sampled/run-live.sh` remains byte-identical because it is the command named by experiment 4's frozen protocol. Its use of GNU `date -u -d` is not portable to BSD/macOS `date`. New runners must use `scripts/repro/cutoff.mjs` for any explicit-zone instant conversion and `scripts/repro/live.mjs` for server orchestration. Neither new script rewrites, re-scores, or claims experiment 4's rows. Experiment 4 live reruns remain refused because its canonical personas do not pass the `research_local` provenance gate at HEAD.
+
+Reversal clause: this entry can be superseded only by a dated owner decision that either retires experiment 4's reproduction instructions entirely or registers a new provenance-clean population. It does not authorize editing the frozen runner or bypassing the provenance gate.
