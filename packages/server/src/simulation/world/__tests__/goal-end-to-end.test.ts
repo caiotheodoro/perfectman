@@ -40,11 +40,7 @@ import {
   type DeliveryGatewayConfig,
   type SimulationAppConfig,
 } from "../../../config/simulation-config.js";
-
-type RuntimeWithActiveSims = { active: Map<string, unknown> };
-function activeSimulationIds(runtime: SimulationRuntime): Map<string, unknown> {
-  return (runtime as unknown as RuntimeWithActiveSims).active;
-}
+import { activeSimulations as activeSimulationIds } from "./runtime-test-access.js";
 
 const SIM_ID = "sim_goal_e2e";
 const CHANNEL_ID = "general";

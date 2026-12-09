@@ -411,6 +411,10 @@ pnpm lint       # typecheck, all packages
 pnpm test:all   # unit tests + hygiene gates
 ```
 
+The static engineering-hygiene slice is intentionally partial preparation; its exact
+inclusions, exclusions, and caveats are in
+[`docs/engineering-static-hygiene.md`](docs/engineering-static-hygiene.md).
+
 ## Architecture
 
 The full design is in [`docs/README.md`](docs/README.md). It contains the

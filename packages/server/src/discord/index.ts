@@ -1,5 +1,5 @@
 export { DiscordDeliveryGateway } from "./discord-gateway.js";
-export type { DiscordGatewayDeps } from "./discord-gateway.js";
+export type { DiscordGatewayDeps, ManagerBotUserLookup } from "./discord-gateway.js";
 export {
   parseDiscordGatewayConfig,
   validateDiscordGatewayConfig,

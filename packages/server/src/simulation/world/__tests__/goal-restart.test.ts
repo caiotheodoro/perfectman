@@ -29,11 +29,11 @@ import { MockDeliveryGateway } from "../../../delivery/mock-delivery-gateway.js"
 import { LLMBudgetTracker } from "../../../llm/llm-budget.js";
 import { GoalRegistry } from "../goal-registry.js";
 import { WorldEvaluator, resolveGoalLayerConfig } from "../world-evaluator.js";
-import type { GoalLayerRuntime, GoalRegistryPersister } from "../world-evaluator.js";
+import type { GoalRegistryPersister } from "../world-evaluator.js";
 import { GoalLayerLLMClient } from "../goal-layer-llm.js";
 import type { GoalLayerCallInput, GoalLayerLLMOutcome } from "../goal-layer-llm.js";
 import type { GoalLayerClientFactory } from "../goal-synthesizer.js";
-import type { AgentRuntime, PulseResult, PulseScheduler } from "../../pulse-scheduler.js";
+import type { AgentRuntime } from "../../pulse-scheduler.js";
 import type { AgentRuntimeOutput } from "../../../agent/agent-runtime.types.js";
 import {
   buildConfiguredSimulation,
@@ -49,33 +49,12 @@ import {
   SqliteGoalRegistryRepository,
   SqliteSimulationRepository,
 } from "../../../persistence/sqlite/index.js";
+import { activeSimulations, evaluatorRegistry } from "./runtime-test-access.js";
 
 const SIM_ID = "sim_goal_restart";
 const CHANNEL_ID = "general";
 const AGENT_ID = "ana";
 const BEN_ID = "ben";
-
-// Registry reach through the scheduler/evaluator privates, per the
-// goal-end-to-end cast precedent (private `active` on the runtime, `config`
-// on the scheduler, `registry` on the evaluator).
-type RuntimeWithActiveSims = { active: Map<string, unknown> };
-type ActiveSimEntry = {
-  scheduler: {
-    config: { goalLayer?: GoalLayerRuntime };
-    inFlight: Promise<PulseResult> | null;
-  };
-};
-type EvaluatorWithRegistry = { registry: GoalRegistry };
-
-function activeSimulations(runtime: SimulationRuntime): Map<string, unknown> {
-  return (runtime as unknown as RuntimeWithActiveSims).active;
-}
-
-function evaluatorRegistry(runtime: SimulationRuntime, simulationId: string): GoalRegistry {
-  const entry = activeSimulations(runtime).get(simulationId) as ActiveSimEntry;
-  const evaluator = entry.scheduler.config.goalLayer!.evaluator;
-  return (evaluator as unknown as EvaluatorWithRegistry).registry;
-}
 
 const LLM_SETTINGS: SimulationSettings = {
   omniscientSpectatorMode: false,
@@ -359,14 +338,7 @@ describe("goal layer restart (AC-2)", () => {
         // A poll can return while a pulse is still in flight (its review
         // already committed the verdict); drain it so nothing records into
         // the registry after close() below, then stop and close.
-        const phase1Entry = activeSimulations(phase1.runtime).get(
-          phase1.simulationId,
-        ) as ActiveSimEntry | undefined;
-        if (phase1Entry) {
-          while (phase1Entry.scheduler.inFlight !== null) {
-            await new Promise((resolve) => setTimeout(resolve, 10));
-          }
-        }
+        await phase1.runtime.awaitIdle(phase1.simulationId);
         if (activeSimulations(phase1.runtime).has(phase1.simulationId)) {
           await phase1.runtime.stop(phase1.simulationId);
         }
