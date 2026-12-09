@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { OpenAiCompatibleProvider } from "../openai-compatible-provider.js";
 import { LLMTimeoutError, LLMHttpError, LLMConfigurationError, LLMResponseError } from "../llm-errors.js";
-import type { AgentRuntimeInput } from "@perfectman/shared";
+import type { AgentRuntimeInput, AvailableAction } from "@perfectman/shared";
 import type { AgentRuntimeContext, BuiltPrompt } from "../../agent/agent-runtime.types.js";
 
 describe("OpenAiCompatibleProvider", () => {
@@ -14,9 +14,12 @@ describe("OpenAiCompatibleProvider", () => {
     system: "system prompt",
     user: "user prompt",
     inputTokensEstimate: 100,
+    purpose: "action_intent",
+    version: "v-test",
+    templateVersion: "template-test",
   };
 
-  const availableActions = [
+  const availableActions: AvailableAction[] = [
     { intentType: "send_message", channelTargets: ["general"], personTargets: [], blocked: false }
   ];
 
@@ -190,7 +193,7 @@ describe("OpenAiCompatibleProvider", () => {
   });
 
   it("should include response_format only when explicitly enabled", async () => {
-    const fetchSpy = vi.fn((_url: unknown, _init: unknown) =>
+    const fetchSpy = vi.fn(async (_url: unknown, _init?: RequestInit) =>
       new Response(JSON.stringify({ choices: [{ message: { content: "{}" } }], model: "test-model" }), {
         status: 200,
       }),

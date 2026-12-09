@@ -1,10 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
-import type { AgentRuntimeInput, CommittedEvent, LLMProviderResult } from "@perfectman/shared";
+import type { AgentRuntimeInput, CommittedEvent } from "@perfectman/shared";
+import type { LLMProviderResult } from "../../../llm/llm-provider.js";
 import type { LLMConfig } from "../../../llm/llm-config.js";
 import { ActionIntentStep } from "../action-intent-step.js";
 import type { StepRunContext } from "../llm-step.js";
 import type { RepetitionPolicy } from "../../repetition-guard.js";
 import { isRoomCopy, roomLinesHeard } from "../../repetition-guard.js";
+import { makeAgentRuntimeInput } from "../../__tests__/agent-input-test-helpers.js";
 
 const answer = (visibleContent: string): LLMProviderResult => ({
   content: JSON.stringify({ intentType: "send_message", channelTarget: "general", visibleContent, privateMotiveSummary: "A real reason.", emotionDrivers: [], motivationDrivers: [] }),
@@ -34,31 +36,28 @@ const line = (id: string, actorId: string, content: string, extra: Record<string
 const SAID = "Olha quem chegou, que bom ver você por aqui hoje";
 
 function input(visible: CommittedEvent[], trigger: CommittedEvent | null = null): AgentRuntimeInput {
+  const base = makeAgentRuntimeInput({ triggeringEvent: trigger, visibleContextEvents: visible });
   return {
+    ...base,
     simulationId: "sim-1",
     agentId: "agent-a",
-    budgetPriority: "normal",
+    personaConfig: { ...base.personaConfig, id: "agent-a", name: "Agent A" },
     availableActions: [
       { intentType: "no_op", channelTargets: [], personTargets: [], blocked: false },
       { intentType: "send_message", channelTargets: ["general"], personTargets: [], blocked: false },
     ],
     perceptionPacket: {
+      ...base.perceptionPacket,
       agentId: "agent-a",
       triggeringEvent: trigger,
       visibleContextEvents: visible,
-      eventHandles: {},
-      ownRecentUtterances: [],
-      involvedPeople: [],
       relevantChannels: ["general"],
-      relevantMemories: [],
-      translatedEmotionalState: { moodDescription: "Neutral.", socialContext: "Calm.", relationalFlavors: [], pressureDescriptions: [], inhibitionDescriptions: [] },
-      availableActions: [],
     },
-  } as AgentRuntimeInput;
+  };
 }
 
 const llmConfig = { providerType: "mock", modelName: "m", baseUrl: "http://localhost", temperature: 1, maxOutputTokens: 256, timeoutMs: 5000, retryCount: 0, responseFormatJson: true } as LLMConfig;
-const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: "action_intent" as const, version: "v" };
+const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: "action_intent" as const, version: "v", templateVersion: "test" };
 
 function run(answers: string[], inp: AgentRuntimeInput, repetitionPolicy?: RepetitionPolicy) {
   const generateIntent = vi.fn();

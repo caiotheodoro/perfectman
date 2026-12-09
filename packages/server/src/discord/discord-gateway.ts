@@ -6,7 +6,6 @@ import type {
   EndingOffer,
 } from "@perfectman/shared";
 import type { DeliveryMessage, IDeliveryGateway } from "../simulation/scheduler-contracts.js";
-import type { BotRegistry } from "./bot-registry.js";
 import type { ChannelMap } from "./channel-map.js";
 import type { DiscordRoleManager } from "./role-manager.js";
 import type { DiscordRateLimiter } from "./discord-rate-limiter.js";
@@ -18,10 +17,14 @@ import {
   formatOperatorEvent,
 } from "./discord-formatter.js";
 
+export type ManagerBotUserLookup = {
+  getManagerBot(): { userId: string };
+};
+
 export type DiscordGatewayDeps = {
   simulationId: string;
   config: DiscordGatewayConfig;
-  botRegistry: BotRegistry;
+  botRegistry: ManagerBotUserLookup;
   managerGuildPort: DiscordGuildPort;
   guildPortByAgent: Map<string, DiscordGuildPort>;
   channelMap: ChannelMap;
@@ -31,7 +34,7 @@ export type DiscordGatewayDeps = {
 
 export class DiscordDeliveryGateway implements IDeliveryGateway {
   private readonly simulationId: string;
-  private readonly botRegistry: BotRegistry;
+  private readonly botRegistry: ManagerBotUserLookup;
   private readonly managerGuildPort: DiscordGuildPort;
   private readonly guildPortByAgent: Map<string, DiscordGuildPort>;
   private readonly channelMap: ChannelMap;

@@ -20,7 +20,7 @@
     "dev": "tsc -p tsconfig.json --watch",
     "simulation": "node dist/cli/run-simulation.js",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "web": "node dist/http/bootstrap.js"
   },
   "dependencies": {
@@ -29,10 +29,10 @@
     "@perfectman/shared": "workspace:*",
     "ai": "^7.0.77",
     "better-sqlite3": "^11.0.0",
-    "discord.js": "^14.18.0",
+    "discord.js": "^14.28.1",
     "dotenv": "^17.4.2",
     "ollama": "^0.6.3",
-    "undici": "^7.29.0",
+    "undici": "^7.29.1",
     "yaml": "^2.9.0",
     "zod": "^3.25.76"
   },

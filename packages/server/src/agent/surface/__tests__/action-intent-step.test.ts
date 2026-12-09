@@ -2,9 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import {
   isEngineAuthoredMotive,
   type AgentRuntimeInput,
-  type LLMProviderResult,
 } from "@perfectman/shared";
-import type { LLMConfig } from "../../llm/llm-config.js";
+import type { LLMProviderResult } from "../../../llm/llm-provider.js";
+import type { LLMConfig } from "../../../llm/llm-config.js";
 import { ActionIntentStep, inputHasHumanPresence, nonLocalProviderEgress } from "../action-intent-step.js";
 import { llmSurfaceRegistry } from "../index.js";
 import type { StepRunContext } from "../llm-step.js";
@@ -32,36 +32,25 @@ function jsonResponse(content: string, promptTokens = 50, completionTokens = 10)
 const REPEAT_TEXT = "kkkk sou eu de novo";
 
 function makeInput(overrides: Partial<AgentRuntimeInput> = {}): AgentRuntimeInput {
+  const base = makeAgentRuntimeInput({ ownRecentUtterances: [REPEAT_TEXT] });
   return {
+    ...base,
     simulationId: "sim-1",
     agentId: "agent-a",
-    budgetPriority: "normal",
+    personaConfig: { ...base.personaConfig, id: "agent-a", name: "Agent A" },
     availableActions: [
-      { intentType: "no_op" as const, channelTargets: [], personTargets: [], blocked: false },
+      { intentType: "no_op", channelTargets: [], personTargets: [], blocked: false },
       {
-        intentType: "send_message" as const,
+        intentType: "send_message",
         channelTargets: ["general"],
         personTargets: [],
         blocked: false,
       },
     ],
     perceptionPacket: {
+      ...base.perceptionPacket,
       agentId: "agent-a",
-      triggeringEvent: null,
-      visibleContextEvents: [],
-      eventHandles: {},
-      ownRecentUtterances: [REPEAT_TEXT],
-      involvedPeople: [],
       relevantChannels: ["general"],
-      relevantMemories: [],
-      translatedEmotionalState: {
-        moodDescription: "Feeling neutral.",
-        socialContext: "Calm.",
-        relationalFlavors: [],
-        pressureDescriptions: [],
-        inhibitionDescriptions: [],
-      },
-      availableActions: [],
     },
     ...overrides,
   };
@@ -95,13 +84,14 @@ const prompt = {
   inputTokensEstimate: 25,
   purpose: "action_intent" as const,
   version: "v-test",
+  templateVersion: "test",
 };
 
 function runStep(
   provider: { generateIntent: unknown },
   input: AgentRuntimeInput = makeInput(),
   promptOverride: StepRunContext["prompt"] = prompt,
-): Promise<ReturnType<ActionIntentStep["execute"]>> {
+): ReturnType<ActionIntentStep["execute"]> {
   const step = new ActionIntentStep();
   const ctx: StepRunContext = {
     now: 1000,

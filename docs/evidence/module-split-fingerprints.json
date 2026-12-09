@@ -1,0 +1,46 @@
+{
+  "version": "module-split-fingerprints-v1",
+  "baseHead": "7023158f6cf66eded9219bfa6a572d1d70531363",
+  "fingerprintCommand": "node scripts/ci/bench-fingerprint.mjs out/behavior.json out/behavior-zero-pulse.json out/behavior-inhibitions-off.json out/decision-gate.json",
+  "benchCommand": "pnpm -r build && pnpm bench && pnpm bench:floor && pnpm bench:mechanism && pnpm bench:decision",
+  "clockFieldsRemoved": [
+    "generatedAt"
+  ],
+  "stages": {
+    "beforeSplits": {
+      "out/behavior.json": "148d023f5670cd40ee6ce04373d8dc6b1cfd2545556eeec965a3bfb1e522a4be",
+      "out/behavior-zero-pulse.json": "3876f39f1403be26a13356de8480de0588362155b4c1f03b0ef61de3a4f1fbb4",
+      "out/behavior-inhibitions-off.json": "d4333bc2d88a1c4339fc7b732133258648fbca7468dcaaa06d9f261a55ef3b1e",
+      "out/decision-gate.json": "b1fe53ddddd6b987f421c60da78cbdf07f2bb015cbbef55b601c964a04d0abab"
+    },
+    "afterSimulationConfigSplit": {
+      "out/behavior.json": "148d023f5670cd40ee6ce04373d8dc6b1cfd2545556eeec965a3bfb1e522a4be",
+      "out/behavior-zero-pulse.json": "3876f39f1403be26a13356de8480de0588362155b4c1f03b0ef61de3a4f1fbb4",
+      "out/behavior-inhibitions-off.json": "d4333bc2d88a1c4339fc7b732133258648fbca7468dcaaa06d9f261a55ef3b1e",
+      "out/decision-gate.json": "b1fe53ddddd6b987f421c60da78cbdf07f2bb015cbbef55b601c964a04d0abab"
+    },
+    "afterPulseSchedulerSplit": {
+      "out/behavior.json": "148d023f5670cd40ee6ce04373d8dc6b1cfd2545556eeec965a3bfb1e522a4be",
+      "out/behavior-zero-pulse.json": "3876f39f1403be26a13356de8480de0588362155b4c1f03b0ef61de3a4f1fbb4",
+      "out/behavior-inhibitions-off.json": "d4333bc2d88a1c4339fc7b732133258648fbca7468dcaaa06d9f261a55ef3b1e",
+      "out/decision-gate.json": "b1fe53ddddd6b987f421c60da78cbdf07f2bb015cbbef55b601c964a04d0abab"
+    },
+    "afterHotelRunSplit": {
+      "out/behavior.json": "148d023f5670cd40ee6ce04373d8dc6b1cfd2545556eeec965a3bfb1e522a4be",
+      "out/behavior-zero-pulse.json": "3876f39f1403be26a13356de8480de0588362155b4c1f03b0ef61de3a4f1fbb4",
+      "out/behavior-inhibitions-off.json": "d4333bc2d88a1c4339fc7b732133258648fbca7468dcaaa06d9f261a55ef3b1e",
+      "out/decision-gate.json": "b1fe53ddddd6b987f421c60da78cbdf07f2bb015cbbef55b601c964a04d0abab"
+    }
+  },
+  "identicalAcrossSplits": true,
+  "additionalValidation": [
+    {
+      "command": "pnpm --filter @perfectman/hotel check:director",
+      "exit": 0
+    },
+    {
+      "command": "pnpm --filter @perfectman/hotel test",
+      "exit": 0
+    }
+  ]
+}

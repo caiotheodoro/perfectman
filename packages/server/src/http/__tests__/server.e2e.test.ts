@@ -11,6 +11,21 @@ import type { LiveEvent } from "@perfectman/shared";
 import { createWebServer } from "../server.js";
 
 const FIXTURES = join(__dirname, "../../authoring/__tests__/fixtures");
+type ApiErrorBody = { error: { message: string } };
+type CompileApiBody = {
+  ok: boolean;
+  summary: {
+    agents: Array<{ id: string }>;
+    channels: unknown[];
+    languages: Record<string, { language: string }>;
+  };
+  diagnostics: Array<{ level: string }>;
+};
+type RunStartBody = { runId: string; streamUrl: string };
+type ReplayBody = { pulses: unknown[]; agentIds: string[] };
+type RunListBody = { runs: Array<{ runId: string }> };
+type CurrentRunBody = { state: string };
+
 
 async function markdownInputs() {
   const persona = await readFile(join(FIXTURES, "iris.persona.md"), "utf8");
@@ -101,11 +116,11 @@ describe("web server", () => {
     try {
       const ok = await draft("good");
       expect(ok.status).toBe(200);
-      expect((await ok.json()).draft).toMatchObject({ title: "Cabin", people: [{ name: "Mick", role: "connector" }, { name: "Darla", role: "skeptic" }] });
+      expect((await ok.json() as { draft: unknown }).draft).toMatchObject({ title: "Cabin", people: [{ name: "Mick", role: "connector" }, { name: "Darla", role: "skeptic" }] });
       expect(seenAuth).toBe("Bearer good");
       const bad = await draft("bad");
       expect(bad.status).toBe(502);
-      expect((await bad.json()).error.message).toMatch(/refused the key/);
+      expect((await bad.json() as ApiErrorBody).error.message).toMatch(/refused the key/);
     } finally {
       await new Promise((done) => upstream.close(done));
     }
@@ -118,7 +133,7 @@ describe("web server", () => {
       body: JSON.stringify({ inputs: await markdownInputs() }),
     });
     expect(response.status).toBe(200);
-    const body = await response.json();
+    const body = await response.json() as CompileApiBody;
 
     expect(body.ok).toBe(true);
     expect(body.summary.agents.map((a: { id: string }) => a.id).sort()).toEqual([
@@ -130,7 +145,7 @@ describe("web server", () => {
     // The preview shows the detected language with its provenance.
     expect(body.summary.languages["iris.persona.md"]).toMatchObject({ language: "pt-BR" });
     // Nothing was started.
-    const status = await (await fetch(`${base}/api/runs/current`)).json();
+    const status = await (await fetch(`${base}/api/runs/current`)).json() as CurrentRunBody;
     expect(status.state).toBe("idle");
   });
 
@@ -147,7 +162,7 @@ describe("web server", () => {
       }),
     });
     expect(response.status).toBe(200);
-    const body = await response.json();
+    const body = await response.json() as CompileApiBody;
     expect(body.ok).toBe(false);
     expect(body.diagnostics.some((d: { level: string }) => d.level === "error")).toBe(true);
   });
@@ -163,7 +178,7 @@ describe("web server", () => {
       }),
     });
     expect(start.status).toBe(201);
-    const { runId, streamUrl } = await start.json();
+    const { runId, streamUrl } = await start.json() as RunStartBody;
     expect(runId).toMatch(/^run_/);
 
     const events = await readSse(`${base}${streamUrl}`, (e) => e.some((x) => x.type === "stopped"));
@@ -180,11 +195,11 @@ describe("web server", () => {
     expect(late.at(-1)?.type).toBe("stopped");
 
     // The replay the stopped frame points at actually resolves.
-    const replay = await (await fetch(`${base}/api/runs/${runId}/replay`)).json();
+    const replay = await (await fetch(`${base}/api/runs/${runId}/replay`)).json() as ReplayBody;
     expect(replay.pulses).toHaveLength(5);
     expect(replay.agentIds.sort()).toEqual(["dario", "iris", "marcela"]);
 
-    const runs = await (await fetch(`${base}/api/runs`)).json();
+    const runs = await (await fetch(`${base}/api/runs`)).json() as RunListBody;
     expect(runs.runs.some((r: { runId: string }) => r.runId === runId)).toBe(true);
   }, 60_000);
 
@@ -200,7 +215,7 @@ describe("web server", () => {
       body,
     });
     expect(first.status).toBe(201);
-    const { runId } = await first.json();
+    const { runId } = await first.json() as Pick<RunStartBody, "runId">;
 
     const second = await fetch(`${base}/api/runs`, {
       method: "POST",
@@ -208,7 +223,7 @@ describe("web server", () => {
       body,
     });
     expect(second.status).toBe(409);
-    expect((await second.json()).error.message).toMatch(/already active/);
+    expect((await second.json() as ApiErrorBody).error.message).toMatch(/already active/);
 
     const stop = await fetch(`${base}/api/runs/${runId}/stop`, { method: "POST" });
     expect(stop.status).toBe(202);

@@ -1138,8 +1138,8 @@ describe("WorldEvaluator.runReview — LLM self-verdicts (TT501)", () => {
       },
     });
 
-  function seedRidicule(harness: Harness): Promise<void> {
-    return harness.eventRepo.append(SIM_ID, [makeRidiculeEvent("ridicule-1", 1500)]);
+  async function seedRidicule(harness: Harness): Promise<void> {
+    await harness.eventRepo.append(SIM_ID, [makeRidiculeEvent("ridicule-1", 1500)]);
   }
 
   it("(a) an LLM 'reached' claim drives the delusion gap while the world verdict stays not_reached", async () => {

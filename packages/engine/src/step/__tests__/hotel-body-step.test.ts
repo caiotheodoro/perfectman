@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Channel, ChannelMembership, EngineSnapshot, Simulation, WorldSignals } from "@perfectman/shared";
+import type { Channel, ChannelMembership, EngineSnapshot, EventPayload, Simulation, WorldSignals } from "@perfectman/shared";
 import { createSeededRng } from "@perfectman/shared";
 import { makeAgent, makeEvent, makePersona } from "../../__tests__/fixtures.js";
 import { loungeModel, person, T0, viewOf } from "../../space/__tests__/fixture.js";
@@ -27,7 +27,7 @@ function snapshot(over: Partial<EngineSnapshot> = {}): EngineSnapshot {
   };
 }
 
-const msg = (id: string, payload: Record<string, unknown>) =>
+const msg = (id: string, payload: EventPayload) =>
   makeEvent("message_sent", { id, channelId: "room:lounge", actorId: "a2", payload, emotionalSalience: "medium" });
 
 describe("runEngineStep in hotel mode", () => {

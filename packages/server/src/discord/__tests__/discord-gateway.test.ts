@@ -1,31 +1,19 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { DiscordDeliveryGateway } from "../discord-gateway.js";
+import { DiscordDeliveryGateway, type ManagerBotUserLookup } from "../discord-gateway.js";
 import { ChannelMap } from "../channel-map.js";
 import { DiscordRoleManager } from "../role-manager.js";
 import { DiscordRateLimiter } from "../discord-rate-limiter.js";
 import { FakeGuildPort } from "./fake-guild-port.js";
-import type { BotRegistry } from "../bot-registry.js";
 import type { DiscordGatewayConfig } from "../discord-config.js";
 import type { DeliveryMessage } from "../../simulation/scheduler-contracts.js";
 import type { SpectatorEvent, OperatorEvent } from "@perfectman/shared";
 
-function createFakeBotRegistry(): BotRegistry {
-  const hasManager = true;
+function createFakeBotRegistry(): ManagerBotUserLookup {
   return {
-    get(agentId: string) {
-      return { agentId, userId: `user-${agentId}`, client: {} as never, guild: {} as never };
-    },
     getManagerBot() {
-      if (!hasManager) throw new Error("no manager");
-      return { agentId: "__manager__", userId: "user-manager", client: {} as never, guild: {} as never };
+      return { userId: "user-manager" };
     },
-    has(agentId: string) { return agentId === "alice" || agentId === "bob"; },
-    getUserId(agentId: string) { return `user-${agentId}`; },
-    allAgentIds() { return ["alice", "bob"]; },
-    async shutdown() {},
-    async startPersonaBot() { return {} as never; },
-    async startManagerBot() { return {} as never; },
-  } as BotRegistry;
+  };
 }
 
 describe("DiscordDeliveryGateway", () => {
@@ -94,7 +82,7 @@ describe("DiscordDeliveryGateway", () => {
 
     const sent = guildPort.getSentMessages(entry.discordChannelId);
     expect(sent.length).toBeGreaterThanOrEqual(1);
-    expect(sent[0].allowedMentions).toEqual({ parse: [] });
+    expect(sent[0]!.allowedMentions).toEqual({ parse: [] });
   });
 
   it("createChannel private creates role + channel with deny @everyone", async () => {

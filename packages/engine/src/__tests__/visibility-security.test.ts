@@ -139,7 +139,7 @@ describe("private channel event never leaks to non-member", () => {
   it("member lara can see private channel event", () => {
     const result = filterVisibleEventsForAgent([privateEvent], "lara", channels, memberships);
     expect(result).toHaveLength(1);
-    expect(result[0].id).toBe("e_priv");
+    expect(result[0]!.id).toBe("e_priv");
   });
 
   it("member tomas can see private channel event", () => {
@@ -283,9 +283,9 @@ describe("private channel motive scenario visibility", () => {
     if (privateEvents.length === 0) return;
 
     // lara is the private channel creator
-    const nonMembers = s.personas
-      .filter(p => p.id !== "lara" && p.id !== "tomas")
-      .map(p => p.id);
+    const nonMembers = Object.values(s.personas)
+      .filter((p) => p.id !== "lara" && p.id !== "tomas")
+      .map((p) => p.id);
 
     for (const agentId of nonMembers) {
       const visible = filterVisibleEventsForAgent(

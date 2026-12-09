@@ -32,7 +32,7 @@ import { GoalLayerLLMClient } from "../goal-layer-llm.js";
 import type { GoalLayerCallInput, GoalLayerLLMOutcome } from "../goal-layer-llm.js";
 import type { GoalLayerClientFactory } from "../goal-synthesizer.js";
 import type { AgentRuntime } from "../../pulse-scheduler.js";
-import type { AgentRuntimeOutput } from "../../agent/agent-runtime.types.js";
+import type { AgentRuntimeOutput } from "../../../agent/agent-runtime.types.js";
 import {
   buildConfiguredSimulation,
   parseSimulationConfig,
@@ -40,11 +40,7 @@ import {
   type DeliveryGatewayConfig,
   type SimulationAppConfig,
 } from "../../../config/simulation-config.js";
-
-type RuntimeWithActiveSims = SimulationRuntime & { active: Map<string, unknown> };
-function activeSimulationIds(runtime: SimulationRuntime): Map<string, unknown> {
-  return (runtime as RuntimeWithActiveSims).active;
-}
+import { activeSimulations as activeSimulationIds } from "./runtime-test-access.js";
 
 const SIM_ID = "sim_goal_e2e";
 const CHANNEL_ID = "general";

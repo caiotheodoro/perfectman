@@ -1,12 +1,14 @@
 /** Shared set-up of the script-check tests: scripted model answers run through `ActionIntentStep` with the hotel policy, and what the guards reported. */
 import { beforeEach, vi } from "vitest";
-import type { AgentRuntimeInput, CommittedEvent, LLMProviderResult } from "@perfectman/shared";
+import type { AgentRuntimeInput, CommittedEvent } from "@perfectman/shared";
+import type { LLMProviderResult } from "../../../llm/llm-provider.js";
 import type { LLMConfig } from "../../../llm/llm-config.js";
 import { llmBudget } from "../../../llm/llm-budget.js";
 import { ActionIntentStep } from "../action-intent-step.js";
 import type { StepRunContext } from "../llm-step.js";
 import type { GuardKind, RepetitionPolicy } from "../../repetition-guard.js";
 import { hotelPerception } from "../../__tests__/hotel-test-helpers.js";
+import { makeAgentRuntimeInput } from "../../__tests__/agent-input-test-helpers.js";
 
 export const answer = (visibleContent: string, extra: Record<string, unknown> = {}): LLMProviderResult => ({
   content: JSON.stringify({ intentType: "send_message", channelTarget: "general", visibleContent, privateMotiveSummary: "Uma razão de verdade.", emotionDrivers: [], motivationDrivers: [], ...extra }),
@@ -35,33 +37,31 @@ export const line = (actorId: string, senderName: string, content: string, extra
   }) as CommittedEvent;
 
 export function input(visible: CommittedEvent[], own: string[] = [], trigger: CommittedEvent | null = null, bodies = false): AgentRuntimeInput {
+  const base = makeAgentRuntimeInput({ triggeringEvent: trigger, visibleContextEvents: visible, ownRecentUtterances: own });
   return {
+    ...base,
     simulationId: "sim-1",
     agentId: "bento",
-    budgetPriority: "normal",
+    personaConfig: { ...base.personaConfig, id: "bento", name: "Bento" },
     availableActions: [
       { intentType: "no_op", channelTargets: [], personTargets: [], blocked: false },
       { intentType: "send_message", channelTargets: ["general"], personTargets: [], blocked: false },
     ],
     perceptionPacket: {
+      ...base.perceptionPacket,
       agentId: "bento",
       triggeringEvent: trigger,
       visibleContextEvents: visible,
-      eventHandles: {},
       ownRecentUtterances: own,
-      involvedPeople: [],
       relevantChannels: ["general"],
-      relevantMemories: [],
-      translatedEmotionalState: { moodDescription: "Neutral.", socialContext: "Calm.", relationalFlavors: [], pressureDescriptions: [], inhibitionDescriptions: [] },
-      availableActions: [],
       // Bodies on (hotel): a real body perception and its handles, so the body block of an answer is read and a silent turn may be given a face.
       ...(bodies ? { body: hotelPerception().body, bodyHandles: hotelPerception().handles } : {}),
     },
-  } as AgentRuntimeInput;
+  };
 }
 
 const llmConfig = { providerType: "mock", modelName: "m", baseUrl: "http://localhost", temperature: 1, maxOutputTokens: 256, timeoutMs: 5000, retryCount: 0, responseFormatJson: true } as LLMConfig;
-const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: "action_intent" as const, version: "v" };
+const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: "action_intent" as const, version: "v", templateVersion: "test" };
 beforeEach(() => llmBudget.reset());
 
 export const HOTEL: RepetitionPolicy = { maxRetries: 2, roomThreshold: 0.7, strict: true, script: true };

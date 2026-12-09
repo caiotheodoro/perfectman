@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import type { SimulationEvent } from "@perfectman/shared";
 import { openDatabase, closeDatabase, type DB } from "../sqlite/database.js";
 import { SqliteEventRepository } from "../sqlite/event-repository.js";
 import { SqliteSimulationRepository } from "../sqlite/simulation-repository.js";

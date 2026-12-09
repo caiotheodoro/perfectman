@@ -85,7 +85,7 @@ describe("DiscordRateLimiter", () => {
 
     await limiter.flush("alice:dc-1", sendFn, onError);
     expect(onError).toHaveBeenCalledOnce();
-    expect(onError.mock.calls[0][1].kind).toBe("missing_permission");
+    expect(onError.mock.calls[0]![1].kind).toBe("missing_permission");
     expect(limiter.queueDepth("alice:dc-1")).toBe(0);
   });
 

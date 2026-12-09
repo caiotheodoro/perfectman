@@ -28,7 +28,7 @@ const DARIO = IRIS.replace("personaId: iris", "personaId: dario").replace(
   "displayName: Dario",
 ).replace(/personaId: iris/g, "personaId: dario").replace(/displayName: Íris/g, "displayName: Dario");
 
-function markdown(): RunInputs {
+function markdown(): Extract<RunInputs, { kind: "markdown" }> {
   return {
     kind: "markdown",
     personas: [
@@ -111,7 +111,8 @@ describe("compileRunInputs — one language per scene", () => {
 
   it("gives a persona with no language the scene's, not a guess from its prose", () => {
     const { summary } = compile({
-      ...markdown(),
+      kind: "markdown",
+      scenario: markdown().scenario,
       personas: [
         { filename: "iris.persona.md", text: withoutLanguage(IRIS) },
         { filename: "dario.persona.md", text: withoutLanguage(DARIO) },
@@ -123,7 +124,8 @@ describe("compileRunInputs — one language per scene", () => {
 
   it("keeps a persona's own explicit language and says when it differs from the scene", () => {
     const { summary, diagnostics } = compile({
-      ...markdown(),
+      kind: "markdown",
+      scenario: markdown().scenario,
       personas: [
         { filename: "iris.persona.md", text: IRIS.replace("language: pt-BR", "language: en") },
         { filename: "dario.persona.md", text: DARIO },

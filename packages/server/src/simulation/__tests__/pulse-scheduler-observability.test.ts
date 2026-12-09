@@ -60,8 +60,40 @@ function makeAgentState(agentId: string): AgentState {
     presence: "active",
     coreMood: { valence: 0, arousal: 0.5, stability: 0.8, energy: 0.6, circumplexAngle: 0, circumplexRadius: 0.5, momentumValence: 0, momentumArousal: 0 },
     socialEmotions: { jealousy: 0, envy: 0, humiliation: 0, pride: 0, shame: 0, affection: 0, resentment: 0, suspicion: 0, admiration: 0, contempt: 0, neediness: 0, socialAnxiety: 0, fearOfExclusion: 0, desireForStatus: 0, desireForIntimacy: 0 },
-    relationalStates: new Map([["agent_2", { warmth: 0.2, intimacy: 0.1, powerDifference: 0, trust: 0.5, rivalry: 0, history: [] }]]),
-    memories: [{ id: "mem_1", type: "observation", summary: "agent_2 seems guarded", emotionalTone: "curious", confidence: 0.6, createdAt: 1, sourceEventId: "ev_0", subjects: ["agent_2"] }],
+    relationalStates: new Map([["agent_2", {
+      targetAgentId: "agent_2",
+      trust: 0.5,
+      affection: 0.2,
+      resentment: 0,
+      attraction: 0,
+      suspicion: 0,
+      admiration: 0,
+      envy: 0,
+      comfort: 0.1,
+      threat: 0,
+      curiosity: 0,
+      desireForCloseness: 0.1,
+      desireForDistance: 0,
+      interactionCount: 0,
+      lastInteractionAt: null,
+      lastPositiveAt: null,
+      lastNegativeAt: null,
+    }]]),
+    memories: [{
+      id: "mem_1",
+      agentId,
+      simulationId: "sim_obs",
+      type: "social_theory",
+      subjectAgentIds: ["agent_2"],
+      sourceEventIds: ["ev_0"],
+      summary: "agent_2 seems guarded",
+      emotionalTone: "curious",
+      confidence: 0.6,
+      intensity: 0.5,
+      unresolved: false,
+      createdAt: 1,
+      lastReinforcedAt: 1,
+    }],
     initiativeAccumulators: [],
     lastProcessedEventId: null,
     lastActionAt: null,
@@ -107,11 +139,11 @@ function makeCannedStep(agentId: string): EngineStepResult {
   return {
     visibleEvents: [],
     newEvents: [],
-    attentionResults: { noticed: false, dueScore: 0, reasons: [], needsLLM: false, triggeringReason: "test" },
+    attentionResults: { noticed: false, dueScore: 0, reasons: [], needsLLM: false, triggeringReason: "attention_event" },
     perceptionPacket: {
       agentId, triggeringEvent: null, visibleContextEvents: [], eventHandles: {}, ownRecentUtterances: [], involvedPeople: [],
       relevantChannels: [], relevantMemories: [],
-      translatedEmotionalState: { summary: "", emotions: [] },
+      translatedEmotionalState: { moodDescription: "", socialContext: "", relationalFlavors: [], pressureDescriptions: [], inhibitionDescriptions: [] },
       availableActions: [],
     },
     interpretations: [],
@@ -121,7 +153,7 @@ function makeCannedStep(agentId: string): EngineStepResult {
     pressures: [],
     inhibitions: [],
     actionEmotions: ZERO_ACTION,
-    decision: { outcome: "no_op", needsLLM: false, initiativeProceed: false, noOpReason: "test", privateMotiveSeed: "x" },
+    decision: { outcome: "no_op", needsLLM: false, initiativeProceed: false, noOpReason: "noticed_but_ignored", privateMotiveSeed: "x" },
     availableActions: [],
     initiativeCandidates: [],
     memoryProposals: [],
@@ -183,7 +215,7 @@ function llmStep(extra: Partial<EngineStepResult> = {}): (snap: EngineSnapshot) 
     if (snap.agentState.agentId !== "agent_1") return base;
     return {
       ...base,
-      decision: { outcome: "act", needsLLM: true, initiativeProceed: false },
+      decision: { outcome: "act", needsLLM: true, initiativeProceed: false, privateMotiveSeed: "x" },
       ...extra,
     };
   };
@@ -326,7 +358,7 @@ describe("PulseScheduler observability events", () => {
     expect(snaps[0]!.data?.["state"]).toEqual(serializeAgentState(state1));
     expect(snaps[1]!.data?.["state"]).toEqual(serializeAgentState(state2));
     expect(snaps[0]!.data?.["state"]).toEqual(
-      serializeAgentState(await h.agentStateRepo.get("sim_obs", "agent_1")),
+      serializeAgentState((await h.agentStateRepo.get("sim_obs", "agent_1"))!),
     );
     expect(snaps[0]!.simulationId).toBe("sim_obs");
     expect(snaps[0]!.pulseIndex).toBe(0);
@@ -454,7 +486,7 @@ describe("PulseScheduler observability events", () => {
     const h = await buildScheduler({
       step: (snap) => ({
         ...makeCannedStep(snap.agentState.agentId),
-        noOpRecord: { agentId: snap.agentState.agentId, pulseIndex: 0, privateMotiveSummary: "quiet", reason: "nothing due" },
+        noOpRecord: { agentId: snap.agentState.agentId, pulseIndex: 0, privateMotiveSummary: "quiet", reason: "noticed_but_ignored" },
       }),
     });
     await h.scheduler.runPulse();

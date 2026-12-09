@@ -88,17 +88,38 @@ function makeRelational(targetId: string, overrides?: Partial<RelationalState>):
   };
 }
 
+const pressure = (type: Pressure["type"], intensity: Pressure["intensity"], sourceEventId: string): Pressure => ({
+  id: `p-${type}`,
+  agentId: "a1",
+  type,
+  targetAgentIds: [],
+  intensity,
+  sourceEventIds: [sourceEventId],
+  sourceMotivations: [],
+  sourceEmotions: [],
+  visibilityPreference: "public",
+  decayRate: 0.15,
+});
+
+const inhibition = (type: Inhibition["type"], strength: Inhibition["strength"]): Inhibition => ({
+  id: `i-${type}`,
+  agentId: "a1",
+  type,
+  strength,
+  reason: "test",
+});
+
 const ALL_PRESSURES: Pressure[] = [
-  { type: "urge_to_reply", intensity: "high", sourceEventId: "e1" },
-  { type: "urge_to_message", intensity: "moderate", sourceEventId: "e2" },
-  { type: "urge_to_defend_self", intensity: "overwhelming", sourceEventId: "e3" },
-  { type: "urge_to_create_private_channel", intensity: "low", sourceEventId: "e4" },
+  pressure("urge_to_reply", "high", "e1"),
+  pressure("urge_to_message", "medium", "e2"),
+  pressure("urge_to_defend_self", "overwhelming", "e3"),
+  pressure("urge_to_create_private_channel", "low", "e4"),
 ];
 
 const ALL_INHIBITIONS: Inhibition[] = [
-  { type: "fear_of_looking_needy", strength: 0.6, reason: "test" },
-  { type: "fear_of_escalating", strength: 0.8, reason: "test" },
-  { type: "social_anxiety_block", strength: 0.5, reason: "test" },
+  inhibition("fear_of_looking_needy", "medium"),
+  inhibition("fear_of_escalating", "high"),
+  inhibition("social_anxiety_block", "low"),
 ];
 
 // ── translateEmotionalState output tests ───────────────────────────────────────

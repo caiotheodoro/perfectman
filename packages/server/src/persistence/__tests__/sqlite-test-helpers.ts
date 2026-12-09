@@ -111,6 +111,8 @@ export function makeAgentState(agentId: string, simulationId: string): AgentStat
     initiativeAccumulators: [],
     lastProcessedEventId: null,
     lastActionAt: null,
+    lastRuminationPulse: null,
+    arrivalPulse: null,
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };

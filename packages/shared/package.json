@@ -15,7 +15,7 @@
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit"
   },
   "devDependencies": {
     "typescript": "^5.5.0",
@@ -24,6 +24,6 @@
   "dependencies": {
     "zod": "^3.25.28",
     "zod-to-json-schema": "^3.25.2",
-    "nanoid": "^5.0.0"
+    "nanoid": "^5.1.16"
   }
 }

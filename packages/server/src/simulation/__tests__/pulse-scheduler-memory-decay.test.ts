@@ -112,11 +112,11 @@ function makeCannedStep({ agentId = "agent_1" } = {}): import("@perfectman/share
   return {
     visibleEvents: [],
     newEvents: [],
-    attentionResults: { noticed: false, dueScore: 0, reasons: [], needsLLM: false, triggeringReason: "test" },
+    attentionResults: { noticed: false, dueScore: 0, reasons: [], needsLLM: false, triggeringReason: "attention_event" },
     perceptionPacket: {
       agentId, triggeringEvent: null, visibleContextEvents: [], eventHandles: {}, ownRecentUtterances: [], involvedPeople: [],
       relevantChannels: [], relevantMemories: [],
-      translatedEmotionalState: { summary: "", emotions: [] },
+      translatedEmotionalState: { moodDescription: "", socialContext: "", relationalFlavors: [], pressureDescriptions: [], inhibitionDescriptions: [] },
       availableActions: [],
     },
     interpretations: [],
@@ -126,11 +126,11 @@ function makeCannedStep({ agentId = "agent_1" } = {}): import("@perfectman/share
     pressures: [],
     inhibitions: [],
     actionEmotions: ZERO_ACTION,
-    decision: { outcome: "no_op", needsLLM: false, initiativeProceed: false, noOpReason: "test", privateMotiveSeed: "x" },
+    decision: { outcome: "no_op", needsLLM: false, initiativeProceed: false, noOpReason: "noticed_but_ignored", privateMotiveSeed: "x" },
     availableActions: [],
     initiativeCandidates: [],
     memoryProposals: [],
-    noOpRecord: { agentId, pulseIndex: 0, privateMotiveSummary: "nothing to do", reason: "test" },
+    noOpRecord: { agentId, pulseIndex: 0, privateMotiveSummary: "nothing to do", reason: "noticed_but_ignored" },
     operatorMetrics: { pulseIndex: 0, pulseDurationMs: 10, agentsCalled: 1, eventsCommitted: 0, llmCallsMade: 0, budgetUsedPercent: 0 },
   };
 }

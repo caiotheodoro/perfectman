@@ -64,7 +64,7 @@ describe("SseDeliveryGateway channels", () => {
 it("publishes immutable committed revisions before the pulse settles, then seals it", async () => {
   const { gateway, published } = harness();
   const event = (type: OperatorEvent["type"], data: NonNullable<OperatorEvent["data"]>): OperatorEvent => ({
-    type, data, agentId: "kiko", simulationId: "s", pulseIndex: 0, createdAt: 1,
+    type, data, agentId: "kiko", simulationId: "s", pulseIndex: 0, detail: type, createdAt: 1,
   });
   const frames = () => published.filter((m) => m.type === "pulse").map((m) => (m.data as { frame: LivePulseFrame }).frame);
 

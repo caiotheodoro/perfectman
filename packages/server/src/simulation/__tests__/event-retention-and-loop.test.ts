@@ -42,7 +42,7 @@ describe("bounded in-memory event store (ADR-0024)", () => {
 
   it("getWindow returns the last visible events, each agent's last messages and everything since a pulse, in log order", async () => {
     const repo = new InMemoryEventRepository({ maxRetained: 1000 });
-    const hidden = { visibleToAgents: [], visibleToSpectators: false, visibleToOperators: true, visibilityReason: "operator_only" } as const;
+    const hidden = { visibleToAgents: [], visibleToSpectators: false, visibleToOperators: true, visibilityReason: "operator_only" };
     for (let i = 0; i < 60; i++) {
       await repo.append("s", [event(i, { actorId: i % 2 === 0 ? "a1" : "a2" }), event(1000 + i, { type: "no_op_recorded", visibility: hidden, pulseIndex: 0 })]);
     }
@@ -82,7 +82,7 @@ class FakeClock implements LoopClock {
 }
 
 describe("WallClockPulseLoop (ADR-0024, D52)", () => {
-  function make(runPulse = vi.fn(() => Promise.resolve({ pulseIndex: 0, eventsCommitted: 0, agentsCalled: 0 }))) {
+  function make(runPulse = vi.fn((_simulationId: string, _options?: unknown) => Promise.resolve({ pulseIndex: 0, eventsCommitted: 0, agentsCalled: 0 }))) {
     const clock = new FakeClock();
     const loop = new WallClockPulseLoop({ runtime: { runPulse }, simulationId: "s", clock });
     return { clock, loop, runPulse };
