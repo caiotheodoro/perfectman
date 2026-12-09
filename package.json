@@ -43,6 +43,21 @@
     "onlyBuiltDependencies": [
       "better-sqlite3",
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "sharp": "0.35.6",
+      "tar": "8.1.6",
+      "ws": "8.23.1",
+      "discord.js>undici": "6.29.2",
+      "@discordjs/rest>undici": "6.29.2"
+    },
+    "auditConfig": {
+      "ignoreCves": [
+        "CVE-2023-54404"
+      ],
+      "ignoreGhsas": [
+        "GHSA-mrhx-c7xc-m3w5"
+      ]
+    }
   }
 }

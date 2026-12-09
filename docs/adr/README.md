@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Index, convention, and template for the ADRs in this directory. New ADRs consume the next free number (0027+). Numbers 0011 and 0012 (two files) are in the tree but not in the index below.
+Index, convention, and template for the ADRs in this directory. New ADRs consume the next free number (0028+). Numbers 0011 and 0012 (two files) are in the tree but not in the index below.
 
 ## Convention
 
@@ -36,6 +36,7 @@ ADR-0001..0007 pre-date this convention and are historical records: their Status
 | [ADR-0024](0024-multi-run-wall-clock-loop-and-bounded-event-reads.md) | Multi-Run, Wall-Clock Pulse Loop and Bounded Event Reads |
 | [ADR-0025](0025-llm-budget-and-circuit-breaker.md) | LLM Budget as a Warning, and a Circuit Breaker |
 | [ADR-0026](0026-hotel-adapter-package.md) | `packages/hotel` as the Hotel Adapter Package |
+| [ADR-0027](0027-production-dependency-audit.md) | Production Dependency Audit and the Zod Major-Version Exception |
 
 ## Template
 
