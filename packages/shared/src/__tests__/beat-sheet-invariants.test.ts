@@ -51,7 +51,10 @@ describe("validateBeatSheet: Contract A, invariants", () => {
     e["at_ms"] = 240_000;
     (edge["arc"] as Record<string, number>)["climax_at_ms"] = 240_000;
     (edge["arc"] as Record<string, number>)["aftermath_until_ms"] = 290_000;
-    for (const b of edge["beats"] as Array<Record<string, number>>) if (b["at_ms"]! > 200_000 && b["at_ms"]! < 240_000) b["at_ms"] = 240_000 + (b["at_ms"] % 1000) + 600;
+    for (const b of edge["beats"] as Array<Record<string, number>>) {
+      const atMs = b["at_ms"];
+      if (atMs !== undefined && atMs > 200_000 && atMs < 240_000) b["at_ms"] = 240_000 + (atMs % 1000) + 600;
+    }
     const okEdge = validateBeatSheet(edge, ctx);
     expect(okEdge.errors.filter((x) => /4:00/.test(x.message))).toEqual([]);
     expect(okEdge.warnings.map((w) => w.message).join(" ")).toMatch(/beat_sheet.climax_tight/);

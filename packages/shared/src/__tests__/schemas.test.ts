@@ -489,7 +489,7 @@ describe("GoalLayerLLMResponseSchema", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.proposals).toHaveLength(1);
-      expect(result.data.selfVerdicts[0].claim).toBe("in_progress");
+      expect(result.data.selfVerdicts[0]?.claim).toBe("in_progress");
     }
   });
 
@@ -566,7 +566,7 @@ describe("AgentAcceptanceContextSchema", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.behaviorWindow).toHaveLength(1);
-      expect(result.data.behaviorWindow[0].type).toBe("message_sent");
+      expect(result.data.behaviorWindow[0]?.type).toBe("message_sent");
       expect(result.data.digest.personaId).toBe("p1");
     }
   });
