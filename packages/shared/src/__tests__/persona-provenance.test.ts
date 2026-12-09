@@ -165,6 +165,14 @@ describe("persona provenance use gates", () => {
       expect(parsed.value?.personaId).toBe(pack.personaId);
       expect(personaProvenanceUseProblem(pack.provenance, "published")).toContain("not cleared for published artifacts");
       expect(personaProvenanceUseProblem(pack.provenance, "human_deployment")).toContain("not cleared for human deployment");
+      expect(pack.provenance!.sourceRefs[0]).toMatchObject({
+        kind: "author_notes",
+        ref: "pre-round17-derived-persona-source",
+        consentStatus: "unknown",
+      });
+      expect(personaProvenanceUseProblem(pack.provenance, "research_local")).toContain("sourceRefs[0]");
+      expect(personaProvenanceUseProblem(pack.provenance, "provider_egress", { nonLocalProvider: true })).toBeDefined();
+      expect(personaProvenanceUseProblem(pack.provenance, "local_mock")).toBeUndefined();
     }
   });
 });

@@ -1,4 +1,6 @@
 import type { PersonaProvenance } from "@perfectman/shared";
+import { roomFiles } from "@perfectman/shared";
+import { compileRunInputs } from "../../authoring/compile-run-inputs.js";
 import { describe, expect, it, vi } from "vitest";
 import {
   assertQwenAvailable,
@@ -134,6 +136,28 @@ describe("LLM health checks", () => {
 
     await expect(assertRequiredLLMServicesAvailable(config, { fetch, timeoutMs: 1000 }))
       .rejects.toThrow("Real-model preflight blocked by the persona provenance gate");
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("preflight-blocks a compiled generated-room non-mock config before any fetch or probe", async () => {
+    const generated = roomFiles({
+      title: "The empty platform",
+      situation: "Two fictional travellers blame each other for a missed train.",
+      people: [
+        { name: "Casey Fiction", role: "connector", goal: "Catch the train." },
+        { name: "Devon Fiction", role: "skeptic", goal: "Prove the delay was avoidable." },
+      ],
+    });
+    const compiled = compileRunInputs(
+      { kind: "markdown", personas: generated.personas, scenario: generated.scenario },
+      { llm: baseConfig().agents[0]!.llm, simulationId: "sim_generated_room" },
+    );
+    expect(compiled.config).not.toBeNull();
+    const fetch = vi.fn().mockImplementation(() => { throw new Error("fetch must not be called"); });
+
+    await expect(assertRequiredLLMServicesAvailable(compiled.config!, { fetch, timeoutMs: 1000 }))
+      .rejects.toThrow(/research_local: persona is not cleared for local research use/);
 
     expect(fetch).not.toHaveBeenCalled();
   });
