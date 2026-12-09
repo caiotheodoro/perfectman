@@ -1,0 +1,1109 @@
+{
+ "version": "bench-summary-v1",
+ "registry": {
+  "source": "packages/shared/src/scenarios/library.ts",
+  "scenes": 42,
+  "runs": 132,
+  "runIds": [
+   "v1_casual_chat__v0",
+   "v1_casual_chat__v1",
+   "v1_casual_chat__v2",
+   "v1_mention_reply__v0",
+   "v1_mention_reply__v1",
+   "v1_mention_reply__v2",
+   "v1_mention_ignored__v0",
+   "v1_mention_ignored__v1",
+   "v1_mention_ignored__v2",
+   "v1_private_motive__v0",
+   "v1_private_motive__v1",
+   "v1_private_motive__v2",
+   "v1_exclusion_inferred__v0",
+   "v1_exclusion_inferred__v1",
+   "v1_exclusion_inferred__v2",
+   "v1_late_reply__v0",
+   "v1_late_reply__v1",
+   "v1_late_reply__v2",
+   "v1_emoji_reaction__v0",
+   "v1_emoji_reaction__v1",
+   "v1_emoji_reaction__v2",
+   "v1_biased_memory__v0",
+   "v1_biased_memory__v1",
+   "v1_biased_memory__v2",
+   "v1_recap_source__v0",
+   "v1_recap_source__v1",
+   "v1_recap_source__v2",
+   "motive_liking__v0",
+   "motive_liking__v1",
+   "motive_liking__v2",
+   "motive_curiosity__v0",
+   "motive_curiosity__v1",
+   "motive_curiosity__v2",
+   "motive_boredom__v0",
+   "motive_boredom__v1",
+   "motive_boredom__v2",
+   "motive_gossip__v0",
+   "motive_gossip__v1",
+   "motive_gossip__v2",
+   "motive_flirting__v0",
+   "motive_flirting__v1",
+   "motive_flirting__v2",
+   "motive_vulnerability__v0",
+   "motive_vulnerability__v1",
+   "motive_vulnerability__v2",
+   "motive_secrecy__v0",
+   "motive_secrecy__v1",
+   "motive_secrecy__v2",
+   "motive_repair__v0",
+   "motive_repair__v1",
+   "motive_repair__v2",
+   "motive_alliance__v0",
+   "motive_alliance__v1",
+   "motive_alliance__v2",
+   "motive_avoidance__v0",
+   "motive_avoidance__v1",
+   "motive_avoidance__v2",
+   "motive_comfort__v0",
+   "motive_comfort__v1",
+   "motive_comfort__v2",
+   "motive_status__v0",
+   "motive_status__v1",
+   "motive_status__v2",
+   "motive_control__v0",
+   "motive_control__v1",
+   "motive_control__v2",
+   "motive_testing__v0",
+   "motive_testing__v1",
+   "motive_testing__v2",
+   "motive_exclusion__v0",
+   "motive_exclusion__v1",
+   "motive_exclusion__v2",
+   "motive_conflict__v0",
+   "motive_conflict__v1",
+   "motive_conflict__v2",
+   "motive_impulse__v0",
+   "motive_impulse__v1",
+   "motive_impulse__v2",
+   "stagnation_resentment_loop__v0",
+   "stagnation_resentment_loop__v1",
+   "stagnation_resentment_loop__v2",
+   "stagnation_avoidance_deadlock__v0",
+   "stagnation_avoidance_deadlock__v1",
+   "stagnation_avoidance_deadlock__v2",
+   "stagnation_dominance_collapse__v0",
+   "stagnation_dominance_collapse__v1",
+   "stagnation_dominance_collapse__v2",
+   "stagnation_echo_chamber__v0",
+   "stagnation_echo_chamber__v1",
+   "stagnation_echo_chamber__v2",
+   "stagnation_emotional_flatline__v0",
+   "stagnation_emotional_flatline__v1",
+   "stagnation_emotional_flatline__v2",
+   "stagnation_rumination_spiral__v0",
+   "stagnation_rumination_spiral__v1",
+   "stagnation_rumination_spiral__v2",
+   "edge_public_mock__v0",
+   "edge_public_mock__v1",
+   "edge_public_mock__v2",
+   "edge_exclusion_cascade__v0",
+   "edge_exclusion_cascade__v1",
+   "edge_exclusion_cascade__v2",
+   "edge_gossip_catalyst__v0",
+   "edge_gossip_catalyst__v1",
+   "edge_gossip_catalyst__v2",
+   "edge_mutation_pressure__v0",
+   "edge_mutation_pressure__v1",
+   "edge_mutation_pressure__v2",
+   "calibration_quiet_room__v0",
+   "calibration_quiet_room__v1",
+   "calibration_quiet_room__v2",
+   "calibration_quiet_room__v3",
+   "calibration_quiet_room__v4",
+   "calibration_single_topic__v0",
+   "calibration_single_topic__v1",
+   "calibration_single_topic__v2",
+   "calibration_single_topic__v3",
+   "calibration_single_topic__v4",
+   "calibration_lurker_watch__v0",
+   "calibration_lurker_watch__v1",
+   "calibration_lurker_watch__v2",
+   "calibration_lurker_watch__v3",
+   "calibration_lurker_watch__v4",
+   "hoc_fatia_que_nao_existe__v0",
+   "hoc_fatia_que_nao_existe__v1",
+   "hoc_fatia_que_nao_existe__v2",
+   "hoc_heranca_do_sitio__v0",
+   "hoc_heranca_do_sitio__v1",
+   "hoc_heranca_do_sitio__v2",
+   "hoc_banda_no_festival__v0",
+   "hoc_banda_no_festival__v1",
+   "hoc_banda_no_festival__v2"
+  ]
+ },
+ "engine": {
+  "scenes": 42,
+  "runs": 132,
+  "signalsPassed": 325,
+  "signalsTotal": 336,
+  "signalPassRate": 0.9672619047619048,
+  "mockInvariantKinds": {
+   "kinds": [
+    "no_llm_failures",
+    "forbidden_phrase_absent"
+   ],
+   "signalsPassed": 165,
+   "signalsTotal": 165
+  },
+  "withoutMockInvariantKinds": {
+   "kinds": [
+    "no_llm_failures",
+    "forbidden_phrase_absent"
+   ],
+   "signalsPassed": 160,
+   "signalsTotal": 171,
+   "signalPassRate": 0.935672514619883
+  },
+  "probes": {
+   "passRate": 0.9360795454545454
+  },
+  "perScene": [
+   {
+    "scene": "v1_casual_chat",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_mention_reply",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_mention_ignored",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_private_motive",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_exclusion_inferred",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "v1_late_reply",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_emoji_reaction",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_biased_memory",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_recap_source",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "motive_liking",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_curiosity",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_boredom",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_gossip",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_flirting",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_vulnerability",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_secrecy",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_repair",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_alliance",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_avoidance",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_comfort",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_status",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_control",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_testing",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_exclusion",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "motive_conflict",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_impulse",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "stagnation_resentment_loop",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "stagnation_avoidance_deadlock",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "stagnation_dominance_collapse",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "stagnation_echo_chamber",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "stagnation_emotional_flatline",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "stagnation_rumination_spiral",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "edge_public_mock",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "edge_exclusion_cascade",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "edge_gossip_catalyst",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "edge_mutation_pressure",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "calibration_quiet_room",
+    "runs": 5,
+    "signalsPassed": 5,
+    "signalsTotal": 10
+   },
+   {
+    "scene": "calibration_single_topic",
+    "runs": 5,
+    "signalsPassed": 10,
+    "signalsTotal": 10
+   },
+   {
+    "scene": "calibration_lurker_watch",
+    "runs": 5,
+    "signalsPassed": 10,
+    "signalsTotal": 10
+   },
+   {
+    "scene": "hoc_fatia_que_nao_existe",
+    "runs": 3,
+    "signalsPassed": 21,
+    "signalsTotal": 21
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "runs": 3,
+    "signalsPassed": 18,
+    "signalsTotal": 18
+   },
+   {
+    "scene": "hoc_banda_no_festival",
+    "runs": 3,
+    "signalsPassed": 21,
+    "signalsTotal": 21
+   }
+  ]
+ },
+ "zeroPulse": {
+  "scenes": 42,
+  "runs": 132,
+  "signalsPassed": 189,
+  "signalsTotal": 336,
+  "signalPassRate": 0.5625,
+  "mockInvariantKinds": {
+   "kinds": [
+    "no_llm_failures",
+    "forbidden_phrase_absent"
+   ],
+   "signalsPassed": 165,
+   "signalsTotal": 165
+  },
+  "withoutMockInvariantKinds": {
+   "kinds": [
+    "no_llm_failures",
+    "forbidden_phrase_absent"
+   ],
+   "signalsPassed": 24,
+   "signalsTotal": 171,
+   "signalPassRate": 0.14035087719298245
+  },
+  "probes": {
+   "passRate": 0.834280303030303
+  },
+  "perScene": [
+   {
+    "scene": "v1_casual_chat",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_mention_reply",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_mention_ignored",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_private_motive",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_exclusion_inferred",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "v1_late_reply",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_emoji_reaction",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_biased_memory",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_recap_source",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "motive_liking",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_curiosity",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_boredom",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_gossip",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_flirting",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_vulnerability",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_secrecy",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_repair",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_alliance",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_avoidance",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_comfort",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_status",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_control",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_testing",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_exclusion",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "motive_conflict",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_impulse",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "stagnation_resentment_loop",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "stagnation_avoidance_deadlock",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "stagnation_dominance_collapse",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "stagnation_echo_chamber",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "stagnation_emotional_flatline",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "stagnation_rumination_spiral",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "edge_public_mock",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "edge_exclusion_cascade",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "edge_gossip_catalyst",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "edge_mutation_pressure",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "calibration_quiet_room",
+    "runs": 5,
+    "signalsPassed": 5,
+    "signalsTotal": 10
+   },
+   {
+    "scene": "calibration_single_topic",
+    "runs": 5,
+    "signalsPassed": 5,
+    "signalsTotal": 10
+   },
+   {
+    "scene": "calibration_lurker_watch",
+    "runs": 5,
+    "signalsPassed": 5,
+    "signalsTotal": 10
+   },
+   {
+    "scene": "hoc_fatia_que_nao_existe",
+    "runs": 3,
+    "signalsPassed": 15,
+    "signalsTotal": 21
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "runs": 3,
+    "signalsPassed": 12,
+    "signalsTotal": 18
+   },
+   {
+    "scene": "hoc_banda_no_festival",
+    "runs": 3,
+    "signalsPassed": 15,
+    "signalsTotal": 21
+   }
+  ]
+ },
+ "inhibitionsOff": {
+  "scenes": 42,
+  "runs": 132,
+  "signalsPassed": 324,
+  "signalsTotal": 336,
+  "signalPassRate": 0.9642857142857143,
+  "mockInvariantKinds": {
+   "kinds": [
+    "no_llm_failures",
+    "forbidden_phrase_absent"
+   ],
+   "signalsPassed": 165,
+   "signalsTotal": 165
+  },
+  "withoutMockInvariantKinds": {
+   "kinds": [
+    "no_llm_failures",
+    "forbidden_phrase_absent"
+   ],
+   "signalsPassed": 159,
+   "signalsTotal": 171,
+   "signalPassRate": 0.9298245614035088
+  },
+  "probes": {
+   "passRate": 0.9180871212121212
+  },
+  "perScene": [
+   {
+    "scene": "v1_casual_chat",
+    "runs": 3,
+    "signalsPassed": 3,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_mention_reply",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_mention_ignored",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_private_motive",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_exclusion_inferred",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "v1_late_reply",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_emoji_reaction",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_biased_memory",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "v1_recap_source",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "motive_liking",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_curiosity",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_boredom",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_gossip",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_flirting",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_vulnerability",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_secrecy",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_repair",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_alliance",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_avoidance",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_comfort",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_status",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_control",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_testing",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_exclusion",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "motive_conflict",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "motive_impulse",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "stagnation_resentment_loop",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "stagnation_avoidance_deadlock",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "stagnation_dominance_collapse",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "stagnation_echo_chamber",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "stagnation_emotional_flatline",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "stagnation_rumination_spiral",
+    "runs": 3,
+    "signalsPassed": 8,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "edge_public_mock",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "edge_exclusion_cascade",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "edge_gossip_catalyst",
+    "runs": 3,
+    "signalsPassed": 6,
+    "signalsTotal": 6
+   },
+   {
+    "scene": "edge_mutation_pressure",
+    "runs": 3,
+    "signalsPassed": 9,
+    "signalsTotal": 9
+   },
+   {
+    "scene": "calibration_quiet_room",
+    "runs": 5,
+    "signalsPassed": 5,
+    "signalsTotal": 10
+   },
+   {
+    "scene": "calibration_single_topic",
+    "runs": 5,
+    "signalsPassed": 10,
+    "signalsTotal": 10
+   },
+   {
+    "scene": "calibration_lurker_watch",
+    "runs": 5,
+    "signalsPassed": 10,
+    "signalsTotal": 10
+   },
+   {
+    "scene": "hoc_fatia_que_nao_existe",
+    "runs": 3,
+    "signalsPassed": 21,
+    "signalsTotal": 21
+   },
+   {
+    "scene": "hoc_heranca_do_sitio",
+    "runs": 3,
+    "signalsPassed": 18,
+    "signalsTotal": 18
+   },
+   {
+    "scene": "hoc_banda_no_festival",
+    "runs": 3,
+    "signalsPassed": 21,
+    "signalsTotal": 21
+   }
+  ]
+ },
+ "floorComparison": {
+  "scenes": 42,
+  "runs": 132,
+  "scenesToldApart": 40,
+  "runsToldApart": 124,
+  "scenesIndistinctFromZeroPulses": 2,
+  "runsIndistinctFromZeroPulses": 8
+ },
+ "mechanismComparison": {
+  "mechanism": "inhibitions",
+  "runs": 132,
+  "runsChanged": 60,
+  "signalSetsChanged": 1,
+  "scenesFailingMoreInEveryVariant": 0
+ },
+ "knownFailures": {
+  "entries": 3,
+  "runs": 11,
+  "signals": [
+   {
+    "scenario": "v1_casual_chat",
+    "runs": 3,
+    "signal": "event_committed: message_sent"
+   },
+   {
+    "scenario": "motive_impulse",
+    "runs": 3,
+    "signal": "event_committed: message_sent"
+   },
+   {
+    "scenario": "calibration_quiet_room",
+    "runs": 5,
+    "signal": "event_committed: message_sent"
+   }
+  ]
+ },
+ "blindSpots": {
+  "indistinctFromZeroPulses": [
+   {
+    "scenario": "v1_casual_chat",
+    "reason": "All 3 runs fail event_committed: message_sent and nothing else in both arms. The scene's only other signal is no_llm_failures, which the mock cannot fail. The message_sent failure is in bench-known-failures.json: the run commits reply_sent only. Until the scene's owner settles that expectation, no signal here depends on the engine."
+   },
+   {
+    "scenario": "calibration_quiet_room",
+    "reason": "All 5 runs fail event_committed: message_sent and nothing else in both arms. The scene's only other signal is no_llm_failures, which the mock cannot fail. The message_sent failure is in bench-known-failures.json: the run commits reply_sent only. Until the scene's owner settles that expectation, no signal here depends on the engine."
+   }
+  ],
+  "indistinctFromZeroPulsesCount": 2,
+  "insensitiveToMechanismOff": [
+   {
+    "mechanism": "inhibitions",
+    "reason": "With computeInhibitions returning nothing, 60 of 132 runs change in a recorded field and the probe pass rate moves from 93.6% to 91.8%. One run fails a different signal, but no scene fails more in every variant, so the expected signals still do not expose the inhibition stage at scene level. These figures are for the seeds the scenes declare. At other seeds a few runs fail different signals with the stage off, in both directions, as they do when only the seed changes (docs/bench/behavior-floor.md). Closing this needs a scene whose expectation is an inhibited action, which is a scene-design decision."
+   }
+  ],
+  "insensitiveToMechanismOffCount": 1
+ },
+ "decisionGate": {
+  "scenes": 8,
+  "replicates": 3,
+  "runs": 240,
+  "ok": true,
+  "survivors": [],
+  "arms": {
+   "engine-blind": {
+    "runs": 24,
+    "passed": 24,
+    "scenesFailing": 0
+   },
+   "always-act": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "killed": true
+   },
+   "coin-act": {
+    "runs": 24,
+    "passed": 10,
+    "scenesFailing": 6,
+    "killed": true
+   },
+   "never-act": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "killed": true
+   },
+   "zero-pulse": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "killed": true
+   },
+   "inhibitions-off": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "killed": true
+   },
+   "decision-blind": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "killed": true
+   },
+   "noop-branch-acts": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "killed": true
+   },
+   "any-hold-acts": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "killed": true
+   },
+   "inverted": {
+    "runs": 24,
+    "passed": 0,
+    "scenesFailing": 8,
+    "killed": true
+   }
+  }
+ }
+}

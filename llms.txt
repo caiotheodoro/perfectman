@@ -1,0 +1,17 @@
+# perfectman
+> Social-simulation engine: the engine decides when an AI character may speak; a language model writes the turn.
+> Registered decision-hold experiments test whether the engine's decision, not the prompt, holds a turn. Result: mixed across two small local models.
+
+## Start here
+- README.md: question, result per model, floors, failures, who uses the answer
+- AGENTS.md: read-first path, gate commands, rules
+- docs/DECISIONS.md: every dated decision and open owner decision
+- docs/RED-TEAM.md: attacks on each claim and their outcome
+
+## Evidence
+- experiments/decision-gate/sampled/RESULTS.md and results/analysis-*.json
+- experiments/decision-gate/stakes/results/stakes.json
+- docs/bench/summary.json and docs/bench/behavior-floor.md
+
+## Operational boundary
+Frozen pre-registrations and raw experiment rows are evidence, not editable documentation. The experiment-4 live personas fail the current provenance gate, so their live rows are committed evidence but not a currently repeatable measurement path.

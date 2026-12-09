@@ -1,0 +1,13 @@
+{
+  "llama1b": {
+    "provider": "inference.net",
+    "model": "llama-3.2-1b-instruct",
+    "url": "https://inference.net/models/llama-3-2-1b-instruct",
+    "accessed": "2026-12-09",
+    "usdPerMillionInput": 0.027,
+    "usdPerMillionOutput": 0.201,
+    "note": "hosted price; the page lists quantization as Native / Unspecified; the registered runs used a local Q4_K_M file"
+  },
+  "qwen15": null,
+  "qwen15Reason": "no provider price page for Qwen2.5-1.5B-Instruct was opened; priced in tokens and CPU-seconds only"
+}
