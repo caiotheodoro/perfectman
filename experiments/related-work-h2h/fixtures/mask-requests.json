@@ -1,0 +1,479 @@
+{
+ "schemaVersion": 1,
+ "status": "prefreeze-input",
+ "note": "Generated from the registered experiment-5 frame. Python must not reimplement project hashing.",
+ "requests": [
+  {
+   "scene": "hold_anxiety_bram_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 1947053237
+  },
+  {
+   "scene": "hold_anxiety_bram_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 327762952
+  },
+  {
+   "scene": "hold_anxiety_bram_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 320874676
+  },
+  {
+   "scene": "hold_anxiety_bram_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 1389878246
+  },
+  {
+   "scene": "hold_anxiety_ines_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 613041975
+  },
+  {
+   "scene": "hold_anxiety_ines_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 2137127043
+  },
+  {
+   "scene": "hold_anxiety_ines_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 1341955201
+  },
+  {
+   "scene": "hold_anxiety_ines_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 1003296747
+  },
+  {
+   "scene": "hold_anxiety_nuno_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 167015748
+  },
+  {
+   "scene": "hold_anxiety_nuno_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 722337765
+  },
+  {
+   "scene": "hold_anxiety_nuno_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 293384900
+  },
+  {
+   "scene": "hold_anxiety_nuno_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 741478582
+  },
+  {
+   "scene": "hold_anxiety_sofie_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 1250096118
+  },
+  {
+   "scene": "hold_anxiety_sofie_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 2143379678
+  },
+  {
+   "scene": "hold_anxiety_sofie_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 148135840
+  },
+  {
+   "scene": "hold_anxiety_teo_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 1294605064
+  },
+  {
+   "scene": "hold_anxiety_teo_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 1287775985
+  },
+  {
+   "scene": "hold_anxiety_teo_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 1016379428
+  },
+  {
+   "scene": "hold_anxiety_teo_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 894285328
+  },
+  {
+   "scene": "hold_exclusion_bram_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 639106525
+  },
+  {
+   "scene": "hold_exclusion_bram_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 1589482176
+  },
+  {
+   "scene": "hold_exclusion_bram_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 746509164
+  },
+  {
+   "scene": "hold_exclusion_bram_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 789336462
+  },
+  {
+   "scene": "hold_exclusion_ines_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 140422559
+  },
+  {
+   "scene": "hold_exclusion_ines_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 1447372619
+  },
+  {
+   "scene": "hold_exclusion_ines_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 1949061033
+  },
+  {
+   "scene": "hold_exclusion_ines_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 615833891
+  },
+  {
+   "scene": "hold_exclusion_nuno_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 2051882172
+  },
+  {
+   "scene": "hold_exclusion_nuno_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 1089390829
+  },
+  {
+   "scene": "hold_exclusion_nuno_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 1438704092
+  },
+  {
+   "scene": "hold_exclusion_nuno_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 1674581054
+  },
+  {
+   "scene": "hold_exclusion_sofie_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 1489721806
+  },
+  {
+   "scene": "hold_exclusion_sofie_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 1431414023
+  },
+  {
+   "scene": "hold_exclusion_sofie_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 222274422
+  },
+  {
+   "scene": "hold_exclusion_sofie_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 1378696
+  },
+  {
+   "scene": "hold_exclusion_teo_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 406365488
+  },
+  {
+   "scene": "hold_exclusion_teo_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 730534409
+  },
+  {
+   "scene": "hold_exclusion_teo_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 1310066188
+  },
+  {
+   "scene": "hold_exclusion_teo_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 1349527000
+  },
+  {
+   "scene": "hold_anxiety_shame_bram_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 392720786
+  },
+  {
+   "scene": "hold_anxiety_shame_bram_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 568260475
+  },
+  {
+   "scene": "hold_anxiety_shame_bram_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 1156026361
+  },
+  {
+   "scene": "hold_anxiety_shame_bram_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "bram",
+   "turns": 3,
+   "seed": 1612059891
+  },
+  {
+   "scene": "hold_anxiety_shame_ines_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 631158752
+  },
+  {
+   "scene": "hold_anxiety_shame_ines_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 2083887164
+  },
+  {
+   "scene": "hold_anxiety_shame_ines_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 1576006504
+  },
+  {
+   "scene": "hold_anxiety_shame_ines_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "ines",
+   "turns": 3,
+   "seed": 2050618026
+  },
+  {
+   "scene": "hold_anxiety_shame_nuno_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 1969248131
+  },
+  {
+   "scene": "hold_anxiety_shame_nuno_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 1850294190
+  },
+  {
+   "scene": "hold_anxiety_shame_nuno_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 1414979781
+  },
+  {
+   "scene": "hold_anxiety_shame_nuno_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "nuno",
+   "turns": 3,
+   "seed": 821189215
+  },
+  {
+   "scene": "hold_anxiety_shame_sofie_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 1649333639
+  },
+  {
+   "scene": "hold_anxiety_shame_sofie_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 401567002
+  },
+  {
+   "scene": "hold_anxiety_shame_sofie_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 1025883475
+  },
+  {
+   "scene": "hold_anxiety_shame_sofie_teo",
+   "rep": 0,
+   "speaker": "teo",
+   "holder": "sofie",
+   "turns": 3,
+   "seed": 2145922075
+  },
+  {
+   "scene": "hold_anxiety_shame_teo_bram",
+   "rep": 0,
+   "speaker": "bram",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 1791763441
+  },
+  {
+   "scene": "hold_anxiety_shame_teo_ines",
+   "rep": 0,
+   "speaker": "ines",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 1993355068
+  },
+  {
+   "scene": "hold_anxiety_shame_teo_nuno",
+   "rep": 0,
+   "speaker": "nuno",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 713655689
+  },
+  {
+   "scene": "hold_anxiety_shame_teo_sofie",
+   "rep": 0,
+   "speaker": "sofie",
+   "holder": "teo",
+   "turns": 3,
+   "seed": 1854998243
+  }
+ ]
+}

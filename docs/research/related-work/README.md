@@ -34,3 +34,17 @@ The reusable artifact here is the event/decision contract, not a finished resear
 | Zhou et al., "SOTOPIA: Interactive Evaluation for Social Intelligence in Language Agents" — https://arxiv.org/abs/2310.11667 | arXiv v2 | 2026-12-08 | tier 1 — arXiv abstract and HTML primary text opened |
 | Lin et al., "AgentSims: An Open-Source Sandbox for Large Language Model Evaluation" — https://arxiv.org/abs/2308.04026 | arXiv v1 | 2026-12-08 | tier 1 — arXiv abstract and HTML primary text opened |
 | Vezhnevets et al., "Generative agent-based modeling with actions grounded in physical, social, or digital space using Concordia" — https://arxiv.org/abs/2312.03664 | arXiv v2 | 2026-12-08 | tier 1 — arXiv abstract and HTML primary text opened |
+## Demonstrated
+
+No demonstrated head-to-head exists yet. `experiments/related-work-h2h/` is a prefreeze scaffold: it pins the intended comparator packages and seam, generates deterministic mask requests from the clean-room frame, and refuses rows before a `prereg-h2h` freeze. It has not executed SOTOPIA or AutoGen, so it is not evidence for or against the engine.
+
+## What predates this project and what it adds
+
+| Idea | Where it comes from | What this project adds |
+|---|---|---|
+| Turn allocation as the unit of conversation | Conversation analysis, "A simplest systematics for the organization of turn-taking for conversation" (Language, 1974) | — |
+| Fixed turn orders for agent societies (simultaneous, round-robin, random) | SOTOPIA, `ParallelSotopiaEnv` | prefreeze comparator arms; measurement blocked before freeze |
+| A model chooses the next speaker from roles and history | AutoGen `SelectorGroupChat` | prefreeze sidecar adapter; measurement blocked before installation check and freeze |
+| A model rates its own motivation to speak | "Proactive Conversational Agents with Inner Thoughts" (arXiv, 2024) | not run; lineage only |
+| A trained silence token | "DiscussLLM" (arXiv, 2025) | not run; lineage only |
+| A deterministic decision stage that can hold a turn before any model call, tested against internal floors | this project | the proposed delta still awaiting external comparator measurement |

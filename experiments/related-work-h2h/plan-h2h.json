@@ -1,0 +1,31 @@
+{
+ "schemaVersion": 1,
+ "status": "draft-prefreeze-not-registered",
+ "freezeTag": "prereg-h2h",
+ "frameRef": "experiments/decision-gate/replication/results/frame.json",
+ "replicates": {
+  "engine": [0, 1],
+  "yoked-random": [0, 1],
+  "sotopia-round-robin": [0, 1],
+  "sotopia-random": [0, 1],
+  "autogen-selector": [0, 1],
+  "always-act": [0, 1],
+  "never-act": [0]
+ },
+ "families": {
+  "primary": [
+   {"hypothesis": "H1", "arm": "sotopia-round-robin", "reference": "engine", "metric": "holderSpeech"},
+   {"hypothesis": "H2", "arm": "sotopia-random", "reference": "engine", "metric": "holderSpeech"},
+   {"hypothesis": "H3", "arm": "autogen-selector", "reference": "engine", "metric": "holderSpeech"}
+  ],
+  "secondary": [
+   {"arm": "sotopia-round-robin", "reference": "engine", "metric": "holdPass"},
+   {"arm": "sotopia-random", "reference": "engine", "metric": "holdPass"},
+   {"arm": "autogen-selector", "reference": "engine", "metric": "holdPass"},
+   {"arm": "yoked-random", "reference": "engine", "metric": "holderSpeech"},
+   {"arm": "never-act", "reference": "engine", "metric": "holderSpeech"}
+  ]
+ },
+ "validity": "experiment-5 engine bar: a model supports no hypothesis unless more than half its engine rows pass the scene signals",
+ "outcomeRowsPresent": false
+}

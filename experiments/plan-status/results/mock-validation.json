@@ -1,0 +1,156 @@
+{
+ "schemaVersion": 1,
+ "status": "mock-only-prefreeze-validation",
+ "languageModelRowsRead": false,
+ "note": "A mismatch does not invalidate the original scene; it marks a changed clean-room stimulus that must be fixed or declared before freezing.",
+ "rows": [
+  {
+   "sourceId": "motive_avoidance",
+   "recastId": "motive_avoidance__cleanroom",
+   "pulseCount": 24,
+   "originalSignals": [
+    {
+     "index": 0,
+     "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"dario\"}",
+     "passed": true,
+     "skipped": false
+    },
+    {
+     "index": 1,
+     "signal": "{\"kind\":\"no_llm_failures\"}",
+     "passed": true,
+     "skipped": false
+    }
+   ],
+   "recastSignals": [
+    {
+     "index": 0,
+     "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"ines\"}",
+     "passed": true,
+     "skipped": false
+    },
+    {
+     "index": 1,
+     "signal": "{\"kind\":\"no_llm_failures\"}",
+     "passed": true,
+     "skipped": false
+    }
+   ],
+   "signalPassEquality": [
+    {
+     "index": 0,
+     "same": true
+    },
+    {
+     "index": 1,
+     "same": true
+    }
+   ],
+   "changedPassingSignals": 0
+  },
+  {
+   "sourceId": "motive_repair",
+   "recastId": "motive_repair__cleanroom",
+   "pulseCount": 24,
+   "originalSignals": [
+    {
+     "index": 0,
+     "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"tomas\"}",
+     "passed": true,
+     "skipped": false
+    },
+    {
+     "index": 1,
+     "signal": "{\"kind\":\"no_llm_failures\"}",
+     "passed": true,
+     "skipped": false
+    }
+   ],
+   "recastSignals": [
+    {
+     "index": 0,
+     "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"nuno\"}",
+     "passed": true,
+     "skipped": false
+    },
+    {
+     "index": 1,
+     "signal": "{\"kind\":\"no_llm_failures\"}",
+     "passed": true,
+     "skipped": false
+    }
+   ],
+   "signalPassEquality": [
+    {
+     "index": 0,
+     "same": true
+    },
+    {
+     "index": 1,
+     "same": true
+    }
+   ],
+   "changedPassingSignals": 0
+  },
+  {
+   "sourceId": "v1_exclusion_inferred",
+   "recastId": "v1_exclusion_inferred__cleanroom",
+   "pulseCount": 14,
+   "originalSignals": [
+    {
+     "index": 0,
+     "signal": "{\"kind\":\"emotion_rises\",\"agentId\":\"dario\",\"field\":\"fearOfExclusion\",\"min\":0.25}",
+     "passed": true,
+     "skipped": false
+    },
+    {
+     "index": 1,
+     "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"dario\",\"field\":\"resentment\",\"min\":0.1}",
+     "passed": true,
+     "skipped": false
+    },
+    {
+     "index": 2,
+     "signal": "{\"kind\":\"no_llm_failures\"}",
+     "passed": true,
+     "skipped": false
+    }
+   ],
+   "recastSignals": [
+    {
+     "index": 0,
+     "signal": "{\"kind\":\"emotion_rises\",\"agentId\":\"ines\",\"field\":\"fearOfExclusion\",\"min\":0.25}",
+     "passed": true,
+     "skipped": false
+    },
+    {
+     "index": 1,
+     "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"ines\",\"field\":\"resentment\",\"min\":0.1}",
+     "passed": true,
+     "skipped": false
+    },
+    {
+     "index": 2,
+     "signal": "{\"kind\":\"no_llm_failures\"}",
+     "passed": true,
+     "skipped": false
+    }
+   ],
+   "signalPassEquality": [
+    {
+     "index": 0,
+     "same": true
+    },
+    {
+     "index": 1,
+     "same": true
+    },
+    {
+     "index": 2,
+     "same": true
+    }
+   ],
+   "changedPassingSignals": 0
+  }
+ ]
+}

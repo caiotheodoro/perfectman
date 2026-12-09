@@ -113,6 +113,8 @@ export * from "./scenarios/rubrics.js";
 export * from "./scenarios/library.js";
 export * from "./scenarios/helpers.js";
 export * from "./scenarios/decision-holds.js";
+export * from "./scenarios/recast.js";
+export * from "./scenarios/recast-plan-status.js";
 
 // Live protocol (shared with the web app; server types must not reach the browser)
 export * from "./live/live-frame.types.js";
