@@ -127,7 +127,7 @@ describe("OllamaProvider", () => {
   });
 
   it("sets format only when responseFormatJson is enabled", async () => {
-    const fetchSpy = vi.fn((_url: unknown, _init: unknown) => okResponse('{"intentType":"no_op"}'));
+    const fetchSpy = vi.fn(async (_url: unknown, _init?: RequestInit) => okResponse('{"intentType":"no_op"}'));
 
     await new OllamaProvider(config({ responseFormatJson: false }), { fetch: fetchSpy }).generateIntent(baseInput, context, prompt);
     let body = JSON.parse(fetchSpy.mock.calls[0]![1]!.body as string);

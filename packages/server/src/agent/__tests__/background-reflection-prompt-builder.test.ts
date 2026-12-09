@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { PromptBuilder } from "../prompt-builder.js";
 import { BackgroundReflectionPromptBuilder } from "../background-reflection-prompt-builder.js";
 import { GENERIC_PROMPT_PROFILE } from "../persona-prompt-profile.js";
-import type { AgentRuntimeInput, Memory } from "@perfectman/shared";
+import type { AgentRuntimeInput, AvailableAction, Memory } from "@perfectman/shared";
 import type { BuiltPrompt } from "../agent-runtime.types.js";
 
 function memory(overrides: Partial<Memory> = {}): Memory {
@@ -24,7 +24,7 @@ function memory(overrides: Partial<Memory> = {}): Memory {
   };
 }
 
-const availableActions = [
+const availableActions: AvailableAction[] = [
   { intentType: "send_message", channelTargets: ["general"], personTargets: [], blocked: false },
 ];
 

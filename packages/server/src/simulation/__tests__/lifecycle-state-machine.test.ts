@@ -330,7 +330,7 @@ describe("Lifecycle State Machine — Paused Invariants", () => {
     const eventsBefore = eventRepo.getAll().length;
     const result = await lifecycle.commitEvent(makeTestEvent());
 
-    expect(result.accepted).toBe(false);
+    if (result.accepted) throw new Error("commit unexpectedly accepted");
     expect(result.reason).toContain("paused");
 
     // No new non-lifecycle events committed
@@ -403,7 +403,7 @@ describe("Lifecycle State Machine — Stop Invariants", () => {
     await lifecycle.stop();
 
     const result = await lifecycle.commitEvent(makeTestEvent());
-    expect(result.accepted).toBe(false);
+    if (result.accepted) throw new Error("commit unexpectedly accepted");
     expect(result.reason).toContain("stopped");
 
     const messageEvents = eventRepo.getByType("message_sent");

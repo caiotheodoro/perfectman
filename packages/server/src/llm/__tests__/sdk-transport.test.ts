@@ -503,7 +503,7 @@ describe("sdk-transport Ollama native path", () => {
   });
 
   it("maps flat sampling params into nested options without leaking them to the root", async () => {
-    const fetchSpy = vi.fn((_url: unknown, _init: unknown) => ollamaOkResponse('{"intentType":"no_op"}'));
+    const fetchSpy = vi.fn(async (_url: unknown, _init?: RequestInit) => ollamaOkResponse('{"intentType":"no_op"}'));
 
     await generateOllamaIntent(ollamaConfig(), prompt, startTime(), { fetch: fetchSpy });
 

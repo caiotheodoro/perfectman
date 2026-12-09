@@ -157,7 +157,7 @@ describe("DiscordRoleManager", () => {
       const dcId = await mgr.ensureOperatorChannel("sim-1");
       const rec = guild.channels.get(dcId)!;
       expect(rec.overwrites).toHaveLength(1);
-      expect(rec.overwrites[0].id).toBe("everyone-role");
+      expect(rec.overwrites[0]!.id).toBe("everyone-role");
     });
   });
 

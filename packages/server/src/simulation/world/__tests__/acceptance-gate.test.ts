@@ -9,6 +9,7 @@ import {
   AgentAcceptanceGate,
   AutoAcceptanceGate,
   createAcceptanceGate,
+  type AcceptanceGate,
 } from "../acceptance-gate.js";
 
 const AGENT = "agent_1";
@@ -43,7 +44,7 @@ function makeRating(recommendAccept: boolean, reasons: string[]): GoalRating {
 function makeBehaviorEvent(
   id: string,
   actorId: string,
-  type: string,
+  type: CommittedEvent["type"],
   channelId = "ch_public",
 ): CommittedEvent {
   return {
@@ -95,7 +96,7 @@ describe("AutoAcceptanceGate", () => {
   });
 
   it("ignores the acceptance context — output identical with and without it", () => {
-    const gate = new AutoAcceptanceGate();
+    const gate: AcceptanceGate = new AutoAcceptanceGate();
     const rating = makeRating(true, ["novelty high"]);
     const withContext = gate.decide(makeProposal(), rating, makeContext([]));
     const withoutContext = gate.decide(makeProposal(), rating);

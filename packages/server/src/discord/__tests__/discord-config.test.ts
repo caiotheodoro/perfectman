@@ -35,7 +35,7 @@ describe("parseDiscordGatewayConfig", () => {
 
     expect(result.guildId).toBe("123456");
     expect(result.personaBots).toHaveLength(2);
-    expect(result.personaBots[0].token).toBe("tok-alice-secret");
+    expect(result.personaBots[0]!.token).toBe("tok-alice-secret");
     expect(result.setupMode).toBe("readonly_existing");
   });
 

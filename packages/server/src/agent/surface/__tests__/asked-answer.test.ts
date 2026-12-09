@@ -1,8 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
-import type { AgentRuntimeInput, CommittedEvent, LLMProviderResult } from "@perfectman/shared";
+import type { AgentRuntimeInput, CommittedEvent } from "@perfectman/shared";
+import type { LLMProviderResult } from "../../../llm/llm-provider.js";
 import type { LLMConfig } from "../../../llm/llm-config.js";
 import { ActionIntentStep, aimedElsewhereNote, answerOwedNote } from "../action-intent-step.js";
 import type { StepRunContext } from "../llm-step.js";
+import { makeAgentRuntimeInput } from "../../__tests__/agent-input-test-helpers.js";
 
 const reply = (raw: Record<string, unknown>): LLMProviderResult => ({
   content: JSON.stringify({ privateMotiveSummary: "A real reason.", emotionDrivers: [], motivationDrivers: [], ...raw }),
@@ -38,10 +40,12 @@ const asked = line("g1", "h:1", "Agent A, o que você mais gosta aqui?", { untru
 const idle = line("e2", "agent-b", "Alguém viu o gato do telhado por aí hoje?");
 
 function input(trigger: CommittedEvent): AgentRuntimeInput {
+  const base = makeAgentRuntimeInput({ triggeringEvent: trigger, visibleContextEvents: [trigger], eventHandles: { e1: "g1" } });
   return {
+    ...base,
     simulationId: "sim-1",
     agentId: "agent-a",
-    budgetPriority: "normal",
+    personaConfig: { ...base.personaConfig, id: "agent-a", name: "Agent A" },
     availableActions: [
       { intentType: "no_op", channelTargets: [], personTargets: [], blocked: false },
       { intentType: "send_message", channelTargets: ["general"], personTargets: ["agent-b"], blocked: false },
@@ -49,22 +53,18 @@ function input(trigger: CommittedEvent): AgentRuntimeInput {
       { intentType: "react", channelTargets: ["general"], personTargets: ["agent-b"], blocked: false },
     ],
     perceptionPacket: {
+      ...base.perceptionPacket,
       agentId: "agent-a",
       triggeringEvent: trigger,
       visibleContextEvents: [trigger],
       eventHandles: { e1: "g1" },
-      ownRecentUtterances: [],
-      involvedPeople: [],
       relevantChannels: ["general"],
-      relevantMemories: [],
-      translatedEmotionalState: { moodDescription: "Neutral.", socialContext: "Calm.", relationalFlavors: [], pressureDescriptions: [], inhibitionDescriptions: [] },
-      availableActions: [],
     },
-  } as AgentRuntimeInput;
+  };
 }
 
 const llmConfig = { providerType: "mock", modelName: "m", baseUrl: "http://localhost", temperature: 1, maxOutputTokens: 256, timeoutMs: 5000, retryCount: 0, responseFormatJson: true } as LLMConfig;
-const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: "action_intent" as const, version: "v" };
+const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: "action_intent" as const, version: "v", templateVersion: "test" };
 
 async function run(answers: LLMProviderResult[], trigger: CommittedEvent, language: "pt-BR" | "en" = "pt-BR") {
   const generateIntent = vi.fn();

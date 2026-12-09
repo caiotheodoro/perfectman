@@ -25,7 +25,7 @@ describe("sequential pulse parity (no hotel options)", () => {
       simulation: { ...scenario.simulation, seed: 424242 },
       channels: scenario.channels,
       memberships: scenario.memberships,
-      agentContexts: Object.keys(scenario.personas).map((id) => ({
+      agentContexts: (Object.keys(scenario.personas) as Array<keyof typeof scenario.personas>).map((id) => ({
         id,
         state: scenario.agentStates[id]!,
         persona: scenario.personas[id]!,

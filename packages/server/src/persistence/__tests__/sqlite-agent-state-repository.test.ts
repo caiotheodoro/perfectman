@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import type { AgentState } from "@perfectman/shared";
 import { openDatabase, closeDatabase, type DB } from "../sqlite/database.js";
 import { SqliteAgentStateRepository } from "../sqlite/agent-state-repository.js";
 import { SqliteSimulationRepository } from "../sqlite/simulation-repository.js";

@@ -20,7 +20,7 @@
     "dev": "tsc -p tsconfig.json --watch",
     "simulation": "node dist/cli/run-simulation.js",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "web": "node dist/http/bootstrap.js"
   },
   "dependencies": {
