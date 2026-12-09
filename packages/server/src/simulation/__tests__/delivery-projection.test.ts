@@ -150,7 +150,7 @@ describe("DeliveryProjection", () => {
 
   it("reports gateway failures to operators without throwing", async () => {
     class ThrowingGateway extends MockDeliveryGateway {
-      sendAgentMessage(): Promise<void> {
+      override sendAgentMessage(): Promise<void> {
         return Promise.reject(new Error("discord 429"));
       }
     }

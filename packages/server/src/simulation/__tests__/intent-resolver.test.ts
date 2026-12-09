@@ -368,10 +368,10 @@ describe("private channel event tagging", () => {
     pulseIndex: 1,
     agentState: makeAgentState(),
     availableActions: [
-      { intentType: "send_message", channelTargets: ["ch_priv"], personTargets: [], blocked: false },
-      { intentType: "reply_to_message", channelTargets: ["ch_priv"], personTargets: [], blocked: false },
-      { intentType: "react", channelTargets: ["ch_priv"], personTargets: [], blocked: false },
-      { intentType: "no_op", channelTargets: [], personTargets: [], blocked: false },
+      { intentType: "send_message" as const, channelTargets: ["ch_priv"], personTargets: [], blocked: false },
+      { intentType: "reply_to_message" as const, channelTargets: ["ch_priv"], personTargets: [], blocked: false },
+      { intentType: "react" as const, channelTargets: ["ch_priv"], personTargets: [], blocked: false },
+      { intentType: "no_op" as const, channelTargets: [], personTargets: [], blocked: false },
     ],
     channels: [
       {

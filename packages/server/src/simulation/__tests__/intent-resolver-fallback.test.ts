@@ -12,6 +12,7 @@ import type {
   Channel,
   ChannelMembership,
   RateLimitStatus,
+  EventPayload,
 } from "@perfectman/shared";
 import { createId } from "@perfectman/shared";
 import { computeAvailableActions } from "@perfectman/engine";
@@ -88,7 +89,7 @@ const BLOCKED_SEND_ACTIONS: AvailableAction[] = AVAILABLE_ACTIONS.map(a =>
 
 // Every resolved intent also commits its private_motive_summary (ADR-0014);
 // these tests are about the act/denial events, so the motive row is elided.
-const acts = (result: { committedEvents: Array<{ type: string }> }) =>
+const acts = (result: { committedEvents: Array<{ type: string; payload: EventPayload }> }) =>
   result.committedEvents.filter((e) => e.type !== "private_motive_summary");
 
 describe("IntentResolver fallbackIfBlocked (#50 policy)", () => {

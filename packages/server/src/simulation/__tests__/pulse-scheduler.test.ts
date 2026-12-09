@@ -101,7 +101,7 @@ const ZERO_ACTION = {
   dominanceAssertion: 0, repairImpulse: 0,
 };
 
-const CANNED_MEMORY_PROPOSAL = {
+const CANNED_MEMORY_PROPOSAL: MemoryWriteProposal = {
   type: "relationship",
   subjectAgentIds: ["agent-B"],
   summary: "agent-B promised to keep the plan secret",
@@ -109,18 +109,18 @@ const CANNED_MEMORY_PROPOSAL = {
   confidence: 0.7,
   intensity: 0.6,
   unresolved: true,
-} as const;
+};
 
 /** Canned step result for driving the real PulseScheduler through its commit-ordering. */
 function makeCannedStep({ memory = false, agentId = "agent_1" } = {}): import("@perfectman/shared").EngineStepResult {
   return {
     visibleEvents: [],
     newEvents: [],
-    attentionResults: { noticed: false, dueScore: 0, reasons: [], needsLLM: false, triggeringReason: "test" },
+    attentionResults: { noticed: false, dueScore: 0, reasons: [], needsLLM: false, triggeringReason: "attention_event" },
     perceptionPacket: {
       agentId, triggeringEvent: null, visibleContextEvents: [], eventHandles: {}, ownRecentUtterances: [], involvedPeople: [],
       relevantChannels: [], relevantMemories: [],
-      translatedEmotionalState: { summary: "", emotions: [] },
+      translatedEmotionalState: { moodDescription: "", socialContext: "", relationalFlavors: [], pressureDescriptions: [], inhibitionDescriptions: [] },
       availableActions: [],
     },
     interpretations: [],
@@ -130,11 +130,11 @@ function makeCannedStep({ memory = false, agentId = "agent_1" } = {}): import("@
     pressures: [],
     inhibitions: [],
     actionEmotions: ZERO_ACTION,
-    decision: { outcome: "no_op", needsLLM: false, initiativeProceed: false, noOpReason: "test", privateMotiveSeed: "x" },
+    decision: { outcome: "no_op", needsLLM: false, initiativeProceed: false, noOpReason: "noticed_but_ignored", privateMotiveSeed: "x" },
     availableActions: [],
     initiativeCandidates: [],
     memoryProposals: memory ? [CANNED_MEMORY_PROPOSAL] : [],
-    noOpRecord: { agentId, pulseIndex: 0, privateMotiveSummary: "nothing to do", reason: "test" },
+    noOpRecord: { agentId, pulseIndex: 0, privateMotiveSummary: "nothing to do", reason: "noticed_but_ignored" },
     operatorMetrics: { pulseIndex: 0, pulseDurationMs: 10, agentsCalled: 1, eventsCommitted: 0, llmCallsMade: 0, budgetUsedPercent: 0 },
   };
 }
@@ -293,7 +293,7 @@ describe("PulseScheduler", () => {
         arrange: () => {
           scheduler = buildScheduler(() => ({
             ...makeCannedStep(),
-            decision: { outcome: "act", needsLLM: true, initiativeProceed: false },
+            decision: { outcome: "act", needsLLM: true, initiativeProceed: false, privateMotiveSeed: "x" },
             noOpRecord: null,
             availableActions: [
               { intentType: "send_message", channelTargets: ["ch_public"], personTargets: [], blocked: false },
@@ -360,7 +360,7 @@ describe("PulseScheduler", () => {
       const base = makeCannedStep();
       return {
         ...base,
-        decision: { outcome: "act", needsLLM: true, initiativeProceed: false },
+        decision: { outcome: "act", needsLLM: true, initiativeProceed: false, privateMotiveSeed: "x" },
         noOpRecord: null,
       };
     });
@@ -395,7 +395,7 @@ describe("PulseScheduler", () => {
             { intentType: "no_op", channelTargets: [], personTargets: [], blocked: false },
           ],
           // ADR-0017: the consult flag rides from the decision to the motive event.
-          decision: { outcome: "act", needsLLM: true, initiativeProceed: false, holdSuggested: true },
+          decision: { outcome: "act", needsLLM: true, initiativeProceed: false, privateMotiveSeed: "x", holdSuggested: true },
           noOpRecord: null,
         };
       }, [AGENT, AGENT_2]);
@@ -458,7 +458,7 @@ describe("PulseScheduler", () => {
     ): Promise<AgentState | null> {
       const sched = buildScheduler(() => ({
         ...makeCannedStep(),
-        decision: { outcome: "act", needsLLM: true, initiativeProceed: false },
+        decision: { outcome: "act", needsLLM: true, initiativeProceed: false, privateMotiveSeed: "x" },
         noOpRecord: null,
       }));
       mockAgentRuntime.generateIntent = vi.fn().mockResolvedValue({

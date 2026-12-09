@@ -1,11 +1,13 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import type { AgentRuntimeInput, CommittedEvent, LLMProviderResult } from "@perfectman/shared";
+import type { AgentRuntimeInput, CommittedEvent } from "@perfectman/shared";
+import type { LLMProviderResult } from "../../../llm/llm-provider.js";
 import type { LLMConfig } from "../../../llm/llm-config.js";
 import { llmBudget } from "../../../llm/llm-budget.js";
 import { ActionIntentStep, garbleRetryNote, loopRetryNote } from "../action-intent-step.js";
 import type { StepRunContext } from "../llm-step.js";
 import type { GuardKind, RepetitionPolicy } from "../../repetition-guard.js";
 import { TOMAS_JOKE, GARBLED, HELOISA, OMAR_FIRST, OMAR_SECOND, NORMAL, PISTOLINHA } from "../../__tests__/fixtures/ptbr-lines.js";
+import { makeAgentRuntimeInput } from "../../__tests__/agent-input-test-helpers.js";
 
 const answer = (visibleContent: string): LLMProviderResult => ({
   content: JSON.stringify({ intentType: "send_message", channelTarget: "general", visibleContent, privateMotiveSummary: "Uma razão de verdade.", emotionDrivers: [], motivationDrivers: [] }),
@@ -33,31 +35,29 @@ const line = (id: string, actorId: string, content: string, extra: Record<string
   }) as CommittedEvent;
 
 function input(own: string[], visible: CommittedEvent[] = [], trigger: CommittedEvent | null = null): AgentRuntimeInput {
+  const base = makeAgentRuntimeInput({ triggeringEvent: trigger, visibleContextEvents: visible, ownRecentUtterances: own });
   return {
+    ...base,
     simulationId: "sim-1",
     agentId: "agent-a",
-    budgetPriority: "normal",
+    personaConfig: { ...base.personaConfig, id: "agent-a", name: "Agent A" },
     availableActions: [
       { intentType: "no_op", channelTargets: [], personTargets: [], blocked: false },
       { intentType: "send_message", channelTargets: ["general"], personTargets: [], blocked: false },
     ],
     perceptionPacket: {
+      ...base.perceptionPacket,
       agentId: "agent-a",
       triggeringEvent: trigger,
       visibleContextEvents: visible,
-      eventHandles: {},
       ownRecentUtterances: own,
-      involvedPeople: [],
       relevantChannels: ["general"],
-      relevantMemories: [],
-      translatedEmotionalState: { moodDescription: "Neutral.", socialContext: "Calm.", relationalFlavors: [], pressureDescriptions: [], inhibitionDescriptions: [] },
-      availableActions: [],
     },
-  } as AgentRuntimeInput;
+  };
 }
 
 const llmConfig = { providerType: "mock", modelName: "m", baseUrl: "http://localhost", temperature: 1, maxOutputTokens: 256, timeoutMs: 5000, retryCount: 0, responseFormatJson: true } as LLMConfig;
-const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: "action_intent" as const, version: "v" };
+const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: "action_intent" as const, version: "v", templateVersion: "test" };
 // The budget is process-wide and counts calls per simulation per minute: a retry past the limit would be denied.
 beforeEach(() => llmBudget.reset());
 

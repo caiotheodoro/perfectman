@@ -205,8 +205,8 @@ describe("no-op inhibition: shame silences Dario without a public message", () =
     expect(darioNoOp).toBeDefined();
     // Silence must carry a private motive (the e2e's point): non-empty summary
     const summary = darioNoOp?.payload["privateMotiveSummary"];
-    expect(typeof summary).toBe("string");
-    expect(summary!.length).toBeGreaterThan(0);
+    if (typeof summary !== "string") throw new Error("private motive summary missing");
+    expect(summary.length).toBeGreaterThan(0);
   });
 
   it("Dario commits no public message — the behavioral outcome of inhibition", async () => {

@@ -25,7 +25,7 @@ function createFakeBotRegistry(): BotRegistry {
     async shutdown() {},
     async startPersonaBot() { return {} as never; },
     async startManagerBot() { return {} as never; },
-  } as BotRegistry;
+  } as unknown as BotRegistry;
 }
 
 describe("DiscordDeliveryGateway", () => {
@@ -94,7 +94,7 @@ describe("DiscordDeliveryGateway", () => {
 
     const sent = guildPort.getSentMessages(entry.discordChannelId);
     expect(sent.length).toBeGreaterThanOrEqual(1);
-    expect(sent[0].allowedMentions).toEqual({ parse: [] });
+    expect(sent[0]!.allowedMentions).toEqual({ parse: [] });
   });
 
   it("createChannel private creates role + channel with deny @everyone", async () => {

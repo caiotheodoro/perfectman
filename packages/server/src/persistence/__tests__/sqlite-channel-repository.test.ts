@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import type { Channel, ChannelMembership } from "@perfectman/shared";
 import { openDatabase, closeDatabase, type DB } from "../sqlite/database.js";
 import { SqliteChannelRepository } from "../sqlite/channel-repository.js";
 import { SqliteSimulationRepository } from "../sqlite/simulation-repository.js";

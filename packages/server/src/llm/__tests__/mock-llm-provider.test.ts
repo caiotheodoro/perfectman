@@ -16,6 +16,9 @@ describe("MockLLMProvider", () => {
     system: "system prompt text",
     user: "user prompt text",
     inputTokensEstimate: 200,
+    purpose: "action_intent",
+    version: "v-test",
+    templateVersion: "template-test",
   };
 
   const availableActions: AvailableAction[] = [

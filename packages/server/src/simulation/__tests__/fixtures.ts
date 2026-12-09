@@ -80,11 +80,11 @@ export function cannedNoOpStep(snap: EngineSnapshot): EngineStepResult {
   return {
     visibleEvents: [],
     newEvents: [],
-    attentionResults: { noticed: false, dueScore: 0, reasons: [], needsLLM: false, triggeringReason: "test" },
+    attentionResults: { noticed: false, dueScore: 0, reasons: [], needsLLM: false, triggeringReason: "attention_event" },
     perceptionPacket: {
-      agentId, triggeringEvent: null, visibleContextEvents: [], ownRecentUtterances: [], involvedPeople: [],
+      agentId, triggeringEvent: null, visibleContextEvents: [], eventHandles: {}, ownRecentUtterances: [], involvedPeople: [],
       relevantChannels: [], relevantMemories: [],
-      translatedEmotionalState: { summary: "", emotions: [] },
+      translatedEmotionalState: { moodDescription: "", socialContext: "", relationalFlavors: [], pressureDescriptions: [], inhibitionDescriptions: [] },
       availableActions: [],
     },
     interpretations: [],
@@ -94,7 +94,7 @@ export function cannedNoOpStep(snap: EngineSnapshot): EngineStepResult {
     pressures: [],
     inhibitions: [],
     actionEmotions: ZERO_ACTION,
-    decision: { outcome: "no_op", needsLLM: false, initiativeProceed: false, noOpReason: "test", privateMotiveSeed: "x" },
+    decision: { outcome: "no_op", needsLLM: false, initiativeProceed: false, noOpReason: "noticed_but_ignored", privateMotiveSeed: "x" },
     availableActions: [],
     initiativeCandidates: [],
     memoryProposals: [],

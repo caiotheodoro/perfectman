@@ -58,23 +58,23 @@ const BEN_ID = "ben";
 // Registry reach through the scheduler/evaluator privates, per the
 // goal-end-to-end cast precedent (private `active` on the runtime, `config`
 // on the scheduler, `registry` on the evaluator).
-type RuntimeWithActiveSims = SimulationRuntime & { active: Map<string, unknown> };
+type RuntimeWithActiveSims = { active: Map<string, unknown> };
 type ActiveSimEntry = {
-  scheduler: PulseScheduler & {
+  scheduler: {
     config: { goalLayer?: GoalLayerRuntime };
     inFlight: Promise<PulseResult> | null;
   };
 };
-type EvaluatorWithRegistry = WorldEvaluator & { registry: GoalRegistry };
+type EvaluatorWithRegistry = { registry: GoalRegistry };
 
 function activeSimulations(runtime: SimulationRuntime): Map<string, unknown> {
-  return (runtime as RuntimeWithActiveSims).active;
+  return (runtime as unknown as RuntimeWithActiveSims).active;
 }
 
 function evaluatorRegistry(runtime: SimulationRuntime, simulationId: string): GoalRegistry {
   const entry = activeSimulations(runtime).get(simulationId) as ActiveSimEntry;
   const evaluator = entry.scheduler.config.goalLayer!.evaluator;
-  return (evaluator as EvaluatorWithRegistry).registry;
+  return (evaluator as unknown as EvaluatorWithRegistry).registry;
 }
 
 const LLM_SETTINGS: SimulationSettings = {
@@ -522,7 +522,7 @@ describe("goal layer restart (AC-2)", () => {
         },
       });
       try {
-        const createParams = {
+        const createParams: Parameters<SimulationRuntime["createSimulation"]>[0] = {
           id: SIM_ID,
           name: "Deluded Restart E2E",
           seed: 7,

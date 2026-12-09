@@ -24,7 +24,7 @@ function fakeHandle(refs: string[]): { handle: SeedTarget; states: Map<string, A
     simulationId: "s",
     repositories: {
       agentStateRepo: { get: async (_sim, id) => states.get(id) ?? null, upsert: async (s) => void states.set(s.agentId, s) },
-      eventRepo: { append: async () => undefined },
+      eventRepo: { append: async () => [] },
     },
   };
   return { handle, states };

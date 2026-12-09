@@ -39,6 +39,7 @@ export function makeContextMemory(index: number, simulationId = "sim-1"): Memory
     summary: `memory-${index}-marker ${"m".repeat(180)}`,
     emotionalTone: "neutral",
     confidence: (index + 1) / 100,
+    intensity: 0.5,
     unresolved: false,
     createdAt: 5000 + index,
     lastReinforcedAt: 5000 + index,

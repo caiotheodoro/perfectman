@@ -7,6 +7,7 @@ import {
 import { generateOpenAiCompatibleIntent } from "../../llm/sdk-transport.js";
 import type { SimulationAppConfig } from "../../config/simulation-config.js";
 import type { BuiltPrompt } from "../../agent/agent-runtime.types.js";
+import { GENERIC_PROMPT_PROFILE } from "../../agent/persona-prompt-profile.js";
 
 const driftGuardPrompt: BuiltPrompt = {
   system: "Return only JSON.",
@@ -68,7 +69,6 @@ function baseConfig(): SimulationAppConfig {
       id: "sim",
       name: "Sim",
       seed: 1,
-      status: "created",
       settings: {
         omniscientSpectatorMode: false,
         allowPrivateChannels: true,
@@ -78,8 +78,6 @@ function baseConfig(): SimulationAppConfig {
         pulseIntervalMs: 3000,
         tokenBudgetPerHour: 100_000,
       },
-      createdAt: 1,
-      updatedAt: 1,
     },
     persistence: { type: "memory" },
     debug: {},
@@ -102,6 +100,7 @@ function baseConfig(): SimulationAppConfig {
         styleExamples: [],
       },
       promptProfile: {
+        ...GENERIC_PROMPT_PROFILE,
         personaId: "ana",
         displayName: "Ana",
         identityFrame: "You are Ana.",

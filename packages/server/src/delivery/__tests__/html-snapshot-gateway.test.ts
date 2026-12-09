@@ -98,8 +98,8 @@ function visibility(eventId: string, pulseIndex: number, type: string, extra: Re
       actorId,
       channelId,
       visibleToAgents,
-      content,
-      channelName,
+      ...(content === undefined ? {} : { content }),
+      ...(channelName === undefined ? {} : { channelName }),
     },
     createdAt: 1,
   };

@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import type { Memory } from "@perfectman/shared";
 import { openDatabase, closeDatabase, type DB } from "../sqlite/database.js";
 import { SqliteMemoryRepository } from "../sqlite/memory-repository.js";
 import { SqliteSimulationRepository } from "../sqlite/simulation-repository.js";
@@ -89,7 +90,7 @@ describe("SqliteMemoryRepository", () => {
     const repo = new SqliteMemoryRepository(db);
     await repo.upsert(makeMemory("m1", "a1", "sim1"));
     await repo.upsert({ ...makeMemory("m2", "a1", "sim1"), type: "social_theory", summary: "a2 often ignores me" });
-    await repo.upsert({ ...makeMemory("m3", "a1", "sim1"), type: "self_reflection", summary: "I feel isolated" });
+    await repo.upsert({ ...makeMemory("m3", "a1", "sim1"), type: "self", summary: "I feel isolated" });
 
     const memories = await repo.getByAgent("sim1", "a1");
     expect(memories).toHaveLength(3);

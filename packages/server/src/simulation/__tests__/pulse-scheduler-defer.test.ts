@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { PulseScheduler } from "../pulse-scheduler.js";
 import type { AgentRuntime, LLMBudget, PulseSchedulerConfig } from "../pulse-scheduler.js";
+import type { AgentRuntimeOutput } from "../../agent/agent-runtime.types.js";
 import { InMemoryEventRepository, InMemoryAgentStateRepository, InMemoryChannelRepository } from "../in-memory-stores.js";
 import { ChannelRegistry } from "../channel-registry.js";
 import { RateLimitGate } from "../rate-limit-gate.js";
@@ -33,7 +34,7 @@ function controlledRuntime() {
   const calls: Pending[] = [];
   const runtime: AgentRuntime = {
     generateIntent: vi.fn((input) => {
-      return new Promise((resolve, reject) => {
+      return new Promise<AgentRuntimeOutput>((resolve, reject) => {
         calls.push({
           agentId: input.agentId,
           reject,
@@ -125,7 +126,7 @@ async function harness(
       return {
         ...base,
         attentionResults: { ...base.attentionResults, reasons, needsLLM: true },
-        decision: { ...base.decision, needsLLM: true, outcome: "respond" },
+        decision: { ...base.decision, needsLLM: true, outcome: "act" },
         availableActions: [
           { intentType: "send_message", channelTargets: [], personTargets: [], blocked: false },
           { intentType: "no_op", channelTargets: [], personTargets: [], blocked: false },

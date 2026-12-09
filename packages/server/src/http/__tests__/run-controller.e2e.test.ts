@@ -251,7 +251,7 @@ describe("RunController — stopping", () => {
     const pendingManifest = new Promise<void>((resolve) => { releaseManifest = resolve; });
     const manifestStarted = new Promise<void>((resolve) => { enteredManifest = resolve; });
     const originalWrite = RunArtifacts.prototype.writeManifest;
-    const write = vi.spyOn(RunArtifacts.prototype, "writeManifest").mockImplementationOnce(async function (manifest) {
+    const write = vi.spyOn(RunArtifacts.prototype, "writeManifest").mockImplementationOnce(async function (this: RunArtifacts, manifest: Parameters<RunArtifacts["writeManifest"]>[0]) {
       enteredManifest();
       await pendingManifest;
       await originalWrite.call(this, manifest);
