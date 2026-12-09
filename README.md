@@ -357,8 +357,13 @@ comparison but not gated.
   (`packages/shared/src/scenarios/decision-holds.ts`; they are not among the 42
   scenes). The provider is handed no inhibition, so only the engine's decision
   can hold the turn. The engine must pass every run, and each of nine broken
-  decision stages must fail at least one. The gate above accepts three of
-  those nine without a changed run. The scenes were chosen because the engine
+  decision stages must be killed under a strict rule: it must fail at least
+  one replicate in a strict majority of the eight scenes and fail more runs
+  than it passes, so a mutant that passes nearly every run no longer counts
+  as caught. The coin mutant is the thin margin (it passes 10 of 24 runs and
+  is not killed at fewer than three replicates); the other eight fail every
+  run. The registry gate above accepts three of those nine without a changed
+  run. The scenes were chosen because the engine
   holds in them, so this pins the decision stage and says nothing about
   whether holding is good behavior. The same scenes were also run once with
   one small language model, with the decision replaced by "always act" and by

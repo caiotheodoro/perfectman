@@ -27,7 +27,7 @@ interface ArmsHold {
   holdRow: (s: RoleplayScenario, roles: { holder: string; speaker: string }, a: Awaited<ReturnType<typeof ScenarioRunner.run>>, pulses: number) => HoldRow;
 }
 interface Gate {
-  decisionGateVerdict: (rows: { arm: string; scene: string; rep: number; holdPass: number }[], mutants: string[]) => { ok: boolean; problems: string[]; survivors: string[] };
+  decisionGateVerdict: (rows: { arm: string; scene: string; rep: number; holdPass: number }[], mutants: string[]) => { ok: boolean; problems: string[]; survivors: string[]; kills: Record<string, { runs: number; passed: number; scenesKilled: number; sceneMajority: number; k1: boolean; k2: boolean; coverage: boolean; killed: boolean }> };
 }
 interface AnalyzeHold {
   completeReplicates: (rows: { arm: string; scene: string; rep: number }[], arms: string[]) => number[];
@@ -120,35 +120,133 @@ describe("the decision-hold scenes", () => {
     }
   });
 
-  it("every decision mutant fails at least one hold run and the gate's verdict says so", async () => {
+  it("every decision mutant is killed under the strict kill rule at the CI grid, and the rule is not vacuous", async () => {
+    // The CI gate runs replicates 0 to 2. Under the strict kill rule every mutant must be killed
+    // on exactly that grid; looser or tighter grids are a different measurement and are not pinned here.
     const rows: { arm: string; scene: string; rep: number; holdPass: number }[] = [];
     const armFor = (m: string) => (m === "always-act" ? "always-act-blind" : m === "coin-act" ? "coin-act-blind" : m);
     for (const arm of ["engine-blind", ...GATE_MUTANTS]) {
       for (const scenario of DECISION_HOLD_SCENARIOS) {
-        for (const rep of [0, 1]) rows.push({ arm, scene: scenario.id, rep, holdPass: (await run(armFor(arm), scenario, rep)).holdPass });
+        for (const rep of [0, 1, 2]) rows.push({ arm, scene: scenario.id, rep, holdPass: (await run(armFor(arm), scenario, rep)).holdPass });
       }
     }
     const verdict = decisionGateVerdict(rows, GATE_MUTANTS);
     expect(verdict.problems).toEqual([]);
     expect(verdict.ok).toBe(true);
+    for (const m of GATE_MUTANTS) expect(verdict.kills[m]?.killed, m).toBe(true);
+    // The kill rule discriminates: on the first two replicates the coin is not killed — it fails
+    // a run in a minority of scenes and fails no more runs than it passes. Under the pre-2026-12
+    // semantics (any single failure counts as a kill) the same rows returned ok, which is the
+    // weakness this rule removes. If the coin's margin on the full grid ever thins toward the
+    // floor, the kill counts printed by the gate are where it shows.
+    const twoReps = rows.filter((r) => r.rep !== 2);
+    const v2 = decisionGateVerdict(twoReps, GATE_MUTANTS);
+    expect(v2.kills["coin-act"]?.killed).toBe(false);
+    expect(v2.survivors).toContain("coin-act");
+    expect(v2.ok).toBe(false);
   }, 120_000);
 });
 
 describe("the decision gate's verdict (scripts/ci/check-decision-gate.mjs)", () => {
-  const rows = (arm: string, passes: number[]) => passes.map((holdPass, i) => ({ arm, scene: `s${i}`, rep: 0, holdPass }));
+  // 4 scenes x 2 replicates per arm; strict majorities are 3 of 4 scenes and more than half of 8 runs.
+  const grid = (arm: string, passes: number[][]) =>
+    passes.flatMap((reps, s) => reps.map((holdPass, rep) => ({ arm, scene: `s${s}`, rep, holdPass })));
+  const engineRows = grid("engine-blind", [
+    [1, 1],
+    [1, 1],
+    [1, 1],
+    [1, 1],
+  ]);
   it("is red when the engine fails a hold run", () => {
-    const v = decisionGateVerdict([...rows("engine-blind", [1, 0]), ...rows("always-act", [0, 0])], ["always-act"]);
+    const engine = grid("engine-blind", [
+      [1, 1],
+      [0, 1],
+      [1, 1],
+      [1, 1],
+    ]);
+    const mutant = grid("always-act", [
+      [0, 0],
+      [0, 0],
+      [0, 0],
+      [0, 0],
+    ]);
+    const v = decisionGateVerdict([...engine, ...mutant], ["always-act"]);
     expect(v.ok).toBe(false);
-    expect(v.problems.join(" ")).toContain("the engine fails 1 of 2");
+    expect(v.problems.join(" ")).toContain("the engine fails 1 of 8");
   });
   it("is red when a mutant passes every hold run, and when a mutant has no run", () => {
-    const v = decisionGateVerdict([...rows("engine-blind", [1, 1]), ...rows("always-act", [1, 1])], ["always-act", "coin-act"]);
+    const mutant = grid("always-act", [
+      [1, 1],
+      [1, 1],
+      [1, 1],
+      [1, 1],
+    ]);
+    const v = decisionGateVerdict([...engineRows, ...mutant], ["always-act", "coin-act"]);
     expect(v.ok).toBe(false);
-    expect(v.survivors).toEqual(["always-act"]);
+    expect(v.survivors).toEqual(["always-act", "coin-act"]);
     expect(v.problems.join(" ")).toContain("no run for mutant coin-act");
   });
-  it("is green when the engine passes all and each mutant fails one", () => {
-    expect(decisionGateVerdict([...rows("engine-blind", [1, 1]), ...rows("always-act", [1, 0])], ["always-act"]).ok).toBe(true);
+  it("is red when a mutant fails exactly one run: single-run detection is not a kill", () => {
+    // The round-80 probe: a mutant passing nearly every row must not count as killed.
+    const mutant = grid("coin-act", [
+      [0, 1],
+      [1, 1],
+      [1, 1],
+      [1, 1],
+    ]);
+    const v = decisionGateVerdict([...engineRows, ...mutant], ["coin-act"]);
+    expect(v.ok).toBe(false);
+    expect(v.survivors).toEqual(["coin-act"]);
+    expect(v.kills["coin-act"]).toMatchObject({ k1: false, k2: false, killed: false, passed: 7 });
+  });
+  it("is red when detection is concentrated in a minority of scenes even though most runs fail", () => {
+    // Fails both replicates of 2 of 4 scenes: 4 of 8 runs fail (not more than it passes) and 2 < 3 scenes.
+    const mutant = grid("coin-act", [
+      [0, 0],
+      [0, 0],
+      [1, 1],
+      [1, 1],
+    ]);
+    const v = decisionGateVerdict([...engineRows, ...mutant], ["coin-act"]);
+    expect(v.ok).toBe(false);
+    expect(v.kills["coin-act"]).toMatchObject({ scenesKilled: 2, sceneMajority: 3, k1: false });
+  });
+  it("is red when a mutant fails in a majority of scenes but still passes half its runs", () => {
+    // Fails one replicate in 3 of 4 scenes (scene majority met) but fails only 3 of 8 runs.
+    const mutant = grid("coin-act", [
+      [0, 1],
+      [0, 1],
+      [0, 1],
+      [1, 1],
+    ]);
+    const v = decisionGateVerdict([...engineRows, ...mutant], ["coin-act"]);
+    expect(v.ok).toBe(false);
+    expect(v.kills["coin-act"]).toMatchObject({ k1: true, k2: false, killed: false });
+    expect(v.problems.join(" ")).toContain("not more than it passes");
+  });
+  it("is red when a mutant's (scene, replicate) grid does not match the engine's", () => {
+    const mutant = grid("coin-act", [
+      [0, 0],
+      [0, 0],
+      [0, 0],
+      [0, 0],
+    ]).filter((r) => !(r.scene === "s3" && r.rep === 1));
+    const v = decisionGateVerdict([...engineRows, ...mutant], ["coin-act"]);
+    expect(v.ok).toBe(false);
+    expect(v.kills["coin-act"]).toMatchObject({ coverage: false, killed: false });
+    expect(v.problems.join(" ")).toContain("grid differs from the engine's");
+  });
+  it("is green when the engine passes all and each mutant is killed under both majorities", () => {
+    const mutant = grid("always-act", [
+      [0, 0],
+      [0, 0],
+      [0, 1],
+      [1, 1],
+    ]);
+    const v = decisionGateVerdict([...engineRows, ...mutant], ["always-act"]);
+    expect(v.problems).toEqual([]);
+    expect(v.ok).toBe(true);
+    expect(v.kills["always-act"]).toMatchObject({ k1: true, k2: true, coverage: true, killed: true, scenesKilled: 3, passed: 3 });
   });
 });
 

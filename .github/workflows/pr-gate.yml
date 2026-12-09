@@ -83,7 +83,9 @@ jobs:
       # run with a provider that is handed no inhibitions, so only the engine's
       # decision can keep the holder silent. Red when the engine fails one, or
       # when a decision mutant (always-act, coin-act, decision-blind, ...)
-      # passes them all. The scenes were selected to be sensitive under the
+      # survives the strict kill rule documented in the script: it must fail
+      # a run in a strict majority of scenes and fail more runs than it passes.
+      # The scenes were selected to be sensitive under the
       # mock: this pins the decision stage and is not evidence about behavior.
       - name: Assert the decision stage is what holds a turn (decision gate)
         run: node scripts/ci/check-decision-gate.mjs --json out/decision-gate.json
