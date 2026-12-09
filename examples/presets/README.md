@@ -8,6 +8,17 @@ Everything here is ordinary authoring input — the server reads these files and
 hands them to the same compiler an upload goes through, so a preset and a file
 you wrote behave identically.
 
+Provenance boundary: these are legacy/remediation presets, not clean-room
+quickstarts. The cast personas carry embedded synthetic-composite ledgers, but
+their unresolved derived inputs keep real-model inference, publication, human
+deployment, and provider egress closed. The scenarios have no embedded
+provenance schema and are quarantined in
+`../../provenance/persona-scenario-manifest.json` for deterministic
+mock/compile/remediation inspection only. For a registered clean-room local
+research smoke path use `../simulations/live-quickstart/`; for clean-room
+authoring shapes use the drafting skill's rewritten `kiss-scene` and
+`kill-scene` examples.
+
 ```
 casts/<id>/    preset.json + one *.persona.md per character
 scenes/<id>/   preset.json + one *.scenario.md

@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "language": "pt-BR",
+  "render_mode": "staged",
+  "scene_metadata": {
+    "title": "A última receita",
+    "logline": "Na última noite de um restaurante fictício, uma cozinheira apagada do registro da própria receita confronta o dono diante da aprendiz que ele queria dispensar.",
+    "given_circumstances": "Nadia criou e documentou a receita que sustentou a Casa Norte. Leandro registrou a autoria só no nome dele para fechar a venda. Saura ouviu a acusação enquanto terminava a limpeza.",
+    "macro_conflict": "Nadia quer autoria reconhecida agora; Leandro quer silêncio até a assinatura.",
+    "setting": "kitchen",
+    "props": [
+      "bancada",
+      "panela",
+      "caderno",
+      "porta"
+    ],
+    "time_of_day": "noite, 23:20",
+    "target_beat_count": 4,
+    "export_format": "NONE"
+  },
+  "stage_frame": {
+    "audience_edge": "S",
+    "note": "Câmera de espectador assumida ao sul; conferir antes de gravar."
+  },
+  "characters": [
+    {
+      "character_id": "nadia",
+      "name": "Nadia",
+      "archetype_or_role": "cozinheira apagada",
+      "baseline_status": 0.35,
+      "super_objective": "Ser reconhecida como autora do sustento que produz.",
+      "scene_goal": "Fazer Leandro admitir a autoria diante de Saura.",
+      "obstacle": "Leandro transforma vergonha em autoridade administrativa.",
+      "expectation": "Se o documento for nomeado, ele não poderá continuar fingindo.",
+      "start_zone": "center",
+      "dramatic_function": "target"
+    },
+    {
+      "character_id": "leandro",
+      "name": "Leandro",
+      "archetype_or_role": "dono envergonhado",
+      "baseline_status": 0.85,
+      "super_objective": "Ser lembrado como quem salvou a casa, não como quem tomou o trabalho alheio.",
+      "scene_goal": "Fazer Nadia adiar a conversa e sair sem expor o registro.",
+      "obstacle": "Nadia já viu o documento e não aceita cortesia como resposta.",
+      "expectation": "Se tratar tudo como papelada, a culpa vira administração.",
+      "start_zone": "mid_left",
+      "dramatic_function": "driver"
+    },
+    {
+      "character_id": "saura",
+      "name": "Saura",
+      "archetype_or_role": "aprendiz testemunha",
+      "baseline_status": 0.3,
+      "super_objective": "Aprender sem ser devorada pela lealdade dos mais velhos.",
+      "scene_goal": "Sair sem trair Nadia nem perder o emprego.",
+      "obstacle": "Ela é a testemunha que os dois querem controlar.",
+      "expectation": "Se ficar quieta, talvez a briga não chegue até ela.",
+      "start_zone": "upstage_right",
+      "dramatic_function": "observer"
+    }
+  ],
+  "dramatic_beats": [
+    {
+      "beat_id": "b1",
+      "at_s": 20,
+      "delivery": "SCRIPTED",
+      "active_character_id": "leandro",
+      "target_character_id": "nadia",
+      "observer_character_id": "saura",
+      "active_tactic_verb": "to diminish",
+      "tactic_label": "diminuir",
+      "emotion_vector": {
+        "primary_emotion": "contempt",
+        "secondary_emotion": "fear",
+        "intensity": 0.6
+      },
+      "status_transaction": "RAISE_STATUS",
+      "status_delta": "HIGH_STABLE",
+      "physical_action_tag": "NONE",
+      "act": "insult",
+      "intensity": 0.5,
+      "staged_as": null,
+      "ideal_action": null,
+      "subtext_prompt": "Você é uma funcionária cansada, não uma autora."
+    },
+    {
+      "beat_id": "b2",
+      "at_s": 55,
+      "delivery": "SCRIPTED",
+      "active_character_id": "nadia",
+      "target_character_id": "leandro",
+      "observer_character_id": "saura",
+      "active_tactic_verb": "to confront",
+      "tactic_label": "confrontar",
+      "emotion_vector": {
+        "primary_emotion": "resolve",
+        "secondary_emotion": "anger",
+        "intensity": 0.65
+      },
+      "status_transaction": "MAINTAIN_STATUS",
+      "physical_action_tag": "NONE",
+      "act": "glare",
+      "intensity": 0.45,
+      "staged_as": null,
+      "ideal_action": null,
+      "subtext_prompt": "Eu escrevi cada medida. Olhe para mim."
+    },
+    {
+      "beat_id": "b3",
+      "at_s": 85,
+      "delivery": "SCRIPTED",
+      "active_character_id": "leandro",
+      "target_character_id": "nadia",
+      "observer_character_id": "saura",
+      "active_tactic_verb": "to dismiss",
+      "tactic_label": "dispensar",
+      "emotion_vector": {
+        "primary_emotion": "contempt",
+        "intensity": 0.7
+      },
+      "status_transaction": "RAISE_STATUS",
+      "status_delta": "HIGH_STABLE",
+      "physical_action_tag": "PHYSICAL_RETREAT",
+      "act": "turn_back",
+      "intensity": 0.55,
+      "staged_as": null,
+      "ideal_action": null,
+      "subtext_prompt": "Se eu não olhar, você volta a ser invisível."
+    },
+    {
+      "beat_id": "b4",
+      "at_s": 115,
+      "delivery": "SCRIPTED",
+      "active_character_id": "nadia",
+      "target_character_id": "leandro",
+      "observer_character_id": "saura",
+      "active_tactic_verb": "to punish",
+      "tactic_label": "punir",
+      "emotion_vector": {
+        "primary_emotion": "anger",
+        "secondary_emotion": "sadness",
+        "intensity": 0.85
+      },
+      "status_transaction": "COLLAPSE_STATUS",
+      "status_delta": "LOW_TO_HIGH",
+      "physical_action_tag": "KILLING",
+      "act": "kill",
+      "intensity": 0.7,
+      "skip": true,
+      "staged_as": null,
+      "ideal_action": null,
+      "subtext_prompt": "A cena permite o salto porque a recusa final transforma apagamento em ruptura irreversível."
+    }
+  ],
+  "drama": {
+    "max_rung": 6,
+    "may_target": [
+      [
+        "nadia",
+        "leandro"
+      ]
+    ],
+    "may_die": [
+      "leandro"
+    ],
+    "permadeath": true
+  },
+  "scene_cuts": [
+    {
+      "at_s": 145,
+      "reason": "a cozinha fica em silêncio"
+    }
+  ],
+  "reference_beats": []
+}
