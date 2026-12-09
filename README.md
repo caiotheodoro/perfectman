@@ -341,21 +341,31 @@ private channel was opened, an emotion rose from its seed or held a floor) and
 runtime probes. CI runs the same steps. Probe results are recorded for
 comparison but not gated.
 
-- **The gate** (`scripts/ci/check-bench-gate.mjs`) fails on any failed signal
-  that is not in the known-failures list, and on any entry in that list that
-  has started passing. The list lowers no threshold, and the printed pass rate
-  counts its entries as failed.
+- **The gate** (`scripts/ci/check-bench-gate.mjs`) first requires exact coverage
+  of the frozen registry mirrored in
+  [`scripts/ci/behavior-registry.json`](scripts/ci/behavior-registry.json): all
+  42 active scenes and all 132 deterministic runs, in canonical order and mock
+  mode, with no missing, extra, renamed, duplicated, reordered or stale entries.
+  It then fails on any failed signal that is not in the known-failures list, and
+  on any entry in that list that has started passing. The list lowers no
+  threshold, and the printed pass rate counts its entries as failed. The eight
+  decision-hold scenes are the registry's one explicit exclusion; they are not
+  behavior-bench scenes and are covered exactly by the decision gate below.
 - **The floor** (`scripts/ci/check-bench-floor.mjs`) runs every scenario with
-  the engine never stepped. It fails if any scene still passes all of its
-  signals, or fails exactly the same signals as it does with the engine,
-  because that scene's signals are not testing the engine.
+  the engine never stepped. Both reports must exactly cover the frozen registry.
+  It fails if any scene still passes all of its signals, or fails exactly the
+  same signals as it does with the engine, because that scene's signals are not
+  testing the engine.
 - **The mechanism-off arm** (`scripts/ci/check-bench-mechanism.mjs`) runs every
-  scenario with the engine's inhibition stage switched off and compares each
-  run's failed signals with the full run's.
-- **The decision gate** (`scripts/ci/check-decision-gate.mjs`) runs eight
-  two-agent scenes in which the expected signal is an agent that stays silent
+  scenario with the engine's inhibition stage switched off, requires the same
+  exact registry coverage in both reports, and compares each run's failed
+  signals with the full run's.
+- **The decision gate** (`scripts/ci/check-decision-gate.mjs`) runs the frozen
+  grid of eight two-agent scenes and three replicates in which the expected
+  signal is an agent that stays silent
   (`packages/shared/src/scenarios/decision-holds.ts`; they are not among the 42
-  scenes). The provider is handed no inhibition, so only the engine's decision
+  scenes). Rows must match that grid exactly in arm, scene, replicate order and
+  mock mode. The provider is handed no inhibition, so only the engine's decision
   can hold the turn. The engine must pass every run, and each of nine broken
   decision stages must be killed under a strict rule: it must fail at least
   one replicate in a strict majority of the eight scenes and fail more runs

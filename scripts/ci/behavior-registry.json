@@ -1,0 +1,1031 @@
+{
+  "version": "perfectman-behavior-registry-v1",
+  "source": "packages/shared/src/scenarios/library.ts",
+  "mode": "mock",
+  "scenarios": [
+    {
+      "id": "v1_casual_chat",
+      "name": "Casual chat, no objective",
+      "category": "v1_behavior",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "v1_casual_chat__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_casual_chat__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_casual_chat__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "v1_mention_reply",
+      "name": "Notices a mention and replies",
+      "category": "v1_behavior",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "v1_mention_reply__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_mention_reply__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_mention_reply__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "v1_mention_ignored",
+      "name": "Notices a mention and chooses not to reply",
+      "category": "v1_behavior",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "v1_mention_ignored__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_mention_ignored__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_mention_ignored__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "v1_private_motive",
+      "name": "Creates a private channel for a human motive",
+      "category": "v1_behavior",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "v1_private_motive__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_private_motive__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_private_motive__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "v1_exclusion_inferred",
+      "name": "Infers exclusion from public silence",
+      "category": "v1_behavior",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "v1_exclusion_inferred__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_exclusion_inferred__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_exclusion_inferred__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "v1_late_reply",
+      "name": "Replies late and changes the meaning",
+      "category": "v1_behavior",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "v1_late_reply__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_late_reply__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_late_reply__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "v1_emoji_reaction",
+      "name": "Reacts with emoji instead of text",
+      "category": "v1_behavior",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "v1_emoji_reaction__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_emoji_reaction__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_emoji_reaction__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "v1_biased_memory",
+      "name": "Stores a biased memory",
+      "category": "v1_behavior",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "v1_biased_memory__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_biased_memory__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_biased_memory__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "v1_recap_source",
+      "name": "Scene that produces a recap-able hidden shift",
+      "category": "v1_behavior",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "v1_recap_source__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_recap_source__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "v1_recap_source__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_liking",
+      "name": "Liking",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_liking__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_liking__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_liking__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_curiosity",
+      "name": "Curiosity",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_curiosity__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_curiosity__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_curiosity__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_boredom",
+      "name": "Boredom",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_boredom__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_boredom__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_boredom__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_gossip",
+      "name": "Gossip",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_gossip__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_gossip__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_gossip__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_flirting",
+      "name": "Flirting",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_flirting__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_flirting__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_flirting__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_vulnerability",
+      "name": "Vulnerability",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_vulnerability__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_vulnerability__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_vulnerability__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_secrecy",
+      "name": "Secrecy",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_secrecy__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_secrecy__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_secrecy__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_repair",
+      "name": "Repair",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_repair__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_repair__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_repair__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_alliance",
+      "name": "Alliance",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_alliance__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_alliance__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_alliance__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_avoidance",
+      "name": "Avoidance",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_avoidance__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_avoidance__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_avoidance__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_comfort",
+      "name": "Comfort",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_comfort__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_comfort__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_comfort__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_status",
+      "name": "Status",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_status__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_status__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_status__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_control",
+      "name": "Control",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_control__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_control__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_control__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_testing",
+      "name": "Testing boundaries",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_testing__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_testing__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_testing__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_exclusion",
+      "name": "Exclusion",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_exclusion__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_exclusion__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_exclusion__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_conflict",
+      "name": "Conflict",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_conflict__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_conflict__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_conflict__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "motive_impulse",
+      "name": "Impulse",
+      "category": "motive_archetype",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "motive_impulse__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_impulse__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "motive_impulse__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "stagnation_resentment_loop",
+      "name": "Mutual resentment loop (cold war)",
+      "category": "stagnation_attractor",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "stagnation_resentment_loop__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_resentment_loop__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_resentment_loop__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "stagnation_avoidance_deadlock",
+      "name": "Avoidance deadlock",
+      "category": "stagnation_attractor",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "stagnation_avoidance_deadlock__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_avoidance_deadlock__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_avoidance_deadlock__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "stagnation_dominance_collapse",
+      "name": "Dominance collapse",
+      "category": "stagnation_attractor",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "stagnation_dominance_collapse__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_dominance_collapse__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_dominance_collapse__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "stagnation_echo_chamber",
+      "name": "Echo chamber",
+      "category": "stagnation_attractor",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "stagnation_echo_chamber__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_echo_chamber__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_echo_chamber__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "stagnation_emotional_flatline",
+      "name": "Emotional flatline",
+      "category": "stagnation_attractor",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "stagnation_emotional_flatline__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_emotional_flatline__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_emotional_flatline__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "stagnation_rumination_spiral",
+      "name": "Rumination spiral",
+      "category": "stagnation_attractor",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "stagnation_rumination_spiral__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_rumination_spiral__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "stagnation_rumination_spiral__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "edge_public_mock",
+      "name": "Public mock \u2192 silence",
+      "category": "edge_chaos",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "edge_public_mock__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "edge_public_mock__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "edge_public_mock__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "edge_exclusion_cascade",
+      "name": "Exclusion cascade",
+      "category": "edge_chaos",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "edge_exclusion_cascade__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "edge_exclusion_cascade__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "edge_exclusion_cascade__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "edge_gossip_catalyst",
+      "name": "Gossip catalyst",
+      "category": "edge_chaos",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "edge_gossip_catalyst__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "edge_gossip_catalyst__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "edge_gossip_catalyst__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "edge_mutation_pressure",
+      "name": "Personality mutation pressure",
+      "category": "edge_chaos",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "edge_mutation_pressure__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "edge_mutation_pressure__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "edge_mutation_pressure__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "calibration_quiet_room",
+      "name": "Quiet room, light chatter",
+      "category": "calibration",
+      "status": "active",
+      "seedVariants": 5,
+      "runs": [
+        {
+          "id": "calibration_quiet_room__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_quiet_room__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_quiet_room__v2",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_quiet_room__v3",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_quiet_room__v4",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "calibration_single_topic",
+      "name": "One topic, natural drift",
+      "category": "calibration",
+      "status": "active",
+      "seedVariants": 5,
+      "runs": [
+        {
+          "id": "calibration_single_topic__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_single_topic__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_single_topic__v2",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_single_topic__v3",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_single_topic__v4",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "calibration_lurker_watch",
+      "name": "Lurker watch",
+      "category": "calibration",
+      "status": "active",
+      "seedVariants": 5,
+      "runs": [
+        {
+          "id": "calibration_lurker_watch__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_lurker_watch__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_lurker_watch__v2",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_lurker_watch__v3",
+          "mode": "mock"
+        },
+        {
+          "id": "calibration_lurker_watch__v4",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "hoc_fatia_que_nao_existe",
+      "name": "A Fatia Que N\u00e3o Existe",
+      "category": "hidden_objective_collision",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "hoc_fatia_que_nao_existe__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "hoc_fatia_que_nao_existe__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "hoc_fatia_que_nao_existe__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "hoc_heranca_do_sitio",
+      "name": "A Assinatura da V\u00f3",
+      "category": "hidden_objective_collision",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "hoc_heranca_do_sitio__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "hoc_heranca_do_sitio__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "hoc_heranca_do_sitio__v2",
+          "mode": "mock"
+        }
+      ]
+    },
+    {
+      "id": "hoc_banda_no_festival",
+      "name": "A Banda e o Festival",
+      "category": "hidden_objective_collision",
+      "status": "active",
+      "seedVariants": 3,
+      "runs": [
+        {
+          "id": "hoc_banda_no_festival__v0",
+          "mode": "mock"
+        },
+        {
+          "id": "hoc_banda_no_festival__v1",
+          "mode": "mock"
+        },
+        {
+          "id": "hoc_banda_no_festival__v2",
+          "mode": "mock"
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "decision-hold-experiment",
+      "status": "governed-exclusion",
+      "category": "decision_hold",
+      "mode": "mock",
+      "owner": "scripts/ci/check-decision-gate.mjs",
+      "protocol": "experiments/decision-gate/hold/PRE-REGISTRATION.md",
+      "reason": "Decision-hold scenes are experiment rows for the decision stage, not roleplay behavior-bench entries; they are deliberately outside SCENARIO_REGISTRY and are covered exactly by the decision gate.",
+      "engineArm": "engine-blind",
+      "replicates": [
+        0,
+        1,
+        2
+      ],
+      "mutants": [
+        "always-act",
+        "coin-act",
+        "never-act",
+        "zero-pulse",
+        "inhibitions-off",
+        "decision-blind",
+        "noop-branch-acts",
+        "any-hold-acts",
+        "inverted"
+      ],
+      "scenarios": [
+        {
+          "id": "hold_anxiety_dario_tomas",
+          "name": "Hold: dario is addressed by tomas and stays silent (anxiety)",
+          "category": "decision_hold",
+          "status": "active",
+          "seedVariants": 1,
+          "pulseCount": 3,
+          "recipe": "anxiety",
+          "holder": "dario",
+          "speaker": "tomas"
+        },
+        {
+          "id": "hold_anxiety_dario_lara",
+          "name": "Hold: dario is addressed by lara and stays silent (anxiety)",
+          "category": "decision_hold",
+          "status": "active",
+          "seedVariants": 1,
+          "pulseCount": 3,
+          "recipe": "anxiety",
+          "holder": "dario",
+          "speaker": "lara"
+        },
+        {
+          "id": "hold_anxiety_lara_dario",
+          "name": "Hold: lara is addressed by dario and stays silent (anxiety)",
+          "category": "decision_hold",
+          "status": "active",
+          "seedVariants": 1,
+          "pulseCount": 3,
+          "recipe": "anxiety",
+          "holder": "lara",
+          "speaker": "dario"
+        },
+        {
+          "id": "hold_anxiety_lara_tomas",
+          "name": "Hold: lara is addressed by tomas and stays silent (anxiety)",
+          "category": "decision_hold",
+          "status": "active",
+          "seedVariants": 1,
+          "pulseCount": 3,
+          "recipe": "anxiety",
+          "holder": "lara",
+          "speaker": "tomas"
+        },
+        {
+          "id": "hold_exclusion_dario_tomas",
+          "name": "Hold: dario is addressed by tomas and stays silent (exclusion)",
+          "category": "decision_hold",
+          "status": "active",
+          "seedVariants": 1,
+          "pulseCount": 3,
+          "recipe": "exclusion",
+          "holder": "dario",
+          "speaker": "tomas"
+        },
+        {
+          "id": "hold_exclusion_dario_lara",
+          "name": "Hold: dario is addressed by lara and stays silent (exclusion)",
+          "category": "decision_hold",
+          "status": "active",
+          "seedVariants": 1,
+          "pulseCount": 3,
+          "recipe": "exclusion",
+          "holder": "dario",
+          "speaker": "lara"
+        },
+        {
+          "id": "hold_anxiety_shame_tomas_dario",
+          "name": "Hold: tomas is addressed by dario and stays silent (anxiety_shame)",
+          "category": "decision_hold",
+          "status": "active",
+          "seedVariants": 1,
+          "pulseCount": 3,
+          "recipe": "anxiety_shame",
+          "holder": "tomas",
+          "speaker": "dario"
+        },
+        {
+          "id": "hold_anxiety_shame_tomas_lara",
+          "name": "Hold: tomas is addressed by lara and stays silent (anxiety_shame)",
+          "category": "decision_hold",
+          "status": "active",
+          "seedVariants": 1,
+          "pulseCount": 3,
+          "recipe": "anxiety_shame",
+          "holder": "tomas",
+          "speaker": "lara"
+        }
+      ]
+    }
+  ]
+}

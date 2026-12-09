@@ -9,6 +9,8 @@
  * The holder can then stay silent only because the engine did not give it a turn.
  *
  * Fails (exit 1) when:
+ *  - the live decision-hold registry, mutant list, emitted rows, row order or row mode differ exactly
+ *    from the frozen governed exclusion in scripts/ci/behavior-registry.json, or
  *  - the engine fails any hold run in any replicate, or
  *  - any decision mutant survives the kill rule below, or runs an incomplete grid.
  *
@@ -38,10 +40,12 @@
  * decision corruption would be caught.
  *
  * Usage (after `pnpm -r build`): node scripts/ci/check-decision-gate.mjs [--reps 0-2] [--json out.json]
+ * Any `--reps` value other than the frozen 0-2 grid fails closed rather than narrowing coverage.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { checkDecisionHoldRegistry, checkDecisionRowCoverage, readBehaviorRegistry } from "./behavior-registry-coverage.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const load = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
@@ -110,9 +114,22 @@ async function main() {
     process.exit(2);
   }
   const reps = Array.from({ length: Number(m[2]) - Number(m[1]) + 1 }, (_, i) => Number(m[1]) + i);
+  let registry;
+  try {
+    registry = readBehaviorRegistry();
+  } catch (err) {
+    console.error(`decision gate FAILED: ${err.message}`);
+    process.exit(1);
+  }
   const shared = await load("packages/shared/dist/index.js");
   const { ScenarioRunner } = await load("packages/eval/dist/run/scenario-runner.js");
   const { HOLD_ARMS, GATE_MUTANTS, hashedSeed, holdRow } = await load("experiments/decision-gate/hold/arms-hold.mjs");
+  const registryProblems = checkDecisionHoldRegistry(shared.DECISION_HOLD_SCENARIOS, shared.DECISION_HOLD_CELLS, GATE_MUTANTS, registry);
+  if (registryProblems.length > 0) {
+    console.error("decision gate FAILED: frozen decision-hold registry mismatch:");
+    for (const p of registryProblems) console.error(`  - ${p}`);
+    process.exit(1);
+  }
   const rows = [];
   for (const armName of ["engine-blind", ...GATE_MUTANTS]) {
     // Every mutant runs with the blind provider, so the mock cannot stand in for the decision.
@@ -124,11 +141,16 @@ async function main() {
         const pulses = Math.min(opts.pulseLimit ?? scenario.pulseCount, scenario.pulseCount);
         const artifact = await ScenarioRunner.run(sc, { llmMode: "mock", ...opts, pulseLimit: pulses });
         const row = holdRow(sc, roles, artifact, pulses);
-        rows.push({ arm: armName, scene: scenario.id, rep, holdPass: row.holdPass, holderSpeech: row.holderSpeech, speakerSpeech: row.speakerSpeech, failed: row.failed });
+        rows.push({ arm: armName, scene: scenario.id, rep, mode: "mock", holdPass: row.holdPass, holderSpeech: row.holderSpeech, speakerSpeech: row.speakerSpeech, failed: row.failed });
       }
     }
   }
   const verdict = decisionGateVerdict(rows, GATE_MUTANTS);
+  const rowCoverage = checkDecisionRowCoverage(rows, reps, registry);
+  if (rowCoverage.problems.length > 0) {
+    verdict.problems.push(...rowCoverage.problems.map((p) => `frozen decision-gate row coverage mismatch: ${p}`));
+    verdict.ok = false;
+  }
   const scenes = shared.DECISION_HOLD_SCENARIOS.length;
   console.log(`decision gate: ${scenes} hold scenes x ${reps.length} replicates, provider blind to inhibition`);
   const majority = Math.floor(scenes / 2) + 1;

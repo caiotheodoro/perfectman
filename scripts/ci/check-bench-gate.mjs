@@ -7,38 +7,48 @@
  *  - a signal failed that the known-failures ledger does not list, or
  *  - the ledger lists a failure for a run in the report and that signal passed (a stale entry), or
  *  - the pass rate is below 1.0 and the report does not say which signals failed, or
+ *  - the report is not exactly the frozen behavior registry in canonical order (all active entries,
+ *    every deterministic variant, correct metadata and mock mode; no missing, extra, renamed,
+ *    duplicated, reordered, stale or wrong-mode rows), or
+ *  - the report carries floor/mechanism-off execution mode rather than the full behavior mode, or
  *  - the drama bench (report.drama, mock runs) has a failing scenario, or is missing when --require-drama is passed.
  *
- * Usage: node scripts/ci/check-bench-gate.mjs [--skip-signal-gate] [--require-drama] [--known-failures <ledger.json>] <bench-report.json> [expectedIdsCsv]
+ * Usage: node scripts/ci/check-bench-gate.mjs [--skip-signal-gate] [--require-drama] [--known-failures <ledger.json>] [--registry <registry.json>] <bench-report.json> [expectedIdsCsv]
  *
- * --skip-signal-gate: assert only structural sanity (no scenario run
- * hard-failed, expected ids present). Used for real-model runs where
- * signal rates legitimately vary; the offline gate keeps its bar.
+ * --skip-signal-gate: skip only the known-failures signal comparison. Exact frozen-registry
+ * coverage, structural sanity and mock mode still apply, so this is not a wrong-mode escape.
  *
  * --known-failures: the ledger of signals that are red on purpose
  * (default: bench-known-failures.json beside this script). A ledger entry
  * is a named, reasoned exception; it lowers no threshold. The gate prints
  * every entry it used, and the printed pass rate still counts them as failed.
  *
- * When expectedIdsCsv is provided, every id must appear in the report's
- * perScenario list — protects against silent coverage shrink when a
- * scenario id gets renamed out of the requested slice.
+ * --registry: an exact registry mirror for focused tests or a deliberately narrowed local slice.
+ * The committed default is the full frozen registry. This flag never makes coverage approximate:
+ * the supplied registry itself is validated and then matched exactly.
+ *
+ * When expectedIdsCsv is provided, every id must still appear in the report. It is an additional
+ * regression pin, never permission to omit the rest of the registry.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkBehaviorCoverage, readBehaviorRegistry } from "./behavior-registry-coverage.mjs";
 
 const argv = process.argv.slice(2);
 const skipSignalGate = argv.includes("--skip-signal-gate");
 const requireDrama = argv.includes("--require-drama");
 const ledgerFlag = argv.indexOf("--known-failures");
+const registryFlag = argv.indexOf("--registry");
 const ledgerPath = ledgerFlag >= 0
   ? argv[ledgerFlag + 1]
   : join(dirname(fileURLToPath(import.meta.url)), "bench-known-failures.json");
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(ledgerFlag >= 0 && i === ledgerFlag + 1));
+const registryPath = registryFlag >= 0 ? argv[registryFlag + 1] : undefined;
+const valueIndexes = new Set([ledgerFlag, registryFlag].filter((i) => i >= 0).map((i) => i + 1));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !valueIndexes.has(i));
 const path = positional[0];
-if (!path || !ledgerPath) {
-  console.error("usage: node scripts/ci/check-bench-gate.mjs [--skip-signal-gate] [--require-drama] [--known-failures <ledger.json>] <bench-report.json> [expectedIdsCsv]");
+if (!path || !ledgerPath || (ledgerFlag >= 0 && !ledgerPath) || (registryFlag >= 0 && !registryPath)) {
+  console.error("usage: node scripts/ci/check-bench-gate.mjs [--skip-signal-gate] [--require-drama] [--known-failures <ledger.json>] [--registry <registry.json>] <bench-report.json> [expectedIdsCsv]");
   process.exit(2);
 }
 
@@ -81,7 +91,25 @@ if (report.version !== "behavior-report-v1") {
   process.exit(2);
 }
 
+let registry;
+try {
+  registry = readBehaviorRegistry(registryPath);
+} catch (err) {
+  console.error(err.message);
+  process.exit(2);
+}
+
 const failures = [];
+if (report.pulseLimit !== undefined || report.mechanismOff !== undefined) {
+  failures.push(
+    `report is not the full behavior mode: pulseLimit=${JSON.stringify(report.pulseLimit)}, mechanismOff=${JSON.stringify(report.mechanismOff)}; ` +
+      "the main behavior gate accepts only a full mock-registry run",
+  );
+}
+const coverage = checkBehaviorCoverage(report, registry);
+if (coverage.problems.length > 0) {
+  failures.push(`behavior registry coverage is not exact:\n    ${coverage.problems.join("\n    ")}`);
+}
 if (report.scenariosFailed > 0) {
   const failed = (report.perScenario ?? [])
     .filter(s => s.failed)

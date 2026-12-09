@@ -10,7 +10,7 @@ What the behavior tests' pass rate means, measured. The declared-seed figures we
 | Zero pulses (engine never stepped) | 189 of 336 (56.3%) | 24 of 171 (14.0%) |
 | Inhibitions off (engine without `computeInhibitions`) | 324 of 336 (96.4%) | 159 of 171 (93.0%) |
 
-42 scenes expand to 132 runs. `no_llm_failures` and `forbidden_phrase_absent` are the two mock-invariant kinds: the mock cannot fail them, so they pass in both arms and account for 165 of the 189 zero-pulse passes. The second column leaves them out. They stay in the registry because they do real work against a live model.
+42 scenes expand to 132 runs. The gate and both comparator checks first require exact ordered coverage of that frozen registry in `scripts/ci/behavior-registry.json` — identity, order, scenario metadata and mock mode — so a count-preserving rename, duplicate, extra or deleted non-core run is a gate failure. `no_llm_failures` and `forbidden_phrase_absent` are the two mock-invariant kinds: the mock cannot fail them, so they pass in both arms and account for 165 of the 189 zero-pulse passes. The second column leaves them out. They stay in the registry because they do real work against a live model.
 
 No scene passes all of its signals at zero pulses. The floor tells 40 of 42 scenes apart from zero pulses, and 124 of 132 runs. The other 2 scenes are a known blind spot. The inhibition arm no longer equals the first row, but still does not expose the stage at whole-scene level. Both are covered below.
 

@@ -152,13 +152,24 @@ describe("each scenario fails when what it guards is broken", () => {
 
 describe("the bench gate (scripts/ci/check-bench-gate.mjs)", () => {
   const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "../../../../scripts/ci/check-bench-gate.mjs");
-  const base = { version: "behavior-report-v1", scenariosRun: 3, scenariosFailed: 0, signalPassRate: 1, probePassRate: 0.937, perScenario: [] };
+  const behaviorRows = ["a", "b", "c"].map((id) => ({ id: `${id}__v0`, mode: "mock", name: id, category: "test", signalPassRate: 1, signalsPassed: 1, signalsTotal: 1 }));
+  const sliceRegistry = {
+    version: "perfectman-behavior-registry-v1",
+    source: "drama gate focused test slice",
+    mode: "mock",
+    scenarios: ["a", "b", "c"].map((id) => ({ id, name: id, category: "test", status: "active", seedVariants: 1, runs: [{ id: `${id}__v0`, mode: "mock" }] })),
+    exclusions: [],
+  };
+  const base = { version: "behavior-report-v1", mode: "mock", scenariosRun: 3, scenariosFailed: 0, signalPassRate: 1, probePassRate: 0.937, perScenario: behaviorRows };
   const entry = (passed: boolean) => ({ id: "drama_x", name: "x", passed, checks: passed ? [] : [{ name: "the thing it guards", ok: false }], probesFailed: [], acts: 1 });
   const gate = (report: unknown, ...flags: string[]): { code: number; out: string } => {
-    const file = join(mkdtempSync(join(tmpdir(), "gate-")), "bench.json");
+    const dir = mkdtempSync(join(tmpdir(), "gate-"));
+    const file = join(dir, "bench.json");
+    const registryFile = join(dir, "registry.json");
     writeFileSync(file, JSON.stringify(report));
+    writeFileSync(registryFile, JSON.stringify(sliceRegistry));
     try {
-      return { code: 0, out: execFileSync("node", [SCRIPT, ...flags, file], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }) };
+      return { code: 0, out: execFileSync("node", [SCRIPT, ...flags, "--registry", registryFile, file], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }) };
     } catch (err) {
       const e = err as { status: number; stdout: string; stderr: string };
       return { code: e.status, out: `${e.stdout}${e.stderr}` };

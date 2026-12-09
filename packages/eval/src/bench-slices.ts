@@ -11,7 +11,7 @@ export const BENCH_SLICES: Record<string, readonly string[]> = {
     "edge_gossip_catalyst",
     "edge_mutation_pressure",
   ],
-  /** One scene per behavior family: the PR gate's slice. */
+  /** One scene per behavior family: a small review slice. The PR gate itself requires the full frozen registry exactly. */
   core: [
     "v1_casual_chat", "v1_exclusion_inferred", "v1_private_motive", "motive_gossip",
     "edge_public_mock", "edge_exclusion_cascade", "edge_gossip_catalyst", "edge_mutation_pressure",

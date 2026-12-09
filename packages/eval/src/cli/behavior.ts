@@ -28,6 +28,8 @@ import { BENCH_SLICES, resolveBenchSlice } from "../bench-slices.js";
 
 export type BehaviorReport = {
   version: "behavior-report-v1";
+  /** Provider mode of every row. The behavior bench is mock-only; the registry gate fails closed on any other mode. */
+  mode: "mock";
   generatedAt: string;
   pulseLimit?: number;
   /** Engine stages switched off for every run; absent on a normal run. */
@@ -45,6 +47,8 @@ export type BehaviorReport = {
   drama?: DramaBenchReport;
   perScenario: Array<{
     id: string;
+    /** Provider mode of this exact registry run; always `mock` in a conformant behavior report. */
+    mode: "mock";
     name: string;
     category: string;
     signalPassRate: number;
@@ -128,6 +132,7 @@ export async function runBehavior(opts: {
 
   const report: BehaviorReport = {
     version: "behavior-report-v1",
+    mode: "mock",
     generatedAt: new Date().toISOString(),
     ...(opts.pulseLimit !== undefined ? { pulseLimit: opts.pulseLimit } : {}),
     ...(ablation ? { mechanismOff } : {}),
@@ -180,6 +185,7 @@ export async function runBehavior(opts: {
       catAgg[scenario.category]!.signalsTotal += artifact.totalSignals;
       report.perScenario.push({
         id: scenario.id,
+        mode: "mock",
         name: scenario.name,
         category: scenario.category,
         signalPassRate: artifact.totalSignals > 0 ? artifact.passedSignals / artifact.totalSignals : 1,
@@ -193,6 +199,7 @@ export async function runBehavior(opts: {
       report.scenariosFailed++;
       report.perScenario.push({
         id: scenario.id,
+        mode: "mock",
         name: scenario.name,
         category: scenario.category,
         signalPassRate: 0,

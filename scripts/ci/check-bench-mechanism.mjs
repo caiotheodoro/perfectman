@@ -9,6 +9,7 @@
  *
  * Fails (exit 1) when:
  *  - the mechanism-off report was not produced with `--mechanism-off`, or either report has a pulse limit, or
+ *  - either report does not exactly cover the frozen behavior registry in canonical order and mock mode, or
  *  - the two reports do not cover the same runs, or
  *  - a run failed a signal and its report does not say which, or
  *  - no run differs in any recorded field (the stage was not switched off), or
@@ -29,11 +30,15 @@
  * --blind-spots: the ledger of known blind spots (default: bench-known-blind-spots.json beside this
  * script). A listed stage is printed as a limitation on every run.
  *
- * Usage: node scripts/ci/check-bench-mechanism.mjs [--blind-spots <ledger.json>] [--json <out.json>] <engine-report.json> <mechanism-off-report.json>
+ * Usage: node scripts/ci/check-bench-mechanism.mjs [--blind-spots <ledger.json>] [--registry <registry.json>] [--json <out.json>] <engine-report.json> <mechanism-off-report.json>
+ *
+ * --registry supplies an exact registry mirror for focused tests or deliberately narrowed local slices;
+ * the committed default is the full frozen registry and coverage is never count-only.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { DEFAULT_BLIND_SPOTS, failedSignalSet } from "./check-bench-floor.mjs";
+import { checkBehaviorCoverage, readBehaviorRegistry } from "./behavior-registry-coverage.mjs";
 
 const sceneOf = (runId) => runId.split("__")[0];
 
@@ -62,8 +67,14 @@ export function readBlindSpotMechanisms(ledger) {
   return out;
 }
 
-export function checkMechanism(engine, off, knownInsensitive = new Map()) {
+export function checkMechanism(engine, off, knownInsensitive = new Map(), registry = null) {
   const problems = [];
+  if (registry) {
+    const engineCoverage = checkBehaviorCoverage(engine, registry).problems;
+    const offCoverage = checkBehaviorCoverage(off, registry).problems;
+    if (engineCoverage.length > 0) problems.push(`engine report behavior registry coverage is not exact: ${engineCoverage.join("; ")}`);
+    if (offCoverage.length > 0) problems.push(`mechanism-off report behavior registry coverage is not exact: ${offCoverage.join("; ")}`);
+  }
   const stages = Array.isArray(off.mechanismOff) ? [...off.mechanismOff].sort() : [];
   const mechanism = stages.join(",");
   if (stages.length === 0) problems.push("the mechanism-off report has no mechanismOff; it must be run with --mechanism-off <stage>");
@@ -121,10 +132,10 @@ export function checkMechanism(engine, off, knownInsensitive = new Map()) {
 function main() {
   const argv = process.argv.slice(2);
   const valueOf = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : undefined);
-  const valueIdx = new Set(["--blind-spots", "--json"].filter((f) => argv.includes(f)).map((f) => argv.indexOf(f) + 1));
+  const valueIdx = new Set(["--blind-spots", "--json", "--registry"].filter((f) => argv.includes(f)).map((f) => argv.indexOf(f) + 1));
   const positional = argv.filter((a, i) => !a.startsWith("--") && !valueIdx.has(i));
   if (positional.length !== 2) {
-    console.error("usage: node scripts/ci/check-bench-mechanism.mjs [--blind-spots <ledger.json>] [--json <out.json>] <engine-report.json> <mechanism-off-report.json>");
+    console.error("usage: node scripts/ci/check-bench-mechanism.mjs [--blind-spots <ledger.json>] [--registry <registry.json>] [--json <out.json>] <engine-report.json> <mechanism-off-report.json>");
     process.exit(2);
   }
   const read = (p) => {
@@ -145,7 +156,14 @@ function main() {
     console.error(`cannot use blind-spots ledger at ${ledgerPath}: ${err.message}`);
     process.exit(2);
   }
-  const { problems, summary } = checkMechanism(read(positional[0]), read(positional[1]), knownInsensitive);
+  let registry;
+  try {
+    registry = readBehaviorRegistry(valueOf("--registry"));
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
+  const { problems, summary } = checkMechanism(read(positional[0]), read(positional[1]), knownInsensitive, registry);
   const pct = (r) => `${((r ?? 0) * 100).toFixed(1)}%`;
   console.log(`bench mechanism-off: ${summary.mechanism || "(none)"}, ${summary.runs} runs`);
   console.log(`  runs changed in a recorded field: ${summary.runsChanged} of ${summary.runs}`);

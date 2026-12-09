@@ -8,6 +8,7 @@
  *
  * Fails (exit 1) when:
  *  - the floor report was not produced with `--pulse-limit 0`, or
+ *  - either report does not exactly cover the frozen behavior registry in canonical order and mock mode, or
  *  - the two reports do not cover the same runs, or
  *  - any base scene passes every one of its signals at zero pulses (its checks cannot tell the engine
  *    from no engine), unless it is listed in --allow-null, or
@@ -26,11 +27,15 @@
  * bench-known-blind-spots.json beside this script). An entry is a named, reasoned exception. It is
  * printed on every run and it removes no signal from either arm's pass rate.
  *
- * Usage: node scripts/ci/check-bench-floor.mjs [--allow-null id1,id2] [--blind-spots <ledger.json>] [--json <out.json>] <engine-report.json> <zero-pulse-report.json>
+ * Usage: node scripts/ci/check-bench-floor.mjs [--allow-null id1,id2] [--blind-spots <ledger.json>] [--registry <registry.json>] [--json <out.json>] <engine-report.json> <zero-pulse-report.json>
+ *
+ * --registry supplies an exact registry mirror for focused tests or deliberately narrowed local slices;
+ * the committed default is the full frozen registry and coverage is never count-only.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { checkBehaviorCoverage, readBehaviorRegistry } from "./behavior-registry-coverage.mjs";
 
 export const DEFAULT_BLIND_SPOTS = join(dirname(fileURLToPath(import.meta.url)), "bench-known-blind-spots.json");
 
@@ -116,8 +121,14 @@ export function readBlindSpotScenes(ledger) {
   return out;
 }
 
-export function checkFloor(engine, floor, allowNull = [], knownIndistinct = new Map()) {
+export function checkFloor(engine, floor, allowNull = [], knownIndistinct = new Map(), registry = null) {
   const problems = [];
+  if (registry) {
+    const engineCoverage = checkBehaviorCoverage(engine, registry).problems;
+    const floorCoverage = checkBehaviorCoverage(floor, registry).problems;
+    if (engineCoverage.length > 0) problems.push(`engine report behavior registry coverage is not exact: ${engineCoverage.join("; ")}`);
+    if (floorCoverage.length > 0) problems.push(`zero-pulse report behavior registry coverage is not exact: ${floorCoverage.join("; ")}`);
+  }
   if (floor.pulseLimit !== 0) problems.push(`the floor report has pulseLimit ${JSON.stringify(floor.pulseLimit)}; it must be run with --pulse-limit 0`);
   if (engine.pulseLimit !== undefined) problems.push(`the engine report was run with --pulse-limit ${engine.pulseLimit}; it must be a full run`);
   const engineIds = (engine.perScenario ?? []).map((s) => s.id).sort();
@@ -167,10 +178,10 @@ export function checkFloor(engine, floor, allowNull = [], knownIndistinct = new 
 function main() {
   const argv = process.argv.slice(2);
   const valueOf = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : undefined);
-  const valueIdx = new Set(["--allow-null", "--json", "--blind-spots"].filter((f) => argv.includes(f)).map((f) => argv.indexOf(f) + 1));
+  const valueIdx = new Set(["--allow-null", "--json", "--blind-spots", "--registry"].filter((f) => argv.includes(f)).map((f) => argv.indexOf(f) + 1));
   const positional = argv.filter((a, i) => !a.startsWith("--") && !valueIdx.has(i));
   if (positional.length !== 2) {
-    console.error("usage: node scripts/ci/check-bench-floor.mjs [--allow-null id1,id2] [--blind-spots <ledger.json>] [--json <out.json>] <engine-report.json> <zero-pulse-report.json>");
+    console.error("usage: node scripts/ci/check-bench-floor.mjs [--allow-null id1,id2] [--blind-spots <ledger.json>] [--registry <registry.json>] [--json <out.json>] <engine-report.json> <zero-pulse-report.json>");
     process.exit(2);
   }
   const read = (p) => {
@@ -192,7 +203,14 @@ function main() {
     console.error(`cannot use blind-spots ledger at ${ledgerPath}: ${err.message}`);
     process.exit(2);
   }
-  const { problems, summary } = checkFloor(read(positional[0]), read(positional[1]), allowNull, knownIndistinct);
+  let registry;
+  try {
+    registry = readBehaviorRegistry(valueOf("--registry"));
+  } catch (err) {
+    console.error(err.message);
+    process.exit(2);
+  }
+  const { problems, summary } = checkFloor(read(positional[0]), read(positional[1]), allowNull, knownIndistinct, registry);
   const pct = (r) => `${(r.rate * 100).toFixed(1)}% (${r.passed}/${r.total})`;
   console.log(`bench floor: ${summary.scenes} scenes, ${summary.runs} runs`);
   console.log(`  all signals            engine ${pct(summary.engine.all)}   zero pulses ${pct(summary.zeroPulse.all)}`);
