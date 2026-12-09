@@ -230,3 +230,25 @@ Corrections in this commit:
 - The cross-model sentence is narrowed to mixed bounded evidence, not pristine confirmation.
 
 No raw row, raw call, analysis artifact, statistical value, scene, arm, seed, contrast, p-value, interval or verdict direction is changed. The analysis files still regenerate byte-for-byte from the same committed rows. Because this correction was made after the outcome was seen, it is not evidence that the original report was adequate; it is a disclosed repair required by the frozen protocol's plain wording.
+
+## 2026-12-09: decision-gate mutant kill rule made strict
+
+Written before the change was committed. What had been seen when this was written: the round-80 external review's direct probe (a synthetic mutant passing most rows returns `ok`), the committed mock-gate arm counts, and a fresh full-grid run of the gate at replicates 0 to 2 on this branch. No frozen artifact of experiments 1 to 4 is read as an outcome here and none changes: this entry concerns only the CI regression pin, `scripts/ci/check-decision-gate.mjs`, not the frozen experiments. `experiments/decision-gate/hold/PRE-REGISTRATION.md` Part A describes the pin as it ran pre-freeze; that description is historical and stays accurate for the artifact it describes, which is unchanged and still passes its checksum.
+
+The defect. Until this entry a mutant counted as killed when it failed any single hold run anywhere. A corruption of the decision stage nearly indistinguishable from the engine — passing 23 of 24 runs, detected once — returned a green gate. Detection on a sliver of rows is luck or narrow sensitivity, not a kill, and the experiment-3 limits sections already called the old rule "a weak requirement for a random mutant".
+
+Change, in force from this entry. In `decisionGateVerdict`:
+
+- coverage: the mutant must have exactly the engine's (scene, replicate) grid — no missing, duplicated or extra rows;
+- K1, scene majority: the mutant must fail at least one replicate in at least floor(S/2)+1 of the S scenes (5 of 8 on the current grid), so detection is not concentrated in a minority of scenes;
+- K2, run majority: the mutant must fail more runs than it passes, so detection is its dominant behavior on the grid rather than the exception.
+
+A mutant failing any of the three is a survivor and the gate is red. Each mutant's kill counts and which clause it met or missed are printed and written to the JSON either way, so a margin thinning toward the floor is visible before it crosses.
+
+Why these exact thresholds. Strict majority is the smallest margin at which detection is the rule rather than the exception; it is structural, not fitted to the observed counts. This design choice was made after the round-80 criticism and is therefore post hoc, recorded here. A stronger rule — killed in every scene — was considered and rejected as a requirement the current scene set does not meet for the coin and cannot honestly be asserted; requiring it would make the gate red today, and the honest fix for that is more sensitive scenes, not a redefinition.
+
+What the strict rule exposes. At the CI grid (8 scenes, replicates 0 to 2) every mutant is killed, but the coin is the thin margin: it passes 10 of 24 runs and fails a run in only 6 of 8 scenes. At two replicates the coin is not killed (fails a run in 4 of 8 scenes, fails 8 of 16 runs) — the gate's sensitivity to a random decision is marginal and depends on the third replicate. `packages/eval/src/test/decision-hold.test.ts` now pins both directions on the real grid: every mutant killed at replicates 0 to 2, and the coin surviving on the first two. Synthetic-row unit tests pin the round-80 probe shape (a mutant failing exactly one run is a survivor), scene-concentrated detection, half-pass detection, and grid-coverage mismatch.
+
+Nothing else changes: no scene, arm, seed, signal, expectation, or behavioral threshold; no frozen protocol text; no results artifact or checksum. The mutant arms themselves are untouched, so the kill counts reproduce the pre-change rows exactly — only the verdict rule reading them is stricter.
+
+Reversal clause: if a future scene set is selected to be sensitive to a random decision rather than only to removal of the decision, this entry's K1/K2 majorities should be revisited as a registered property of that selection, with this entry named.
