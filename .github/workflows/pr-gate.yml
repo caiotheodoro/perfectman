@@ -107,6 +107,9 @@ jobs:
           node experiments/decision-gate/sampled/check-sampled.mjs
           node experiments/decision-gate/sampled/report-sampled.mjs --check
           node experiments/decision-gate/stakes/stakes.mjs --check
+          node experiments/decision-gate/replication/check-prefreeze.mjs
+          node experiments/decision-gate/replication/check-replication.mjs
+          node experiments/decision-gate/replication/report-replication.mjs --check
 
       - name: Bench summary matches committed artifact
         run: node scripts/ci/bench-summary.mjs --check

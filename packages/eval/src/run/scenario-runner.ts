@@ -122,6 +122,11 @@ export function personaRegistryResolver(registry: RunnerPersonaRegistry): Scenar
     if (!configs.has(pack.personaId)) throw new Error(`persona registry pack ${pack.personaId} has no matching config`);
     packs.set(pack.personaId, pack);
   }
+  for (const persona of registry.configs) {
+    if (!packs.has(persona.id)) {
+      throw new Error(`persona registry config ${persona.id} has no matching pack; explicit registries are one-to-one and fail closed even in mock mode`);
+    }
+  }
   return {
     id: "runner-persona-registry-v1",
     resolve: (personaId) => {

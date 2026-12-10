@@ -1,0 +1,132 @@
+{
+ "schemaVersion": 1,
+ "artifactStatus": "prefreeze-power-plumbing-non-evidence",
+ "design": {
+  "scenes": 59,
+  "engineReplicates": 4,
+  "yokedRandomReplicates": 4,
+  "primaryFamilySize": 4,
+  "alpha": 0.05
+ },
+ "mockConsultInput": {
+  "path": "experiments/decision-gate/replication/pilot/mock-consults.json",
+  "sha256": "43ac726a55fee33a3752e6bfcf8f884f19b198d7292a2230895f1cde7e41cb6c",
+  "holderK": {
+   "mean": 0.6779661016949152,
+   "variance": 0.7607009480034468,
+   "distribution": {
+    "0": 35,
+    "1": 8,
+    "2": 16
+   }
+  },
+  "speakerK": {
+   "mean": 1.4915254237288136,
+   "variance": 0.31772479172651513,
+   "distribution": {
+    "1": 32,
+    "2": 25,
+    "3": 2
+   }
+  },
+  "consultCountsOnly": true
+ },
+ "models": {
+  "qwen15": {
+   "experiment4Artifact": {
+    "path": "experiments/decision-gate/sampled/results/analysis-qwen15.json",
+    "sha256": "14abab8f0739957d912727475f5c4c1c44c32a91777a798122c5930db3d170f3"
+   },
+   "perConsultRates": {
+    "alwaysActPerConsult": 0.4888888888888889,
+    "enginePerConsult": 0.3,
+    "inputs": {
+     "alwaysActHolderSpeech": 22,
+     "alwaysActHolderCalls": 45,
+     "engineHolderSpeech": 3,
+     "engineHolderCalls": 10
+    }
+   },
+   "signPower": {
+    "P1": {
+     "inputs": {
+      "scenesTied": 4,
+      "scenesHigher": 11,
+      "scenesLower": 0,
+      "tieRate": 0.26666666666666666,
+      "positiveRate": 1
+     },
+     "powerN59": 1
+    },
+    "P2": {
+     "inputs": {
+      "scenesTied": 3,
+      "scenesHigher": 11,
+      "scenesLower": 1,
+      "tieRate": 0.2,
+      "positiveRate": 0.9166666666666666
+     },
+     "powerN59": 0.9999924326742095
+    }
+   },
+   "exposureP5": {
+    "expectedDifference": 0.128060263653484,
+    "variancePerSceneMean": 0.105086235330418,
+    "z": 3.034362625564202,
+    "power": 0.8586701657960711,
+    "expectation": "positive-under-experiment-4-like-rates"
+   }
+  },
+  "llama1b": {
+   "experiment4Artifact": {
+    "path": "experiments/decision-gate/sampled/results/analysis-llama1b.json",
+    "sha256": "2c437e34c6ec45b6fb85ea916372e24c3cc32529380ceb06b80eb48b444d38bf"
+   },
+   "perConsultRates": {
+    "alwaysActPerConsult": 0.4,
+    "enginePerConsult": 0.5,
+    "inputs": {
+     "alwaysActHolderSpeech": 18,
+     "alwaysActHolderCalls": 45,
+     "engineHolderSpeech": 5,
+     "engineHolderCalls": 10
+    }
+   },
+   "signPower": {
+    "P1": {
+     "inputs": {
+      "scenesTied": 4,
+      "scenesHigher": 11,
+      "scenesLower": 0,
+      "tieRate": 0.26666666666666666,
+      "positiveRate": 1
+     },
+     "powerN59": 1
+    },
+    "P2": {
+     "inputs": {
+      "scenesTied": 8,
+      "scenesHigher": 6,
+      "scenesLower": 1,
+      "tieRate": 0.5333333333333333,
+      "positiveRate": 0.8571428571428571
+     },
+     "powerN59": 0.9170776226685294
+    }
+   },
+   "exposureP5": {
+    "expectedDifference": -0.06779661016949151,
+    "variancePerSceneMean": 0.09065785693766158,
+    "z": -1.729542590973332,
+    "power": 0.4089805827192868,
+    "expectation": "not-positive-registered-expectation"
+   }
+  }
+ },
+ "registeredExpectations": {
+  "qwen15": "P5 is positive under experiment-4-like per-consult rates and the mock census k distribution.",
+  "llama1b": "P5 is not positive for Llama under experiment-4-like per-consult rates; a null or negative P5 there is a registered expectation, not a surprise."
+ },
+ "outcomeDataRead": false,
+ "note": "Power arithmetic only. Experiment-4 artifacts are historical committed inputs; no experiment-5 outcome or contrast evidence exists here."
+}

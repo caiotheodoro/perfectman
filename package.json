@@ -25,7 +25,7 @@
     "check:live-envelope-fixture": "node scripts/ci/check-live-envelope.mjs --envelope experiments/measurement-runtime/fixtures/valid/envelope.json --rows experiments/measurement-runtime/fixtures/valid/rows.jsonl --calls experiments/measurement-runtime/fixtures/valid/calls.jsonl --sessions experiments/measurement-runtime/fixtures/valid/sessions.jsonl",
     "test:measurement-runtime": "node --test experiments/measurement-runtime/test/live-envelope.test.mjs",
     "test:gate": "node scripts/audit-tests.mjs --check && node scripts/docs-lint.mjs --check && node scripts/ci/check-live-quickstart.mjs && node scripts/ci/check-provenance-manifest.mjs && node scripts/ci/experiment-evidence-boundary.mjs && node scripts/ci/live-signal-limitations.mjs --check && pnpm test:measurement-runtime && pnpm check:measurement-template && pnpm check:live-envelope-fixture && node scripts/ci/check-readme-numbers.mjs && node scripts/docs-decisions-index.mjs --check && pnpm --filter @perfectman/hotel check:director",
-    "test:all": "pnpm test && pnpm test:gate && pnpm check:sampled-decision && pnpm check:stakes",
+    "test:all": "pnpm test && pnpm test:gate && pnpm check:sampled-decision && pnpm check:stakes && pnpm check:replication-prefreeze && pnpm check:replication",
     "test:watch": "vitest",
     "lint": "pnpm -r typecheck && node --max-old-space-size=4096 ./node_modules/eslint/bin/eslint.js .",
     "video": "node packages/eval/dist/cli/video.js",
@@ -35,7 +35,9 @@
     "repro:headline": "node scripts/repro/headline.mjs",
     "bench:summary": "node scripts/ci/bench-summary.mjs",
     "check:stakes": "node experiments/decision-gate/stakes/stakes.mjs --check",
-    "check:live-signal-limitations": "node scripts/ci/live-signal-limitations.mjs --check"
+    "check:live-signal-limitations": "node scripts/ci/live-signal-limitations.mjs --check",
+    "check:replication-prefreeze": "node experiments/decision-gate/replication/check-prefreeze.mjs",
+    "check:replication": "node experiments/decision-gate/replication/check-replication.mjs && node experiments/decision-gate/replication/report-replication.mjs --check"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^2.0.0",
