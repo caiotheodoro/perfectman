@@ -50,7 +50,7 @@ function isRawCallArtifact(path) {
   const base = posix.basename(normalized);
   if (!normalized.startsWith("experiments/decision-gate/")) return false;
   if (!base.includes("calls") || !base.endsWith(".jsonl")) return false;
-  return normalized.includes("/results/") || normalized.startsWith("experiments/decision-gate/sampled/pilot/");
+  return normalized.includes("/results/") || normalized.startsWith("experiments/decision-gate/sampled/pilot/") || normalized.startsWith("experiments/decision-gate/replication/pilot/");
 }
 
 function readBoundary() {
@@ -157,6 +157,25 @@ function validateChecksums(entries) {
   }
 }
 
+function validateFutureEntries(boundary) {
+  const future = boundary?.futureArtifacts ?? [];
+  check(Array.isArray(future), `${BOUNDARY_PATH}: futureArtifacts must be an array when present`);
+  if (!Array.isArray(future)) return;
+  const paths = future.map((entry) => entry?.path);
+  check(paths.join("\n") === [...paths].sort().join("\n"), `${BOUNDARY_PATH}: futureArtifacts must be sorted by path`);
+  for (const [index, entry] of future.entries()) {
+    const label = `${BOUNDARY_PATH}: futureArtifacts[${index}]`;
+    for (const key of ["path", "artifactRole", "personaLineage", "measurementPhase", "checksumFile", "checksumEntry"]) {
+      check(typeof entry?.[key] === "string" && entry[key].trim() !== "", `${label}.${key}: must be a non-empty string`);
+    }
+    check(entry?.artifactRole === "raw_call_log", `${label}.artifactRole: must be raw_call_log`);
+    check(entry?.personaLineage === "registered_clean_room_synthetic_self_declared", `${label}.personaLineage: must identify the self-declared clean-room replication lineage`);
+    check(entry?.providerEgress === false && entry?.wholesaleRedistribution === false && entry?.newUnregisteredMeasurementUse === false, `${label}: future raw-call entry must prohibit egress, redistribution, and new unregistered measurement use`);
+    check(entry?.selfDeclared === true && entry?.independentlyVerified === false, `${label}: future raw-call entry must remain self-declared and not independently verified`);
+    check(entry?.path?.startsWith("experiments/decision-gate/replication/"), `${label}.path: future entries in this schema are replication pilot/results paths only`);
+  }
+}
+
 const boundary = readBoundary();
 if (boundary !== undefined) {
   validateHeader(boundary);
@@ -167,6 +186,7 @@ if (boundary !== undefined) {
     validateCoverage(entries);
     validateChecksums(entries);
   }
+  validateFutureEntries(boundary);
 }
 
 if (problems.length > 0) {

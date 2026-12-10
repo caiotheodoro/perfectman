@@ -41,7 +41,7 @@
   },
   "documentation": {
     "path": "examples/simulations/live-quickstart/README.md",
-    "sha256": "05bb3f00a22cbe6cf0feae3a46bc82f73ecd1c38d7d4521a58cecb1bb1fdb076"
+    "sha256": "c64aa06ae00601e54b2f70f4f34784f979ee10d6423c40476afb8d0aada71cee"
   },
   "model": {
     "servedModelId": "qwen2.5-1.5b-instruct-q4_k_m",
@@ -72,10 +72,14 @@
       "sha256": "d758a9257e14e1f9441a7517591067245eee578fb46f0cdcfa10e2129ac95170"
     },
     "requirements": {
-      "path": "experiments/decision-gate/requirements-live.txt",
-      "sha256": "99e5941860a2fa640f44082491c267423bea1fd4bc978969ee50c4c042fbea3a"
+      "path": "experiments/measurement-runtime/requirements-live.lock",
+      "sha256": "412ab30cb3642b2ad34f5e94ea5b6e045abbd2e3d5fbed6e7def53c4b68e659d"
     },
-    "commandTemplate": "python experiments/decision-gate/serve_llama.py --port 18881 --threads 1 --log out/live-quickstart-calls.jsonl --model-id qwen2.5-1.5b-instruct-q4_k_m --gguf /path/to/qwen2.5-1.5b-instruct-q4_k_m.gguf --sha256 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+    "commandTemplate": "python experiments/decision-gate/serve_llama.py --port 18881 --threads 1 --log out/live-quickstart-calls.jsonl --model-id qwen2.5-1.5b-instruct-q4_k_m --gguf /path/to/qwen2.5-1.5b-instruct-q4_k_m.gguf --sha256 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "buildRequirements": {
+      "path": "experiments/measurement-runtime/requirements-build.lock",
+      "sha256": "dd924d4afc288bd70736a6e3fb05e93398f603a0f2295bab28d058d85b37b8f8"
+    }
   },
   "measurementBoundary": {
     "measurementShapedUse": "prohibited_by_this_registration",

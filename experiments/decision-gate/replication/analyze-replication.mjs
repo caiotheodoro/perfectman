@@ -227,6 +227,13 @@ export function analyzeReplication(allRows) {
   if (!Array.isArray(allRows)) {
     return { status: "registered-live-result-unavailable", reason: "raw rows are not an array", registeredInput };
   }
+  if (allRows.some((row) => row?.experimentId === "exp5-replication-prefreeze-operational-pilot-v1" || row?.scene === REGISTERED_FRAME.pilotCellExcluded || row?.id === REGISTERED_FRAME.pilotCellExcluded)) {
+    return {
+      status: "registered-live-result-unavailable",
+      reason: "pilot-cell or pilot-identity rows are prohibited in confirmatory analysis",
+      registeredInput,
+    };
+  }
   const gate = designComplete(allRows);
   if (!gate.conformant) {
     return {

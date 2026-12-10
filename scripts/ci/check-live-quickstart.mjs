@@ -117,6 +117,10 @@ function main() {
   if (orchestrationPin) inputPins.push(orchestrationPin);
   const requirementsPin = validatePinnedFile(manifest.serving?.requirements, "server requirements pin");
   if (requirementsPin) inputPins.push(requirementsPin);
+  const buildRequirementsPin = validatePinnedFile(manifest.serving?.buildRequirements, "server build requirements pin");
+  if (buildRequirementsPin) inputPins.push(buildRequirementsPin);
+  check(manifest.serving?.requirements?.path === "experiments/measurement-runtime/requirements-live.lock", "quickstart serving requirements must be the forward hash-locked live runtime lock");
+  check(manifest.serving?.buildRequirements?.path === "experiments/measurement-runtime/requirements-build.lock", "quickstart build requirements must be the forward hash-locked build toolchain lock");
 
   check(JSON.stringify(manifest.subset?.agentIds) === JSON.stringify(["mara", "pio"]), "registered subset agents are not exactly mara and pio");
   check(Array.isArray(manifest.subset?.personas) && manifest.subset.personas.length === 2, "manifest must register exactly two personas");

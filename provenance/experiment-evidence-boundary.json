@@ -103,5 +103,59 @@
       "checksumFile": "experiments/decision-gate/sampled/results/SHA256SUMS",
       "checksumEntry": "calls-qwen15.jsonl"
     }
+  ],
+  "futureArtifacts": [
+    {
+      "path": "experiments/decision-gate/replication/pilot/pilot-live-llama1b/calls-llama1b.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "registered_clean_room_synthetic_self_declared",
+      "measurementPhase": "prefreeze_operational_pilot_nonconfirmatory",
+      "checksumFile": "experiments/decision-gate/replication/pilot/SHA256SUMS",
+      "checksumEntry": "pilot-live-llama1b/calls-llama1b.jsonl",
+      "providerEgress": false,
+      "wholesaleRedistribution": false,
+      "newUnregisteredMeasurementUse": false,
+      "selfDeclared": true,
+      "independentlyVerified": false
+    },
+    {
+      "path": "experiments/decision-gate/replication/pilot/pilot-live-qwen15/calls-qwen15.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "registered_clean_room_synthetic_self_declared",
+      "measurementPhase": "prefreeze_operational_pilot_nonconfirmatory",
+      "checksumFile": "experiments/decision-gate/replication/pilot/SHA256SUMS",
+      "checksumEntry": "pilot-live-qwen15/calls-qwen15.jsonl",
+      "providerEgress": false,
+      "wholesaleRedistribution": false,
+      "newUnregisteredMeasurementUse": false,
+      "selfDeclared": true,
+      "independentlyVerified": false
+    },
+    {
+      "path": "experiments/decision-gate/replication/results/calls-llama1b.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "registered_clean_room_synthetic_self_declared",
+      "measurementPhase": "confirmatory_after_freeze_only",
+      "checksumFile": "experiments/decision-gate/replication/results/SHA256SUMS",
+      "checksumEntry": "calls-llama1b.jsonl",
+      "providerEgress": false,
+      "wholesaleRedistribution": false,
+      "newUnregisteredMeasurementUse": false,
+      "selfDeclared": true,
+      "independentlyVerified": false
+    },
+    {
+      "path": "experiments/decision-gate/replication/results/calls-qwen15.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "registered_clean_room_synthetic_self_declared",
+      "measurementPhase": "confirmatory_after_freeze_only",
+      "checksumFile": "experiments/decision-gate/replication/results/SHA256SUMS",
+      "checksumEntry": "calls-qwen15.jsonl",
+      "providerEgress": false,
+      "wholesaleRedistribution": false,
+      "newUnregisteredMeasurementUse": false,
+      "selfDeclared": true,
+      "independentlyVerified": false
+    }
   ]
 }
