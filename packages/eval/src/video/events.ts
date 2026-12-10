@@ -110,7 +110,7 @@ export function normalizeEventSteps(value: unknown, basePointer = "/events", pri
 export function normalizeEvents(value: unknown, fallbackTitle = "Perfectman run"): VideoStory {
   const bare = Array.isArray(value);
   if (!bare && !isRecord(value)) throw new Error("Expected an event array or an object with events");
-  const record = bare ? {} : value as Record<string, unknown>;
+  const record = bare ? {} : value;
   const channels = mergeChannels(recordedChannels(record.channels), eventChannels(bare ? value : record.events));
   const steps = withChannelVisibility(normalizeEventSteps(bare ? value : record.events, bare ? "" : "/events"), channels);
   return {

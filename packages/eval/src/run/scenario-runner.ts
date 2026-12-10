@@ -5,41 +5,37 @@
  * fallbacks, probe results, and expected-signal outcomes.
  */
 
+import { runEngineStep,type EngineAblation } from "@perfectman/engine";
+import type { LLMProvider,PersonaPromptProfile } from "@perfectman/server";
 import {
-  type AgentState,
-  type CommittedEvent,
-  type RoleplayScenario,
-  type AgentSeedSpec,
-  type EventSeedSpec,
-  type Memory,
-  type PersonaConfig,
-  type PersonaPack,
-  type ScenarioPersonaBundle,
-  getPersonaById,
-  getPersonaPackById,
+AgentConfigRegistry,
+AgentRuntime,
+MockDeliveryGateway,
+buildConfiguredSimulation,
+createLLMProvider,
+isEngineAuthoredMotive,
+llmBudget,
+personaPackToProfile,
+type AgentConfig,
+type SimulationAppConfig
+} from "@perfectman/server";
+import type { EngineSnapshot,EngineStepResult,OperatorEvent } from "@perfectman/shared";
+import {
+getPersonaById,
+getPersonaPackById,
+type AgentSeedSpec,
+type AgentState,
+type CommittedEvent,
+type EventSeedSpec,
+type Memory,
+type PersonaConfig,
+type PersonaPack,
+type RoleplayScenario,
+type ScenarioPersonaBundle,
 } from "@perfectman/shared";
-import {
-  buildConfiguredSimulation,
-  type AgentConfig,
-  type ConfiguredSimulationHandle,
-  type SimulationAppConfig,
-} from "@perfectman/server";
-import {
-  AgentRuntime,
-  AgentConfigRegistry,
-  MockDeliveryGateway,
-  createLLMProvider,
-  llmBudget,
-  personaPackToProfile,
-} from "@perfectman/server";
-import type { PersonaPromptProfile } from "@perfectman/server";
-import type { LLMProvider } from "@perfectman/server";
-import { isEngineAuthoredMotive } from "@perfectman/server";
-import { runEngineStep, type EngineAblation } from "@perfectman/engine";
-import type { EngineSnapshot, EngineStepResult, OperatorEvent } from "@perfectman/shared";
-import { eventsToBehavioral, runAllProbes, type ProbeResult } from "../probes/index.js";
-import { checkExpectedSignals, type SignalOutcome } from "./signal-checker.js";
 import { personaAwareProviderFactory } from "../bench/persona-aware-mock.js";
+import { eventsToBehavioral,runAllProbes,type ProbeResult } from "../probes/index.js";
+import { checkExpectedSignals,type SignalOutcome } from "./signal-checker.js";
 
 
 /** Exact persona data resolved for one scenario cast reference. */
@@ -479,7 +475,7 @@ export function collectLlmFailures(operatorEvents: readonly OperatorEvent[]): Ll
       agentId: e.agentId ?? "",
       pulseIndex: e.pulseIndex,
       detail: e.detail,
-      ...(e.data ? { data: e.data as Record<string, unknown> } : {}),
+      ...(e.data ? { data: e.data } : {}),
     });
   }
   return out;

@@ -216,7 +216,8 @@ export function buildTimeline(replay: DirectorReplay, options: DirectorOptions =
       const items: Item[] = [];
       const lastBy: Record<string, number> = {};
       g.ev.forEach((e, i) => {
-        const text = String(e.payload["content"] ?? "");
+        const content = e.payload["content"];
+        const text = typeof content === "string" ? content : "";
         const arousal = mood(e.actorId, p).arousal;
         const kind = kindOf(text, g.conv, arousal);
         const pages = options.pageWords ? options.pageWords({ kind, actor: e.actorId, text, arousal }) : null;

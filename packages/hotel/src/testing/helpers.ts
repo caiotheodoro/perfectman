@@ -143,6 +143,7 @@ export function fakeHotelHttp(versions: Record<number, unknown>, opts: { scenari
   const memory = opts.memory ?? new FakeMemoryTable();
   const memoryCalls: string[] = [];
   const scenario = opts.scenario ?? 5;
+  // eslint-disable-next-line @typescript-eslint/require-await -- FetchLike is async; the fake serves every response synchronously.
   const fetchImpl: FetchLike = async (url, init) => {
     const u = new URL(url);
     const path = u.pathname;
@@ -158,7 +159,8 @@ export function fakeHotelHttp(versions: Record<number, unknown>, opts: { scenari
     const put = /\/internal\/v1\/memory\/(\d+)\/(\d+)\/([^/]+)$/.exec(path);
     if (put && init?.method === "PUT") {
       const [, sc, user, character] = put as unknown as [string, string, string, string];
-      const body = (JSON.parse(String(init.body ?? "{}")) as { body?: unknown }).body;
+      const requestBody = typeof init.body === "string" ? init.body : "{}";
+      const body = (JSON.parse(requestBody) as { body?: unknown }).body;
       memoryCalls.push(`PUT ${path}`);
       const mine = [...memory.rows.values()].filter((r) => r.scenario === Number(sc) && r.user_id === Number(user));
       if (!memory.get(Number(sc), Number(user), decodeURIComponent(character)) && mine.length >= memory.maxCharacters) return new Response(JSON.stringify({ error: "memory_full" }), { status: 422 });
@@ -174,7 +176,7 @@ export function fakeHotelHttp(versions: Record<number, unknown>, opts: { scenari
       return new Response("{}", { status: 200 });
     }
     if (/\/runs\/\d+\/artifacts$/.test(path)) {
-      registered.push(JSON.parse(String(init?.body ?? "{}")));
+      registered.push(JSON.parse(typeof init?.body === "string" ? init.body : "{}"));
       return new Response("{}", { status: 200 });
     }
     return new Response("not found", { status: 404 });

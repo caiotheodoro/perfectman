@@ -25,6 +25,7 @@ export type SpaceView = {
   agentId: string;
   /** Wall-clock ms of the read. */
   readAt: number;
+  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- RoomId is an open string alias; "in_transit" is the documented non-room sentinel.
   where: RoomId | "in_transit";
   /** The room the agent is in. Absent while in transit. */
   room?: RoomView;

@@ -118,7 +118,7 @@ export function mockBeatSheet(input: MockSheetInput): BeatSheet {
       climax: true,
       ...(climaxRung > 4 ? { authored_skip: true as const } : {}),
       gist: t.gistClimax,
-    } as SheetBeat);
+    });
   } else {
     // the shove is the climax: the one before it is the insult's successor, so rewrite the previous beat as the climax
     const last = beats.pop() as Extract<SheetBeat, { kind: "act" }>;

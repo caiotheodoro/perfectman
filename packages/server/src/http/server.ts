@@ -5,20 +5,20 @@
  * server dependency to a package that already ships a simulation engine buys
  * nothing here.
  */
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { createReadStream, existsSync, statSync } from "node:fs";
-import { extname, join, normalize, resolve, sep } from "node:path";
-import type { LLMConfig } from "../llm/llm-config.js";
-import { compileRunInputs, type RunInputs } from "../authoring/compile-run-inputs.js";
 import type { DraftStoryRequest } from "@perfectman/shared";
-import { draftStory, StoryDraftError } from "../authoring/story-draft.js";
-import { RunAlreadyActiveError, RunController } from "./run/run-controller.js";
-import { listRuns, readManifest, readReplay, safeName } from "./run/run-artifacts.js";
-import { clearRunKey, setRunKey } from "./run/secrets.js";
-import { defaultPresetsRoot, loadPresets } from "./run/presets.js";
-import { SSE_HEADERS, type SseSink } from "./sse-hub.js";
-import { AccessPolicy, accessPolicyFromEnv } from "./access-policy.js";
+import { createReadStream,existsSync,statSync } from "node:fs";
+import { createServer,type IncomingMessage,type Server,type ServerResponse } from "node:http";
+import { extname,join,normalize,resolve,sep } from "node:path";
+import { compileRunInputs,type RunInputs } from "../authoring/compile-run-inputs.js";
+import { draftStory,StoryDraftError } from "../authoring/story-draft.js";
+import type { LLMConfig } from "../llm/llm-config.js";
+import { AccessPolicy,accessPolicyFromEnv } from "./access-policy.js";
 import { FixedWindowRateLimiter } from "./rate-limit.js";
+import { defaultPresetsRoot,loadPresets } from "./run/presets.js";
+import { listRuns,readManifest,readReplay,safeName } from "./run/run-artifacts.js";
+import { RunAlreadyActiveError,RunController } from "./run/run-controller.js";
+import { clearRunKey,setRunKey } from "./run/secrets.js";
+import { SSE_HEADERS } from "./sse-hub.js";
 
 /** Uploaded markdown arrives as JSON, so this is the whole request-size story. */
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
@@ -306,7 +306,7 @@ function streamRun(req: IncomingMessage, res: ServerResponse, controller: RunCon
   // Tell the browser how long to wait before reconnecting.
   res.write("retry: 2000\n\n");
 
-  const unsubscribe = controller.currentHub().subscribe(res as unknown as SseSink);
+  const unsubscribe = controller.currentHub().subscribe(res);
   const heartbeat = setInterval(() => res.write(": ping\n\n"), HEARTBEAT_MS);
 
   const cleanup = (): void => {

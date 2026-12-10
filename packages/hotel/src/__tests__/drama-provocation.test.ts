@@ -2,13 +2,13 @@
  * The grievance the cast's talk builds (errata P7): the word list, the ledger (caps, decay, window, pairs, the gap between two counted lines) and what the director's
  * ladder makes of the level it reads as `rel.provocation` (a glare, an insult, a shove at most; never a slap; a grievance for the first rungs only).
  */
-import { describe, expect, it } from "vitest";
+import { describe,expect,it } from "vitest";
 import { classifyHostility } from "../director/drama/hostility.js";
-import { ProvocationLedger } from "../director/drama/provocation.js";
-import type { Listener, SpokenLine } from "../director/drama/provocation.js";
-import { DEFAULT_DRAMA_TUNING } from "../director/drama/tuning.js";
 import { motive } from "../director/drama/pressure.js";
-import { A, B, C, WIDE_BLOCK, emotion, makeRig } from "../testing/drama-rig.js";
+import type { Listener,SpokenLine } from "../director/drama/provocation.js";
+import { ProvocationLedger } from "../director/drama/provocation.js";
+import { DEFAULT_DRAMA_TUNING } from "../director/drama/tuning.js";
+import { A,B,WIDE_BLOCK,emotion,makeRig } from "../testing/drama-rig.js";
 
 describe("classifyHostility: a word list, pt-BR and English, no model", () => {
   it.each([

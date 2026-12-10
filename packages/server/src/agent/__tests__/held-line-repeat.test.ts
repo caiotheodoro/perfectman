@@ -16,7 +16,7 @@ const said = (id: string, actorId: string, content: string, extra: { untrusted?:
     sourceEventIds: [],
     emotionalSalience: "low",
     visibility: { visibleToAgents: extra.hearers ?? ["omar", "tomas"], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" },
-  }) as CommittedEvent;
+  });
 
 describe("a held line, released after a walk, is judged like a fresh one", () => {
   it("is a repeat of the actor's own line said while it waited, even with a changed tail", () => {

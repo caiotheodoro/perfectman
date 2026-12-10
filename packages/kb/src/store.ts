@@ -68,11 +68,26 @@ export class Store {
   candidates(f: Filter): StoredBeat[] {
     const where: string[] = [];
     const args: Record<string, unknown> = {};
-    if (f.action_type) (where.push("action_type = @action_type"), (args["action_type"] = f.action_type));
-    if (f.medium) (where.push("medium = @medium"), (args["medium"] = f.medium));
-    if (f.language) (where.push("language = @language"), (args["language"] = f.language));
-    if (f.castMin !== undefined) (where.push("cast_size >= @castMin"), (args["castMin"] = f.castMin));
-    if (f.castMax !== undefined) (where.push("cast_size <= @castMax"), (args["castMax"] = f.castMax));
+    if (f.action_type) {
+      where.push("action_type = @action_type");
+      args["action_type"] = f.action_type;
+    }
+    if (f.medium) {
+      where.push("medium = @medium");
+      args["medium"] = f.medium;
+    }
+    if (f.language) {
+      where.push("language = @language");
+      args["language"] = f.language;
+    }
+    if (f.castMin !== undefined) {
+      where.push("cast_size >= @castMin");
+      args["castMin"] = f.castMin;
+    }
+    if (f.castMax !== undefined) {
+      where.push("cast_size <= @castMax");
+      args["castMax"] = f.castMax;
+    }
     const sql = `SELECT * FROM beats${where.length ? ` WHERE ${where.join(" AND ")}` : ""}`;
     const rows = this.db.prepare(sql).all(args) as Array<Record<string, unknown>>;
     return rows.map((r) => {

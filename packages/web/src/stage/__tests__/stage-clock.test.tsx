@@ -45,11 +45,11 @@ describe("useStageClock lifecycle", () => {
       ({ ready }) => useStageClock(BEATS, { ready, runId: "first" }),
       { initialProps: { ready: false } },
     );
-    act(() => vi.advanceTimersByTime(200_000));
+    void act(() => { vi.advanceTimersByTime(200_000); });
     rerender({ ready: true });
-    act(() => vi.advanceTimersByTime(98_999));
+    void act(() => { vi.advanceTimersByTime(98_999); });
     expect(result.current.beat?.text).toBe("a");
-    act(() => vi.advanceTimersByTime(1));
+    void act(() => { vi.advanceTimersByTime(1); });
     expect(result.current.beat?.text).toBe("b");
   });
 
@@ -59,11 +59,11 @@ describe("useStageClock lifecycle", () => {
       ({ runId }) => useStageClock(BEATS, { runId }),
       { initialProps: { runId: "first" } },
     );
-    act(() => vi.advanceTimersByTime(90_000));
+    void act(() => { vi.advanceTimersByTime(90_000); });
     rerender({ runId: "second" });
-    act(() => vi.advanceTimersByTime(98_999));
+    void act(() => { vi.advanceTimersByTime(98_999); });
     expect(result.current.beat?.text).toBe("a");
-    act(() => vi.advanceTimersByTime(1));
+    void act(() => { vi.advanceTimersByTime(1); });
     expect(result.current.beat?.text).toBe("b");
   });
 

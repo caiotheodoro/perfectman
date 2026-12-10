@@ -1,25 +1,25 @@
 import type {
-  ActiveGesture,
-  AgentBody,
-  AvatarState,
-  Direction8,
-  FurniModel,
-  Presence,
-  RoomId,
-  RoomModel,
-  RoomView,
-  SpaceMirror,
-  SpaceModel,
-  SpaceView,
-  Tile,
+ActiveGesture,
+AgentBody,
+AvatarState,
+Direction8,
+FurniModel,
+Presence,
+RoomId,
+RoomModel,
+RoomView,
+SpaceMirror,
+SpaceModel,
+SpaceView,
+Tile,
 } from "@perfectman/shared";
-import type { Avatar, Furni, HotelMsg, RoomSnapshot, SnapDef, SnapSeat } from "../director/index.js";
+import type { Avatar,Furni,HotelMsg,RoomSnapshot,SnapDef,SnapSeat } from "../director/index.js";
 import { sanitizeText } from "../util/text.js";
 import { chebyshev } from "./geometry.js";
 import { ScopedMirror } from "./scoped-mirror.js";
+import { classifyFurni,deriveRoomZones,type DeriveZones } from "./zones.js";
 
-export { parseScopedRef, scopeRef } from "./scoped-ref.js";
-import { classifyFurni, deriveRoomZones, type DeriveZones } from "./zones.js";
+export { parseScopedRef,scopeRef } from "./scoped-ref.js";
 
 export const STALE_MS = 5000;
 export const HUMAN_EXPIRY_MS = 8000;
@@ -222,7 +222,7 @@ export class HotelSpaceMirror implements ActorSpace {
     }
     room.zones = this.derive(room);
     this.space.rooms.set(id, room);
-    for (const [ref, p] of occupants) if (this.idByRef.has(ref)) this.space.agentRoom.set(ref, id);
+    for (const [ref] of occupants) if (this.idByRef.has(ref)) this.space.agentRoom.set(ref, id);
     this.refreshAdjacency();
   }
 

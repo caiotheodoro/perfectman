@@ -7,7 +7,7 @@ import { checkFrame } from "../testing/frame-schema.js";
 import { readDramaFixture } from "../testing/drama-fixtures.js";
 import type { FixtureRow } from "../testing/drama-fixtures.js";
 
-const cmdOf = (row: FixtureRow): unknown => (row.in["cmd"] as { k: string } | undefined);
+const cmdOf = (row: FixtureRow): unknown => (row.in["cmd"]);
 const expectErr = (row: FixtureRow): { code: string; detail?: string } => row.expect[0] as { code: string; detail?: string };
 
 describe("fixtures/drama/act-validation.jsonl (contract-derived)", () => {

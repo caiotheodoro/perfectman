@@ -6,9 +6,9 @@
  */
 
 import type { SelfVerdict } from "@perfectman/shared";
-import type { GoalSelfVerdictEntry, GoalRegistryPersister } from "../../simulation/world/world-evaluator.js";
-export type { GoalSelfVerdictEntry } from "../../simulation/world/world-evaluator.js";
+import type { GoalSelfVerdictEntry } from "../../simulation/world/world-evaluator.js";
 import type { DB } from "./database.js";
+export type { GoalSelfVerdictEntry } from "../../simulation/world/world-evaluator.js";
 
 type GoalSelfVerdictRow = {
   simulation_id: string;

@@ -1,20 +1,19 @@
-import { describe, expect, it } from "vitest";
-import type { CommittedEvent } from "@perfectman/shared";
 import {
-  NARRATION_VERBS_PT,
-  falseQuotes,
-  sentencesOf,
-  stripNarration,
-  withoutFalseQuotes,
+NARRATION_VERBS_PT,
+falseQuotes,
+lengthTargetFor,
+sentencesOf,
+stripNarration,
+withoutFalseQuotes,
 } from "@perfectman/shared";
-import { expressionFor, mergeRetryNotes, quoteRetryNote, silenceMotive, spokenLines, speechOnlyLine } from "../script-guard.js";
+import { describe,expect,it } from "vitest";
 import { EXAMPLE_PROMPT_PROFILE } from "../persona-prompt-profile.js";
 import { PromptBuilder } from "../prompt-builder.js";
-import { lengthTargetFor } from "@perfectman/shared";
 import { GUARD_LOG_RULE } from "../repetition-guard.js";
-import { hotelInput } from "./hotel-test-helpers.js";
+import { expressionFor,mergeRetryNotes,quoteRetryNote,silenceMotive,speechOnlyLine,spokenLines } from "../script-guard.js";
 import { NORMAL } from "./fixtures/ptbr-lines.js";
-import { RUN_LINES, roomOf, said } from "./fixtures/run-lines.js";
+import { RUN_LINES,roomOf,said } from "./fixtures/run-lines.js";
+import { hotelInput } from "./hotel-test-helpers.js";
 
 describe("narration", () => {
   it("takes the two narrated sentences of run 60 out of the lines they were said in, and nothing else", () => {
@@ -180,7 +179,7 @@ describe("helpers", () => {
   });
 
   it("spokenLines marks a guest's line so no note quotes it", () => {
-    const input = hotelInput([{ id: "g1", simulationId: "s", channelId: "room:lounge", actorId: "h:42", type: "message_sent", payload: { content: "Eu vi tudo.", senderName: "Visitante", untrusted: true }, createdAt: 1, pulseIndex: 1, sourceEventIds: [], emotionalSalience: "low", visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" } } as CommittedEvent]);
+    const input = hotelInput([{ id: "g1", simulationId: "s", channelId: "room:lounge", actorId: "h:42", type: "message_sent", payload: { content: "Eu vi tudo.", senderName: "Visitante", untrusted: true }, createdAt: 1, pulseIndex: 1, sourceEventIds: [], emotionalSalience: "low", visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" } }]);
     expect(spokenLines(input.perceptionPacket).map((l) => l.untrusted)).toEqual([true]);
   });
 });

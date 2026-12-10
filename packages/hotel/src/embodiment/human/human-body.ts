@@ -234,7 +234,7 @@ export class HumanBody implements GatewayHuman {
     }
     times.push(now);
     this.sent.set(t.ref, times);
-    const planned: PlannedCommand = { agentId: t.ref, ...cmd } as PlannedCommand;
+    const planned: PlannedCommand = { agentId: t.ref, ...cmd };
     const mem = this.d.memory.get(t.ref) ?? {};
     this.d.memory.set(t.ref, updateMemory(mem, [planned], now, self.tile));
     this.stats.sent++;
@@ -325,7 +325,7 @@ export class HumanBody implements GatewayHuman {
     const target = pickTile({ room, self: agentId, near: other.tile, radius: ideal + 1, awayFrom: { tile: other.tile, ideal }, rng: () => hrand(this.d.seed, "first-pick", agentId, n++) });
     if (!target || chebyshev(target, other.tile) >= dist) return undefined;
     const steps = chebyshev(self.tile, target);
-    const cmd: PlannedCommand = { agentId, cmd: "walk", to: target, plan: `${HUMAN_PLAN_PREFIX}first:${this.turnN}`, humanTag: "first" } as PlannedCommand;
+    const cmd: PlannedCommand = { agentId, cmd: "walk", to: target, plan: `${HUMAN_PLAN_PREFIX}first:${this.turnN}`, humanTag: "first" };
     this.stats.approaches++;
     this.d.log?.({ actor: agentId, kind: "walk", rule: "approach_then_speak", to, tile: target, dist, ms: steps * WALK_TICK_MS, at: now });
     return { cmds: [cmd], delayMs: steps * WALK_TICK_MS + 250 };

@@ -1,9 +1,9 @@
 /**
  * Contract A, the invariants of the beat sheet's validator: each has a case that breaks it and one that keeps it. The shape, the mock and the helpers are in beat-sheet.test.ts.
  */
-import { describe, expect, it } from "vitest";
-import { CLIMAX_VERBS, deriveSheetDrama, mockBeatSheet, sheetActs, sheetStats, validateBeatSheet, wireFace } from "../index.js";
-import type { BeatSheet, SheetBeat, SheetContext } from "../index.js";
+import { describe,expect,it } from "vitest";
+import type { BeatSheet,SheetContext } from "../index.js";
+import { mockBeatSheet,validateBeatSheet } from "../index.js";
 
 const CAST = [
   { id: "person-1", displayName: "Heloísa" },

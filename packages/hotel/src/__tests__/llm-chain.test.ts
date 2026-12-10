@@ -1,16 +1,15 @@
-import { LLMHttpError, LLMTimeoutError } from "@perfectman/server/hotel";
-import type { BuiltPrompt, LLMConfig, LLMProvider, LLMProviderResult } from "@perfectman/server/hotel";
-import { describe, expect, it } from "vitest";
-import { ManualClock } from "../testing/manual-clock.js";
-import { ConfigError, linksOf, parseConfig } from "../config.js";
+import type { BuiltPrompt,LLMConfig,LLMProvider,LLMProviderResult } from "@perfectman/server/hotel";
+import { LLMHttpError,LLMTimeoutError } from "@perfectman/server/hotel";
+import { describe,expect,it } from "vitest";
+import { ConfigError,linksOf,parseConfig } from "../config.js";
 import { BreakerDriver } from "../llm/breaker.js";
-import { ChainExhaustedError, LlmChain } from "../llm/chain.js";
-import type { MakeProvider } from "../llm/chain.js";
-import { defaultHeadersFor, linkHeaders, linkInputBudget, parseChain } from "../llm/chain-config.js";
 import type { LlmLink } from "../llm/chain-config.js";
+import { defaultHeadersFor,linkHeaders,linkInputBudget,parseChain } from "../llm/chain-config.js";
+import type { MakeProvider } from "../llm/chain.js";
+import { ChainExhaustedError,LlmChain } from "../llm/chain.js";
 import { hostLlmConfig } from "../llm/env.js";
-import { linkPromptStyle } from "../llm/chain-config.js";
 import { LlmGovernor } from "../llm/governor.js";
+import { ManualClock } from "../testing/manual-clock.js";
 
 const MYTHO: LlmLink = { name: "mythomax", baseUrl: "https://openrouter.ai/api/v1", apiKeyEnv: "OR_KEY", model: "gryphe/mythomax-l2-13b", maxContextTokens: 4096 };
 const LUNARIS: LlmLink = { name: "lunaris", baseUrl: "https://openrouter.ai/api/v1", apiKeyEnv: "OR_KEY", model: "sao10k/l3-lunaris-8b", maxContextTokens: 8192 };

@@ -8,20 +8,20 @@
  *   - No event type bypass
  */
 
-import { describe, it, expect } from "vitest";
 import type {
-  CommittedEvent,
-  Channel,
-  ChannelMembership,
-  EventVisibility,
-  SimulationSettings,
+Channel,
+ChannelMembership,
+CommittedEvent,
+EventVisibility,
+SimulationSettings,
 } from "@perfectman/shared";
-import {
-  filterVisibleEventsForAgent,
-  filterVisibleEventsForSpectator,
-  filterVisibleEventsForOperator,
-} from "../visibility/filter-visible-events.js";
 import { buildPrivateChannelMotiveScenario } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
+import {
+filterVisibleEventsForAgent,
+filterVisibleEventsForOperator,
+filterVisibleEventsForSpectator,
+} from "../visibility/filter-visible-events.js";
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -243,7 +243,6 @@ describe("channel membership required to see event", () => {
 
 describe("operator-internal events not shown to regular agents", () => {
   const ch = makePublicChannel("ch_pub", ["a1"]);
-  const memberships = [makeMembership("ch_pub", "a1")];
 
   const operatorEvent = makeEvent("e_op", {
     channelId: "ch_pub",

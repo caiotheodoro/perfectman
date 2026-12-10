@@ -44,7 +44,7 @@ export function loadRunTrace(dir: string, label?: string): HumanTrace {
     const bf = JSON.parse(readFileSync(join(dir, "body-frames.json"), "utf8")) as { frames?: Array<{ atMs: number; dir: string; kind: string; data: Record<string, unknown> }> };
     bodyChats = (bf.frames ?? [])
       .filter((f) => f.dir === "out" && f.kind === "chat")
-      .map((f) => ({ atMs: f.atMs, agentId: String(f.data["agentId"]), ...(typeof f.data["toRef"] === "string" ? { toRef: f.data["toRef"] as string } : {}) }));
+      .map((f) => ({ atMs: f.atMs, agentId: String(f.data["agentId"]), ...(typeof f.data["toRef"] === "string" ? { toRef: f.data["toRef"] } : {}) }));
   } catch {
     /* no body frames */
   }

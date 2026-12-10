@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
 import type { CommittedEvent } from "@perfectman/shared";
-import { isEngineAuthoredMotive, lengthOf } from "@perfectman/shared";
+import { lengthOf } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
 import { RUN60 } from "../../__tests__/fixtures/run-lines.js";
-import { HOTEL, input, line, profileOf, run } from "./script-step-harness.js";
+import { HOTEL,input,line,profileOf,run } from "./script-step-harness.js";
 
 // ---- the dialogue guards, on the lines of production run 60 (Heloísa, Otávio and Renato; bot actors only) ----------------------------------------
 

@@ -159,7 +159,7 @@ function flattenedJsonSchema(schema: z.ZodType): JsonSchemaObject {
  * writes) and standalone by any reasoning-only surface that proposes memory
  * consolidations on its own (e.g. background_reflection).
  */
-export const MemoryWriteProposalJsonSchema = flattenedJsonSchema(MemoryWriteProposalSchema) as JsonSchemaObject;
+export const MemoryWriteProposalJsonSchema = flattenedJsonSchema(MemoryWriteProposalSchema);
 
 /**
  * JSON Schema mirror of the packet, used for constrained decoding
@@ -172,7 +172,7 @@ export const MemoryWriteProposalJsonSchema = flattenedJsonSchema(MemoryWriteProp
  * the hotel-only `body` field (ADR-0018: behaviour without a space model stays
  * byte-identical). Hotel runs use `ModelIntentPacketWithBodyJsonSchema`.
  */
-export const ModelIntentPacketJsonSchema = flattenedJsonSchema(ModelIntentPacketSchema.omit({ body: true })) as JsonSchemaObject;
+export const ModelIntentPacketJsonSchema = flattenedJsonSchema(ModelIntentPacketSchema.omit({ body: true }));
 
 /**
  * The packet schema including the optional `body` block, for hotel-mode constrained decoding. The block is
@@ -180,10 +180,10 @@ export const ModelIntentPacketJsonSchema = flattenedJsonSchema(ModelIntentPacket
  */
 export const ModelIntentPacketWithBodyJsonSchema = flattenedJsonSchema(
   ModelIntentPacketSchema.extend({ body: BodyIntentWithoutActSchema.optional().catch(undefined) }),
-) as JsonSchemaObject;
+);
 
 /** The same with the `act` key, for a run whose Director link negotiated drama (act-contract.md 11.5). */
-export const ModelIntentPacketWithActJsonSchema = flattenedJsonSchema(ModelIntentPacketSchema) as JsonSchemaObject;
+export const ModelIntentPacketWithActJsonSchema = flattenedJsonSchema(ModelIntentPacketSchema);
 
 function describePacketFieldType(def: JsonSchemaProp): string {
   if (def.enum) return `one of: ${def.enum.join(", ")}`;
@@ -247,8 +247,8 @@ export function modelIntentPacketFieldContract(opts?: { body?: boolean; act?: bo
       : ModelIntentPacketWithBodyJsonSchema
     : ModelIntentPacketJsonSchema;
   return Object.entries(properties).map(([name, def]) => {
-    const isRequired = (required as readonly string[]).includes(name);
-    const prop = def as JsonSchemaProp;
+    const isRequired = (required).includes(name);
+    const prop = def;
     const note = prop.description ? ` — ${prop.description}` : "";
     return `"${name}" (${isRequired ? "required" : "optional"}): ${describePacketFieldType(prop)}${note}`;
   });
@@ -263,8 +263,8 @@ export function modelIntentPacketFieldContract(opts?: { body?: boolean; act?: bo
 export function memoryWriteProposalFieldContract(): string[] {
   const { properties, required } = MemoryWriteProposalJsonSchema;
   return Object.entries(properties).map(([name, def]) => {
-    const isRequired = (required as readonly string[]).includes(name);
-    return `"${name}" (${isRequired ? "required" : "optional"}): ${describePacketFieldType(def as JsonSchemaProp)}`;
+    const isRequired = (required).includes(name);
+    return `"${name}" (${isRequired ? "required" : "optional"}): ${describePacketFieldType(def)}`;
   });
 }
 

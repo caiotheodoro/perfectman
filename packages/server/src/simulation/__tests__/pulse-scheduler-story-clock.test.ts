@@ -1,17 +1,17 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { PulseScheduler } from "../pulse-scheduler.js";
-import { InMemoryEventRepository, InMemoryAgentStateRepository, InMemoryChannelRepository } from "../in-memory-stores.js";
-import { ChannelRegistry } from "../channel-registry.js";
-import { RateLimitGate } from "../rate-limit-gate.js";
-import { IntentResolver } from "../intent-resolver.js";
-import { EngineSnapshotProjection } from "../projections/engine-snapshot-projection.js";
-import { DeliveryProjection } from "../projections/delivery-projection.js";
-import { SpectatorProjection } from "../projections/spectator-projection.js";
-import { OperatorProjection } from "../projections/operator-projection.js";
-import { EngineEventBuilder } from "../engine-event-builder.js";
+import type { AgentState,CommittedEvent,PersonaConfig,Simulation,SimulationSettings } from "@perfectman/shared";
+import { describe,expect,it,vi } from "vitest";
 import { MockDeliveryGateway } from "../../delivery/mock-delivery-gateway.js";
-import type { AgentContext, AgentRuntime, LLMBudget } from "../pulse-scheduler.js";
-import type { AgentState, CommittedEvent, PersonaConfig, Simulation, SimulationSettings } from "@perfectman/shared";
+import { ChannelRegistry } from "../channel-registry.js";
+import { EngineEventBuilder } from "../engine-event-builder.js";
+import { InMemoryAgentStateRepository,InMemoryChannelRepository,InMemoryEventRepository } from "../in-memory-stores.js";
+import { IntentResolver } from "../intent-resolver.js";
+import { DeliveryProjection } from "../projections/delivery-projection.js";
+import { EngineSnapshotProjection } from "../projections/engine-snapshot-projection.js";
+import { OperatorProjection } from "../projections/operator-projection.js";
+import { SpectatorProjection } from "../projections/spectator-projection.js";
+import type { AgentContext,AgentRuntime,LLMBudget } from "../pulse-scheduler.js";
+import { PulseScheduler } from "../pulse-scheduler.js";
+import { RateLimitGate } from "../rate-limit-gate.js";
 
 vi.mock("@perfectman/engine", () => ({
   filterVisibleEventsForAgent: (events: CommittedEvent[]) => events,

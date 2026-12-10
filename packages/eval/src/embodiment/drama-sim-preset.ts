@@ -1,12 +1,11 @@
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { compileBeatSheet, compileSceneBeats, compileSceneDrama, countCuts, defaultSceneDrama, settleSheetDrama } from "@perfectman/hotel/drama";
-import type { DramaMode, DramaTuning, ScenarioDrama } from "@perfectman/hotel/drama";
-import { appraise, compileRunInputs, loadPresets, parseMarkdown } from "@perfectman/server/hotel";
-import type { PriorEvent } from "@perfectman/server/hotel";
-import type { LLMConfig } from "@perfectman/server/hotel";
+import type { DramaMode,DramaTuning,ScenarioDrama } from "@perfectman/hotel/drama";
+import { compileBeatSheet,compileSceneBeats,compileSceneDrama,countCuts,defaultSceneDrama,settleSheetDrama } from "@perfectman/hotel/drama";
+import type { LLMConfig,PriorEvent } from "@perfectman/server/hotel";
+import { appraise,compileRunInputs,loadPresets,parseMarkdown } from "@perfectman/server/hotel";
+import type { ActVerb,AgentState } from "@perfectman/shared";
 import { mockBeatSheet } from "@perfectman/shared";
-import type { ActVerb, AgentState, BeatSheet } from "@perfectman/shared";
+import { dirname,join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { SimConfig } from "./drama-sim.js";
 import { seedState } from "./sim-states.js";
 
@@ -120,7 +119,7 @@ export async function sheetSimConfig(sceneId: string, o: SheetSimOptions = {}): 
   return {
     ...rest,
     durationMs: o.durationMs ?? 280_000,
-    sheet: read.sheet as BeatSheet,
+    sheet: read.sheet,
     ...(settled ? { drama: settled.drama, ...(settled.drama_mode ? { dramaMode: settled.drama_mode } : {}) } : {}),
   };
 }

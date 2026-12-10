@@ -113,7 +113,7 @@ export function updateInitiativeAccumulators(
   const existing = new Map(current.map(a => [a.source, a]));
 
   return allSources.map(source => {
-    const defaults = DEFAULTS[source]!;
+    const defaults = DEFAULTS[source];
     const acc = existing.get(source) ?? {
       source,
       value: source === "cold_start_bootstrap" ? 0.25 : 0,
@@ -140,7 +140,7 @@ export function updateInitiativeAccumulators(
 
     // Compute growth for this pulse
     const emotionKey = SOURCE_EMOTION_MAP[source];
-    const emotionBoost = emotionKey ? (actionEmotions[emotionKey] as number) * 0.3 : 0;
+    const emotionBoost = emotionKey ? (actionEmotions[emotionKey]) * 0.3 : 0;
     const growth = (acc.growthRate + emotionBoost) * agentState.coreMood.energy;
 
     // Passive decay on the silent branch so unspoken motives also relax and

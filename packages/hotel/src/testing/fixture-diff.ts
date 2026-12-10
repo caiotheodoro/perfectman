@@ -11,7 +11,8 @@ export function outcomeSignature(row: Pick<HotelRow, "expect">): string {
   const f = row.expect[0] ?? {};
   const kind = String(f["t"]);
   const code = kind === "act_done" ? `${String(f["outcome"])}/${String(f["reason"])}` : String(f["code"]);
-  return [kind, [code, f["detail"]].filter((x) => x !== undefined).join("/")].join(" ");
+  const detail = typeof f["detail"] === "string" ? f["detail"] : undefined;
+  return [kind, [code, detail].filter((x) => x !== undefined).join("/")].join(" ");
 }
 
 export const signatures = (rows: readonly Pick<HotelRow, "expect">[]): string[] => [...new Set(rows.map(outcomeSignature))].sort();

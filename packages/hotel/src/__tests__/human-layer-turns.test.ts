@@ -1,32 +1,15 @@
-import { describe, expect, it } from "vitest";
-import { plan, updateMemory } from "../embodiment/plan.js";
-import type { PlanInput, PlannedCommand } from "../embodiment/types.js";
-import { HT, HT_SOURCES, leafKeys, resolveHumanLikeness, sourceOf, DEFAULT_HUMAN_LIKENESS, HUMAN_LIKENESS_ENV } from "../embodiment/human/tuning.js";
-import { hrand } from "../embodiment/human/rng.js";
-import { relationClass, windowFor, groupSpot, mustUnstack } from "../embodiment/human/proxemics.js";
-import { cutLine, feelOf, reactionLatencyMs, typingPlan, interrupts } from "../embodiment/human/turn.js";
-import { lineFacts } from "../embodiment/human/lines.js";
-import { reactToLine } from "../embodiment/human/reactions.js";
-import type { ReactPerson } from "../embodiment/human/reactions.js";
-import type { HumanLine, HumanPlanCtx } from "../embodiment/human/types.js";
-import { NOW, agentState, person, space } from "../testing/fixtures.js";
-import { ShotPlanner, readingMs } from "../director/cine/planner.js";
-import { DEFAULT_CINE } from "../director/cine/types.js";
-import type { LineItem } from "../director/cine/types.js";
-import { FakeWorld, NARRATION, line as cineLine, rig } from "../director/cine/__tests__/cine-helpers.js";
-import { HotelGateway } from "../gateway/hotel-gateway.js";
-import type { GatewayHuman } from "../embodiment/human/human-body.js";
-import { ManualClock } from "../testing/manual-clock.js";
-import { cineLead } from "../embodiment/human/turn.js";
-import type { BodyCommand } from "@perfectman/shared";
 import type { DeliveryMessage } from "@perfectman/server/hotel";
-import type { SpaceOpts } from "../testing/fixtures.js";
-import { seededRng } from "../util/stats.js";
+import type { BodyCommand } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
+import { FakeWorld,NARRATION,line as cineLine,rig } from "../director/cine/__tests__/cine-helpers.js";
+import { ShotPlanner,readingMs } from "../director/cine/planner.js";
+import { DEFAULT_CINE } from "../director/cine/types.js";
+import type { GatewayHuman } from "../embodiment/human/human-body.js";
+import { HT } from "../embodiment/human/tuning.js";
+import { cineLead,cutLine,feelOf,interrupts,reactionLatencyMs,typingPlan } from "../embodiment/human/turn.js";
+import { HotelGateway } from "../gateway/hotel-gateway.js";
+import { ManualClock } from "../testing/manual-clock.js";
 
-const human = (over: Partial<HumanPlanCtx> = {}): HumanPlanCtx => ({ h: 0.6, seed: 11, lines: [], ...over });
-const run = (o: SpaceOpts, over: Partial<PlanInput> = {}): PlannedCommand[] =>
-  plan({ space: space(o), agentState: agentState(), committedEvents: [], now: NOW, rng: seededRng(7), ...over });
-const line = (over: Partial<HumanLine> & { n: number; speaker: string }): HumanLine => ({ atMs: NOW - 1000, text: "oi", words: 1, mode: "say", mentioned: [], question: false, stress: 0, amusement: false, ...over });
 
 describe("turn-taking", () => {
   it("typing time grows with the line and is the gateway's own at h = 0", () => {
@@ -113,7 +96,7 @@ describe("turn-taking in the film", () => {
     const pl = new ShotPlanner({ ...DEFAULT_CINE, human: { likeness: 1, seed: 2 } });
     pl.intro(0, 12, world, NARRATION);
     const next = cineLine("rafa", "Eu discordo, e vou explicar por quê agora mesmo.", { to: "duda" });
-    pl.peek = () => next as LineItem;
+    pl.peek = () => next;
     const program = pl.plan(cineLine("duda", "Eu acho que a gente devia conversar sobre isso com calma.", { to: "rafa" }), 10_000, world, NARRATION);
     const early = program?.steps.find((x) => x.k === "typing" && x.ref === "rafa");
     const release = program?.steps.find((x) => x.k === "release");
@@ -131,7 +114,7 @@ describe("turn-taking in the film", () => {
       world.moods.set("duda", HEATED);
       world.moods.set("rafa", HEATED);
       const pl = new ShotPlanner({ ...DEFAULT_CINE, human: { likeness: 1, seed: 9 } });
-      pl.peek = () => cineLine("rafa", "Cala a boca, seu idiota!", { to: "duda" }) as LineItem;
+      pl.peek = () => cineLine("rafa", "Cala a boca, seu idiota!", { to: "duda" });
       cut = pl.talkOver({ ...cineLine("duda", text, { to: "rafa" }), seq }, 10_000, world);
     }
     expect(cut?.cut.endsWith("—")).toBe(true);
@@ -144,7 +127,7 @@ describe("turn-taking in the film", () => {
     world.moods.set("duda", HEATED);
     world.moods.set("rafa", HEATED);
     const text = "Você mentiu pra todo mundo nessa mesa e agora quer fingir que não sabe de nada, seu covarde!";
-    const answer = cineLine("rafa", "Cala a boca, seu idiota!", { to: "duda" }) as LineItem;
+    const answer = cineLine("rafa", "Cala a boca, seu idiota!", { to: "duda" });
     const tries = Array.from({ length: 40 }, (_, seq) => ({ ...cineLine("duda", text, { to: "rafa" }), seq: seq + 1 }));
     const off = new ShotPlanner({ ...DEFAULT_CINE });
     off.peek = () => answer;
@@ -182,7 +165,7 @@ describe("turn-taking in the film", () => {
 });
 
 describe("the chat gateway under the human layer", () => {
-  const msg = (agentId: string, content: string): DeliveryMessage => ({ kind: "message", agentId, content, salience: "low" }) as DeliveryMessage;
+  const msg = (agentId: string, content: string): DeliveryMessage => ({ kind: "message", agentId, content, salience: "low" });
   function rigGateway(human?: GatewayHuman) {
     const clock = new ManualClock();
     const sent: Array<{ at: number; cmd: BodyCommand }> = [];

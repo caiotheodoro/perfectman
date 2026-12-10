@@ -68,6 +68,8 @@ const DIALOGUE_KEYS = new Set(["text", "say", "line", "lines", "dialogue", "spee
 const QUOTED = /["“«]([^"“”«»]{18,})["”»]/u;
 
 const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
+/** User/model-authored value in an error message: text stays text; structured bad input is shown as JSON rather than "[object Object]". */
+const labelOf = (v: unknown): string => (typeof v === "string" ? v : JSON.stringify(v) ?? typeof v);
 const norm = (s: string): string => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
 const isVerb = (v: unknown): v is ActVerb => typeof v === "string" && (ACT_VERBS as readonly string[]).includes(v);
 const isPhysical = (v: ActVerb): boolean => (PHYSICAL_VERBS as readonly string[]).includes(v);
@@ -178,7 +180,7 @@ export function validateBeatSheet(raw: unknown, ctx: SheetContext): SheetCompile
       // A model that names the person "who", "character", "person", "by" or "agent" instead of "actor" is read, not refused.
       const given = entry[key] ?? (key === "actor" ? (entry["who"] ?? entry["character"] ?? entry["person"] ?? entry["by"] ?? entry["agent"]) : undefined);
       const v = idOf(given);
-      if (v === undefined) err(`${at}.${key}`, `"${String(given)}" is not in the cast`);
+      if (v === undefined) err(`${at}.${key}`, `"${labelOf(given)}" is not in the cast`);
       return v ?? "";
     };
     const base = { id, at_ms: isNum(at_ms) ? Math.round(at_ms) : 0, phase: phase as Phase, ...(gist ? { gist } : {}) };
@@ -196,7 +198,7 @@ export function validateBeatSheet(raw: unknown, ctx: SheetContext): SheetCompile
         const actor = actorOf("actor");
         const verb = entry["verb"] ?? entry["action"] ?? entry["act"];
         if (!isVerb(verb)) {
-          err(`${at}.verb`, `"${String(verb)}" is not one of the ${ACT_VERBS.length} verbs`);
+          err(`${at}.verb`, `"${labelOf(verb)}" is not one of the ${ACT_VERBS.length} verbs`);
           break;
         }
         const needs = ACT_TARGET_MODE[verb] === "required";
@@ -204,13 +206,13 @@ export function validateBeatSheet(raw: unknown, ctx: SheetContext): SheetCompile
         let target: string | undefined;
         if (given === undefined) {
           if (needs) err(`${at}.with`, `${verb} needs a target`);
-        } else if (!needs) warn(`${at}.with`, "beat_sheet.target_dropped", `${verb} takes no target, so "${String(given)}" is ignored`);
+        } else if (!needs) warn(`${at}.with`, "beat_sheet.target_dropped", `${verb} takes no target, so "${labelOf(given)}" is ignored`);
         else if (given === HUMAN_REF) {
           if (ctx.mayTargetHumans === true) target = HUMAN_REF;
           else err(`${at}.with`, `${HUMAN_REF} is nobody in particular: a sheet names actors (the humans are the director's to aim at)`);
         } else {
           target = idOf(given);
-          if (target === undefined) err(`${at}.with`, `"${String(given)}" is not in the cast`);
+          if (target === undefined) err(`${at}.with`, `"${labelOf(given)}" is not in the cast`);
           else if (target === actor) err(`${at}.with`, "nobody aims at themselves");
         }
         const skip = entry["authored_skip"];
@@ -267,13 +269,13 @@ export function validateBeatSheet(raw: unknown, ctx: SheetContext): SheetCompile
         else
           toRaw.forEach((t, i) => {
             const id = idOf(t);
-            if (id === undefined) err(`${at}.to[${i}]`, `"${String(t)}" is not in the cast`);
+            if (id === undefined) err(`${at}.to[${i}]`, `"${labelOf(t)}" is not in the cast`);
             else if (!to.includes(id)) to.push(id);
           });
         let from: string | undefined;
         if (entry["from"] !== undefined) {
           from = idOf(entry["from"]);
-          if (from === undefined) err(`${at}.from`, `"${String(entry["from"])}" is not in the cast`);
+          if (from === undefined) err(`${at}.from`, `"${labelOf(entry["from"])}" is not in the cast`);
         }
         const via = entry["via"];
         if (!(SHEET_REVEAL_VIAS as readonly unknown[]).includes(via)) err(`${at}.via`, `via is one of ${SHEET_REVEAL_VIAS.join(", ")}`);
@@ -361,7 +363,7 @@ export function validateBeatSheet(raw: unknown, ctx: SheetContext): SheetCompile
       // A label a step out of order on an ordinary beat ("escalation" after the reversal began) is repaired to the phase the scene is in; the climax and the aftermath keep theirs.
       if (!(b.kind === "act" && b.climax === true) && b.phase !== "climax" && b.phase !== "aftermath") {
         warn(`beat_sheet.beats.${b.id}`, "beat_sheet.phase_fixed", `${b.phase} at ${b.at_ms} ms comes after ${highPhase}, so it is read as ${highPhase}`);
-        sorted[i] = { ...b, phase: highPhase } as SheetBeat;
+        sorted[i] = { ...b, phase: highPhase };
         continue;
       }
       err(`beat_sheet.beats.${b.id}`, `beat_sheet.phase_order: ${b.phase} at ${b.at_ms} ms comes after ${highPhase}; phases run setup, inciting, escalation, reversal, climax, aftermath in time order`);
@@ -502,7 +504,7 @@ export function validateBeatSheet(raw: unknown, ctx: SheetContext): SheetCompile
   }
 
   // ---- not all talk (invariant 5) --------------------------------------------------------------------------------
-  const physical = new Set(sorted.filter((b) => b.kind === "block" || b.kind === "prop" || b.kind === "camera").map((b) => `${b.kind}|${"actor" in b ? b.actor : ""}|${b.kind === "prop" ? b.prop : b.kind === "block" ? JSON.stringify(b.to) : JSON.stringify((b as Extract<SheetBeat, { kind: "camera" }>).intent)}`));
+  const physical = new Set(sorted.filter((b) => b.kind === "block" || b.kind === "prop" || b.kind === "camera").map((b) => `${b.kind}|${"actor" in b ? b.actor : ""}|${b.kind === "prop" ? b.prop : b.kind === "block" ? JSON.stringify(b.to) : JSON.stringify((b).intent)}`));
   if (physical.size < 3) err("beat_sheet.beats", `beat_sheet.not_all_talk: at least 3 distinct block, prop or camera beats (found ${physical.size})`);
 
   // ---- cost (invariant 6) ----------------------------------------------------------------------------------------
@@ -580,7 +582,7 @@ function readCamera(raw: unknown, path: string, err: (p: string, m: string) => v
       if (on.length !== 2 || a === undefined || b === undefined) soft(`${path}.on`, "on is a name or a pair of names, so it is ignored");
       else out.on = [a, b];
     } else if (ref(on) === undefined) soft(`${path}.on`, "on is a name or a pair of names, so it is ignored");
-    else out.on = ref(on) as string;
+    else out.on = ref(on);
   }
   const num = (key: "zoom" | "amount" | "ms", lo: number, hi: number): void => {
     const v = raw[key];

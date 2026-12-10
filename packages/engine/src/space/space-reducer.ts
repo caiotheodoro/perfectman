@@ -74,6 +74,7 @@ export type SpaceAction =
   /** Keepalive: refreshes `syncedAtWall`; a `rev` ahead of ours is a gap too. */
   | { type: "room_ping"; at: number; roomId: RoomId; rev: number }
   /** `moved_room` / transit bookkeeping for one actor ("in_transit" between rooms). */
+  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- RoomId is an open string alias; "in_transit" is the documented non-room sentinel.
   | { type: "agent_room"; agentId: string; room: RoomId | "in_transit" }
   /** Executor-owned body state (plan, pending speech, blocked reasons, dwell, budget). */
   | { type: "agent_body"; agentId: string; patch: Partial<AgentBody> }

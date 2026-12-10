@@ -50,7 +50,7 @@ describe("decoding penalties per link", () => {
     const clock = new ManualClock();
     const prices = { [LUNARIS.model]: { inUsdPerMTok: 0.04, outUsdPerMTok: 0.05 }, [GO.model]: { inUsdPerMTok: 0, outUsdPerMTok: 0 } };
     const base = hostLlmConfig({ provider: "openai-compatible", baseUrl: LUNARIS.baseUrl, apiKeyEnv: "OR_KEY", models: [LUNARIS.model], chain: [LUNARIS], prices, concurrency: 3, softCallsPerMin: 1, softTokensPerHour: 1 });
-    const chain = new LlmChain({ links: [LUNARIS], clock, runId: 1, simulationId: "sim", governor: new LlmGovernor(clock, () => 0.5), prices, env: { OR_KEY: "k" } as NodeJS.ProcessEnv, makeProvider: make });
+    const chain = new LlmChain({ links: [LUNARIS], clock, runId: 1, simulationId: "sim", governor: new LlmGovernor(clock, () => 0.5), prices, env: { OR_KEY: "k" }, makeProvider: make });
     const provider = chain.provider({ ...base, extraBody: { keep: "me" } }, "duda");
     const prompt: BuiltPrompt = { system: "s", user: "u", inputTokensEstimate: 100, purpose: "action_intent", version: "v", templateVersion: "t" };
     await provider.generateIntent(undefined as never, undefined as never, prompt);

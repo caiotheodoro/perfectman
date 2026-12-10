@@ -1,21 +1,21 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { PulseScheduler } from "../pulse-scheduler.js";
-import { InMemoryEventRepository, InMemoryAgentStateRepository, InMemoryChannelRepository } from "../in-memory-stores.js";
-import { ChannelRegistry } from "../channel-registry.js";
-import { RateLimitGate } from "../rate-limit-gate.js";
-import { IntentResolver } from "../intent-resolver.js";
-import { EngineSnapshotProjection } from "../projections/engine-snapshot-projection.js";
-import { DeliveryProjection } from "../projections/delivery-projection.js";
-import { SpectatorProjection } from "../projections/spectator-projection.js";
-import { OperatorProjection } from "../projections/operator-projection.js";
-import { EngineEventBuilder } from "../engine-event-builder.js";
-import { MockDeliveryGateway } from "../../delivery/mock-delivery-gateway.js";
-import type { AgentContext, AgentRuntime, LLMBudget } from "../pulse-scheduler.js";
-import type { Simulation, SimulationSettings, AgentState, PersonaConfig, ActionIntent, EndingOffer, GoalSynthesisResult, SimulationEvent, Memory, MemoryWriteProposal } from "@perfectman/shared";
-import { createId } from "@perfectman/shared";
 import { runEngineStep } from "@perfectman/engine";
-import { resolveGoalLayerConfig, WorldEvaluator } from "../world/world-evaluator.js";
-import type { GoalLayerRuntime, WorldReview } from "../world/world-evaluator.js";
+import type { ActionIntent,AgentState,EndingOffer,GoalSynthesisResult,Memory,MemoryWriteProposal,PersonaConfig,Simulation,SimulationEvent,SimulationSettings } from "@perfectman/shared";
+import { createId } from "@perfectman/shared";
+import { beforeEach,describe,expect,it,vi } from "vitest";
+import { MockDeliveryGateway } from "../../delivery/mock-delivery-gateway.js";
+import { ChannelRegistry } from "../channel-registry.js";
+import { EngineEventBuilder } from "../engine-event-builder.js";
+import { InMemoryAgentStateRepository,InMemoryChannelRepository,InMemoryEventRepository } from "../in-memory-stores.js";
+import { IntentResolver } from "../intent-resolver.js";
+import { DeliveryProjection } from "../projections/delivery-projection.js";
+import { EngineSnapshotProjection } from "../projections/engine-snapshot-projection.js";
+import { OperatorProjection } from "../projections/operator-projection.js";
+import { SpectatorProjection } from "../projections/spectator-projection.js";
+import type { AgentContext,AgentRuntime,LLMBudget } from "../pulse-scheduler.js";
+import { PulseScheduler } from "../pulse-scheduler.js";
+import { RateLimitGate } from "../rate-limit-gate.js";
+import type { GoalLayerRuntime,WorldReview } from "../world/world-evaluator.js";
+import { resolveGoalLayerConfig,WorldEvaluator } from "../world/world-evaluator.js";
 
 const SETTINGS: SimulationSettings = {
   omniscientSpectatorMode: false,
@@ -356,7 +356,7 @@ describe("PulseScheduler", () => {
   });
 
   it("commit-ordering: a needsLLM step is resolved (not committed as no-op) through the real scheduler", async () => {
-    const sched = buildScheduler((snap) => {
+    const sched = buildScheduler((_snap) => {
       const base = makeCannedStep();
       return {
         ...base,
@@ -654,7 +654,7 @@ describe("PulseScheduler", () => {
       runReview: ReturnType<typeof vi.fn>;
     } {
       const runReview = vi.fn(
-        async (input: {
+        async (_input: {
           simulation: Simulation;
           agents: Array<{ id: string; state: AgentState }>;
           pulseIndex: number;

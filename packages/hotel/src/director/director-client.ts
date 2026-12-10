@@ -218,7 +218,7 @@ export class DirectorClient {
   }
 
   private encode(msg: SidecarMsg): string {
-    const frame = { ...msg, seq: ++this.outSeq } as SidecarFrame;
+    const frame = { ...msg, seq: ++this.outSeq };
     this.opts.recorder?.("out", frame);
     return JSON.stringify(frame);
   }

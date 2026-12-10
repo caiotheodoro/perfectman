@@ -121,7 +121,7 @@ describe("persona chain provider-egress authorization", () => {
       simulationId: "s",
       governor: new LlmGovernor(clock),
       prices: {},
-      env: { K: "k" } as NodeJS.ProcessEnv,
+      env: { K: "k" },
       makeProvider: make,
       authorizeLink: personaChainEgressAuthorizer(() => profile(denied)),
     });
@@ -147,7 +147,7 @@ describe("persona chain provider-egress authorization", () => {
       simulationId: "s",
       governor: new LlmGovernor(clock),
       prices: {},
-      env: { K: "k" } as NodeJS.ProcessEnv,
+      env: { K: "k" },
       makeProvider: make,
       authorizeLink: () => { throw new Error("profile lookup exploded"); },
     });
@@ -179,7 +179,7 @@ describe("persona chain provider-egress authorization", () => {
       simulationId: "s",
       governor: new LlmGovernor(clock, () => 0.5),
       prices: {},
-      env: { K: "k" } as NodeJS.ProcessEnv,
+      env: { K: "k" },
       makeProvider: make,
       authorizeLink: () => (auth++, denied ? "consent withdrawn" : undefined),
     });

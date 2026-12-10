@@ -122,7 +122,7 @@ export function validateTag(raw: unknown, beat: Beat, taggedBy: string): TagChec
   const speakers = beat.speakers.map((s) => s.toLowerCase());
   const driver = typeof r["driver"] === "string" ? r["driver"] : "";
   if (!speakers.includes(driver.toLowerCase())) errors.push(`driver ${JSON.stringify(driver)} is not a speaker in the beat`);
-  const target = r["target"] === null || r["target"] === undefined ? null : String(r["target"]);
+  const target = typeof r["target"] === "string" ? r["target"] : null;
   if (target !== null && !speakers.includes(target.toLowerCase())) errors.push(`target ${JSON.stringify(target)} is not a speaker in the beat`);
   if (target !== null && target.toLowerCase() === driver.toLowerCase()) errors.push("target equals driver");
   const confidence = Number(r["confidence"]);
@@ -160,7 +160,8 @@ export function importTagLines(lines: readonly string[], beatsById: ReadonlyMap<
       errors.push({ id: "?", errors: [`not JSON: ${t.slice(0, 60)}`] });
       continue;
     }
-    const id = typeof obj === "object" && obj !== null ? String((obj as Record<string, unknown>)["id"] ?? "?") : "?";
+    const rawId = typeof obj === "object" && obj !== null ? (obj as Record<string, unknown>)["id"] : undefined;
+    const id = typeof rawId === "string" ? rawId : "?";
     const beat = beatsById.get(id);
     if (!beat) {
       errors.push({ id, errors: ["unknown beat id"] });

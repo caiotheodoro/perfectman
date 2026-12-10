@@ -23,7 +23,7 @@ function noOpEvent(actorId: string, privateMotiveSummary: string): CommittedEven
       visibleToOperators: true,
       visibilityReason: "operator_only",
     },
-  } as CommittedEvent;
+  };
 }
 
 describe("ruleNarration — engine fallback motives never surface as the hidden shift", () => {

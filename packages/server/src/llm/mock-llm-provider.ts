@@ -5,6 +5,7 @@ import type { LLMProvider, LLMProviderResult } from "./llm-provider.js";
 import { mockMotive, mockOpener, mockReply } from "./mock-voices.js";
 
 export class MockLLMProvider implements LLMProvider {
+  // eslint-disable-next-line @typescript-eslint/require-await -- LLMProvider is async; the deterministic mock completes synchronously.
   async generateIntent(
     input: AgentRuntimeInput,
     context: AgentRuntimeContext,

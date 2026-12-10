@@ -86,7 +86,7 @@ export class DiscordJsGuildAdapter implements DiscordGuildPort {
   async fetchTextChannel(id: string): Promise<DiscordTextChannelPort | null> {
     const channel = await this.guild.channels.fetch(id).catch(() => null);
     if (!channel || channel.type !== ChannelType.GuildText) return null;
-    return wrapTextChannel(channel as TextChannel);
+    return wrapTextChannel(channel);
   }
 
   async createTextChannel(input: CreateTextChannelInput): Promise<DiscordTextChannelPort> {

@@ -56,9 +56,15 @@ export function rig(o: { port?: FakePort | undefined; log?: DramaLog; drama?: bo
   const pool: string[] = [];
   const poolApi: ActorPool = { defer: (r) => pool.push(`defer:${r}`), admit: (r) => pool.push(`admit:${r}`), retire: (r) => pool.push(`retire:${r}`) };
   const states = new Map<string, AgentState>(["duda", "rafa", "gabi", "renan"].map((r) => [r, agentState()]).map(([r, s]) => [r as string, { ...(s as AgentState), agentId: r as string }]));
-  const store: AgentStateStore = { get: async (r) => states.get(r) ?? null, upsert: async (s) => void states.set(s.agentId, s) };
+  const store: AgentStateStore = {
+    // eslint-disable-next-line @typescript-eslint/require-await -- AgentStateStore is async; the fixture completes synchronously.
+    get: async (r) => states.get(r) ?? null,
+    // eslint-disable-next-line @typescript-eslint/require-await -- AgentStateStore is async; the fixture completes synchronously.
+    upsert: async (s) => void states.set(s.agentId, s),
+  };
   const port = "port" in o ? o.port : new FakePort();
   let cid = 0;
+  // eslint-disable-next-line prefer-const -- BodyExecutor closes over the DramaBody before the circular fixture finishes constructing it.
   let body!: DramaBody;
   const exec = new BodyExecutor({
     run: 7, clock, rng: seededRng(3), mirror, lease: () => 3, nextCid: () => ++cid, send: (m) => (sent.push(m), true),

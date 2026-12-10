@@ -27,8 +27,8 @@ describe("sequential pulse parity (no hotel options)", () => {
       memberships: scenario.memberships,
       agentContexts: (Object.keys(scenario.personas) as Array<keyof typeof scenario.personas>).map((id) => ({
         id,
-        state: scenario.agentStates[id]!,
-        persona: scenario.personas[id]!,
+        state: scenario.agentStates[id],
+        persona: scenario.personas[id],
       })),
       priorEvents: scenario.committedEvents,
     });

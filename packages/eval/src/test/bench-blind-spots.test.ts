@@ -84,11 +84,11 @@ describe("the two core-slice scenes the engine and zero pulses cannot be told ap
     expect(failedOf(eng, "v1_exclusion_inferred")).not.toEqual(failedOf(zero, "v1_exclusion_inferred"));
 
     const args = [tmp("engine.json", eng), tmp("floor.json", zero)];
-    const bare = exec(FLOOR, ["--blind-spots", tmp("spots.json", NO_BLIND_SPOTS), ...registryArg(eng as never), ...args]);
+    const bare = exec(FLOOR, ["--blind-spots", tmp("spots.json", NO_BLIND_SPOTS), ...registryArg(eng), ...args]);
     expect(bare.code).toBe(1);
     expect(bare.out).toContain("so no signal tells the two apart: calibration_quiet_room, v1_casual_chat");
     expect(bare.out).toContain("scenes the arms tell apart: 1 of 3   runs: 3 of 11");
-    const declared = exec(FLOOR, [...registryArg(eng as never), ...args]);
+    const declared = exec(FLOOR, [...registryArg(eng), ...args]);
     expect(declared.code).toBe(0);
     expect(declared.out).toContain("2 scene(s) fail the same signals in both arms, allowed by the blind-spots ledger");
   }, 60_000);

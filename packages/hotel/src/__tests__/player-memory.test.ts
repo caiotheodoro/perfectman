@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Memory } from "@perfectman/shared";
-import { ManualClock } from "../testing/manual-clock.js";
-import { MEMORY_BODY_MAX_BYTES, PlayerMemory, blankBody, memoriesFromBody, parseBody, parseRows, trimBody } from "../run/player-memory.js";
-import type { MemoryStore, PlayerMemoryBody } from "../run/player-memory.js";
+import { afterEach,describe,expect,it,vi } from "vitest";
+import type { MemoryStore,PlayerMemoryBody } from "../run/player-memory.js";
+import { MEMORY_BODY_MAX_BYTES,PlayerMemory,memoriesFromBody,parseBody,parseRows,trimBody } from "../run/player-memory.js";
 import type { Sidecar } from "../sidecar.js";
 import type { FakeDirector } from "../testing/fake-director.js";
-import { FakeMemoryTable, bootSidecar, waitFor } from "../testing/helpers.js";
+import { FakeMemoryTable,bootSidecar,waitFor } from "../testing/helpers.js";
+import { ManualClock } from "../testing/manual-clock.js";
 
 const body = (over: Partial<PlayerMemoryBody> = {}): PlayerMemoryBody => ({
   v: 1, name: "ana", facts: [], relationship: { warmth: 0.6, familiarity: 4 },

@@ -196,7 +196,7 @@ describe("ProvocationLedger with the new kinds", () => {
 
   it("the reported grievance only where the scenario lets the pair, and it stays under what opens a glare", () => {
     const { l } = (() => {
-      let t = 1_000_000;
+      const t = 1_000_000;
       return { l: new ProvocationLedger(() => T, () => t, (o, s) => o === "person-3" && s === "person-2") };
     })();
     l.note(line("person-2", "Heloísa te chamou de burro, Renato.", { addressees: ["person-3"], mentioned: ["person-1", "person-3"] }), heard("person-3", "person-1"));

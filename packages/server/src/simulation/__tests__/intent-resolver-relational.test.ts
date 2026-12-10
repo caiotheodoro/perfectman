@@ -4,22 +4,21 @@
  * events must accrete non-empty relational state via the real engine —
  * no hand-injected payloads (#138).
  */
-import { describe, it, expect, beforeEach } from "vitest";
-import { IntentResolver } from "../intent-resolver.js";
-import { RateLimitGate } from "../rate-limit-gate.js";
-import { ChannelRegistry } from "../channel-registry.js";
-import { InMemoryChannelRepository, InMemoryEventRepository } from "../in-memory-stores.js";
 import { updateRelationalEmotions } from "@perfectman/engine";
 import type {
-  ActionIntent,
-  AgentState,
-  AvailableAction,
-  CommittedEvent,
-  CoreMood,
-  SimulationEvent,
+ActionIntent,
+AvailableAction,
+CommittedEvent,
+CoreMood,
+SimulationEvent
 } from "@perfectman/shared";
 import { createId } from "@perfectman/shared";
-import { makeAgentState, makePersona, SETTINGS, ZERO_ACTION } from "./fixtures.js";
+import { beforeEach,describe,expect,it } from "vitest";
+import { ChannelRegistry } from "../channel-registry.js";
+import { InMemoryChannelRepository,InMemoryEventRepository } from "../in-memory-stores.js";
+import { IntentResolver } from "../intent-resolver.js";
+import { RateLimitGate } from "../rate-limit-gate.js";
+import { makeAgentState,makePersona,SETTINGS,ZERO_ACTION } from "./fixtures.js";
 
 const SIM_ID = "sim_relational";
 const CHANNEL_ID = "ch_public";

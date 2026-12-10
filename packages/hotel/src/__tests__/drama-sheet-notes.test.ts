@@ -104,7 +104,7 @@ const chebyshev = (a: readonly number[], b: readonly number[]): number => Math.m
 /** The tile of a planned walk. */
 const walkTo = (c: PlannedCommand | undefined): readonly [number, number] => {
   if (!c || c.cmd !== "walk") throw new Error("not a walk");
-  return c.to as [number, number];
+  return c.to;
 };
 
 describe("planBlock, planProp, planFace", () => {

@@ -1,17 +1,16 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import type { ChatRequest } from "ollama";
-import { APICallError, type JSONSchema7 } from "ai";
-import { ModelIntentPacketJsonSchema, ModelIntentPacketWithActJsonSchema, ModelIntentPacketWithBodyJsonSchema } from "@perfectman/shared";
+import { ModelIntentPacketJsonSchema,ModelIntentPacketWithActJsonSchema,ModelIntentPacketWithBodyJsonSchema } from "@perfectman/shared";
+import { APICallError,type JSONSchema7 } from "ai";
 import type { BuiltPrompt } from "../agent/agent-runtime.types.js";
 import type { LLMConfig } from "./llm-config.js";
-import type { LLMProviderResult } from "./llm-provider.js";
 import {
-  LLMConfigurationError,
-  LLMError,
-  LLMHttpError,
-  LLMResponseError,
-  LLMTimeoutError,
+LLMConfigurationError,
+LLMError,
+LLMHttpError,
+LLMResponseError,
+LLMTimeoutError,
 } from "./llm-errors.js";
+import type { LLMProviderResult } from "./llm-provider.js";
 
 /**
  * The single seam that confines the external AI provider SDKs (Vercel AI SDK
@@ -141,8 +140,8 @@ function withDualTimeout(fetchImpl: typeof fetch, timeoutMs: number): typeof fet
                 bodyDeadline.clear();
                 clearTimeout(abortTimer);
                 controller.close();
-              } else {
-                controller.enqueue(value);
+              } else if (value !== undefined) {
+                controller.enqueue(value as Uint8Array);
               }
             },
             (error: unknown) => {
@@ -161,15 +160,20 @@ function withDualTimeout(fetchImpl: typeof fetch, timeoutMs: number): typeof fet
     };
 
     return new Proxy(response, {
-      get(target, prop, receiver) {
+      get(target, prop, _receiver) {
         if (prop === "body") {
           guardedBody ??= buildGuardedBody();
           return guardedBody;
         }
         if (prop === "json" || prop === "text" || prop === "arrayBuffer") {
-          const original = (Reflect.get(target, prop, receiver) as Function).bind(target);
-          return (...args: unknown[]) =>
-            Promise.race([original(...args), bodyDeadline.promise]).then(
+          const readers = {
+            json: () => target.json(),
+            text: () => target.text(),
+            arrayBuffer: () => target.arrayBuffer(),
+          } as const;
+          const original = readers[prop];
+          return () =>
+            Promise.race([original(), bodyDeadline.promise]).then(
               (value) => {
                 bodyDeadline.clear();
                 clearTimeout(abortTimer);
@@ -187,7 +191,8 @@ function withDualTimeout(fetchImpl: typeof fetch, timeoutMs: number): typeof fet
         // Proxy) as `this` throws "Cannot read private member ... whose class
         // did not declare it" — the getter only works invoked on the real
         // `target`, so `receiver` is never passed through here.
-        return Reflect.get(target, prop, target);
+        const reflected: unknown = Reflect.get(target, prop, target);
+        return reflected;
       },
     });
   }
@@ -362,7 +367,7 @@ export async function generateOpenAiCompatibleIntent(
         throw new LLMResponseError("Empty or missing content in OpenAI completion choices.");
       }
 
-      const responseHeaders = captureResponseHeaders(result.response?.headers as Record<string, string> | undefined);
+      const responseHeaders = captureResponseHeaders(result.response?.headers);
       const requestedModel = config.modelName;
       const routedModel =
         responseHeaders["x-routed-model"] ||

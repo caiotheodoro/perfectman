@@ -1,8 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { PromptBuilder } from "../prompt-builder.js";
+import type { AgentRuntimeInput,CommittedEvent } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
 import { EXAMPLE_PROMPT_PROFILE } from "../persona-prompt-profile.js";
+import { PromptBuilder } from "../prompt-builder.js";
 import { makeAgentRuntimeInput } from "./agent-input-test-helpers.js";
-import type { AgentRuntimeInput, CommittedEvent } from "@perfectman/shared";
 
 describe("PromptBuilder", () => {
   const triggeringEvent: CommittedEvent = {
@@ -197,8 +197,6 @@ describe("PromptBuilder", () => {
 
   it("should verify that the prompt contains all required sections in hybrid containers", () => {
     const prompt = PromptBuilder.build(input, EXAMPLE_PROMPT_PROFILE, "action_intent");
-    const combined = prompt.system + "\n\n" + prompt.user;
-
     expect(prompt.system).toContain("<persona>");
     expect(prompt.system).toContain("</persona>");
     expect(prompt.system).toContain("<output_contract>");

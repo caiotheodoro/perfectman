@@ -1,6 +1,6 @@
-import type { AgentState, CoreMood, RoomAdjacency, Direction8, FurniModel, Presence, RelationalState, RoomView, SocialEmotions, SpaceView, Tile, Zone } from "@perfectman/shared";
-import { deriveRoomZones } from "../space/zones.js";
+import type { AgentState,CoreMood,FurniModel,Presence,RelationalState,RoomAdjacency,RoomView,SocialEmotions,SpaceView,Tile,Zone } from "@perfectman/shared";
 import { defaultBody } from "../space/space-mirror.js";
+import { deriveRoomZones } from "../space/zones.js";
 
 export const NOW = 1_000_000;
 
@@ -27,7 +27,7 @@ export function agentState(over: { mood?: Partial<CoreMood>; social?: Partial<So
 }
 
 export function person(ref: string, tile: Tile, over: Partial<Presence> = {}): Presence {
-  return { ref, name: ref, kind: ref.startsWith("h:") ? "human" : "actor", tile, dir: 2 as Direction8, state: "stand", since: 0, lastMovedAt: NOW - 60_000, ...over };
+  return { ref, name: ref, kind: ref.startsWith("h:") ? "human" : "actor", tile, dir: 2, state: "stand", since: 0, lastMovedAt: NOW - 60_000, ...over };
 }
 
 export function sofa(id: number, tile: Tile): FurniModel {
@@ -55,14 +55,14 @@ export function space(o: SpaceOpts = {}): SpaceView {
   const furni = o.furni ?? [];
   const base = { id: "12", w, h, heights: new Uint8Array(w * h), door: [0, 5] as Tile, furni: new Map(furni.map((f) => [f.id, f])) };
   const room: RoomView = {
-    id: "12", name: "Lounge", template: "studio", w, h, rev: 5, syncedAtWall: NOW, door: [0, 5], doorDir: 2 as Direction8,
+    id: "12", name: "Lounge", template: "studio", w, h, rev: 5, syncedAtWall: NOW, door: [0, 5], doorDir: 2,
     heights: base.heights, furni, zones: o.zones ?? deriveRoomZones({ ...base, occupants: new Map([self, ...(o.others ?? [])].map((p) => [p.ref, p])) }), occupants: [self, ...(o.others ?? [])], adjacency: o.adjacency ?? [], degraded: false,
     stale: o.stale ?? false,
   };
   return { agentId: "duda", readAt: NOW, where: "12", room, self, adjacency: o.adjacency ?? [], body: { ...defaultBody(NOW - 120_000), ...o.body } };
 }
 
-import type { Avatar, HotelFrame, RoomSnapshot } from "../director/index.js";
+import type { Avatar,HotelFrame,RoomSnapshot } from "../director/index.js";
 
 export function avatar(id: number, name: string, x: number, y: number, over: Partial<Avatar> = {}): Avatar {
   return { id, name, x, y, dir: 2, state: "stand", look: { skin: 1, hair: 1, shirt: 1, pants: 1 }, ...over };

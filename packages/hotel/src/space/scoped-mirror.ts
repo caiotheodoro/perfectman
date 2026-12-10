@@ -94,6 +94,7 @@ export class ScopedMirror implements ActorSpace {
       }
       rooms.set(id, { ...room, occupants });
     }
+    // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- RoomId is an open string alias; "in_transit" is the documented non-room sentinel.
     const agentRoom = new Map<string, RoomId | "in_transit">();
     for (const [ref, room] of m.agentRoom) agentRoom.set(this.local(ref), room);
     const body = new Map<string, AgentBody>();

@@ -12,9 +12,9 @@
  * `avatar_action {agentId, a}`, `actor_error {agentId, code}`, `chat
  * {agentId, mode, toRef?, sameRoom?, distance?}`, `human_chat {ref, toRef?}`.
  */
-import { SAY_CLEAR_TILES, chebyshev, facingKind } from "@perfectman/engine";
-import type { BodyFrame, BodyFrameLog, Direction8, Tile } from "@perfectman/shared";
-import { checkProbe, PROBE_BANDS, type ProbeResult } from "./types.js";
+import { chebyshev,facingKind,SAY_CLEAR_TILES } from "@perfectman/engine";
+import type { BodyFrame,BodyFrameLog,Tile } from "@perfectman/shared";
+import { checkProbe,PROBE_BANDS,type ProbeResult } from "./types.js";
 
 const TICK_MS = 300;
 const JITTER_WINDOW_MS = 20_000;
@@ -36,7 +36,10 @@ export type EmbodimentProbeInput = {
 const ratio = (n: number, d: number): number => (d === 0 ? 0 : n / d);
 const framesOf = (log: BodyFrameLog, kind: string, dir?: "in" | "out"): BodyFrame[] =>
   log.frames.filter((f) => f.kind === kind && (dir === undefined || f.dir === dir));
-const str = (f: BodyFrame, k: string): string => String(f.data[k] ?? "");
+const str = (f: BodyFrame, k: string): string => {
+  const v = f.data[k];
+  return typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : "";
+};
 const durationMs = (log: BodyFrameLog): number => {
   const times = [...log.frames.map((f) => f.atMs), ...log.snapshots.map((s) => s.atMs)];
   return times.length < 2 ? 0 : Math.max(...times) - Math.min(...times);
@@ -139,7 +142,7 @@ export function facingRate(log: BodyFrameLog): number {
     const b = snap?.occupants.find((o) => o.ref === listener);
     if (!a || !b || chebyshev(a.tile, b.tile) > SAY_CLEAR_TILES) continue;
     judged += 1;
-    if (facingKind(b.dir as Direction8, b.tile, a.tile) === "facing") facing += 1;
+    if (facingKind(b.dir, b.tile, a.tile) === "facing") facing += 1;
   }
   return judged === 0 ? 1 : facing / judged;
 }

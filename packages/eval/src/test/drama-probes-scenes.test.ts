@@ -1,7 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe,expect,it } from "vitest";
 import type { DramaEvent } from "../drama/index.js";
-import { actRate, deadSpeech, ladderCompliance, verbDiversity, witnessCoverage } from "../probes/drama.js";
-import { beat, death, done, humanDown, humanUp, input, reaction, revive, sceneCut, speech, started } from "./drama-probe-fixtures.js";
+import { actRate,deadSpeech,ladderCompliance,verbDiversity,witnessCoverage } from "../probes/drama.js";
+import { beat,death,done,humanDown,humanUp,input,revive,sceneCut,speech,started } from "./drama-probe-fixtures.js";
 
 const S = 1000;
 const act = (id: string, atMs: number, verb: string, scene: string, extra: Parameters<typeof started>[4] = {}) => started(id, atMs, "a", verb, { with: "b", scene, ...extra });

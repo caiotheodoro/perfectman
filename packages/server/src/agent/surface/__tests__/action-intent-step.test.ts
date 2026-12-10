@@ -454,7 +454,7 @@ function cappedCtx(
     now: 1000,
     pulseIndex,
     provider: provider as StepRunContext["provider"],
-    llmConfig: { ...llmConfig, maxInputTokens: cap } as LLMConfig,
+    llmConfig: { ...llmConfig, maxInputTokens: cap },
     profile: EXAMPLE_PROMPT_PROFILE,
     prompt,
   };
@@ -545,7 +545,7 @@ describe("persona provenance execution gates", () => {
   const openaiLocal: LLMConfig = { ...llmConfig, providerType: "openai-compatible", baseUrl: "http://127.0.0.1:8080/v1" };
   const executeWith = async (profile: StepRunContext["profile"], input: AgentRuntimeInput, provider = { generateIntent: vi.fn().mockResolvedValue(jsonResponse(JSON.stringify({ intentType: "no_op", privateMotiveSummary: "Quiet.", emotionDrivers: [], motivationDrivers: [] }))) }) => {
     const step = new ActionIntentStep();
-    return { provider, outcome: await step.execute(input, { now: 1000, pulseIndex: 3, provider: provider as StepRunContext["provider"], llmConfig: openaiLocal, profile, prompt }) };
+    return { provider, outcome: await step.execute(input, { now: 1000, pulseIndex: 3, provider: provider, llmConfig: openaiLocal, profile, prompt }) };
   };
 
   it("detects human presence from ingested human events and from non-trimmable occupancy facts", () => {
@@ -604,7 +604,7 @@ describe("persona provenance execution gates", () => {
     const outcome = await step.execute(makeInput(), {
       now: 1000,
       pulseIndex: 3,
-      provider: provider as StepRunContext["provider"],
+      provider: provider,
       llmConfig: { ...openaiLocal, baseUrl: "http://10.0.0.8:8080/v1" },
       profile,
       prompt,

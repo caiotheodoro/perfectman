@@ -11,14 +11,14 @@
  *     distributions per agent and emotional trajectory bands, kept stable
  *     across runs (no snapshot file is persisted).
  */
-import { describe, it, expect, afterAll } from "vitest";
-import { writeFileSync, mkdirSync } from "node:fs";
-import { resolve, dirname } from "node:path";
+import { mkdirSync,writeFileSync } from "node:fs";
+import { dirname,resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SimulationRecorder } from "./simulation-recorder.js";
-import { FOUR_PERSONA_CONFIG } from "./4-persona-scenario.js";
-import { generateHtml } from "../html/snapshot-html-generator.js";
+import { afterAll,describe,expect,it } from "vitest";
 import type { SimulationReplay } from "../html/replay-types.js";
+import { generateHtml } from "../html/snapshot-html-generator.js";
+import { FOUR_PERSONA_CONFIG } from "./4-persona-scenario.js";
+import { SimulationRecorder } from "./simulation-recorder.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // Test evidence only — written to a gitignored tmp dir so the tree stays clean.
@@ -27,14 +27,6 @@ const HTML_OUTPUT = resolve(SNAPSHOT_DIR, "perfectman-simulation-snapshot.html")
 const PULSE_COUNT = parseInt(process.env["PULSE_COUNT"] ?? "15", 10);
 
 // ── Normalisation (strips volatile fields before snapshot assertion) ──────────
-
-const STATIC_CHANNEL_IDS = new Set(
-  FOUR_PERSONA_CONFIG.channels.map((c) => c.id),
-);
-
-function normalizeChannelId(id: string): string {
-  return STATIC_CHANNEL_IDS.has(id) ? id : "[dynamic-channel]";
-}
 
 function normalizeReplay(replay: SimulationReplay): unknown {
   return {
@@ -113,7 +105,7 @@ describe("HTML Snapshot: 4-persona simulation", () => {
 
       // ── Structural regression assertions (snapshot-style, but stable) ───────
       // All 4 agents must appear in emotional trajectory every pulse
-      const trajectory = normalizeReplay(replay) as ReturnType<typeof normalizeReplay> & {
+      const trajectory = normalizeReplay(replay) as {
         emotionalTrajectory: Array<{ agentMoods: Record<string, unknown> }>;
         perPulseEventSummary: Array<{ byActor: Record<string, unknown[]> }>;
       };

@@ -1,10 +1,10 @@
+import type { BeatSheet,CameraIntent,Face,SheetBeat } from "@perfectman/shared";
 import { CLIMAX_MAX_MS } from "@perfectman/shared";
-import type { BeatSheet, CameraIntent, Face, SheetBeat } from "@perfectman/shared";
 import { sheetScenarioBeats } from "../../authoring/beat-sheet.js";
 import type { ScenarioBeat } from "../../authoring/scenario-beats.js";
 import type { TimerHandle } from "../../clock/clock.js";
+import type { BeatPlayerDeps,BeatReport } from "./beat-player.js";
 import { BeatPlayer } from "./beat-player.js";
-import type { BeatPlayerDeps, BeatReport } from "./beat-player.js";
 
 /**
  * The beat sheet on the run clock (Contract A, "Runtime"). The sheet's acts and cuts are the existing `BeatPlayer`'s: scenario-origin acts through every gate of the
@@ -199,7 +199,7 @@ export class SheetPlayer {
   }
 
   /** A beat is released late only while the scene is still on: before the aftermath ends, and not into the next beat's moment of the same actor. */
-  private releasable(beat: SheetBeat): boolean {
+  private releasable(_beat: SheetBeat): boolean {
     return this.d.clock.now() - this.startedAt + this.lateMs <= this.d.sheet.arc.aftermath_until_ms;
   }
 

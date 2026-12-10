@@ -220,7 +220,7 @@ describe("getNewEventsSince", () => {
     // Process events up to 30, then try to get after 20 — should still return 30+
     const first = getNewEventsSince(events, null);
     const newCursor = getLastEventId(first.slice(0, 3)); // "30"
-    const second = getNewEventsSince(events, newCursor!);
+    const second = getNewEventsSince(events, newCursor);
     expect(second.map(e => e.id)).toEqual(["40"]);
   });
 });

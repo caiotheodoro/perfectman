@@ -96,7 +96,7 @@ export function useSoundtrack(beat: StageBeat | undefined, active: boolean, play
       for (const audio of Object.values(cues.current)) audio.pause();
     }
     for (const [key, audio] of Object.entries(beds.current)) {
-      const target = key === mood.current && on ? bedVolume(key as Mood) : 0;
+      const target = key === mood.current && on ? bedVolume(key) : 0;
       fade(audio, target);
       if (target > 0 && audio.paused) start(audio);
       if (target === 0 && !audio.paused && !on) audio.pause();

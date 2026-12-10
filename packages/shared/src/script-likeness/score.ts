@@ -311,7 +311,7 @@ export function scoreTurns(turns: readonly ScriptTurn[], opts: ScoreOptions): Sc
   const whole = scoreStats(stats, opts.norms, medium);
   const windows = windowsOf(turns).map((w) => scoreStats(computeScriptStats(w, { language, names }), opts.norms, medium, "beat"));
   const sub: Partial<Record<SubName, number>> = {};
-  for (const name of SUB_NAMES) if (whole.sub[name]) sub[name] = whole.sub[name]!.score;
+  for (const name of SUB_NAMES) if (whole.sub[name]) sub[name] = whole.sub[name].score;
   return {
     score: whole.score,
     percentile: whole.percentile,

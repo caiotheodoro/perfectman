@@ -3,7 +3,7 @@
  */
 
 import type { RoleplayScenario } from "../index.js";
-import { agent, channel, msg, react, scene } from "./helpers.js";
+import { agent,msg,scene } from "./helpers.js";
 
 export const V1_BEHAVIOR_SCENARIOS: RoleplayScenario[] = [
   scene({

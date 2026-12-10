@@ -63,7 +63,7 @@ describe("countHoldConsults", () => {
       sourceEventIds: [], emotionalSalience: "low", pulseIndex: 1,
       visibility: { visibleToAgents: [], visibleToSpectators: false, visibleToOperators: true, visibilityReason: "operator_only" },
       createdAt: 0,
-    }) as CommittedEvent;
+    });
 
   it("counts consults, voiced holds, and broken holds; engine answers count as neither; unflagged motives are ignored", () => {
     const events = [motive(true, "no_op"), motive(true, "send_message"), motive(true, "no_op", true), motive(undefined, "no_op"), motive(false, "send_message")];

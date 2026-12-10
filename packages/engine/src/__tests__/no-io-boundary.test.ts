@@ -14,9 +14,9 @@
  *   - @anthropic-ai/sdk
  *   - packages/server (any path containing /server/src)
  */
-import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { readFileSync,readdirSync } from "node:fs";
+import { join,resolve } from "node:path";
+import { describe,expect,it } from "vitest";
 
 const FORBIDDEN_IMPORTS = [
   /^['"]fs['"]/,

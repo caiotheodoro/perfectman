@@ -357,9 +357,9 @@ export class FakeActHotel {
       return;
     }
     const family = entry.gates.consent?.startsWith("affection") ? "affection" : "violent";
-    this.emit({ t: "drama_consent", room: this.o.room, act_id: act.id, phase: "shown", actor: me.id, with: target!.id, verb, family, ttl_ms: K.chip_ttl_ms }, now);
-    const answer = this.o.humanAnswer?.({ actId: act.id, verb, actor: me.id, human: target!.id, family }) ?? (family === "affection" ? "take" : "dodge");
-    const q: ChipQuestion = { actId: act.id, verb, actor: me.id, human: target!.id, family };
+    this.emit({ t: "drama_consent", room: this.o.room, act_id: act.id, phase: "shown", actor: me.id, with: target.id, verb, family, ttl_ms: K.chip_ttl_ms }, now);
+    const answer = this.o.humanAnswer?.({ actId: act.id, verb, actor: me.id, human: target.id, family }) ?? (family === "affection" ? "take" : "dodge");
+    const q: ChipQuestion = { actId: act.id, verb, actor: me.id, human: target.id, family };
     const delay = typeof this.o.answerDelayMs === "function" ? this.o.answerDelayMs(q) : (this.o.answerDelayMs ?? 400);
     const answeredAt = answer === "timeout" ? now + K.chip_ttl_ms : now + Math.min(delay, K.chip_ttl_ms - 1);
     this.at(answeredAt, () => this.answered(act, answer, answeredAt), act);

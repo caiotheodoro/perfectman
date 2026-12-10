@@ -1,8 +1,8 @@
-import { CLIMAX_MAX_MS, INCITING_MAX_MS, SHEET_COST_CAP_USD, SHEET_TIMEOUT_MS, SHEET_VERSION, ACT_VERBS, ACT_TARGET_MODE, mockBeatSheet } from "@perfectman/shared";
-import type { ActVerb, BeatSheet, RoomBrief, SheetIssue, SlimKb } from "@perfectman/shared";
-import { draftReferences, referenceCopy } from "@perfectman/server/hotel";
 import type { DraftReferences } from "@perfectman/server/hotel";
-import { compileBeatSheet, sheetInputHash } from "./beat-sheet.js";
+import { draftReferences,referenceCopy } from "@perfectman/server/hotel";
+import type { ActVerb,BeatSheet,RoomBrief,SheetIssue,SlimKb } from "@perfectman/shared";
+import { ACT_TARGET_MODE,ACT_VERBS,CLIMAX_MAX_MS,INCITING_MAX_MS,mockBeatSheet,SHEET_COST_CAP_USD,SHEET_VERSION } from "@perfectman/shared";
+import { compileBeatSheet,sheetInputHash } from "./beat-sheet.js";
 import type { ScenarioDrama } from "./scenario-drama.js";
 
 /**
@@ -331,7 +331,7 @@ export async function generateBeatSheet(brief: SheetBrief, deps: SheetDeps): Pro
       let sheetRaw: unknown;
       try {
         const json = extractSheetJson(reply);
-        const unwrapped = typeof json === "object" && json !== null && "beat_sheet" in json ? (json as { beat_sheet: unknown }).beat_sheet : json;
+        const unwrapped = typeof json === "object" && json !== null && "beat_sheet" in json ? (json).beat_sheet : json;
         sheetRaw = unwrapped;
         const withOrigin = typeof unwrapped === "object" && unwrapped !== null ? { ...(unwrapped as Record<string, unknown>), generated_by: { model: link.model, cost_usd: usd(cost), ms: now() - started, input_hash: hash, attempts } } : unwrapped;
         made = compileBeatSheet(withOrigin, cast, opts);

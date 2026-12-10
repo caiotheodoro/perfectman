@@ -1,18 +1,18 @@
 import type {
-  CommittedEvent,
-  EventPayload,
-  OperatorEvent,
-  SimulationSettings,
+CommittedEvent,
+EventPayload,
+OperatorEvent,
+SimulationSettings,
 } from "@perfectman/shared";
-import type { IDeliveryGateway } from "../scheduler-contracts.js";
 import { payloadString } from "../payload-readers.js";
+import type { IDeliveryGateway } from "../scheduler-contracts.js";
 
 export class OperatorProjection {
   constructor(private readonly gateway: IDeliveryGateway) {}
 
   async project(
     event: CommittedEvent,
-    settings: SimulationSettings,
+    _settings: SimulationSettings,
   ): Promise<void> {
     const opEvent = this.toOperatorEvent(event);
     if (opEvent) {

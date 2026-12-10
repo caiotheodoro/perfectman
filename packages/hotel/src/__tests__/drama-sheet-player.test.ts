@@ -47,7 +47,7 @@ function autoHotel(rig: ReturnType<typeof makeRig>): void {
     for (const a of rig.link.acts) {
       if (seen.has(a.cmd.act_id)) continue;
       seen.add(a.cmd.act_id);
-      rig.act({ actId: a.cmd.act_id, verb: a.cmd.verb, actor: a.actor, ...(a.cmd.with !== undefined && a.cmd.with !== null ? { with: a.cmd.with } : {}), origin: (a.cmd.origin ?? "director") as "scenario", outcome: "landed", at: rig.clock.now(), witnesses: [] });
+      rig.act({ actId: a.cmd.act_id, verb: a.cmd.verb, actor: a.actor, ...(a.cmd.with !== undefined && a.cmd.with !== null ? { with: a.cmd.with } : {}), origin: (a.cmd.origin ?? "director"), outcome: "landed", at: rig.clock.now(), witnesses: [] });
     }
     rig.clock.setTimer(tick, 200);
   };

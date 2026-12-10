@@ -43,7 +43,7 @@ describe("HotelGateway", () => {
     const { clock, gateway, chats } = setup({ timing: { perCharMs: 55 }, cast: new Map([["duda", { name: "Duda", responseDelayMs: [3000, 3000] as const }]]) });
     const t0 = clock.now();
     gateway.noteConsult("duda", t0);
-    await gateway.sendAgentMessage("room:12", msg("duda", "a".repeat(60), { kind: "reply" } as Partial<DeliveryMessage>));
+    await gateway.sendAgentMessage("room:12", msg("duda", "a".repeat(60), { kind: "reply" }));
     await clock.advance(1499);
     expect(chats()).toHaveLength(0);
     await clock.advance(1);
@@ -102,7 +102,7 @@ describe("HotelGateway", () => {
     await gateway.sendAgentMessage("room:12", msg("rafa", "first"));
     expect(chats()).toHaveLength(1);
     await gateway.sendAgentMessage("room:12", msg("duda", "ambient", { salience: "low" }));
-    await gateway.sendAgentMessage("room:12", msg("rafa", "addressed", { kind: "reply", replyToEventId: "e1", salience: "high" } as Partial<DeliveryMessage>));
+    await gateway.sendAgentMessage("room:12", msg("rafa", "addressed", { kind: "reply", replyToEventId: "e1", salience: "high" }));
     await clock.advance(2499);
     expect(chats()).toHaveLength(1);
     await clock.advance(1);
@@ -116,7 +116,7 @@ describe("HotelGateway", () => {
     const { clock, gateway, chats } = setup();
     await gateway.sendAgentMessage("room:12", msg("rafa", "now"));
     for (let i = 0; i < 6; i++) await gateway.sendAgentMessage("room:12", msg(i % 2 ? "duda" : "rafa", `amb${i}`));
-    await gateway.sendAgentMessage("room:12", msg("rafa", "reply", { kind: "reply", replyToEventId: "e", salience: "high" } as Partial<DeliveryMessage>));
+    await gateway.sendAgentMessage("room:12", msg("rafa", "reply", { kind: "reply", replyToEventId: "e", salience: "high" }));
     expect(gateway.undeliveredCommitted).toBe(1);
     await clock.advance(60_000);
     const said = chats().map((c) => (c.cmd.cmd === "chat" ? c.cmd.text : ""));

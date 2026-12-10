@@ -230,7 +230,7 @@ describe("the chain holds a line back and regenerates once on the next link", ()
       return p;
     };
     const clock = new ManualClock();
-    const c = new LlmChain({ links, clock, runId: 1, simulationId: "s", governor: new LlmGovernor(clock), prices: {}, env: { K: "k" } as NodeJS.ProcessEnv, makeProvider: make });
+    const c = new LlmChain({ links, clock, runId: 1, simulationId: "s", governor: new LlmGovernor(clock), prices: {}, env: { K: "k" }, makeProvider: make });
     return { c, sent, call: () => c.provider(BASE, "maya").generateIntent(input as never, undefined as never, prompt) };
   }
 

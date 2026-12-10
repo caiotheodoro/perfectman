@@ -20,18 +20,17 @@
  * the engine-authored motive prefixes; the scheduler always sets the field, so
  * model text can never reach that path.
  */
-import type { ChannelType, EndReason, EndingOffer, OperatorEvent, SpectatorEvent } from "@perfectman/shared";
-import type { DeliveryMessage, IDeliveryGateway } from "../simulation/scheduler-contracts.js";
+import type { ChannelType,EndReason,EndingOffer,OperatorEvent,SpectatorEvent } from "@perfectman/shared";
 import {
-  BREAKER_FAILURE_THRESHOLD,
-  BREAKER_INITIAL_BACKOFF_MS,
-  BREAKER_MAX_BACKOFF_MS,
-  type BreakerState,
-  type LlmCircuitBreakerApi,
+BREAKER_FAILURE_THRESHOLD,
+BREAKER_INITIAL_BACKOFF_MS,
+BREAKER_MAX_BACKOFF_MS,
+type BreakerState,
+type LlmCircuitBreakerApi,
 } from "../simulation/hotel-runtime-api.js";
+import type { DeliveryMessage,IDeliveryGateway } from "../simulation/scheduler-contracts.js";
 
 const PROVIDER_FAILURE_PREFIXES = ["Provider failed:", "Retry call failed."];
-const PARSE_FALLBACK_PREFIX = "Fallback applied:";
 const BUDGET_PREFIX = "LLM budget exceeded:";
 
 export type CallVerdict = "provider_failure" | "provider_ok" | "ignore";
@@ -48,7 +47,7 @@ export function classifyLlmCall(event: OperatorEvent): CallVerdict {
   if (event.type !== "action_intent") return "ignore";
   const structured = event.data?.["providerFailure"];
   if (typeof structured === "boolean") return structured ? "provider_failure" : "provider_ok";
-  const motive = typeof event.data?.["privateMotiveSummary"] === "string" ? (event.data["privateMotiveSummary"] as string) : "";
+  const motive = typeof event.data?.["privateMotiveSummary"] === "string" ? (event.data["privateMotiveSummary"]) : "";
   if (PROVIDER_FAILURE_PREFIXES.some((prefix) => motive.startsWith(prefix))) return "provider_failure";
   if (motive.startsWith(BUDGET_PREFIX)) return "ignore";
   return "provider_ok"; // includes parse fallbacks: the provider answered

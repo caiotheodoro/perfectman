@@ -15,7 +15,25 @@ import { nonLocalProviderEgress } from "../../llm/provider-egress.js";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../../../");
 const QUICKSTART = "examples/simulations/live-quickstart";
 const sha256 = (path: string): string => createHash("sha256").update(readFileSync(join(ROOT, path))).digest("hex");
-const readJson = (path: string): any => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
+type FilePin = { path: string; sha256: string };
+type QuickstartManifest = {
+  id: string;
+  kind: string;
+  subset: { measurement: boolean; config: FilePin; personas: Array<FilePin & { requiredUse: string }> };
+  measurementBoundary: { noLiveRunPerformedForRegistration: boolean };
+  repositoryBinding: { baseCommitAtRegistration: string; commitCaptureRequiredAtRunTime: boolean };
+  documentation: FilePin;
+  serving: { serverScript: FilePin; requirements: FilePin };
+  model: {
+    servedModelId: string;
+    repository: string;
+    revision: string;
+    file: string;
+    bytes: number;
+    sha256: string;
+  };
+};
+const readJson = (path: string): QuickstartManifest => JSON.parse(readFileSync(join(ROOT, path), "utf8")) as QuickstartManifest;
 
 describe("registered non-measurement live quickstart", () => {
   it("pins the exact registered files and model identity in its manifest", () => {

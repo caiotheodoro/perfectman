@@ -256,14 +256,14 @@ describe("the run's artifact", () => {
     // The second identical busy consult is dropped and counted when the run is flushed.
     expect(rows.map((r) => [r.t_ms, r.kind, r.result, r.same ?? 0])).toEqual([[1000, "originate", "act", 0], [5500, "skip", "busy", 0], [5500, "skip", "busy", 1]]);
 
-    const written = await writeRunArtifacts(dataDir, 9, [], { frames: [], snapshots: [] } as never, { run: 9, simulationId: "s", scenarioVersion: 1, scenarioSha256: "x", finalState: "ended", stopReason: "completed", startedAt: 0, endedAt: 1, pulse: 1, counters: {} });
+    const written = await writeRunArtifacts(dataDir, 9, [], { frames: [], snapshots: [] }, { run: 9, simulationId: "s", scenarioVersion: 1, scenarioSha256: "x", finalState: "ended", stopReason: "completed", startedAt: 0, endedAt: 1, pulse: 1, counters: {} });
     expect(written.files["drama_log"]).toBe(join(runDir, DRAMA_LOG_FILE));
     expect((JSON.parse(readFileSync(join(runDir, "replay.json"), "utf8")) as { files: Record<string, string> }).files["drama_log"]).toBe("drama-log.jsonl");
   });
 
   it("a run that never consulted the drama planner leaves no file and no entry", async () => {
     const dataDir = tmp();
-    const written = await writeRunArtifacts(dataDir, 10, [], { frames: [], snapshots: [] } as never, { run: 10, simulationId: "s", scenarioVersion: 1, scenarioSha256: "x", finalState: "ended", stopReason: "completed", startedAt: 0, endedAt: 1, pulse: 1, counters: {} });
+    const written = await writeRunArtifacts(dataDir, 10, [], { frames: [], snapshots: [] }, { run: 10, simulationId: "s", scenarioVersion: 1, scenarioSha256: "x", finalState: "ended", stopReason: "completed", startedAt: 0, endedAt: 1, pulse: 1, counters: {} });
     expect(Object.keys(written.files)).toEqual(["events", "director", "replay", "body_frames"]);
   });
 

@@ -13,14 +13,14 @@
  * delivery gateway).
  */
 
-import { describe, it, expect, beforeEach } from "vitest";
 import {
-  buildVascoColdStartScenario,
-  buildDarioTomasExclusionScenario,
-  buildNoOpInhibitionScenario,
-  buildPrivateChannelMotiveScenario,
+buildDarioTomasExclusionScenario,
+buildNoOpInhibitionScenario,
+buildPrivateChannelMotiveScenario,
+buildVascoColdStartScenario,
 } from "@perfectman/shared";
-import { SimulationHarness, type ScenarioSeed } from "./harness.js";
+import { beforeEach,describe,expect,it } from "vitest";
+import { SimulationHarness,type ScenarioSeed } from "./harness.js";
 
 type ScenarioEntry = { name: string; seed: () => ScenarioSeed };
 
@@ -100,7 +100,7 @@ const SCENARIOS: ScenarioEntry[] = [
 
 // ── Cross-scenario smoke (the only boilerplate kept here — Q9: once per family) ──
 
-describe.each(SCENARIOS)("E2E scenario smoke: $name", ({ name, seed }) => {
+describe.each(SCENARIOS)("E2E scenario smoke: $name", ({ seed }) => {
   let harness: SimulationHarness;
 
   beforeEach(async () => {

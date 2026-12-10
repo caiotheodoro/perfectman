@@ -37,7 +37,8 @@ export function addresseesOf(
   for (const id of strings(event.payload["mentionedAgentIds"])) push(id);
 
   if (ids.length === 0) {
-    const text = fold(String(event.payload["content"] ?? ""));
+    const content = event.payload["content"];
+    const text = fold(typeof content === "string" ? content : "");
     for (const [id, name] of Object.entries(ctx.agentNames)) {
       if (!inChannel(id)) continue;
       const hit = callNames(name).some((n) => new RegExp(`(^|[^\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(text));

@@ -49,7 +49,7 @@ function event(overrides: Partial<CommittedEvent>): CommittedEvent {
     emotionalSalience: "low",
     visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" },
     ...overrides,
-  } as CommittedEvent;
+  };
 }
 
 function motiveEvent(sourceIntentId: string, summary: string, engineAuthored = false): CommittedEvent {

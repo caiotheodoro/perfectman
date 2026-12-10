@@ -218,6 +218,7 @@ export class HotelGateway implements IDeliveryGateway, IBodyGateway {
 
   // ---- IDeliveryGateway -------------------------------------------------------
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- IDeliveryGateway is async; this adapter completes synchronously.
   async sendAgentMessage(channelId: string, message: DeliveryMessage): Promise<void> {
     if (this.closed) return;
     const { clock, rng } = this.deps;
@@ -245,7 +246,7 @@ export class HotelGateway implements IDeliveryGateway, IBodyGateway {
     }
 
     let mode: SpeechMode = message.mode ?? "say";
-    let to: string | undefined = message.whisperTo;
+    const to: string | undefined = message.whisperTo;
     if (huddle) {
       // A private channel is a huddle: delivered as whispers, one per other member (embodiment.md 6.4).
       const others = [...huddle].filter((m) => m !== message.agentId);
@@ -411,14 +412,17 @@ export class HotelGateway implements IDeliveryGateway, IBodyGateway {
     else this.stats.undeliveredCommitted++;
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- IDeliveryGateway is async; membership bookkeeping is synchronous.
   async createChannel(channelId: string, type: ChannelType, memberAgentIds: string[]): Promise<void> {
     if (type !== "public_channel") this.huddles.set(channelId, new Set(memberAgentIds));
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- IDeliveryGateway is async; membership bookkeeping is synchronous.
   async addMember(channelId: string, agentId: string): Promise<void> {
     this.huddles.get(channelId)?.add(agentId);
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- IDeliveryGateway is async; membership bookkeeping is synchronous.
   async removeMember(channelId: string, agentId: string): Promise<void> {
     this.huddles.get(channelId)?.delete(agentId);
   }
@@ -427,6 +431,7 @@ export class HotelGateway implements IDeliveryGateway, IBodyGateway {
     // Default mode ignores it; cinematic appends it to the director input (Phase 4).
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- IDeliveryGateway is async; operator delivery is synchronous here.
   async sendOperatorEvent(event: OperatorEvent): Promise<void> {
     this.deps.onOperatorEvent?.(event);
     if (event.type !== "action_intent" || !event.agentId) return;
@@ -441,12 +446,14 @@ export class HotelGateway implements IDeliveryGateway, IBodyGateway {
     if (typeof intentType === "string" && !SPEECH_INTENTS.has(intentType)) this.endTypingSoon(event.agentId);
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- IDeliveryGateway is async; the stop hook is synchronous here.
   async onSimulationStopped(simulationId: string, endReason?: EndReason, endingOffer?: EndingOffer): Promise<void> {
     this.deps.onStopped?.(simulationId, endReason, endingOffer);
   }
 
   // ---- IBodyGateway -----------------------------------------------------------
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- IBodyGateway is async; the hotel executor accepts commands synchronously.
   async dispatch(commands: BodyCommand[]): Promise<void> {
     if (!this.closed) this.deps.executor.send(commands);
   }

@@ -1,4 +1,4 @@
-import type { CineEvent, CineScene } from "../types.js";
+import type { CineEvent,CineScene } from "../types.js";
 
 export type SubtitleCue = { t0: number; t1: number; lines: string[] };
 
@@ -38,7 +38,6 @@ const clean = (s: string): string =>
 export function cuesToScenes(cues: readonly SubtitleCue[], sourceId: string, gapSec = 12, maxTurns = 100): CineScene[] {
   const scenes: CineScene[] = [];
   let cur: CineEvent[] = [];
-  let sceneStart = 0;
   let lastEnd = -Infinity;
   const flush = (): void => {
     const speech = cur.filter((e) => e.kind === "speech");
@@ -48,7 +47,7 @@ export function cuesToScenes(cues: readonly SubtitleCue[], sourceId: string, gap
   let prevText = "";
   cues.forEach((cue, ci) => {
     if (CREDIT.test(cue.lines.join(" ")) && (ci < 6 || ci > cues.length - 6)) return;
-    if (cue.t0 - lastEnd >= gapSec) { flush(); sceneStart = cue.t0; prevText = ""; }
+    if (cue.t0 - lastEnd >= gapSec) { flush(); prevText = ""; }
     const lines = cue.lines.map(clean).filter((l) => l !== "" && !/^[[(].*[\])]$/.test(l) && /\p{L}/u.test(l));
     if (lines.length === 0) { lastEnd = Math.max(lastEnd, cue.t1); return; }
     const dashFirst = /^[-–—]/.test(lines[0]!);

@@ -107,7 +107,7 @@ const POINTS: ReadonlyArray<[keyof CinemaLadder, number]> = [["p5", 5], ["p10", 
 
 /** Where `value` falls on the ladder, as a percentile 0..100 (linear between the points, clamped to 0 and 100 beyond p5 and p95 at their slopes). */
 export function ladderRank(l: CinemaLadder, value: number): number {
-  const pts = POINTS.map(([k, p]) => [l[k] as number, p] as const);
+  const pts = POINTS.map(([k, p]) => [l[k], p] as const);
   if (value <= pts[0]![0]) return value === pts[0]![0] ? 5 : Math.max(0, 5 - (pts[0]![0] - value) / Math.max(1e-9, pts[1]![0] - pts[0]![0]) * 5);
   const last = pts[pts.length - 1]!;
   if (value >= last[0]) return value === last[0] ? 95 : Math.min(100, 95 + (value - last[0]) / Math.max(1e-9, last[0] - pts[pts.length - 2]![0]) * 5);
@@ -119,7 +119,7 @@ export function ladderRank(l: CinemaLadder, value: number): number {
 }
 
 /** True when `value` sits inside the [lo, hi] percentile band of the ladder (default p10 to p90). */
-export const inLadderBand = (l: CinemaLadder, value: number, lo: keyof CinemaLadder = "p10", hi: keyof CinemaLadder = "p90"): boolean => value >= (l[lo] as number) && value <= (l[hi] as number);
+export const inLadderBand = (l: CinemaLadder, value: number, lo: keyof CinemaLadder = "p10", hi: keyof CinemaLadder = "p90"): boolean => value >= (l[lo]) && value <= (l[hi]);
 
 /** Mean absolute distance between a 10-slice curve and a band's median, in the band's units, and the share of slices inside the p25-p75 band. */
 export function curveFit(curve: readonly number[], band: CinemaCurveBand): { meanAbsDist: number; inBandShare: number } {

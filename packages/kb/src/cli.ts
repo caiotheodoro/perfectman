@@ -10,6 +10,7 @@ import { createWriteStream } from "node:fs";
 import { runPipeline } from "./cinema/pipeline.js";
 import { exportCinemaNorms } from "./cinema/norms-build.js";
 import { buildSources } from "./cinema/sources.js";
+import type { ProvenanceRow } from "./cinema/pipeline.js";
 import { validateOnTaggedBeats } from "./cinema/validate.js";
 import { buildSlim } from "./slim/build.js";
 import { Store } from "./store.js";
@@ -47,14 +48,20 @@ function args(argv: string[]): { pos: string[]; flags: Record<string, string | t
     if (a.startsWith("--")) {
       const next = argv[i + 1];
       if (next === undefined || next.startsWith("--")) flags[a.slice(2)] = true;
-      else (flags[a.slice(2)] = next, i++);
+      else {
+        flags[a.slice(2)] = next;
+        i++;
+      }
     } else pos.push(a);
   }
   return { pos, flags };
 }
 
 const readJsonl = <T>(file: string): T[] => readFileSync(file, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as T);
-const writeJsonl = (file: string, rows: unknown[]) => (mkdirSync(path.dirname(file), { recursive: true }), writeFileSync(file, rows.length ? `${rows.map((r) => JSON.stringify(r)).join("\n")}\n` : ""));
+const writeJsonl = (file: string, rows: unknown[]) => {
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, rows.length ? `${rows.map((r) => JSON.stringify(r)).join("\n")}\n` : "");
+};
 
 async function main(): Promise<void> {
   const [cmd, ...rest] = process.argv.slice(2);
@@ -266,7 +273,7 @@ async function main(): Promise<void> {
     case "cinema-sources": {
       const dir = path.join(idx, "cinema");
       const s = buildSources({
-        corpus, provenance: JSON.parse(readFileSync(path.join(dir, "provenance.json"), "utf8")), stats: JSON.parse(readFileSync(path.join(dir, "stats.json"), "utf8")),
+        corpus, provenance: JSON.parse(readFileSync(path.join(dir, "provenance.json"), "utf8")) as ProvenanceRow[], stats: JSON.parse(readFileSync(path.join(dir, "stats.json"), "utf8")) as Parameters<typeof buildSources>[0]["stats"],
         ...(typeof flags["built"] === "string" ? { built: flags["built"] } : {}),
       });
       const out = path.resolve(typeof flags["out"] === "string" ? flags["out"] : path.join(root, "cinema-sources.json"));

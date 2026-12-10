@@ -18,7 +18,7 @@ const trigger = (over: Record<string, unknown> = {}, actorId = "h:9"): Committed
     sourceEventIds: [],
     emotionalSalience: "high",
     visibility: { visibleToAgents: ["person-1"], visibleToSpectators: false, visibleToOperators: true, visibilityReason: "distance" },
-  }) as CommittedEvent;
+  });
 
 describe("who an actor's reply is whispered back to (D44)", () => {
   it("is the person whose whisper only this actor heard clearly", () => {

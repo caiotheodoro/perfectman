@@ -302,7 +302,8 @@ export class FakeDirector {
     this.subscribed.clear();
     ws.on("close", (code) => this.closeCodes.push(code));
     ws.on("message", (data) => {
-      const frame = JSON.parse(String(data)) as SidecarFrame;
+      const raw = Buffer.isBuffer(data) ? data.toString() : Array.isArray(data) ? Buffer.concat(data).toString() : Buffer.from(data).toString();
+      const frame = JSON.parse(raw) as SidecarFrame;
       this.received.push(frame);
       this.onFrame(frame);
     });

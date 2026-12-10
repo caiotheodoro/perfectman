@@ -72,6 +72,7 @@ const HEAD: Record<SheetLang, { now: string; aim: string; move: string; sub: str
   },
 };
 
+// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- "*" is the wildcard sentinel in an otherwise open actor-id string space.
 type Frame = { actor: string | "*"; from: number; to: number; priority: number; text: string };
 
 const clip = (s: string, max: number): string => (s.length <= max ? s : `${s.slice(0, Math.max(0, max - 1)).replace(/[\s,;:.]+$/u, "")}…`);

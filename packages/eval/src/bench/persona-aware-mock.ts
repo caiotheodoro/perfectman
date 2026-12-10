@@ -45,6 +45,7 @@ export class PersonaAwareMockProvider implements LLMProvider {
     this.reactStreaks = reactStreaks;
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- LLMProvider is async; the deterministic mock completes synchronously.
   async generateIntent(
     input: AgentRuntimeInput,
     context: AgentRuntimeContext,

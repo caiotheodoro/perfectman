@@ -74,7 +74,7 @@ export class ScriptWorld implements DramaWorld {
       tile: o.tile ?? prior?.tile ?? [0, 0],
       state: o.state ?? prior?.state ?? "stand",
       room: o.room ?? prior?.room ?? ROOM,
-      ...(o.ref ?? prior?.ref ? { ref: (o.ref ?? prior?.ref) as string } : {}),
+      ...(o.ref ?? prior?.ref ? { ref: (o.ref ?? prior?.ref) } : {}),
     });
   }
 

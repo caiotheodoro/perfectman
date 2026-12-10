@@ -227,7 +227,7 @@ describe("the body's strict read of a sheet", () => {
   });
 
   it("holds the sheet to the body's block: a kill sheet whose block was cut back is dropped", async () => {
-    const kill = JSON.parse(JSON.stringify((await svc().compile({ source: form({ beat_sheet: written("kill") }) })).body)) as Record<string, unknown>;
+    const kill = JSON.parse(JSON.stringify(svc().compile({ source: form({ beat_sheet: written("kill") }) }).body)) as Record<string, unknown>;
     expect(parseScenarioBody(kill).ok && (parseScenarioBody(kill) as { body: { beat_sheet?: unknown } }).body.beat_sheet).toBeDefined();
     kill["drama"] = { max_rung: 4, may_target: [], may_die: [], permadeath: false };
     const cut = parseScenarioBody(kill);
@@ -236,7 +236,7 @@ describe("the body's strict read of a sheet", () => {
   });
 
   it("a body with no sheet reads as it always did", async () => {
-    const plain = JSON.parse(JSON.stringify((await svc().compile({ source: form() })).body)) as Record<string, unknown>;
+    const plain = JSON.parse(JSON.stringify(svc().compile({ source: form() }).body)) as Record<string, unknown>;
     const parsed = parseScenarioBody(plain);
     expect(parsed.ok && "beat_sheet" in parsed.body).toBe(false);
     expect(parsed.ok && "beat_sheet_error" in parsed.body).toBe(false);

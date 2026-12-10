@@ -1,47 +1,46 @@
-import type { StoryClockConfig } from "./story-clock.js";
 import type {
-  ActionIntent,
-  CommittedEvent,
-  EventPayload,
-  SpeechMode,
-  UntrustedMessagePayload,
-  Simulation,
-  SimulationSettings,
-  Channel,
-  ChannelType,
-  EndReason,
-  EndingOffer,
+ActionIntent,
+Channel,
+ChannelType,
+CommittedEvent,
+EndReason,
+EndingOffer,
+Simulation,
+SimulationSettings,
+SpeechMode,
+UntrustedMessagePayload,
 } from "@perfectman/shared";
 import { createId } from "@perfectman/shared";
-import {
-  InMemoryEventRepository,
-  InMemoryAgentStateRepository,
-  InMemorySimulationRepository,
-  InMemoryChannelRepository,
-} from "./in-memory-stores.js";
 import type {
-  IAgentStateRepository,
-  IChannelRepository,
-  IEventRepository,
-  ISimulationRepository,
+IAgentStateRepository,
+IChannelRepository,
+IEventRepository,
+ISimulationRepository,
 } from "../persistence/repositories.js";
-import { EventLog } from "./event-log.js";
-import { ChannelRegistry } from "./channel-registry.js";
-import { RateLimitGate } from "./rate-limit-gate.js";
-import { IntentResolver, type ResolvedIntent } from "./intent-resolver.js";
-import { RoomSpeechArbiter, roomIdOfChannel } from "./room-speech-arbiter.js";
 import { computeActorAudibility } from "./actor-audibility.js";
-import type { HotelSimulationOptions } from "./hotel-options.js";
-import type { GuestIngest, GuestLineInput, HotelRuntimeApi, RunPulseOptions } from "./hotel-runtime-api.js";
-import { SimulationManager } from "./simulation-manager.js";
-import { EngineSnapshotProjection } from "./projections/engine-snapshot-projection.js";
-import { DeliveryProjection } from "./projections/delivery-projection.js";
-import { SpectatorProjection } from "./projections/spectator-projection.js";
-import { OperatorProjection } from "./projections/operator-projection.js";
+import { ChannelRegistry } from "./channel-registry.js";
 import { EngineEventBuilder } from "./engine-event-builder.js";
+import { EventLog } from "./event-log.js";
+import type { HotelSimulationOptions } from "./hotel-options.js";
+import type { GuestIngest,GuestLineInput,HotelRuntimeApi,RunPulseOptions } from "./hotel-runtime-api.js";
+import {
+InMemoryAgentStateRepository,
+InMemoryChannelRepository,
+InMemoryEventRepository,
+InMemorySimulationRepository,
+} from "./in-memory-stores.js";
+import { IntentResolver,type ResolvedIntent } from "./intent-resolver.js";
+import { DeliveryProjection } from "./projections/delivery-projection.js";
+import { EngineSnapshotProjection } from "./projections/engine-snapshot-projection.js";
+import { OperatorProjection } from "./projections/operator-projection.js";
+import { SpectatorProjection } from "./projections/spectator-projection.js";
+import type { AgentContext,AgentRuntime,LLMBudget,PulseResult,PulseSchedulerConfig } from "./pulse-scheduler.js";
 import { PulseScheduler } from "./pulse-scheduler.js";
+import { RateLimitGate } from "./rate-limit-gate.js";
+import { RoomSpeechArbiter,roomIdOfChannel } from "./room-speech-arbiter.js";
 import type { IDeliveryGateway } from "./scheduler-contracts.js";
-import type { AgentRuntime, LLMBudget, AgentContext, PulseResult, PulseSchedulerConfig } from "./pulse-scheduler.js";
+import { SimulationManager } from "./simulation-manager.js";
+import type { StoryClockConfig } from "./story-clock.js";
 import type { GoalLayerRuntime } from "./world/world-evaluator.js";
 
 export type SimulationRuntimeConfig = {
@@ -396,7 +395,7 @@ export class SimulationRuntime implements GuestIngest, HotelRuntimeApi {
         channelId: line.roomChannelId,
         actorId: line.actorId,
         type: "message_sent",
-        payload: payload as EventPayload,
+        payload: payload,
         sourceEventIds: [],
         emotionalSalience: line.salience,
         pulseIndex: entry.scheduler.getPulseIndex(),

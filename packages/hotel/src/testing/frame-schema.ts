@@ -44,7 +44,7 @@ const schemas = () => (compiled ??= build());
 export function checkFrame(direction: FrameDirection, frame: unknown): FrameCheck {
   const validate = direction === "hotel_to_sidecar" ? schemas().hotel : schemas().sidecar;
   const body = frame && typeof frame === "object" ? Object.fromEntries(Object.entries(frame).filter(([k]) => k !== "seq")) : frame;
-  const ok = validate(body) as boolean;
+  const ok = validate(body);
   return { ok, errors: ok ? [] : (validate.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message ?? "invalid"}`) };
 }
 

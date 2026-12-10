@@ -106,12 +106,19 @@ export function turnsFromBodyFrames(frames: readonly FrameLike[]): ScriptTurn[] 
   const out: ScriptTurn[] = [];
   const posture = new Map<string, string>();
   const lastMove = new Map<string, number>();
-  const who = (d: Record<string, unknown>): string => String(d["agentId"] ?? d["ref"] ?? "");
+  const who = (d: Record<string, unknown>): string => {
+    const v = d["agentId"] ?? d["ref"];
+    return typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
+  };
+  const stateOf = (d: Record<string, unknown>): string => {
+    const v = d["state"];
+    return typeof v === "string" ? v : "";
+  };
   for (const f of frames) {
     const d = f.data;
     if (f.kind === "avatar_state") {
       const ref = who(d);
-      const state = String(d["state"] ?? "");
+      const state = stateOf(d);
       if (ref !== "" && posture.has(ref) && posture.get(ref) !== state) out.push({ speaker: ref, text: "", kind: "act", atMs: f.atMs });
       posture.set(ref, state);
     } else if (f.kind === "avatar_action" || f.kind === "moved_room") {

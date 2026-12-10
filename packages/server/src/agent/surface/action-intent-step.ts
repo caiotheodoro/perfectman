@@ -1,71 +1,69 @@
 import type {
-  AgentRuntimeInput,
-  LLMUsage,
-  OperatorEvent,
-  TargetResolutionFlooredData,
+AgentRuntimeInput,
+LLMUsage,
+OperatorEvent,
+OwedLine,
+TargetResolutionFlooredData,
 } from "@perfectman/shared";
-import { personaProvenanceUseProblem } from "@perfectman/shared";
-import type {
-  AgentRuntimeContext,
-  AgentRuntimeOutput,
-  BuiltPrompt,
-  PromptTrim,
-} from "../agent-runtime.types.js";
-import type { LLMConfig } from "../../llm/llm-config.js";
-import type { LLMProvider } from "../../llm/llm-provider.js";
+import { OUTPUT_GUARD_MARKER,SCRIPT_NORMS,answersFirst,falseQuotes,freeTrimLimit,freeTrimRambleLimit,lengthOf,lowNovelty,motifRepeat,noveltyFloor,personaProvenanceUseProblem,sharedTopicWords,splitAfter,stripNarration,trimFree,trimToCap,withoutFalseQuotes,withoutQuestions } from "@perfectman/shared";
 import { llmBudget } from "../../llm/llm-budget.js";
+import type { LLMConfig } from "../../llm/llm-config.js";
 import { nonLocalProviderEgress } from "../../llm/provider-egress.js";
-import { IntentParser, type TargetResolutionContext } from "../intent-parser.js";
+import { answerWhisper } from "../../simulation/whisper-reply.js";
+import { ActionIntentPromptBuilder } from "../action-intent-prompt-builder.js";
+import type {
+AgentRuntimeContext,
+AgentRuntimeOutput,
+BuiltPrompt,
+PromptTrim,
+} from "../agent-runtime.types.js";
+import { OWN_ECHO_WINDOW,findGarble,findOwnEcho,findPhraseLoop,findRoomEcho,findTics,strikeEcho,stripTics,type GarbleHit,type LoopHit,type TicHit } from "../echo-guard.js";
+import { EXAMPLE_MOTIVES } from "../hotel-body-hint.js";
+import { IntentParser,type TargetResolutionContext } from "../intent-parser.js";
+import { PromptBuilder } from "../prompt-builder.js";
+import { promptVersionHash } from "../prompt-version.js";
 import {
-  DEFAULT_REPETITION_MAX_RETRIES,
-  isNearRepeat,
-  isRoomCopy,
-  normalizeWords,
-  similarity,
-  REPETITION_GUARD_MARKER,
-  REPETITION_SIMILARITY_THRESHOLD,
-  roomLinesHeard,
-  type GuardInfo,
-  type GuardKind,
+DEFAULT_REPETITION_MAX_RETRIES,
+REPETITION_GUARD_MARKER,
+REPETITION_SIMILARITY_THRESHOLD,
+isNearRepeat,
+isRoomCopy,
+normalizeWords,
+roomLinesHeard,
+similarity,
+type GuardInfo,
+type GuardKind,
 } from "../repetition-guard.js";
-import { OUTPUT_GUARD_MARKER, SCRIPT_NORMS, answersFirst, falseQuotes, freeTrimLimit, freeTrimRambleLimit, lengthOf, lowNovelty, motifRepeat, noveltyFloor, sharedTopicWords, splitAfter, stripNarration, trimFree, trimToCap, withoutFalseQuotes, withoutQuestions } from "@perfectman/shared";
-import type { OwedLine } from "@perfectman/shared";
-import { OWN_ECHO_WINDOW, findGarble, findOwnEcho, findPhraseLoop, findRoomEcho, findTics, strikeEcho, stripTics, type GarbleHit, type LoopHit, type TicHit } from "../echo-guard.js";
 import {
-  answerNoteFor,
-  expressionFor,
-  fillerSilenceEnabled,
-  freeTrimEnabled,
-  freeTrimRambleEnabled,
-  repairFirstEnabled,
-  lengthRetryNote,
-  mergeRetryNotes,
-  motifRetryNote,
-  narrationRetryNote,
-  noveltyRetryNote,
-  owedFor,
-  owedNoteFor,
-  owedRetryNote,
-  quoteRetryNote,
-  reactionFor,
-  roomNameKeys,
-  scriptLang,
-  silenceMotive,
-  spokenLines,
-  lengthTargetOf,
-  ticRetryNote,
+answerNoteFor,
+expressionFor,
+fillerSilenceEnabled,
+freeTrimEnabled,
+freeTrimRambleEnabled,
+lengthRetryNote,
+lengthTargetOf,
+mergeRetryNotes,
+motifRetryNote,
+narrationRetryNote,
+noveltyRetryNote,
+owedFor,
+owedNoteFor,
+owedRetryNote,
+quoteRetryNote,
+reactionFor,
+repairFirstEnabled,
+roomNameKeys,
+scriptLang,
+silenceMotive,
+spokenLines,
+ticRetryNote,
 } from "../script-guard.js";
 import { whisperedBy } from "../whisper-note.js";
-import { answerWhisper } from "../../simulation/whisper-reply.js";
-import { promptVersionHash } from "../prompt-version.js";
-import { ActionIntentPromptBuilder } from "../action-intent-prompt-builder.js";
-import { PromptBuilder } from "../prompt-builder.js";
-import { EXAMPLE_MOTIVES } from "../hotel-body-hint.js";
 import {
-  LLMStep,
-  purposeToCallType,
-  StepOutcome,
-  StepRunContext,
+LLMStep,
+StepOutcome,
+StepRunContext,
+purposeToCallType,
 } from "./llm-step.js";
 
 /** The trigger is a guest's line, aimed at this agent: somebody is waiting for its answer (hotel mode). */
@@ -84,7 +82,7 @@ function visibleText(packet: AgentRuntimeInput["perceptionPacket"]): string[] {
   const out: string[] = [];
   for (const e of [...packet.visibleContextEvents, ...(packet.triggeringEvent ? [packet.triggeringEvent] : [])]) {
     const p = e.payload as Record<string, unknown> | undefined;
-    for (const key of ["content", "senderName"]) if (typeof p?.[key] === "string") out.push(p[key] as string);
+    for (const key of ["content", "senderName"]) if (typeof p?.[key] === "string") out.push(p[key]);
   }
   return out;
 }
@@ -410,15 +408,16 @@ export class ActionIntentStep implements LLMStep<AgentRuntimeInput, AgentRuntime
     let providerResult;
     try {
       providerResult = await provider.generateIntent(input, runtimeContext, prompt);
-    } catch (error: any) {
-      const fallbackReason = `Provider failed: ${error.message || String(error)}`;
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      const fallbackReason = `Provider failed: ${errorMessage}`;
       const fallbackIntent = IntentParser.createFallback(agentId, "no_op", fallbackReason);
       const opEvent: OperatorEvent = {
         type: "llm_failure",
         simulationId,
         agentId,
         pulseIndex: ctx.pulseIndex,
-        detail: `LLM provider execution failed for agent ${agentId}: ${error.message || String(error)}`,
+        detail: `LLM provider execution failed for agent ${agentId}: ${errorMessage}`,
         createdAt: Date.now(),
       };
       return {
@@ -431,7 +430,7 @@ export class ActionIntentStep implements LLMStep<AgentRuntimeInput, AgentRuntime
           providerFailed: true,
           operatorEvents: trimEvent ? [trimEvent, opEvent] : [opEvent],
         },
-        errorDetail: `Provider failed: ${error.message || String(error)}`,
+        errorDetail: `Provider failed: ${errorMessage}`,
       };
     }
 
@@ -538,7 +537,7 @@ export class ActionIntentStep implements LLMStep<AgentRuntimeInput, AgentRuntime
       if (out.text !== "") return { ...parsed, intent: { ...parsed.intent, visibleContent: out.text } };
       const { visibleContent: _gone, ...speechless } = parsed.intent;
       narrationOnly.set(speechless, before);
-      return { ...parsed, intent: speechless as typeof parsed.intent };
+      return { ...parsed, intent: speechless };
     };
     // A candidate over the cap is cut at its last sentence or clause boundary before any check reads it, with no model call: one over by a quarter or less, and one that ran on
     // (up to 14 times the cap, run 63's token-cap ramblers) to its first sentences. One whose cut would keep fewer than 5 words goes to the retry arm as before.

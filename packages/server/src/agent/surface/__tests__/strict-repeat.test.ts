@@ -32,7 +32,7 @@ const line = (id: string, actorId: string, content: string, extra: Record<string
     sourceEventIds: [],
     emotionalSalience: "low",
     visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" },
-  }) as CommittedEvent;
+  });
 
 function input(own: string[], visible: CommittedEvent[] = [], trigger: CommittedEvent | null = null): AgentRuntimeInput {
   const base = makeAgentRuntimeInput({ triggeringEvent: trigger, visibleContextEvents: visible, ownRecentUtterances: own });
@@ -68,7 +68,7 @@ async function run(answers: string[], inp: AgentRuntimeInput, policy: Repetition
   const generateIntent = vi.fn();
   for (const a of answers) generateIntent.mockResolvedValueOnce(answer(a));
   const seen: GuardKind[] = [];
-  const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent } as StepRunContext["provider"], llmConfig, profile, prompt, repetitionPolicy: { ...policy, onGuard: (k) => seen.push(k) } };
+  const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent }, llmConfig, profile, prompt, repetitionPolicy: { ...policy, onGuard: (k) => seen.push(k) } };
   const outcome = await new ActionIntentStep().execute(inp, ctx);
   const value = outcome.ok ? outcome.value : outcome.fallback;
   const system = (n: number): string => (generateIntent.mock.calls[n]![2] as { system: string }).system;
@@ -197,7 +197,7 @@ describe("what stays as it was", () => {
 
   it("a counter hook that throws does not break the turn", async () => {
     const generateIntent = vi.fn().mockResolvedValueOnce(answer(OMAR_SECOND)).mockResolvedValueOnce(answer("Tomas, abre o envelope."));
-    const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent } as StepRunContext["provider"], llmConfig, profile, prompt, repetitionPolicy: { ...HOTEL, onGuard: () => { throw new Error("boom"); } } };
+    const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent }, llmConfig, profile, prompt, repetitionPolicy: { ...HOTEL, onGuard: () => { throw new Error("boom"); } } };
     const out = await new ActionIntentStep().execute(input([OMAR_FIRST]), ctx);
     expect(out.ok && out.value.intent.visibleContent).toBe("Tomas, abre o envelope.");
   });

@@ -1,16 +1,13 @@
-import { describe, it, expect } from "vitest";
 import type {
-  AgentState,
-  PersonaConfig,
-  CommittedEvent,
-  WorldSignals,
-  RelationalState,
-  CoreMood,
-  SocialEmotions,
-  EventVisibility,
+AgentState,
+CommittedEvent,
+CoreMood,
+SocialEmotions,
+WorldSignals
 } from "@perfectman/shared";
-import { scoreAttention } from "../attention/score-attention.js";
 import { TOMAS } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
+import { scoreAttention } from "../attention/score-attention.js";
 
 // --- Helpers ---
 

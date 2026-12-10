@@ -136,7 +136,8 @@ export function allianceRate(events: readonly BehavioralEvent[]): number {
   for (let i = 0; i < events.length; i++) {
     const e = events[i]!;
     if (e.kind !== "reply") continue;
-    const target = e.payload.replyToAgentId ?? findRecentSpeaker(events, i);
+    const payloadTarget = e.payload.replyToAgentId;
+    const target = typeof payloadTarget === "string" ? payloadTarget : findRecentSpeaker(events, i);
     if (!target) continue;
     const key = [e.agentId, target].sort().join("|");
     replyPairs.set(key, (replyPairs.get(key) ?? 0) + 1);

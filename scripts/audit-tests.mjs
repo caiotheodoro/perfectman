@@ -6,11 +6,10 @@
  *
  * Usage: node scripts/audit-tests.mjs [--json]
  */
-import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = process.cwd();
-const GLOB = ["packages", "**", "src"];
 const OUT_MD = join(ROOT, "docs", "test-inventory.md");
 const OUT_JSON = join(ROOT, "docs", "test-inventory.json");
 

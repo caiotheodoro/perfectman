@@ -1,10 +1,10 @@
-import type { LLMUsage, BudgetPriority, OperatorEvent } from "@perfectman/shared";
+import type { BudgetPriority,LLMUsage,OperatorEvent } from "@perfectman/shared";
 import type {
-  BudgetMode,
-  BudgetSoftLimits,
-  GetPriorityOptions,
-  LlmUsageGetter,
-  RunUsage,
+BudgetMode,
+BudgetSoftLimits,
+GetPriorityOptions,
+LlmUsageGetter,
+RunUsage,
 } from "../simulation/hotel-runtime-api.js";
 
 export type LLMBudgetRequest = {
@@ -213,7 +213,7 @@ export class LLMBudgetTracker implements LlmUsageGetter {
   }
 
   canCall(request: LLMBudgetRequest): LLMBudgetDecision {
-    const { simulationId, agentId, priority, inputTokensEstimate = 0 } = request;
+    const { simulationId, priority, inputTokensEstimate = 0 } = request;
     const now = Date.now();
     this.cleanup(simulationId, now);
 

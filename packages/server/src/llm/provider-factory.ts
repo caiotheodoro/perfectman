@@ -10,7 +10,7 @@ import { OpenAiCompatibleProvider } from "./openai-compatible-provider.js";
  * mock's real path, health probes) funnels through this module. A provider
  * constructor or providerType branch anywhere else is a FR-003 regression.
  */
-export function createLLMProvider(llmConfig: LLMConfig, agentId?: string): LLMProvider {
+export function createLLMProvider(llmConfig: LLMConfig, _agentId?: string): LLMProvider {
   if (llmConfig.providerType === "mock") {
     return new MockLLMProvider();
   }

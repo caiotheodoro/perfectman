@@ -216,7 +216,10 @@ describe("governProvider (429)", () => {
     const { clock, sleeps } = fakeClock();
     const errors = [new LLMHttpError(429, "slow", { "retry-after": "2" })];
     const inner: LLMProvider = {
-      generateIntent: () => (errors.length ? Promise.reject(errors.shift()) : Promise.resolve(okResult(50))),
+      generateIntent: () => {
+        const error = errors.length ? errors.shift() : undefined;
+        return error ? Promise.reject(error) : Promise.resolve(okResult(50));
+      },
     };
     const out = await call(governProvider(inner, new GovernorShared(), { clock }));
     expect(sleeps).toEqual([2000]);

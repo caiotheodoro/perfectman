@@ -1,4 +1,4 @@
-import type { AgentRuntimeInput, CommittedEvent } from "@perfectman/shared";
+import type { CommittedEvent } from "@perfectman/shared";
 
 /**
  * Deterministic output guards, run on the chain's answer before the runtime ever
@@ -227,7 +227,8 @@ export function contextFromInput(input: unknown, promptUser: string): GuardConte
   const events = [...((packet["visibleContextEvents"] as CommittedEvent[] | undefined) ?? [])];
   const trigger = packet["triggeringEvent"] as CommittedEvent | null | undefined;
   if (trigger) events.push(trigger);
-  const self = String(asRecord(input)["agentId"] ?? "");
+  const agentId = asRecord(input)["agentId"];
+  const self = typeof agentId === "string" ? agentId : "";
   const untrusted: string[] = [];
   const privateLines: string[] = [];
   for (const e of events) {

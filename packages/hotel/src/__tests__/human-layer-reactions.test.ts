@@ -1,25 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { plan, updateMemory } from "../embodiment/plan.js";
-import type { PlanInput, PlannedCommand } from "../embodiment/types.js";
-import { HT, HT_SOURCES, leafKeys, resolveHumanLikeness, sourceOf, DEFAULT_HUMAN_LIKENESS, HUMAN_LIKENESS_ENV } from "../embodiment/human/tuning.js";
-import { hrand } from "../embodiment/human/rng.js";
-import { relationClass, windowFor, groupSpot, mustUnstack } from "../embodiment/human/proxemics.js";
-import { cutLine, feelOf, reactionLatencyMs, typingPlan, interrupts } from "../embodiment/human/turn.js";
-import { lineFacts } from "../embodiment/human/lines.js";
-import { reactToLine } from "../embodiment/human/reactions.js";
-import type { ReactPerson } from "../embodiment/human/reactions.js";
-import type { HumanLine, HumanPlanCtx } from "../embodiment/human/types.js";
-import { NOW, agentState, person, space } from "../testing/fixtures.js";
+import { describe,expect,it } from "vitest";
 import { HumanBody } from "../embodiment/human/human-body.js";
-import type { HumanLogEntry } from "../embodiment/human/types.js";
-import type { PlannerMemory } from "../embodiment/types.js";
+import { lineFacts } from "../embodiment/human/lines.js";
+import type { ReactPerson } from "../embodiment/human/reactions.js";
+import { reactToLine } from "../embodiment/human/reactions.js";
+import { HT } from "../embodiment/human/tuning.js";
+import type { HumanLine,HumanLogEntry } from "../embodiment/human/types.js";
+import type { PlannedCommand,PlannerMemory } from "../embodiment/types.js";
+import { NOW,agentState,person,space } from "../testing/fixtures.js";
 import { ManualClock } from "../testing/manual-clock.js";
-import type { SpaceOpts } from "../testing/fixtures.js";
-import { seededRng } from "../util/stats.js";
 
-const human = (over: Partial<HumanPlanCtx> = {}): HumanPlanCtx => ({ h: 0.6, seed: 11, lines: [], ...over });
-const run = (o: SpaceOpts, over: Partial<PlanInput> = {}): PlannedCommand[] =>
-  plan({ space: space(o), agentState: agentState(), committedEvents: [], now: NOW, rng: seededRng(7), ...over });
 const line = (over: Partial<HumanLine> & { n: number; speaker: string }): HumanLine => ({ atMs: NOW - 1000, text: "oi", words: 1, mode: "say", mentioned: [], question: false, stress: 0, amusement: false, ...over });
 
 describe("reactions to a line", () => {

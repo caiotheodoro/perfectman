@@ -77,7 +77,7 @@ it("preserves a run through navigation and opens a changed scene only after that
   }).toEqual({ position: "3 / 4", paused: true });
 
   fireEvent.click(screen.getByTitle("Back to the introduction"));
-  act(() => vi.advanceTimersByTime(60_000));
+  void act(() => { vi.advanceTimersByTime(60_000); });
   fireEvent.click(screen.getByRole("button", { name: "Start a room" }));
   fireEvent.click(screen.getByRole("button", { name: "Watch" }));
   expect(screen.getByLabelText("Position in the run").textContent).toBe("3 / 4");

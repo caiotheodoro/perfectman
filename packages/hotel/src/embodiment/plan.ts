@@ -1,44 +1,43 @@
-import type { BodyCommand, BodyCommandBody, Presence, RoomView, SpeechMode, Tile, Zone } from "@perfectman/shared";
-import { chebyshev, dirDiffDeg, sectorTo } from "../space/geometry.js";
+import type { BodyCommandBody,Presence,RoomView,SpeechMode,Tile,Zone } from "@perfectman/shared";
+import { chebyshev,dirDiffDeg,sectorTo,tileKey } from "../space/geometry.js";
 import {
-  APPROACH_AT,
-  BAND,
-  CMD_BUDGET,
-  DWELL_POSTURE_MS,
-  DWELL_ZONE_MS,
-  ERRAND_AFTER_MS,
-  ERRAND_COOLDOWN_MS,
-  ERRAND_STAY_MS,
-  FACE_TOLERANCE_DEG,
-  FIDGET_COOLDOWN_MS,
-  GESTURE_COOLDOWN_MS,
-  HUMAN_FACE_HOLD_MS,
-  INITIATIVE_COOLDOWN_MS,
-  INTERLOCUTOR_MS,
-  KEEP,
-  LAUGH_COOLDOWN_MS,
-  MAX_APPROACHERS,
-  PAIR_ACQUAINTED_MS,
-  PAIR_REFUSAL_COOLDOWN_MS,
-  PAIR_TRIES_PER_PERSON,
-  POSTURE_JITTER_MS,
-  REACH_ATTRACTION,
-  REACH_COMFORT,
-  SEAT_RANGE,
-  SEAT_TRY_COOLDOWN_MS,
-  SHOUT_COOLDOWN_MS,
-  SIT_EVERY_MS,
-  SIT_STAY_MS,
-  SPEAKER_RECENT_MS,
-  WITHDRAW_AT,
+APPROACH_AT,
+BAND,
+CMD_BUDGET,
+DWELL_POSTURE_MS,
+DWELL_ZONE_MS,
+ERRAND_AFTER_MS,
+ERRAND_COOLDOWN_MS,
+ERRAND_STAY_MS,
+FACE_TOLERANCE_DEG,
+FIDGET_COOLDOWN_MS,
+GESTURE_COOLDOWN_MS,
+HUMAN_FACE_HOLD_MS,
+INITIATIVE_COOLDOWN_MS,
+INTERLOCUTOR_MS,
+KEEP,
+LAUGH_COOLDOWN_MS,
+MAX_APPROACHERS,
+PAIR_ACQUAINTED_MS,
+PAIR_REFUSAL_COOLDOWN_MS,
+PAIR_TRIES_PER_PERSON,
+POSTURE_JITTER_MS,
+REACH_ATTRACTION,
+REACH_COMFORT,
+SEAT_RANGE,
+SEAT_TRY_COOLDOWN_MS,
+SHOUT_COOLDOWN_MS,
+SIT_EVERY_MS,
+SIT_STAY_MS,
+SPEAKER_RECENT_MS,
+WITHDRAW_AT,
 } from "./constants.js";
-import { tileKey } from "../space/geometry.js";
-import { ANXIOUS_ACQUAINT_CUT, LOOSE_STABILITY, SOLO_THETA, TURN_BACK_HOLD_MS } from "./drama-readings.js";
+import { ANXIOUS_ACQUAINT_CUT,LOOSE_STABILITY,SOLO_THETA,TURN_BACK_HOLD_MS } from "./drama-readings.js";
 import { emotionRules } from "./emotion-body.js";
 import { humanRules } from "./human/rules.js";
+import { blockedTiles,isFree,occupiedTiles,pickTile } from "./tiles.js";
+import type { EmbodimentPlanner,PlanInput,PlannedCommand,PlannerMemory,SpeechModeChoice } from "./types.js";
 import { CELEBRATION_GESTURES } from "./verb-facts.js";
-import { blockedTiles, isFree, occupiedTiles, pickTile } from "./tiles.js";
-import type { EmbodimentPlanner, PlanInput, PlannedCommand, PlannerMemory, SpeechModeChoice } from "./types.js";
 
 type Cand = { cmd: PlannedCommand; keep: number };
 
@@ -117,7 +116,7 @@ function cmdBase(ctx: Ctx): { agentId: string; intentId?: string } {
 const planId = (ctx: Ctx): string => `${ctx.self.ref}:${ctx.input.now.toString(36)}`;
 
 function push(ctx: Ctx, keep: number, cmd: BodyCommandBody & { afterArrival?: string; fidget?: boolean; humanTag?: string }): void {
-  ctx.cands.push({ keep, cmd: { ...cmdBase(ctx), ...cmd } as PlannedCommand });
+  ctx.cands.push({ keep, cmd: { ...cmdBase(ctx), ...cmd } });
 }
 
 // ---- rule 1: the validated body intent ---------------------------------------
@@ -209,7 +208,7 @@ function fromBodyIntent(ctx: Ctx): void {
     else if (p.pose === "sit" && self.state !== "sit") {
       const f = furni(ctx, p.at);
       const z = zone(ctx, p.at);
-      const seat = f?.kinds.includes("sit") ? f : freeSeatNear(ctx, (z?.center ?? self.tile) as Tile, z ? Math.max(2, z.radius) : 3);
+      const seat = f?.kinds.includes("sit") ? f : freeSeatNear(ctx, (z?.center ?? self.tile), z ? Math.max(2, z.radius) : 3);
       if (seat) push(ctx, KEEP.move, { cmd: "sit", furniId: seat.id });
     }
   }

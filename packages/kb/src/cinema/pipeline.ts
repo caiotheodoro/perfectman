@@ -114,7 +114,7 @@ export async function runPipeline(cfg: PipelineConfig, emit: Emit, emitSource: E
     const dir = path.join(cfg.cinema, g);
     if (want.has(g) && existsSync(dir)) {
       subFiles[g] = readdirSync(dir).filter((f) => f.endsWith(".xml")).sort();
-      for (const f of subFiles[g]!) ids.add(imdbKey(f.split("__")[2]!));
+      for (const f of subFiles[g]) ids.add(imdbKey(f.split("__")[2]!));
     }
   }
   const msFiles = ["train", "val", "test"].map((s) => path.join(cfg.cinema, "moviesum", `${s}.jsonl`)).filter(existsSync);
@@ -125,7 +125,7 @@ export async function runPipeline(cfg: PipelineConfig, emit: Emit, emitSource: E
     }
     log(`imdb: loading ${ids.size} ids`);
     return loadImdb(imdbFile, ids);
-  })() : new Map();
+  })() : new Map<string, ImdbRow>();
 
   // ---- stage texts ---------------------------------------------------------------------------------------------------
   if (want.has("plays")) {

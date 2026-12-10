@@ -69,6 +69,6 @@ export function operatorStep(op: Operator, pulse: number, ref: string): VideoSte
     text: [data.intentType ? `Intent: ${data.intentType}` : "", motive,
       data.emotionDrivers?.length ? `Emotion: ${data.emotionDrivers.join(", ")}` : "",
       data.motivationDrivers?.length ? `Motivation: ${data.motivationDrivers.join(", ")}` : ""].filter(Boolean).join("\n"),
-    ...(data.emotionDrivers?.length ? { emotion: { source: "driver", drivers: data.emotionDrivers } as RecordedEmotion } : {}),
+    ...(data.emotionDrivers?.length ? { emotion: { source: "driver", drivers: data.emotionDrivers } } : {}),
   };
 }

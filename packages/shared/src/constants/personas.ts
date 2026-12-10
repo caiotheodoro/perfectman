@@ -1,5 +1,4 @@
 import type { PersonaConfig } from "../agent/agent.types.js";
-import type { CoreMood, SocialEmotions } from "../emotion/emotion.types.js";
 
 /**
  * 5 canonical persona configurations.

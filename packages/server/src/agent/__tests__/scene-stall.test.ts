@@ -144,7 +144,7 @@ describe("the nudge in the prompts", () => {
     const ctx = (): StepRunContext => ({
       now: 1,
       pulseIndex: 1,
-      provider: { generateIntent: vi.fn() } as StepRunContext["provider"],
+      provider: { generateIntent: vi.fn() },
       llmConfig: { modelName: "m", temperature: 1, promptStyle: "compact" } as StepRunContext["llmConfig"],
       profile,
       repetitionPolicy: { onGuard: (k) => seen.push(k) },

@@ -106,7 +106,7 @@ describe("the prompt of an actor a move was made at", () => {
   const profile = { ...EXAMPLE_PROMPT_PROFILE, language: "pt-BR" as const, hotelMode: true, relationshipBiases: {}, messageLength: "short" as const, displayName: "Heloísa" };
   const withScript = { ...profile, scriptPrompt: { length: { aim: [5, 12] as [number, number], cap: 22, sentences: 2 } } };
   const ev = (id: string, actorId: string, name: string, content: string): CommittedEvent =>
-    ({ id, simulationId: "sim-1", channelId: "room:lounge", actorId, type: "message_sent", payload: { content, senderName: name }, createdAt: 1, pulseIndex: 1, sourceEventIds: [], emotionalSalience: "low", visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" } }) as CommittedEvent;
+    ({ id, simulationId: "sim-1", channelId: "room:lounge", actorId, type: "message_sent", payload: { content, senderName: name }, createdAt: 1, pulseIndex: 1, sourceEventIds: [], emotionalSalience: "low", visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" } });
   const events = [ev("e0", "heloisa", "Heloísa", said(199)), ev("e1", "otavio", "Otávio", said(207)), ev("e2", "renato", "Renato", said(251))];
 
   it("compact and full: the note is in the decision, the prompt is flagged, and with the checks off neither is", () => {

@@ -58,7 +58,7 @@ export class WallClockPulseLoop {
   private readonly drainTimeoutMs: number;
 
   private state: LoopState = "idle";
-  private baseTimer: LoopTimerHandle | undefined;
+  private baseTimer: LoopTimerHandle = undefined;
   private baseInFlight: Promise<unknown> | null = null;
   private nextBaseAt = 0;
   private lastPulseAt = 0;
@@ -66,7 +66,7 @@ export class WallClockPulseLoop {
 
   private pendingFocus = new Set<string>();
   private focusWindowEnd = -Infinity;
-  private focusTimer: LoopTimerHandle | undefined;
+  private focusTimer: LoopTimerHandle = undefined;
 
   constructor(private readonly options: WallClockPulseLoopOptions) {
     this.clock = options.clock ?? systemLoopClock;
@@ -109,7 +109,7 @@ export class WallClockPulseLoop {
     this.clearTimers();
     this.pendingFocus.clear();
     if (this.inFlight.size === 0) return;
-    let timer: LoopTimerHandle | undefined;
+    let timer: LoopTimerHandle = undefined;
     const timeout = new Promise<void>((resolve) => {
       timer = this.clock.setTimeout(resolve, this.drainTimeoutMs);
     });
@@ -157,8 +157,12 @@ export class WallClockPulseLoop {
     if (this.baseInFlight === null) {
       this.track(
         this.run({ reason: "base", elapsedMs: now - this.lastPulseAt }, now),
-        (p) => (this.baseInFlight = p),
-        () => (this.baseInFlight = null),
+        (p) => {
+          this.baseInFlight = p;
+        },
+        () => {
+          this.baseInFlight = null;
+        },
       );
     }
     // Drift-free: the next beat is on the original timeline. A late timer or an

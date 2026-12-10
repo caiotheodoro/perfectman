@@ -7,9 +7,26 @@ import { describe, expect, it } from "vitest";
 
 /** scripts/run-metrics.mjs shares no code with the packages: it is loaded by path, and every figure below is worked out by hand from the invented lines. */
 const script = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "scripts", "run-metrics.mjs");
+type WordStats = { median: number; p75: number; p90: number; mean: number; over25: number; over40: number };
+type EventCounts = { acts: number; firstActAt?: number; moves: number; noOps: number; messages: number };
+type RunMetrics = {
+  turns: number;
+  contentTurns: number;
+  words: WordStats;
+  wordsContent: WordStats;
+  fillers: unknown;
+  novelty: { mean: number; judgedTurns: number; judgedMean: number };
+  demandLoops: Array<{ speaker: string; turns: number; from: number; to: number }>;
+  topWords: Record<string, Array<{ word: string; turns: number; share: number }>>;
+  tics: Array<{ speaker: string; word: string; turns: number }>;
+  events?: EventCounts & { bodyMoves: number; noOpPerMessage: number };
+  source?: string;
+};
+type MetricTurn = { speaker: string; text: string; t?: number };
+
 const tool = (await import(pathToFileURL(script).href)) as {
-  computeMetrics: (turns: Array<{ speaker: string; text: string; t?: number }>, opts?: { actors?: string[]; events?: unknown }) => Record<string, any>;
-  loadInput: (input: string, actors?: string[]) => { turns: Array<{ speaker: string; text: string; t?: number }>; source: string; events?: Record<string, any> };
+  computeMetrics: (turns: MetricTurn[], opts?: { actors?: string[]; events?: unknown }) => RunMetrics;
+  loadInput: (input: string, actors?: string[]) => { turns: MetricTurn[]; source: string; events?: unknown };
   isFiller: (text: string) => boolean;
   quantile: (values: number[], q: number) => number;
 };
@@ -112,7 +129,7 @@ describe("run-metrics: single-word tics", () => {
 
   it("ranks each actor's 5 most used words by turns, and flags a word in 5 or more turns inside the window", () => {
     const m = tool.computeMetrics(lines("rapaz", 6));
-    expect(m["topWords"]["otavio"][0]).toEqual({ word: "rapaz", turns: 6, share: 1 });
+    expect(m["topWords"]["otavio"]?.[0]).toEqual({ word: "rapaz", turns: 6, share: 1 });
     expect(m["topWords"]["otavio"]).toHaveLength(5);
     expect(m["tics"]).toContainEqual({ speaker: "otavio", word: "rapaz", turns: 6 });
   });
@@ -148,9 +165,9 @@ describe("run-metrics: an events.jsonl and the command line", () => {
   });
 
   it("prints the same as JSON from the command line, and exits 2 with no input", () => {
-    const out = JSON.parse(execFileSync("node", [script, dir, "--json"], { encoding: "utf8" })) as Record<string, any>;
+    const out = JSON.parse(execFileSync("node", [script, dir, "--json"], { encoding: "utf8" })) as RunMetrics;
     expect(out["turns"]).toBe(2);
-    expect(out["events"].acts).toBe(2);
+    expect(out.events?.acts).toBe(2);
     expect(out["source"]).toMatch(/^events /);
     const text = execFileSync("node", [script, path.join(dir, "events.jsonl"), "--actors", "Ana"], { encoding: "utf8" });
     expect(text).toMatch(/1 turns/);

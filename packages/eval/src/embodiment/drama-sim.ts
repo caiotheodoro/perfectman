@@ -57,6 +57,9 @@ import { GridActorSpace } from "./grid-actor-space.js";
  */
 
 const CONN = 4;
+/** Trace input is wire data: numbers and booleans stringify, malformed objects fall back instead of becoming "[object Object]". */
+const traceText = (v: unknown, fallback = ""): string =>
+  typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" || typeof v === "bigint" ? String(v) : fallback;
 const LEASE = 1;
 const MOCK_SPEECH: Record<string, string[]> = {
   glare: ["...", "Pode olhar. Eu também estou olhando."],
@@ -644,7 +647,8 @@ export function runDramaSim(config: SimConfig): SimResult {
     const [lo, hi] = w.everyMs;
     return lo + Math.floor(ownRng() * (hi - lo + 1));
   };
-  const walkers = config.ownWalk === undefined ? [] : Array.isArray(config.ownWalk) ? [...config.ownWalk] : [config.ownWalk as SimOwnWalk];
+  const ownWalk = config.ownWalk;
+  const walkers: readonly SimOwnWalk[] = ownWalk === undefined ? [] : Array.isArray(ownWalk) ? (ownWalk as readonly SimOwnWalk[]) : [ownWalk as SimOwnWalk];
   const ownAt = walkers.map((w) => startMs + ownGap(w));
   if (dramaOn) acts.announce();
 
@@ -882,15 +886,15 @@ export function runDramaSim(config: SimConfig): SimResult {
     for (const f of grid.frameLog().frames) {
       const t = f.atMs - startMs;
       const d = f.data;
-      if (f.kind === "typing" && f.dir === "in") events.push({ t, kind: "typing", ref: String(d["ref"]), on: d["on"] === true });
-      else if (f.kind === "chat" && f.dir === "in") events.push({ t, kind: "chat", ref: String(d["agentId"]), text: String(d["text"] ?? ""), mode: String(d["mode"] ?? "say"), ...(typeof d["toRef"] === "string" ? { to: d["toRef"] as string } : {}) });
+      if (f.kind === "typing" && f.dir === "in") events.push({ t, kind: "typing", ref: traceText(d["ref"]), on: d["on"] === true });
+      else if (f.kind === "chat" && f.dir === "in") events.push({ t, kind: "chat", ref: traceText(d["agentId"]), text: traceText(d["text"]), mode: traceText(d["mode"], "say"), ...(typeof d["toRef"] === "string" ? { to: d["toRef"] } : {}) });
       else if (f.kind === "avatar_action" && f.dir === "in") {
-        const a = String(d["a"] ?? "");
-        if (a.startsWith("face:")) events.push({ t, kind: "expression", ref: String(d["agentId"]), face: a.slice(5) });
-        else if (["wave", "thumbs", "laugh", "sign", "blow", "dance"].includes(a)) events.push({ t, kind: "gesture", ref: String(d["agentId"]), a, ...(typeof d["style"] === "number" ? { style: d["style"] as number } : {}) });
+        const a = traceText(d["a"]);
+        if (a.startsWith("face:")) events.push({ t, kind: "expression", ref: traceText(d["agentId"]), face: a.slice(5) });
+        else if (["wave", "thumbs", "laugh", "sign", "blow", "dance"].includes(a)) events.push({ t, kind: "gesture", ref: traceText(d["agentId"]), a, ...(typeof d["style"] === "number" ? { style: d["style"] } : {}) });
       } else if (f.kind === "actor_cmd" && f.dir === "out") {
-        const cmd = String(d["cmd"] ?? "");
-        events.push({ t, kind: "cmd", ref: String(d["agentId"]), cmd: cmd === "gesture" ? `action:${String(d["a"])}` : cmd });
+        const cmd = traceText(d["cmd"]);
+        events.push({ t, kind: "cmd", ref: traceText(d["agentId"]), cmd: cmd === "gesture" ? `action:${traceText(d["a"])}` : cmd });
       }
     }
     events.sort((a, b) => a.t - b.t);

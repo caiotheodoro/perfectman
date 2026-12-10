@@ -36,7 +36,7 @@ export class LlmHealthWatch {
   /** Returns the fatal verdict the first time it is reached; null otherwise. */
   observe(event: OperatorEvent): LlmFatal | null {
     if (this.proven || this.verdict || event.type !== "action_intent") return null;
-    const motive = typeof event.data?.["privateMotiveSummary"] === "string" ? (event.data["privateMotiveSummary"] as string) : "";
+    const motive = typeof event.data?.["privateMotiveSummary"] === "string" ? (event.data["privateMotiveSummary"]) : "";
     this.calls += 1;
     if (MODEL_FAILURE_PREFIXES.some((prefix) => motive.startsWith(prefix))) {
       this.failures += 1;

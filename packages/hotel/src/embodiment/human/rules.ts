@@ -1,12 +1,12 @@
-import type { BodyCommandBody, Presence, RoomView, Tile } from "@perfectman/shared";
-import { chebyshev, tileKey } from "../../space/geometry.js";
+import type { BodyCommandBody,Presence,RoomView,Tile } from "@perfectman/shared";
+import { chebyshev,tileKey } from "../../space/geometry.js";
 import { SEAT_RANGE } from "../constants.js";
-import { blockedTiles, isFree, occupiedTiles, pickTile } from "../tiles.js";
-import type { PlanInput, PlannerMemory } from "../types.js";
-import { nearestFree, groupSpot, mustUnstack, relationClass, windowFor } from "./proxemics.js";
-import { hbetween, hrand } from "./rng.js";
-import { HT, chance, clamp, mix } from "./tuning.js";
-import type { HumanLine, HumanLogEntry, HumanPlanCtx } from "./types.js";
+import { blockedTiles,isFree,occupiedTiles,pickTile } from "../tiles.js";
+import type { PlanInput,PlannerMemory } from "../types.js";
+import { groupSpot,mustUnstack,nearestFree,relationClass,windowFor } from "./proxemics.js";
+import { hbetween,hrand } from "./rng.js";
+import { HT,chance,clamp,mix } from "./tuning.js";
+import type { HumanLine,HumanLogEntry,HumanPlanCtx } from "./types.js";
 
 /** What a human rule asks for, with the keep priority the planner's budget sorts by (moves stay above gestures above faces). */
 export type HumanCand = { keep: number; cmd: BodyCommandBody & { afterArrival?: string; humanTag?: string }; log: Omit<HumanLogEntry, "actor"> };
@@ -55,7 +55,7 @@ export function humanRules(c: HumanRuleCtx): HumanCand[] {
   const bucket = Math.floor(now / 5000);
   let n = 0;
   const rng = (): number => hrand(human.seed, "pick", self.ref, bucket, n++);
-  const cool = (tag: string, ms: number): boolean => mem.humanAt?.[tag] !== undefined && now - mem.humanAt[tag]! < ms;
+  const cool = (tag: string, ms: number): boolean => mem.humanAt?.[tag] !== undefined && now - mem.humanAt[tag] < ms;
   const walk = (keep: number, to: Tile, rule: string, tag: string, extra: Partial<HumanLogEntry> = {}): void => {
     out.push({ keep, cmd: { cmd: "walk", to, plan: `${HUMAN_PLAN_PREFIX}${c.planId}`, humanTag: tag }, log: { kind: "walk", rule, tile: to, ...extra } });
   };
@@ -87,7 +87,6 @@ export function humanRules(c: HumanRuleCtx): HumanCand[] {
   const other = otherRef ? room.occupants.find((p) => p.ref === otherRef && p.fallen === undefined) : undefined;
   const exchangeOn = latest !== undefined && now - latest.atMs <= HT.idle.engagedMs;
   const mood = input.agentState.coreMood;
-  const social = input.agentState.socialEmotions;
 
   // ---- 1. proxemics: a conversation distance by relation and emotion; never farther than earshot while talking ----
   if (other && self.state === "stand") {

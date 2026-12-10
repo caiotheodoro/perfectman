@@ -1,67 +1,48 @@
-import { formatStoryClock, type StoryClockConfig } from "./story-clock.js";
 import type {
-  SpaceMirror,
-  ActionEmotions,
-  AvailableAction,
-  Pressure,
-  SpaceView,
-  SeededRng,
-  Simulation,
-  AgentState,
-  Channel,
-  ChannelMembership,
-  SimulationSettings,
-  PersonaConfig,
-  CommittedEvent,
-  ActionIntent,
-  SimulationEvent,
-  OperatorEvent,
-  EngineSnapshot,
-  EngineStepResult,
-  EndingOffer,
-  Memory,
+ActionEmotions,
+ActionIntent,
+AgentState,
+AvailableAction,
+Channel,
+ChannelMembership,
+CommittedEvent,
+EndingOffer,
+EngineSnapshot,
+EngineStepResult,
+EventVisibilityData,
+Memory,
+OperatorEvent,
+PersonaConfig,
+Pressure,
+SeededRng,
+Simulation,
+SimulationEvent,
+SpaceMirror,
+SpaceView
 } from "@perfectman/shared";
-import { createId, createSeededRng, STAGNATION_WINDOW_PULSES, OWN_HISTORY_LIMIT, HOLD_VOICE_REFRACTORY_PULSES } from "@perfectman/shared";
-import { isEngineAuthoredMotive } from "../agent/engine-motive.js";
-import { IntentParser } from "../agent/intent-parser.js";
-import { heldLineRepeat, REPETITION_GUARD_MARKER } from "../agent/repetition-guard.js";
-import {
-  runEngineStep,
-  computeStagnationMetrics,
-  detectAttractorStates,
-  filterVisibleEventsForAgent,
-  effectiveConfidence,
-  shouldEvictMemory,
-  MAX_MEMORIES,
-} from "@perfectman/engine";
-import type { IEventRepository, IAgentStateRepository } from "../persistence/repositories.js";
-import type { ChannelRegistry } from "./channel-registry.js";
-import type { RateLimitGate } from "./rate-limit-gate.js";
-import type { IntentResolver } from "./intent-resolver.js";
-import type { EngineSnapshotProjection } from "./projections/engine-snapshot-projection.js";
-import type { DeliveryProjection } from "./projections/delivery-projection.js";
-import type { SpectatorProjection } from "./projections/spectator-projection.js";
-import type { OperatorProjection } from "./projections/operator-projection.js";
-import type { EngineEventBuilder } from "./engine-event-builder.js";
-import { payloadDisplayFields } from "./payload-readers.js";
+import { createSeededRng,HOLD_VOICE_REFRACTORY_PULSES,OWN_HISTORY_LIMIT,STAGNATION_WINDOW_PULSES } from "@perfectman/shared";
+import type { AgentRuntimeContext,AgentRuntimeOutput } from "../agent/agent-runtime.types.js";
 import { serializeAgentState } from "../agent/agent-state-serializer.js";
-import type {
-  ActionIntentOperatorData,
-  AttractorDetectedOperatorData,
-  EventVisibilityData,
-  MemoryReinforcedOperatorData,
-  StagnationMetricsOperatorData,
-} from "@perfectman/shared";
-import { buildAgentRuntimeInput } from "./runtime-input-builder.js";
-import { buildWorldSignals } from "./world-signals-builder.js";
-import type { AgentRuntimeContext, AgentRuntimeOutput } from "../agent/agent-runtime.types.js";
-import type { GoalLayerRuntime } from "./world/world-evaluator.js";
-import type { ResolvedIntent } from "./intent-resolver.js";
-import type { IRoomSpeechArbiter, OnConsult, PulseMode, PulseReason, RunPulseOptions } from "./hotel-runtime-api.js";
+import { IntentParser } from "../agent/intent-parser.js";
+import { heldLineRepeat,REPETITION_GUARD_MARKER } from "../agent/repetition-guard.js";
+import { isProviderTransportError,LLMTimeoutError } from "../llm/llm-errors.js";
+import type { IAgentStateRepository,IEventRepository } from "../persistence/repositories.js";
+import type { ChannelRegistry } from "./channel-registry.js";
+import type { EngineEventBuilder } from "./engine-event-builder.js";
 import type { OnAgentCommitted } from "./hotel-options.js";
+import type { IRoomSpeechArbiter,OnConsult,PulseMode,PulseReason,RunPulseOptions } from "./hotel-runtime-api.js";
+import type { IntentResolver,ResolvedIntent } from "./intent-resolver.js";
+import { payloadDisplayFields } from "./payload-readers.js";
+import type { DeliveryProjection } from "./projections/delivery-projection.js";
+import type { EngineSnapshotProjection } from "./projections/engine-snapshot-projection.js";
+import type { OperatorProjection } from "./projections/operator-projection.js";
+import type { SpectatorProjection } from "./projections/spectator-projection.js";
+import type { RateLimitGate } from "./rate-limit-gate.js";
 import { roomIdOfChannel } from "./room-speech-arbiter.js";
-import { isProviderTransportError, LLMTimeoutError } from "../llm/llm-errors.js";
-import { AgentLocks, GenerateSemaphore, type GeneratePriority } from "./split-pulse-support.js";
+import { buildAgentRuntimeInput } from "./runtime-input-builder.js";
+import { AgentLocks,GenerateSemaphore,type GeneratePriority } from "./split-pulse-support.js";
+import { formatStoryClock,type StoryClockConfig } from "./story-clock.js";
+import type { GoalLayerRuntime } from "./world/world-evaluator.js";
 
 /**
  * Intent types that count as an outward social act for the purpose of

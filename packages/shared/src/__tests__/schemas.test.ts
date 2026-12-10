@@ -1,41 +1,34 @@
-import { describe, it, expect } from "vitest";
+import { describe,expect,it } from "vitest";
 import { AgentStateSchema } from "../agent/agent.schema.js";
-import { makeAgentState as makeFixtureAgentState } from "../fixtures/helpers.js";
 import {
-  SimulationSchema,
-  SimulationSettingsSchema,
-} from "../simulation/simulation.schema.js";
-import {
-  ChannelSchema,
-  ChannelMembershipSchema,
+ChannelSchema
 } from "../channel/channel.schema.js";
 import {
-  SimulationEventSchema,
-  CommittedEventSchema,
-  EventTypeSchema,
-} from "../event/event.schema.js";
+CoreMoodSchema,
+SocialEmotionsSchema
+} from "../emotion/emotion.schema.js";
 import {
-  AgentAcceptanceContextSchema,
-  DelusionWeightsSchema,
-  GoalAcceptanceDecisionSchema,
-  GoalLayerLLMResponseSchema,
-  GoalSynthesisResultSchema,
-  SynthesizerConfigSchema,
-} from "../goal/goal.schema.js";
+CommittedEventSchema,
+EventTypeSchema
+} from "../event/event.schema.js";
+import { makeAgentState as makeFixtureAgentState } from "../fixtures/helpers.js";
 import { GoalLayerConfigSchema } from "../goal/goal-layer-config.schema.js";
 import {
-  ActionIntentSchema,
-  MemoryWriteProposalSchema,
+AgentAcceptanceContextSchema,
+DelusionWeightsSchema,
+GoalAcceptanceDecisionSchema,
+GoalLayerLLMResponseSchema,
+GoalSynthesisResultSchema,
+SynthesizerConfigSchema,
+} from "../goal/goal.schema.js";
+import {
+ActionIntentSchema
 } from "../intent/intent.schema.js";
 import {
-  CoreMoodSchema,
-  SocialEmotionsSchema,
-  RelationalStateSchema,
-  ActionEmotionsSchema,
-} from "../emotion/emotion.schema.js";
-import { PersonaConfigSchema } from "../agent/agent.schema.js";
+SimulationSchema
+} from "../simulation/simulation.schema.js";
+import { clamp,dampedSpring,meanOf } from "../utils/math.js";
 import { createSeededRng } from "../utils/rng.js";
-import { clamp, meanOf, dampedSpring } from "../utils/math.js";
 
 // --- Simulation ---
 describe("SimulationSchema", () => {

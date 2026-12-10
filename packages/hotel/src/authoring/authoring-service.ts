@@ -87,7 +87,7 @@ export class AuthoringService {
     const { draft, looks } = formToDraft(form);
     const dramaPart = this.resolveDrama(form);
     try {
-      return { bundle: parseBundle(makeBundle(draftToFiles(draft))), looks, arrivals: formArrivals(form), ...(formStage(form) ? { stage: formStage(form) as ScenarioStage } : {}), ...dramaPart };
+      return { bundle: parseBundle(makeBundle(draftToFiles(draft))), looks, arrivals: formArrivals(form), ...(formStage(form) ? { stage: formStage(form) } : {}), ...dramaPart };
     } catch (err) {
       throw new AuthoringError(422, "bad_scenario", "scenario did not compile", [{ path: "form", message: err instanceof Error ? err.message : String(err) }]);
     }

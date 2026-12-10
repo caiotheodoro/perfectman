@@ -95,20 +95,20 @@ it.each([true, false])("keeps incoming beats unread in a hidden tab and preserve
   const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
   const { container, getByLabelText, getByRole, rerender } = render(screen(streamWith(4)));
   if (!playing) fireEvent.click(getByRole("button", { name: "Pause" }));
-  act(() => vi.advanceTimersByTime(1000));
+  void act(() => { vi.advanceTimersByTime(1000); });
 
   hidden.mockReturnValue(true);
   fireEvent(document, new Event("visibilitychange"));
   rerender(screen(streamWith(5)));
-  act(() => vi.advanceTimersByTime(10_000));
+  void act(() => { vi.advanceTimersByTime(10_000); });
   expect(getByLabelText("Position in the run").textContent).toBe("1 / 5");
   expect(container.querySelector(".stage--playing")).toBeNull();
 
   hidden.mockReturnValue(false);
   fireEvent(document, new Event("visibilitychange"));
-  act(() => vi.advanceTimersByTime(2499));
+  void act(() => { vi.advanceTimersByTime(2499); });
   expect(getByLabelText("Position in the run").textContent).toBe("1 / 5");
-  act(() => vi.advanceTimersByTime(1));
+  void act(() => { vi.advanceTimersByTime(1); });
   expect(getByLabelText("Position in the run").textContent).toBe(playing ? "2 / 5" : "1 / 5");
   expect(getByRole("button", { name: playing ? "Pause" : "Play" }).textContent).toBe(playing ? "Pause" : "Play");
 });

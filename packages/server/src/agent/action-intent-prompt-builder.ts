@@ -945,7 +945,10 @@ export class ActionIntentPromptBuilder {
       case "reaction_sent": return `${prefix}[${actor} in ${channelTag}]: ${content}`;
       case "channel_created": return `${prefix}[System]: ${actor} created a new private channel ${channelTag}`;
       case "agent_invited": return `${prefix}[System]: ${actor} invited someone to ${channelTag}`;
-      case "presence_changed": return `${prefix}[System]: ${actor} changed presence to ${event.payload?.presence || "unknown"}`;
+      case "presence_changed": {
+        const presence = typeof event.payload?.presence === "string" ? event.payload.presence : "unknown";
+        return `${prefix}[System]: ${actor} changed presence to ${presence}`;
+      }
       case "no_op_recorded": return `${prefix}[System]: ${actor} chose to lurk silently.`;
       default: return `${prefix}[${actor} in ${channelTag} (${type})]: ${content}`;
     }

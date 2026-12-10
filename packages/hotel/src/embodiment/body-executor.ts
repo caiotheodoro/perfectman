@@ -153,7 +153,7 @@ export class BodyExecutor {
     if (times.length >= CHAT_BACKSTOP.count - 1) return; // keep the last slot for a spoken line
     // Thoughts are part of the recording too: a default-mode replay shows them in the log, as the run did.
     const wire: ActorCmd = { k: "chat", mode: "thought", text: clean };
-    this.deps.record?.("out", mirror.roomOfRef(agentId), "actor_cmd", { actor: agentId, cmd: wire as unknown as Record<string, unknown> });
+    this.deps.record?.("out", mirror.roomOfRef(agentId), "actor_cmd", { actor: agentId, cmd: wire });
     this.deps.send({ t: "actor_cmd", cid: this.deps.nextCid(), run: this.deps.run, lease, actor: id, cmd: wire });
   }
 
@@ -378,7 +378,7 @@ export class BodyExecutor {
     this.pendingCids.set(cid, { agentId: c.agentId, cmd: c.cmd, ...(c.cmd === "walk" ? { walk: c, ...(retry ? { tries: retry.tries, asked: retry.asked } : { tries: 0, asked: c.to }) } : {}) });
     if (this.pendingCids.size > 512) this.pendingCids.delete(this.pendingCids.keys().next().value as number);
     this.stats.sent++;
-    this.deps.record?.("out", roomId, "actor_cmd", { actor: c.agentId, cmd: wire as unknown as Record<string, unknown> });
+    this.deps.record?.("out", roomId, "actor_cmd", { actor: c.agentId, cmd: wire });
     return this.deps.send({ t: "actor_cmd", cid, run: this.deps.run, lease, actor: id, cmd: wire });
   }
 
@@ -458,7 +458,7 @@ export class BodyExecutor {
           k: "act",
           act_id: c.actId,
           // The wire schema lists the verbs of the hotel's table; `validateActCmd` refuses any other before the command is sent.
-          verb: c.verb as Extract<ActorCmd, { k: "act" }>["verb"],
+          verb: c.verb,
           ...(target !== undefined ? { with: target } : {}),
           ...(c.intensity !== undefined ? { intensity: c.intensity } : {}),
           ...(c.origin !== undefined ? { origin: c.origin } : {}),

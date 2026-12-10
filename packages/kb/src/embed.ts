@@ -37,15 +37,15 @@ export class HashEmbedder implements Embedder {
       if (tok.length < 2 || STOP.has(tok)) continue;
       const h = createHash("sha1").update(tok).digest();
       const idx = h.readUInt16BE(0) % this.dim;
-      v[idx] = (v[idx] as number) + (h[2] as number & 1 ? 1 : -1);
+      v[idx] = (v[idx] ?? 0) + (((h[2] ?? 0) & 1) ? 1 : -1);
     }
     return normalise(v);
   }
-  async embedDocuments(texts: string[]): Promise<Float32Array[]> {
-    return texts.map((t) => this.vec(t));
+  embedDocuments(texts: string[]): Promise<Float32Array[]> {
+    return Promise.resolve(texts.map((t) => this.vec(t)));
   }
-  async embedQuery(text: string): Promise<Float32Array> {
-    return this.vec(text);
+  embedQuery(text: string): Promise<Float32Array> {
+    return Promise.resolve(this.vec(text));
   }
 }
 

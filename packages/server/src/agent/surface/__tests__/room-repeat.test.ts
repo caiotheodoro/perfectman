@@ -31,7 +31,7 @@ const line = (id: string, actorId: string, content: string, extra: Record<string
     sourceEventIds: [],
     emotionalSalience: "low",
     visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" },
-  }) as CommittedEvent;
+  });
 
 const SAID = "Olha quem chegou, que bom ver você por aqui hoje";
 
@@ -62,7 +62,7 @@ const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: 
 function run(answers: string[], inp: AgentRuntimeInput, repetitionPolicy?: RepetitionPolicy) {
   const generateIntent = vi.fn();
   for (const a of answers) generateIntent.mockResolvedValueOnce(answer(a));
-  const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent } as StepRunContext["provider"], llmConfig, profile: {} as StepRunContext["profile"], prompt, ...(repetitionPolicy ? { repetitionPolicy } : {}) };
+  const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent }, llmConfig, profile: {} as StepRunContext["profile"], prompt, ...(repetitionPolicy ? { repetitionPolicy } : {}) };
   return new ActionIntentStep().execute(inp, ctx).then((outcome) => ({ outcome, calls: generateIntent.mock.calls.length, generateIntent }));
 }
 
@@ -136,7 +136,7 @@ describe("a thought said out loud", () => {
   it("is retried with a note that names the thought, and takes the real sentence", async () => {
     const thought = "concordo e quero que saibam sem fazer discurso";
     const generateIntent = vi.fn().mockResolvedValueOnce(answerWith(thought, thought)).mockResolvedValueOnce(answerWith("Boa, também acho.", "concordo com ela"));
-    const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent } as StepRunContext["provider"], llmConfig, profile: {} as StepRunContext["profile"], prompt, repetitionPolicy: { maxRetries: 2, roomThreshold: 0.7 } };
+    const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent }, llmConfig, profile: {} as StepRunContext["profile"], prompt, repetitionPolicy: { maxRetries: 2, roomThreshold: 0.7 } };
     const out = await new ActionIntentStep().execute(input([]), ctx);
     expect(generateIntent).toHaveBeenCalledTimes(2);
     expect((generateIntent.mock.calls[1]![2] as { system: string }).system).toContain("private thought said out loud");
@@ -145,7 +145,7 @@ describe("a thought said out loud", () => {
 
   it("catches an example's private thought spoken as the line, even when the actor's own thought differs", async () => {
     const generateIntent = vi.fn().mockResolvedValueOnce(answerWith("achei graça e não escondo", "quero provocar o Tavo")).mockResolvedValueOnce(answerWith("Tavo, você não cansa de perder?", "quero provocar o Tavo"));
-    const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent } as StepRunContext["provider"], llmConfig, profile: {} as StepRunContext["profile"], prompt, repetitionPolicy: { maxRetries: 2, roomThreshold: 0.7 } };
+    const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent }, llmConfig, profile: {} as StepRunContext["profile"], prompt, repetitionPolicy: { maxRetries: 2, roomThreshold: 0.7 } };
     const out = await new ActionIntentStep().execute(input([]), ctx);
     expect(generateIntent).toHaveBeenCalledTimes(2);
     expect(out.ok && out.value.intent.visibleContent).toBe("Tavo, você não cansa de perder?");
@@ -154,7 +154,7 @@ describe("a thought said out loud", () => {
   it("is not looked for outside hotel mode (no roomThreshold)", async () => {
     const thought = "concordo e quero que saibam sem fazer discurso";
     const generateIntent = vi.fn().mockResolvedValueOnce(answerWith(thought, thought));
-    const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent } as StepRunContext["provider"], llmConfig, profile: {} as StepRunContext["profile"], prompt };
+    const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent }, llmConfig, profile: {} as StepRunContext["profile"], prompt };
     await new ActionIntentStep().execute(input([]), ctx);
     expect(generateIntent).toHaveBeenCalledTimes(1);
   });

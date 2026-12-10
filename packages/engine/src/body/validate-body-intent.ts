@@ -366,8 +366,8 @@ function postureFor(ctx: Ctx, posture: Posture): Posture | undefined {
   const occupant = takenBy(seat);
   let chosen = seat;
   if (occupant) {
-    const zone = ctx.room.zones.find((z) => z.furniIds.includes(seat!.id) && (z.kind === "seating" || z.kind === "bar"));
-    const mates = (zone?.furniIds ?? []).map((id) => furniOf(ctx, id)).filter((f): f is FurniModel => f !== undefined && fits(f) && f.id !== seat!.id);
+    const zone = ctx.room.zones.find((z) => z.furniIds.includes(seat.id) && (z.kind === "seating" || z.kind === "bar"));
+    const mates = (zone?.furniIds ?? []).map((id) => furniOf(ctx, id)).filter((f): f is FurniModel => f !== undefined && fits(f) && f.id !== seat.id);
     const alt = pickFreeSeat(ctx, mates, takenBy);
     if (!alt) {
       ctx.blocked.push({ code: "seat_taken", part: "posture", ref: seat.label, detail: occupant.name });

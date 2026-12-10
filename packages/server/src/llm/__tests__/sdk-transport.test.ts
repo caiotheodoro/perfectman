@@ -1,21 +1,20 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import {
-  buildOpenAiCompatibleRequestBody,
-  generateOpenAiCompatibleIntent,
-  generateOllamaIntent,
-} from "../sdk-transport.js";
-import {
-  LLMConfigurationError,
-  LLMError,
-  LLMHttpError,
-  LLMResponseError,
-  LLMTimeoutError,
-} from "../llm-errors.js";
-import type { LLMConfig } from "../llm-config.js";
-import type { AgentRuntimeContext, BuiltPrompt } from "../../agent/agent-runtime.types.js";
 import { ModelIntentPacketJsonSchema } from "@perfectman/shared";
+import { afterEach,beforeEach,describe,expect,it,vi } from "vitest";
+import type { BuiltPrompt } from "../../agent/agent-runtime.types.js";
+import type { LLMConfig } from "../llm-config.js";
+import {
+LLMConfigurationError,
+LLMError,
+LLMHttpError,
+LLMResponseError,
+LLMTimeoutError,
+} from "../llm-errors.js";
+import {
+buildOpenAiCompatibleRequestBody,
+generateOllamaIntent,
+generateOpenAiCompatibleIntent,
+} from "../sdk-transport.js";
 
-const context: AgentRuntimeContext = { pulseIndex: 1, now: Date.now() };
 const prompt: BuiltPrompt = {
   system: "sys",
   user: "user",
@@ -36,7 +35,7 @@ function openAiConfig(overrides: Record<string, unknown> = {}): LLMConfig {
     timeoutMs: 5000,
     retryCount: 0,
     ...overrides,
-  } as LLMConfig;
+  };
 }
 
 function ollamaConfig(overrides: Record<string, unknown> = {}): LLMConfig {
@@ -51,7 +50,7 @@ function ollamaConfig(overrides: Record<string, unknown> = {}): LLMConfig {
     retryCount: 0,
     responseFormatJson: true,
     ...overrides,
-  } as LLMConfig;
+  };
 }
 
 function openAiOkResponse(body: Record<string, unknown>, headers: Record<string, string> = {}) {
@@ -313,7 +312,7 @@ describe("sdk-transport OpenAI-compatible path", () => {
       await expect(
         generateOpenAiCompatibleIntent(openAiConfig(configOverrides), prompt, startTime(), deps),
       ).rejects.toThrow(LLMConfigurationError);
-      const fetchSpy = deps.fetch as ReturnType<typeof vi.fn>;
+      const fetchSpy = deps.fetch;
       expect(fetchSpy).not.toHaveBeenCalled();
     },
   );

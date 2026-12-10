@@ -470,7 +470,7 @@ function parseSampling(fm: Record<string, unknown>, bag: DiagnosticBag): Persona
   }
   const value = raw as Record<string, unknown>;
   const num = (key: keyof PersonaPack["sampling"]): number =>
-    typeof value[key] === "number" ? (value[key] as number) : DEFAULT_SAMPLING[key];
+    typeof value[key] === "number" ? (value[key]) : DEFAULT_SAMPLING[key];
   return {
     temperature: num("temperature"),
     repetitionPenalty: num("repetitionPenalty"),

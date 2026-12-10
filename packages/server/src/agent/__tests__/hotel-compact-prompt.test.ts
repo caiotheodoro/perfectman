@@ -182,7 +182,7 @@ describe("the body hint in the hotel output contract", () => {
 
 describe("already said", () => {
   const withRoom = (ownLines: string[], roomLines: string[]) => {
-    const events = roomLines.map((c, i) => ({ ...humanLine(c, "Duda"), id: `r${i}`, actorId: `cast-${i}`, payload: { content: c, senderName: "Duda" } }) as CommittedEvent);
+    const events = roomLines.map((c, i) => ({ ...humanLine(c, "Duda"), id: `r${i}`, actorId: `cast-${i}`, payload: { content: c, senderName: "Duda" } }));
     const input = hotelInput(events);
     input.perceptionPacket.ownRecentUtterances = ownLines;
     return PromptBuilder.build(input, profile, "action_intent", undefined, "compact");
@@ -217,7 +217,7 @@ describe("angle of the turn", () => {
     expect(PromptBuilder.build(input, profile, "action_intent", undefined, "compact").user).toBe(first.user);
     const seen = new Set(Array.from({ length: 12 }, (_, i) => angleFor({ ...input, perceptionPacket: { ...input.perceptionPacket, ownRecentUtterances: Array(i).fill("x") } }, "pt-BR", "Duda")));
     expect(seen.size).toBeGreaterThan(2);
-    const asked = hotelInput([{ ...humanLine("Duda, tudo bem?", "Visitante"), payload: { content: "Duda, tudo bem?", untrusted: true, senderName: "Visitante", addresseeIds: ["example-character"] } } as CommittedEvent]);
+    const asked = hotelInput([{ ...humanLine("Duda, tudo bem?", "Visitante"), payload: { content: "Duda, tudo bem?", untrusted: true, senderName: "Visitante", addresseeIds: ["example-character"] } }]);
     expect(PromptBuilder.build(asked, profile, "action_intent", undefined, "compact").user).not.toContain("Se for falar");
   });
 });

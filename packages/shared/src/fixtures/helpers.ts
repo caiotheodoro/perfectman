@@ -4,19 +4,18 @@
  */
 
 import type {
-  AgentState,
-  CoreMood,
-  SocialEmotions,
-  RelationalState,
-  CommittedEvent,
-  EventVisibility,
-  EventPayload,
-  Channel,
-  ChannelMembership,
-  Simulation,
-  SimulationSettings,
-  Memory,
-  InitiativeAccumulator,
+AgentState,
+Channel,
+ChannelMembership,
+CommittedEvent,
+CoreMood,
+EventPayload,
+EventVisibility,
+Memory,
+RelationalState,
+Simulation,
+SimulationSettings,
+SocialEmotions
 } from "../index.js";
 
 // ── Defaults ──────────────────────────────────────────────────────────────────
@@ -77,7 +76,7 @@ export function makeAgentState(
     presence: "active",
     coreMood: { ...NEUTRAL_MOOD, ...moodOverride },
     socialEmotions: { ...ZERO_SOCIAL, ...socialOverride },
-    relationalStates: relationalStates ?? new Map(),
+    relationalStates: relationalStates ?? new Map<string, RelationalState>(),
     memories: [],
     initiativeAccumulators: [],
     lastProcessedEventId: null,

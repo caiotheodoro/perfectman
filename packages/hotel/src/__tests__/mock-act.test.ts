@@ -205,8 +205,8 @@ describe("withMockBody", () => {
 
   it("[NEG-2] a view without `drama` gets exactly what it always got, whatever the scenario says", async () => {
     const source = { scenario: () => WIDE, memory: new MockActMemory() };
-    const withSource = withMockBody(inner as never, new Map(), source);
-    const plain = withMockBody(inner as never, new Map());
+    const withSource = withMockBody(inner, new Map(), source);
+    const plain = withMockBody(inner, new Map());
     for (let n = 1; n <= 14; n++) {
       const input = consult({ others: [{ ref: "person-2", rel: hot }], drama: false });
       expect((await withSource.generateIntent(input, ctx, built)).content).toBe((await plain.generateIntent(input, ctx, built)).content);
@@ -215,7 +215,7 @@ describe("withMockBody", () => {
   });
 
   it("with `drama` the proposal rides on the speech as a body block", async () => {
-    const provider = withMockBody(inner as never, new Map(), { scenario: () => WIDE, memory: new MockActMemory() });
+    const provider = withMockBody(inner, new Map(), { scenario: () => WIDE, memory: new MockActMemory() });
     const out = JSON.parse((await provider.generateIntent(consult({ others: [{ ref: "person-2", rel: hot }] }), ctx, built)).content) as { visibleContent: string; body: { act: { verb: string } } };
     expect(out.visibleContent).toBe("oi");
     expect(out.body.act.verb).toBe("glare");

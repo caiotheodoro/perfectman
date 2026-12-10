@@ -1,7 +1,7 @@
 import { LIBRARY } from "@perfectman/shared";
-import { faceFor, emotionLabel } from "./avatar.js";
+import { emotionLabel,faceFor } from "./avatar.js";
 import { planMusic } from "./music.js";
-import type { RecordedEmotion, VideoStoryboard } from "./types.js";
+import type { RecordedEmotion,VideoStoryboard } from "./types.js";
 
 type Mood = "calm" | "tension" | "warmth";
 export type AudioCue = {
@@ -9,7 +9,6 @@ export type AudioCue = {
   volume: number; fadeIn: number; fadeOut: number; kind: "music" | "sfx";
   mood?: Mood; reason?: string;
 };
-const crossfade = 2;
 const minimumMoodHold = 8;
 
 function moodFor(emotion: RecordedEmotion): Mood {

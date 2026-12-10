@@ -1,24 +1,23 @@
-import { NOVELTY_MIN_CONTENT, NOVELTY_WINDOW, analyze, motifKeys, noveltyAgainst } from "./metrics.js";
-import type { Analyzed } from "./metrics.js";
-import { ladderValue, normsFor } from "./norms.js";
+import { NOVELTY_MIN_CONTENT,NOVELTY_WINDOW,analyze,motifKeys,noveltyAgainst } from "./metrics.js";
 import type { ScriptNorms } from "./norms.js";
+import { ladderValue,normsFor } from "./norms.js";
+import type { MoveKind,ScriptLang } from "./text.js";
 import {
-  ATTRIBUTION_VERBS,
-  CLAIM_SUBJECTS,
-  NARRATION_VERBS_EN,
-  NARRATION_VERBS_PT,
-  SPEECH_CUES,
-  STOP_WORDS,
-  fold,
-  letterCount,
-  majorMoveOf,
-  nameKeys,
-  splitAfter,
-  stripDirections,
-  wordCount,
-  wordsOf,
+ATTRIBUTION_VERBS,
+CLAIM_SUBJECTS,
+NARRATION_VERBS_EN,
+NARRATION_VERBS_PT,
+SPEECH_CUES,
+STOP_WORDS,
+fold,
+letterCount,
+majorMoveOf,
+nameKeys,
+splitAfter,
+stripDirections,
+wordCount,
+wordsOf,
 } from "./text.js";
-import type { MoveKind, ScriptLang } from "./text.js";
 
 /**
  * The checks a live actor's candidate line goes through (hotel runs): how long it is, whether it says anything the room has not just heard,

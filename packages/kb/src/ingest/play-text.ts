@@ -252,7 +252,7 @@ export function parsePlayText(raw: string, sourceId: string, opts: PlayTextOptio
     if (at >= 0) text = text.slice(0, at);
   }
   const det: Detected = opts.mixedCaseSpeaker
-    ? { style: { id: "custom", paren: false, match: (l) => { const m = (opts.mixedCaseSpeaker as RegExp).exec(l); return m && m[1] ? { name: (m[1] as string).trim(), rest: l.slice(m[0].length).trim() } : undefined; } }, names: new Set() }
+    ? { style: { id: "custom", paren: false, match: (l) => { const m = (opts.mixedCaseSpeaker as RegExp).exec(l); return m && m[1] ? { name: (m[1]).trim(), rest: l.slice(m[0].length).trim() } : undefined; } }, names: new Set() }
     : detectSpeakerStyle(text.split("\n"));
   if (opts.mixedCaseSpeaker) {
     const names = new Set<string>();

@@ -1,81 +1,71 @@
-import type { ActionEmotions, ActionIntent, AgentRuntimeInput, AgentState, BlockedReason, BodyHandleMap, BodyIntent, CommittedEvent, Memory, PairedActAbortedPayload, RoomId, SimulationEvent, SpaceView, SpeechMode } from "@perfectman/shared";
-import { BeatCraft, SCRIPT_NORMS, normsFor } from "@perfectman/shared";
-import type { ScriptScore } from "@perfectman/shared";
+import type { AgentCommitInfo,BuiltPrompt,ConfiguredSimulationHandle,GuardKind,HotelSimulationOptions,LLMConfig,LLMProvider,OnConsult,ResolvedBody,SimulationAppConfig } from "@perfectman/server/hotel";
 import {
-  AgentRuntime,
-  MockLLMProvider,
-  PromptBuilder,
-  applySeeds,
-  buildConfiguredSimulation,
-  beatCraftEnabled,
-  createLLMProvider,
-  loadSlimKbFromEnv,
-  scrubConfigForArtifact,
+AgentRuntime,
+MockLLMProvider,
+PromptBuilder,
+applySeeds,
+buildConfiguredSimulation,
+createLLMProvider
 } from "@perfectman/server/hotel";
-import type { AgentCommitInfo, BuiltPrompt, ConfiguredSimulationHandle, GuardKind, HotelSimulationOptions, LLMConfig, LLMProvider, OnConsult, ResolvedBody, SimulationAppConfig } from "@perfectman/server/hotel";
+import type { ActionEmotions,ActionIntent,AgentRuntimeInput,AgentState,BlockedReason,BodyHandleMap,BodyIntent,CameraIntent,CommittedEvent,Memory,PairedActAbortedPayload,RoomId,ScriptScore,SheetBeat,SimulationEvent,SpaceView,SpeechMode } from "@perfectman/shared";
 import { join } from "node:path";
-import { MockActMemory, withMockBody } from "../llm/mock-body.js";
-import type { MockDrama } from "../llm/mock-body.js";
-import { WallClockPulseLoop } from "../clock/wall-clock-pulse-loop.js";
-import type { Clock, TimerHandle } from "../clock/clock.js";
-import { sleepOn } from "../clock/clock.js";
-import { linksOf } from "../config.js";
-import type { HotelConfig, ModelPrice } from "../config.js";
-import { CinematicDirector, MirrorCineWorld, Narrator, TrackFileSink, moodOfState } from "../director/cine/index.js";
-import type { CineConfig, NarratorLlm } from "../director/cine/index.js";
-import type { HotelFrame, PauseCause, RunMode, RunState, SidecarEndReason, SidecarMsg } from "../director/index.js";
-import { resolveRunDrama, summarizeRunDrama } from "../authoring/scenario-drama.js";
-import type { ScenarioBeat } from "../authoring/scenario-beats.js";
 import type { RunDrama } from "../authoring/scenario-drama.js";
-import { BeatPlayer, DramaDirector, composeDramaSinks, mirrorWorld } from "../director/drama/index.js";
-import type { DramaDecisionPort, DramaHost, SceneAdvance } from "../director/drama/index.js";
-import { BodyExecutor } from "../embodiment/body-executor.js";
+import { resolveRunDrama } from "../authoring/scenario-drama.js";
+import type { Clock,TimerHandle } from "../clock/clock.js";
+import { sleepOn } from "../clock/clock.js";
+import { WallClockPulseLoop } from "../clock/wall-clock-pulse-loop.js";
+import type { HotelConfig,ModelPrice } from "../config.js";
+import { linksOf } from "../config.js";
+import type { CineConfig,NarratorLlm } from "../director/cine/index.js";
+import { CinematicDirector,MirrorCineWorld,Narrator,TrackFileSink,moodOfState } from "../director/cine/index.js";
+import type { DramaDecisionPort,DramaHost,SceneAdvance } from "../director/drama/index.js";
+import { BeatPlayer,DramaDirector } from "../director/drama/index.js";
+import type { HotelFrame,PauseCause,RunMode,RunState,SidecarEndReason,SidecarMsg } from "../director/index.js";
 import type { PairInfo } from "../embodiment/body-executor.js";
+import { BodyExecutor } from "../embodiment/body-executor.js";
 import { DramaBody } from "../embodiment/drama-body.js";
-import { chooseSpeechMode, leaveDirective, namedIn, noteExchange, planFacing, updateMemory } from "../embodiment/plan.js";
+import { HUMAN_PLAN_PREFIX,HumanBody,resolveHumanLikeness,seedOf } from "../embodiment/human/index.js";
+import { chooseSpeechMode,leaveDirective,namedIn,noteExchange,planFacing,updateMemory } from "../embodiment/plan.js";
 import { pickTile } from "../embodiment/tiles.js";
-import type { PlannedCommand, PlannerMemory } from "../embodiment/types.js";
+import type { PlannedCommand,PlannerMemory } from "../embodiment/types.js";
+import type { CastEntry,GatewayExecutor,GatewayTiming } from "../gateway/hotel-gateway.js";
 import { HotelGateway } from "../gateway/hotel-gateway.js";
-import type { CastEntry, GatewayExecutor, GatewayTiming } from "../gateway/hotel-gateway.js";
 import { GuestIngestor } from "../ingest/guest-ingestor.js";
 import { BreakerDriver } from "../llm/breaker.js";
-import { COST_HEADER, LlmChain } from "../llm/chain.js";
-import { AMBIENT_QUIET_MS, GENERATE_DEADLINE_MS, hostLlmConfig, pingLlm } from "../llm/env.js";
-import { LlmGovernor } from "../llm/governor.js";
-import { NARRATOR_CHAIN_DEADLINE_MS, makeNarratorLlm } from "../llm/narrator-llm.js";
-import type { RunNarratorLlm } from "../llm/narrator-llm.js";
-import { EXPERIMENTAL_CAST_WARN } from "../llm/chain-config.js";
 import type { ModelTier } from "../llm/chain-config.js";
-import { pickTier, pricesWithPick, withPickedModel } from "../llm/run-model.js";
-import type { PickedModel } from "../llm/run-model.js";
-import { LlmMeter } from "../llm/meter.js";
-import { narratorChainAuthorizer, personaChainEgressAuthorizer } from "../llm/provenance-egress.js";
+import { EXPERIMENTAL_CAST_WARN } from "../llm/chain-config.js";
+import { COST_HEADER,LlmChain } from "../llm/chain.js";
+import { AMBIENT_QUIET_MS,GENERATE_DEADLINE_MS,hostLlmConfig,pingLlm } from "../llm/env.js";
+import { LlmGovernor } from "../llm/governor.js";
 import { HOUSE_RULES_VERSION } from "../llm/guards.js";
-import { chebyshev, tileKey } from "../space/geometry.js";
-import { SAY_CLEAR_TILES } from "../space/hearing.js";
-import type { HotelSpaceMirror } from "../space/space-mirror.js";
+import { LlmMeter } from "../llm/meter.js";
+import type { MockDrama } from "../llm/mock-body.js";
+import { MockActMemory,withMockBody } from "../llm/mock-body.js";
+import type { RunNarratorLlm } from "../llm/narrator-llm.js";
+import { NARRATOR_CHAIN_DEADLINE_MS,makeNarratorLlm } from "../llm/narrator-llm.js";
+import { narratorChainAuthorizer,personaChainEgressAuthorizer } from "../llm/provenance-egress.js";
+import type { PickedModel } from "../llm/run-model.js";
+import { pickTier,pricesWithPick,withPickedModel } from "../llm/run-model.js";
+import { chebyshev,tileKey } from "../space/geometry.js";
 import type { ScopedMirror } from "../space/scoped-mirror.js";
+import type { HotelSpaceMirror } from "../space/space-mirror.js";
 import type { Logger } from "../util/log.js";
-import { bodyDigest } from "../authoring/authoring-service.js";
-import { DRAMA_LOG_FILE, GUARD_LOG_FILE, NdjsonEventSink, TRACK_FILE, writeRunArtifacts } from "./artifacts.js";
-import { RunDramaLog, dramaLogEnabled } from "./drama-log.js";
-import { BODY_LOG_FILE, RunBodyLog, bodyLogEnabled } from "./body-log.js";
-import { HUMAN_PLAN_PREFIX, HumanBody, resolveHumanLikeness, seedOf } from "../embodiment/human/index.js";
-import { GuardLog, guardLogEnabled } from "./guard-log.js";
-import type { ReplayManifest } from "./artifacts.js";
-import { MEMORY_ID_PREFIX, PlayerMemory } from "./player-memory.js";
-import { SceneRecorder, SceneSpine, buildSceneSpine, sceneSpineEnabled, scriptGuardEnabled, scriptLikenessManifest } from "./scene-recorder.js";
-import { SpineEscalation, spineEscalateEnabled } from "./spine-escalation.js";
-import { SheetRuntime, ensureSheet, sheetIneligible } from "./sheet-run.js";
-import type { CameraIntent, SheetBeat } from "@perfectman/shared";
-import type { MemoryStore } from "./player-memory.js";
-import type { WrittenArtifacts } from "./artifacts.js";
+import type { ReplayManifest,WrittenArtifacts } from "./artifacts.js";
+import { DRAMA_LOG_FILE,GUARD_LOG_FILE,NdjsonEventSink,TRACK_FILE } from "./artifacts.js";
+import { BODY_LOG_FILE,RunBodyLog,bodyLogEnabled } from "./body-log.js";
+import { RunDramaLog,dramaLogEnabled } from "./drama-log.js";
 import { FrameLogRecorder } from "./frame-log.js";
-import { createRuntimePort } from "./runtime-port.js";
-import type { RuntimePort } from "./runtime-port.js";
-import { HOST_MODEL_PLACEHOLDER, parseScenarioBody } from "./scenario-body.js";
-import type { ScenarioBody } from "./scenario-body.js";
+import { GuardLog,guardLogEnabled } from "./guard-log.js";
+import type { MemoryStore } from "./player-memory.js";
+import { MEMORY_ID_PREFIX,PlayerMemory } from "./player-memory.js";
 import type { Run } from "./run.js";
+import type { RuntimePort } from "./runtime-port.js";
+import { createRuntimePort } from "./runtime-port.js";
+import type { ScenarioBody } from "./scenario-body.js";
+import { HOST_MODEL_PLACEHOLDER,parseScenarioBody } from "./scenario-body.js";
+import { SceneRecorder,SceneSpine,scriptGuardEnabled } from "./scene-recorder.js";
+import { SheetRuntime } from "./sheet-run.js";
+import { SpineEscalation } from "./spine-escalation.js";
 
 export type RunStartParams = {
   run: number;
@@ -366,7 +356,7 @@ export abstract class RunCore {
         upsert: async (state) => void (await this.handle?.repositories.agentStateRepo.upsert(state)),
       },
       ghostVoice: d.hotel.dramaGhostVoice === true && params.mode === "cinematic",
-      hooks: { blocked: (agentId, reasons) => void this.appendBodyEvent("body_blocked", agentId, { reasons: reasons as unknown as never }, false) },
+      hooks: { blocked: (agentId, reasons) => void this.appendBodyEvent("body_blocked", agentId, { reasons: reasons }, false) },
       provocation: { allow: (observer, offender) => this.mayProvoke(observer, offender) },
       log: () => this.dramaLog?.log,
       // The model's next prompt says a refused move is not yet earned (errata P7): the body's `lastBlocked` is what the prompt's blocked line reads.
@@ -520,7 +510,7 @@ export abstract class RunCore {
         gone: (ref) => this.dramaSink.actorGone(ref),
         // DEATH-5: the ghost voice stays on this side of the wire (the hotel refuses a dead actor's thought); it is kept in the run's frame log.
         ghost: (agentId, text) => this.frames.record("out", this.space.roomOfRef(agentId), "ghost_thought", { agentId, text }),
-        blocked: (agentId, reasons) => void this.appendBodyEvent("body_blocked", agentId, { reasons: reasons as unknown as never }, false),
+        blocked: (agentId, reasons) => void this.appendBodyEvent("body_blocked", agentId, { reasons: reasons }, false),
         arrived: (agentId, plan, tile, room) => void this.onArrived(agentId, plan.id, tile, room),
         movedRoom: (agentId, from, to) => this.onMovedRoom(agentId, from, to),
         pairAborted: (info) => void this.onPairAborted(info),
@@ -1067,7 +1057,7 @@ export abstract class RunCore {
       const named = (e.payload as Record<string, unknown>)["addresseeIds"];
       // A whisper back is for the person who whispered, who is not one of the cast the engine names.
       const whisperedTo = (e.payload as Record<string, unknown>)["whisperTo"];
-      const candidates = [whisperedTo, intent.replyToActorId, ...intent.personTargets, ...(Array.isArray(named) ? named : [])];
+      const candidates = [whisperedTo, intent.replyToActorId, ...intent.personTargets, ...(Array.isArray(named) ? (named as unknown[]) : [])];
       const to = candidates.find((id): id is string => typeof id === "string" && id !== ref && (space.room?.occupants.some((o) => o.ref === id) ?? false));
       if (to) this.addressees.set(e.id, to);
       if (this.addressees.size > 256) this.addressees.delete(this.addressees.keys().next().value as string);
@@ -1236,7 +1226,7 @@ export abstract class RunCore {
     if (!space) return;
     this.noteAddressee(ref, info.intent, mine, space);
     const body = info.body;
-    const cmds = this.planFor(ref, info.agentState, mine, space, body ? { intent: info.intent, bodyIntent: body.accepted, handles: body.targets as BodyHandleMap } : undefined);
+    const cmds = this.planFor(ref, info.agentState, mine, space, body ? { intent: info.intent, bodyIntent: body.accepted, handles: body.targets } : undefined);
     if (body?.deferral) this.holdSpeech(ref, info.intent, body.deferral, cmds);
   }
 
@@ -1740,6 +1730,6 @@ export function scenarioIdOf(raw: unknown): number | undefined {
 
 /** The hotel stores `body TEXT`; the version endpoint may wrap it. */
 function extractBody(raw: unknown): unknown {
-  if (raw !== null && typeof raw === "object" && "body" in raw) return (raw as { body: unknown }).body;
+  if (raw !== null && typeof raw === "object" && "body" in raw) return (raw).body;
   return raw;
 }

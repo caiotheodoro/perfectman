@@ -51,6 +51,7 @@ office(Lt, u) {const sh=(h: string): string =>mix('#0b1130',h,Lt.L+.2);let bl=''
 };
 
 /** Markup for a place at a story minute. `uid` keeps gradient ids unique when several plates share a page. */
+// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- unknown place names intentionally fall back to the rooftop plate.
 export function placeMarkup(setting: SceneSetting | string | undefined, minute: number, uid = "p"): string {
   const Lt = light(minute);
   const draw = PLACES[setting as SceneSetting] ?? PLACES.rooftop;
