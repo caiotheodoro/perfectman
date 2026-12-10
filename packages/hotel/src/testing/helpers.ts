@@ -1,6 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { PersonaProvenance, UploadedFile } from "@perfectman/shared";
 import { AuthoringService } from "../authoring/authoring-service.js";
 import { draftToFiles } from "../authoring/draft-to-files.js";
 import { makeBundle } from "../authoring/source-bundle.js";
@@ -42,17 +43,82 @@ export async function waitFor<T>(fn: () => T | undefined | false, what: string, 
   }
 }
 
-/** A compiled three-person scenario from the mock draft, the way the authoring route would produce it. */
-export function compiledScenario(language: "en" | "pt-BR" = "pt-BR"): { source: string; body: unknown } {
-  const llm = { provider: "mock" as const, baseUrl: "", apiKeyEnv: "PERFECTMAN_LLM_API_KEY" as const, models: ["mock"], prices: {}, concurrency: 3, softCallsPerMin: 1, softTokensPerHour: 1 };
-  const svc = new AuthoringService({ llm, apiKey: undefined });
+function fixtureFiles(language: "en" | "pt-BR"): UploadedFile[] {
   const people = [
     { name: "Duda", role: "connector" as const, goal: "Keep the peace.", voice: "", lines: [] as string[] },
     { name: "Rafa", role: "skeptic" as const, goal: "Get a straight answer.", voice: "", lines: [] as string[] },
     { name: "Gabi", role: "performer" as const, goal: "Be the center of attention.", voice: "", lines: [] as string[] },
   ];
-  const source = makeBundle(draftToFiles({ title: "Sexta no lounge", situation: "Tres amigos num lounge depois do trabalho.", language, people }));
+  return draftToFiles({ title: "Sexta no lounge", situation: "Tres amigos num lounge depois do trabalho.", language, people });
+}
+
+function compileFiles(files: readonly UploadedFile[]): { source: string; body: unknown } {
+  const llm = { provider: "mock" as const, baseUrl: "", apiKeyEnv: "PERFECTMAN_LLM_API_KEY" as const, models: ["mock"], prices: {}, concurrency: 3, softCallsPerMin: 1, softTokensPerHour: 1 };
+  const svc = new AuthoringService({ llm, apiKey: undefined });
+  const source = makeBundle(files);
   return { source, body: svc.compile({ source }).body };
+}
+
+/**
+ * The exact beginner-form generated-room output. Its personas intentionally
+ * remain unknown/unpermissioned; use this only for tests of that fail-closed
+ * boundary, never as the default real-chain fixture.
+ */
+export function compiledGeneratedRoomScenario(language: "en" | "pt-BR" = "pt-BR"): { source: string; body: unknown } {
+  return compileFiles(fixtureFiles(language));
+}
+
+/**
+ * Test-only synthetic chain fixture. The character content above is fixed,
+ * fictional test input; this helper does not claim that any user-written room
+ * is synthetic. It replaces only the generated draft's self-declared ledger
+ * before markdown compilation so loopback real-chain integration tests exercise
+ * the production gate with an honestly synthetic test persona. The replacement
+ * is not evidence or production authorization. It grants the test fixture's
+ * synthetic program source the local/deployment uses needed to reach loopback
+ * generation with humans present, while deliberately withholding provider
+ * egress and publication permission.
+ */
+function chainFixtureFile(file: UploadedFile, opts: { providerEgress?: boolean } = {}): UploadedFile {
+  if (!file.filename.endsWith(".persona.md")) return file;
+  let replaced = false;
+  const text = file.text.replace(/^provenance: (\{.*\})$/m, (_line, generatedJson: string) => {
+    const generated = JSON.parse(generatedJson) as PersonaProvenance;
+    replaced = true;
+    const fixture: PersonaProvenance = {
+      ...generated,
+      originKind: "synthetic_original",
+      authoredBy: "hotel integration test fixture",
+      sourceRefs: [{
+        kind: "program_generated",
+        ref: "packages/hotel/src/testing/helpers.ts:chain-fixture:v1",
+        consentScope: "deployment",
+        consentStatus: "not_applicable",
+        ...(opts.providerEgress === true ? { consentUses: ["provider_egress" as const] } : {}),
+      }],
+      transformation: { method: "none", identifiersRemoved: true, incidentsRemovedOrFictionalized: true, relationshipGraphFictionalized: true, styleParaphrased: true },
+      sensitivity: { psychologicalInferences: false, relationshipInferences: false, incidentReferences: false, directStyleEvidence: false },
+      permissions: { mayUseInLocalResearch: true, mayUseInPublishedArtifacts: false, mayUseInHumanDeployment: true },
+      decisionRefs: [],
+    };
+    return `provenance: ${JSON.stringify(fixture)}`;
+  });
+  if (!replaced) throw new Error(`test persona ${file.filename} has no generated provenance ledger to replace`);
+  return { ...file, text };
+}
+
+/** A compiled three-person synthetic test scenario suitable for loopback real-chain integration tests. */
+export function compiledScenario(language: "en" | "pt-BR" = "pt-BR"): { source: string; body: unknown } {
+  return compileFiles(fixtureFiles(language).map((file) => chainFixtureFile(file)));
+}
+
+/**
+ * The same explicit synthetic test fixture with a test-only provider-egress
+ * grant. Use it only when the behavior under test is hosted-chain execution
+ * against a stubbed endpoint; never for generated-room provenance tests.
+ */
+export function compiledProviderEgressScenario(language: "en" | "pt-BR" = "pt-BR"): { source: string; body: unknown } {
+  return compileFiles(fixtureFiles(language).map((file) => chainFixtureFile(file, { providerEgress: true })));
 }
 
 export type FakeMemoryRow = { scenario: number; user_id: number; character: string; body: unknown; updated_at: number };

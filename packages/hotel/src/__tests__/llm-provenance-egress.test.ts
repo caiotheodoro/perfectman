@@ -6,6 +6,7 @@ import type { MakeProvider } from "../llm/chain.js";
 import type { LlmLink } from "../llm/chain-config.js";
 import { LlmGovernor } from "../llm/governor.js";
 import { narratorChainAuthorizer, personaChainEgressAuthorizer, personaChainLinkEgressProblem } from "../llm/provenance-egress.js";
+import { compiledGeneratedRoomScenario, compiledScenario } from "../testing/helpers.js";
 import { ManualClock } from "../testing/manual-clock.js";
 
 const provenance = (over: Partial<PersonaProvenance> = {}): PersonaProvenance => ({
@@ -28,6 +29,30 @@ const provenance = (over: Partial<PersonaProvenance> = {}): PersonaProvenance =>
 const profile = (p: PersonaProvenance | undefined = provenance()) => ({ personaId: "maya", ...(p ? { provenance: p } : {}) });
 
 describe("persona chain provider-egress authorization", () => {
+  it("keeps actual generated-room personas closed for loopback and egress while the explicit synthetic chain fixture reaches only loopback", () => {
+    type Compiled = { config: { agents: Array<{ promptProfile: { personaId: string; provenance?: PersonaProvenance } }> } };
+    const local = { baseUrl: "http://127.0.0.1:11434/v1" };
+    const hosted = { baseUrl: "https://hosted.invalid/v1" };
+    const generated = (compiledGeneratedRoomScenario().body as Compiled).config.agents.map((a) => a.promptProfile);
+    expect(generated).toHaveLength(3);
+    for (const profile of generated) {
+      expect(profile.provenance).toMatchObject({
+        originKind: "unknown",
+        permissions: { mayUseInLocalResearch: false, mayUseInPublishedArtifacts: false, mayUseInHumanDeployment: false },
+      });
+      expect(personaChainLinkEgressProblem(local, profile)).toContain("not cleared for local research use");
+      expect(personaChainLinkEgressProblem(hosted, profile)).toContain("unknown provenance may not be sent to a non-local provider");
+    }
+
+    const synthetic = (compiledScenario().body as Compiled).config.agents.map((a) => a.promptProfile);
+    expect(synthetic).toHaveLength(3);
+    for (const profile of synthetic) {
+      expect(profile.provenance).toMatchObject({ originKind: "synthetic_original" });
+      expect(personaChainLinkEgressProblem(local, profile)).toBeUndefined();
+      expect(personaChainLinkEgressProblem(hosted, profile)).toContain("explicit provider_egress consent");
+    }
+  });
+
   it("fails real loopback and hosted provider use closed without a profile", () => {
     expect(personaChainLinkEgressProblem({ baseUrl: "http://127.0.0.1:11434/v1" }, undefined)).toContain("unavailable");
     expect(personaChainLinkEgressProblem({ baseUrl: "https://hosted.invalid/v1" }, undefined)).toContain("unavailable");
