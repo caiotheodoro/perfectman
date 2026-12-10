@@ -10,11 +10,13 @@
 # (config/index.json, .env) walks up from the working directory exactly as in
 # a native checkout.
 
-FROM node:22-bookworm AS build
+FROM node:22.24.0-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 AS build
 
 WORKDIR /work
 
-RUN npm install -g pnpm@10
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
@@ -33,11 +35,15 @@ RUN rm -rf packages/*/dist packages/*/*.tsbuildinfo
 
 RUN pnpm -r build
 
-FROM node:22-bookworm AS runtime
+FROM node:22.24.0-bookworm@sha256:a9d1a8d55c021ed343f07bf360b214da01a663c00e1ea1ab925e64b296611a31 AS runtime
 
 ENV NODE_ENV=production
 
 WORKDIR /app
+
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 
 COPY --from=build /work/package.json /work/pnpm-lock.yaml /work/pnpm-workspace.yaml ./
 COPY --from=build /work/packages/shared/package.json packages/shared/
@@ -45,8 +51,7 @@ COPY --from=build /work/packages/engine/package.json packages/engine/
 COPY --from=build /work/packages/server/package.json packages/server/
 COPY --from=build /work/packages/eval/package.json packages/eval/
 
-RUN npm install -g pnpm@10 \
-  && pnpm install --frozen-lockfile --prod --filter "@perfectman/server..."
+RUN pnpm install --frozen-lockfile --prod --filter "@perfectman/server..."
 
 COPY --from=build /work/packages/shared/dist packages/shared/dist
 COPY --from=build /work/packages/engine/dist packages/engine/dist

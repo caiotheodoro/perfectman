@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "kind": "measurement-template-negative-fixture",
+  "base": "../measurement-scenario.json",
+  "expectedProblem": "persona provenance is missing",
+  "mutations": [
+    {
+      "op": "remove",
+      "path": "/personaBundle/personas/0/pack/provenance"
+    }
+  ]
+}

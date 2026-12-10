@@ -10,12 +10,12 @@
 #
 # Debian rather than Alpine for the same reason as the root image: the
 # workspace installs native modules that ship glibc prebuilds.
-FROM node:22-bookworm-slim AS build
+FROM node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
 WORKDIR /app
 
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-RUN corepack enable && corepack prepare pnpm@10.33.4 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 
 # Manifests first, so a dependency layer survives a source-only change.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
@@ -34,13 +34,13 @@ RUN pnpm --filter @perfectman/shared build \
     && pnpm --filter @perfectman/server build \
     && pnpm --filter @perfectman/hotel build
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-RUN corepack enable && corepack prepare pnpm@10.33.4 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.9 --activate
 
 COPY --from=build /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
 COPY --from=build /app/packages/shared/package.json packages/shared/

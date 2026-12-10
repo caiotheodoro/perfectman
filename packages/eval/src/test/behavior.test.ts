@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../run/scenario-runner.js", () => ({
+  canonicalPersonaResolver: vi.fn(() => ({ id: "canonical-exact-v1", resolve: vi.fn() })),
   ScenarioRunner: {
     run: vi.fn().mockResolvedValue({
       scenarioId: "mock-scenario",
@@ -47,6 +48,7 @@ describe("runBehavior", () => {
   it("always runs with the mock provider", async () => {
     await runBehavior({ limit: 1 });
     expect(vi.mocked(ScenarioRunner.run).mock.calls.at(-1)?.[1]).toMatchObject({ llmMode: "mock" });
+    expect(vi.mocked(ScenarioRunner.run).mock.calls.at(-1)?.[1]?.personaResolver).toMatchObject({ id: "canonical-exact-v1" });
   });
 
   it("rejects --seeds: the mock never reads a sampling seed, so N seeds would be N identical rows", async () => {

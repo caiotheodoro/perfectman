@@ -11,7 +11,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { LiveEvent, LiveNotice, RunStatus, ViewerPulse, ViewerReplay } from "@perfectman/shared";
-import { apiUrl } from "./origin.js";
+import { apiUrl, IS_SPLIT_DEPLOY } from "./origin.js";
+import { establishApiSession } from "./client.js";
 
 /** Raw envelopes kept for the frame log; enough to debug, bounded so a long run cannot grow forever. */
 const RAW_LOG_CAP = 500;
@@ -64,46 +65,67 @@ export function useRunStream(runId: string | null): RunStream {
     seq.current = 0;
     setState({ ...EMPTY, connected: false });
     let live = true;
+    let source: EventSource | null = null;
 
-    const source = new EventSource(apiUrl(`/api/runs/${encodeURIComponent(runId)}/stream`));
-    const onMessage = (raw: MessageEvent<string>): void => {
+    const connect = (): void => {
       if (!live) return;
-      let event: LiveEvent;
-      try {
-        event = JSON.parse(raw.data) as LiveEvent;
-      } catch {
-        return;
+      source = new EventSource(apiUrl(`/api/runs/${encodeURIComponent(runId)}/stream`), { withCredentials: true });
+      const onMessage = (raw: MessageEvent<string>): void => {
+        if (!live) return;
+        let event: LiveEvent;
+        try {
+          event = JSON.parse(raw.data) as LiveEvent;
+        } catch {
+          return;
+        }
+        seq.current += 1;
+        const n = seq.current;
+        setState((prev) => fold({ ...prev, raw: append(prev.raw, n, event) }, event));
+        // The server closes the stream after `stopped`, and EventSource honours
+        // its own `retry:` — so without this the browser reconnects, gets the
+        // whole backlog replayed, and shows the run twice.
+        if (event.type === "stopped") source?.close();
+      };
+
+      // Every frame is a named event, so the default `message` listener never fires.
+      for (const name of ["hello", "status", "pulse", "channel", "notice", "stopped", "error"]) {
+        source.addEventListener(name, onMessage as EventListener);
       }
-      seq.current += 1;
-      const n = seq.current;
-      setState((prev) => fold({ ...prev, raw: append(prev.raw, n, event) }, event));
-      // The server closes the stream after `stopped`, and EventSource honours
-      // its own `retry:` — so without this the browser reconnects, gets the
-      // whole backlog replayed, and shows the run twice.
-      if (event.type === "stopped") source.close();
+      source.addEventListener("open", () => {
+        if (!live) return;
+        setState((prev) => ({ ...prev, connected: true, error: null }));
+      });
+      source.addEventListener("error", (event) => {
+        if (!live || !source) return;
+        // A named server error is handled by fold. Transport failures retry
+        // unless EventSource is CLOSED, e.g. a run URL that now returns 404.
+        if (event instanceof MessageEvent) return;
+        setState((prev) => ({ ...prev, connected: false,
+          ...(source?.readyState === EventSource.CLOSED ? { error: "This live stream is no longer available. Start another run to reconnect." } : {}),
+        }));
+      });
     };
 
-    // Every frame is a named event, so the default `message` listener never fires.
-    for (const name of ["hello", "status", "pulse", "channel", "notice", "stopped", "error"]) {
-      source.addEventListener(name, onMessage as EventListener);
+    // EventSource cannot send Authorization, so a split deployment first
+    // exchanges the bearer key for an HttpOnly session cookie. The key itself
+    // never appears in the stream URL. Same-origin development needs no such
+    // preparation; its deliberate loopback path is enforced by the server.
+    if (!IS_SPLIT_DEPLOY) {
+      connect();
+    } else {
+      void establishApiSession().then(connect).catch((error: unknown) => {
+        if (!live) return;
+        setState((prev) => ({
+          ...prev,
+          connected: false,
+          error: error instanceof Error ? error.message : String(error),
+        }));
+      });
     }
-    source.addEventListener("open", () => {
-      if (!live) return;
-      setState((prev) => ({ ...prev, connected: true, error: null }));
-    });
-    source.addEventListener("error", (event) => {
-      if (!live) return;
-      // A named server error is handled by fold. Transport failures retry
-      // unless EventSource is CLOSED, e.g. a run URL that now returns 404.
-      if (event instanceof MessageEvent) return;
-      setState((prev) => ({ ...prev, connected: false,
-        ...(source.readyState === EventSource.CLOSED ? { error: "This live stream is no longer available. Start another run to reconnect." } : {}),
-      }));
-    });
 
     return () => {
       live = false;
-      source.close();
+      source?.close();
     };
   }, [runId]);
 

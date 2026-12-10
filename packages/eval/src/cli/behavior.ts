@@ -21,7 +21,7 @@ import {
   type RoleplayScenario,
 } from "@perfectman/shared";
 import { ENGINE_ABLATIONS, type EngineAblation } from "@perfectman/engine";
-import { ScenarioRunner, type ScenarioRunArtifact } from "../run/scenario-runner.js";
+import { ScenarioRunner, canonicalPersonaResolver, type ScenarioRunArtifact } from "../run/scenario-runner.js";
 import { runDramaBench, type DramaBenchReport } from "../bench/drama-bench.js";
 import { aggregateSignalsByKind, type SignalOutcome, type SignalsByKindEntry } from "../run/signal-checker.js";
 import { BENCH_SLICES, resolveBenchSlice } from "../bench-slices.js";
@@ -147,6 +147,9 @@ export async function runBehavior(opts: {
     perScenario: [],
   };
 
+  // The legacy registry is explicitly pinned to the exact canonical substrate.
+  // This is a compatibility contract, not an implicit fallback inside the runner.
+  const legacyCanonicalResolver = canonicalPersonaResolver();
   const probeAgg: Record<string, { sum: number; count: number; passed: number }> = {};
   const catAgg: Record<string, { runs: number; signalsPassed: number; signalsTotal: number }> = {};
   const signalKindResults: SignalOutcome[] = [];
@@ -159,6 +162,7 @@ export async function runBehavior(opts: {
     try {
       const artifact: ScenarioRunArtifact = await ScenarioRunner.run(scenario, {
         llmMode: "mock",
+        personaResolver: legacyCanonicalResolver,
         ...(opts.pulseLimit !== undefined ? { pulseLimit: opts.pulseLimit } : {}),
         ...(ablation ? { ablation } : {}),
       });

@@ -14,9 +14,11 @@ import type { DraftStoryRequest } from "@perfectman/shared";
 import { draftStory, StoryDraftError } from "../authoring/story-draft.js";
 import { RunAlreadyActiveError, RunController } from "./run/run-controller.js";
 import { listRuns, readManifest, readReplay, safeName } from "./run/run-artifacts.js";
-import { setRunKey } from "./run/secrets.js";
+import { clearRunKey, setRunKey } from "./run/secrets.js";
 import { defaultPresetsRoot, loadPresets } from "./run/presets.js";
 import { SSE_HEADERS, type SseSink } from "./sse-hub.js";
+import { AccessPolicy, accessPolicyFromEnv } from "./access-policy.js";
+import { FixedWindowRateLimiter } from "./rate-limit.js";
 
 /** Uploaded markdown arrives as JSON, so this is the whole request-size story. */
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
@@ -31,6 +33,10 @@ export type WebServerDeps = {
   /** Built web assets; when absent the server is API-only (Vite serves the UI in dev). */
   staticDir?: string;
   controller?: RunController;
+  /** Public-edge policy; bootstrap supplies the environment-derived value. */
+  accessPolicy?: AccessPolicy;
+  /** Test seam for brute-force limiting; production uses the default. */
+  authFailureLimiter?: FixedWindowRateLimiter;
 };
 
 export type StartRunRequest = {
@@ -59,9 +65,11 @@ export function createWebServer(deps: WebServerDeps): {
   close(): Promise<void>;
 } {
   const controller = deps.controller ?? new RunController(deps.runsRoot);
+  const accessPolicy = deps.accessPolicy ?? accessPolicyFromEnv();
+  const authFailureLimiter = deps.authFailureLimiter ?? new FixedWindowRateLimiter(5, 60_000);
 
   const server = createServer((req, res) => {
-    handle(req, res, deps, controller).catch((err: Error) => {
+    handle(req, res, deps, controller, accessPolicy, authFailureLimiter).catch((err: Error) => {
       if (!res.headersSent) sendJson(res, 500, { error: { message: err.message } });
       else res.end();
     });
@@ -92,15 +100,20 @@ async function handle(
   res: ServerResponse,
   deps: WebServerDeps,
   controller: RunController,
+  accessPolicy: AccessPolicy,
+  authFailureLimiter: FixedWindowRateLimiter,
 ): Promise<void> {
   const url = new URL(req.url ?? "/", "http://localhost");
   const path = url.pathname;
   const method = req.method ?? "GET";
 
-  // The Vite dev server runs on a different origin.
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Headers", "content-type");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  // Exact origins only. There is deliberately no wildcard: a browser origin not
+  // named by the operator (or the same host) cannot read or use this API.
+  for (const [name, value] of Object.entries(accessPolicy.corsHeaders(req))) res.setHeader(name, value);
+  if (!accessPolicy.corsDecision(req).ok) {
+    sendJson(res, 403, { error: { message: "This origin is not allowed to use the run server" } });
+    return;
+  }
   if (method === "OPTIONS") {
     res.writeHead(204).end();
     return;
@@ -109,6 +122,36 @@ async function handle(
   if (path === "/api/health") {
     sendJson(res, 200, { ok: true });
     return;
+  }
+
+  if (path.startsWith("/api/")) {
+    const access = accessPolicy.authorize(req);
+    if (!access.ok) {
+      const source = req.socket.remoteAddress ?? "unknown";
+      const limited = authFailureLimiter.consume(source);
+      if (!limited.allowed) {
+        sendJson(
+          res,
+          429,
+          { error: { message: "Too many authentication failures" } },
+          { "Retry-After": String(limited.retryAfterSeconds) },
+        );
+        return;
+      }
+      sendJson(
+        res,
+        access.status,
+        { error: { message: access.message } },
+        access.authenticate ? { "WWW-Authenticate": 'Bearer realm="perfectman"' } : {},
+      );
+      return;
+    }
+
+    if (path === "/api/session" && method === "POST") {
+      const session = accessPolicy.mintSession(req);
+      sendJson(res, 200, { ok: true }, { "Set-Cookie": session.cookie });
+      return;
+    }
   }
 
   if (path === "/api/compile" && method === "POST") {
@@ -213,12 +256,25 @@ async function startRun(
   const runId = `run_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
   // A pasted key becomes an env var immediately and is referenced only by name
-  // from here on, so it cannot reach a config object or an artifact.
+  // from here on, so it cannot reach a config object or an artifact. If the run
+  // never reaches the controller, teardown will never clear that env var, so
+  // every refusal path below does it explicitly.
+  const pastedKey = Boolean(body.llm.apiKey);
   const apiKeyEnv = body.llm.apiKey ? setRunKey(runId, body.llm.apiKey) : body.llm.apiKeyEnv;
   const llm = buildLlmConfig(body.llm, apiKeyEnv);
+  const clearPastedKey = (): void => {
+    if (pastedKey) clearRunKey(runId);
+  };
 
-  const compiled = compileRunInputs(body.inputs, { llm, simulationId: runId });
+  let compiled: ReturnType<typeof compileRunInputs>;
+  try {
+    compiled = compileRunInputs(body.inputs, { llm, simulationId: runId });
+  } catch (err) {
+    clearPastedKey();
+    throw err;
+  }
   if (!compiled.ok || !compiled.config) {
+    clearPastedKey();
     sendJson(res, 422, { error: { message: "Inputs did not compile" }, ...compiled });
     return;
   }
@@ -236,6 +292,7 @@ async function startRun(
     });
     sendJson(res, 201, { runId, status, streamUrl: `/api/runs/${runId}/stream` });
   } catch (err) {
+    clearPastedKey();
     if (err instanceof RunAlreadyActiveError) {
       sendJson(res, 409, { error: { message: err.message }, status: controller.getStatus() });
       return;
@@ -307,11 +364,17 @@ async function readJsonBody<T>(req: IncomingMessage): Promise<T> {
   return JSON.parse(text) as T;
 }
 
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
+function sendJson(
+  res: ServerResponse,
+  status: number,
+  body: unknown,
+  headers: Record<string, string> = {},
+): void {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": Buffer.byteLength(payload),
+    ...headers,
   });
   res.end(payload);
 }

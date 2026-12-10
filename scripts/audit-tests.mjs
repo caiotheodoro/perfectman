@@ -2,7 +2,7 @@
 /**
  * Test audit: inventory + hygiene sweep across all packages.
  * Produces docs/test-inventory.md (markdown) and a machine-readable findings JSON.
- * Later becomes the enforcement script behind docs/testing-strategy.md (P6).
+ * `--check` is the enforcement script behind docs/testing-strategy.md in `pnpm test:gate`.
  *
  * Usage: node scripts/audit-tests.mjs [--json]
  */
@@ -146,7 +146,7 @@ md.push("- `ts-bypass` / `eslint-disable` / `ONLY` / `skip` / `console`: must be
 md.push("- `async-pause(n)`: `new Promise`/`setTimeout` in tests — determinism risk (Q7); simulated clock should replace");
 md.push("- `over-cap(n>cap)`: more than 25 it/test per file — force parameterization (Q4)");
 md.push("");
-md.push("> WIP snapshot, not a gate yet. The enforcement script (P6) will fail CI on: `.only(`/`.skip(`, `as any`, `@ts-ignore`, dead-id-truthy, weak terminals, and over-cap files.");
+md.push("> Enforcement status: `--check` runs in `pnpm test:gate` and fails CI on `.only(`/`.skip(`, `as any`/`as unknown`, `@ts-ignore`/`@ts-expect-error`, `eslint-disable`, dead-id-truthy, weak terminals, and over-cap files.");
 
 mkdirSync(join(ROOT, "docs"), { recursive: true });
 writeFileSync(OUT_MD, md.join("\n"));
@@ -160,8 +160,8 @@ for (const r of flagged) console.log(`  ${r.file} — ${r.flags.join("; ")}`);
 if (process.argv.includes("--json")) console.log(JSON.stringify(rows, null, 1));
 
 // --check: act as a CI gate. Exit non-zero if any zero-tolerance violation exists.
-// Informational flags (console, async-pause) are allowlisted as documented exceptions
-// (see docs/testing-findings.md), so they do not fail the gate.
+// Informational flags (console, async-pause) are the documented exceptions in
+// docs/testing-strategy.md, so they do not fail the gate.
 if (process.argv.includes("--check")) {
   const violators = rows.filter((r) => r.violations.length);
   if (violators.length) {

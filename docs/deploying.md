@@ -1,8 +1,8 @@
 # Deploying
 
-Three pieces, each deployed by hand. Nothing deploys on push to `main`: the only
-workflows are `pr-gate.yml` and `docker-release.yml` (publishes an
-image to GHCR on `v*` tags, and does not touch Fly or the Habbo server).
+Three pieces, each deployed by hand. Nothing deploys on push to `main`.
+`docker-release.yml` publishes an image to GHCR on `v*` tags; neither it nor
+the CI/hygiene workflows touch Fly or the Habbo server.
 
 | Piece | Where | How |
 |---|---|---|
@@ -26,6 +26,22 @@ next request (`auto_stop_machines = "stop"`, `min_machines_running = 0`), so a
 `stopped` machine in `fly status` is normal. A run holds its stream open, so it is
 not stopped while someone watches.
 
+Before deploy, generate and install the server access key as a Fly secret. Do
+not write it to `fly.toml`, the Dockerfile, the Vercel project, a URL, a run
+artifact, or a client bundle. The command substitutes the generated value inside
+the shell and does not print it:
+
+```bash
+fly secrets set -a perfectman-server PERFECTMAN_ACCESS_KEY="$(openssl rand -base64 32)"
+```
+
+`fly.toml` sets `PERFECTMAN_ALLOW_LOOPBACK=false`, `PERFECTMAN_SECURE_COOKIES=true`,
+and one exact `PERFECTMAN_ALLOWED_ORIGINS` value. The committed origin is the
+interface URL recorded in `docs/frontend-handoff.md`; if Vercel gives the project
+a stable production alias, replace the exact origin before deploying. Never use
+`*` or a suffix rule. The server refuses a browser origin that is not an exact
+match, even when the caller knows the key.
+
 Deploy from a clean checkout of `main`:
 
 ```bash
@@ -33,12 +49,15 @@ git switch main && git pull --ff-only && git status   # must be clean
 fly deploy -a perfectman-server --strategy rolling
 ```
 
-Then check:
+Then check, without putting the key in any URL or command output:
 
 | Request | Expect |
 |---|---|
 | `GET /api/health` | 200 |
-| `GET /api/presets` | 200 |
+| `GET /api/presets` without `Authorization` | 401 |
+| `GET /api/presets` with `Authorization: Bearer <key>` | 200 |
+| `OPTIONS` from the exact configured interface origin | 204, and the same exact origin reflected |
+| `OPTIONS` from any other origin | 403 |
 | `GET /` | 404, on purpose: the image has no built UI, so the server has nothing to serve there |
 
 Notes:
@@ -47,9 +66,9 @@ Notes:
   `PERFECTMAN_WEB_PORT` wins over it if both are set.
 - `PERFECTMAN_RUNS_DIR=/tmp/runs`: artifacts do not outlive the machine.
 - Presets are read from disk in the image, so adding a preset needs a server redeploy.
-- The Fly health check is `GET /api/runs/current` every 30s.
+- The Fly health check is unauthenticated `GET /api/health` every 30s; it exposes only liveness. Every other API route requires the bearer key or the deliberate loopback development path. Reads and SSE also accept the read-only session cookie minted from the bearer key (its tokens live only in server memory); mutations do not, so the cookie is not a CSRF credential for starting or stopping runs.
 - Keep it at one machine: `fly scale count 1`.
-- Read-only inspection: `fly status -a perfectman-server`, `fly releases -a perfectman-server`, `fly logs -a perfectman-server`.
+- Read-only inspection: `fly status -a perfectman-server`, `fly releases -a perfectman-server`, `fly logs -a perfectman-server`. If a secret ever appears in logs or artifacts, rotate it; the server is written not to emit it, but the inspection obligation remains.
 
 ### On the CPU size
 
@@ -80,6 +99,12 @@ The root `vercel.json` is what a Git-connected Vercel project reads:
 - `build.env.VITE_API_BASE` is `https://perfectman-server.fly.dev`, so the built
   bundle calls the Fly server. Unset, requests are relative, which is what the
   local `pnpm web` path wants.
+- There is deliberately no `VITE_PERFECTMAN_ACCESS_KEY` or similar build value.
+  A static bundle is public artifact, so a key baked into it would be public.
+  The browser asks for the operator-provided key when the server answers 401,
+  keeps it in memory, and sends it as an `Authorization` header. That header also
+  mints the HttpOnly session cookie needed by `EventSource`. The stream URL carries
+  no credential.
 - Rewrites send everything except `api/`, `assets/`, `audio/` and `favicon*` to
   `/index.html` (single-page app); `/assets/*` is cached for a year, immutable.
 
@@ -194,9 +219,26 @@ documented procedure rather than something a file here proves.
 
 ## What is exposed
 
-The run server and the interface are public and unauthenticated, which makes the
-link shareable and means anyone holding it can start a run. Runs cost machine time,
-not model credits: a key is pasted per run in the browser, becomes an environment
-variable for that run's lifetime, and never reaches the stored config. `mock` needs
-no key. To close it off, put an auth proxy in front of the Fly app or turn on
-Vercel's deployment protection.
+The interface and `/api/health` are public. Every other run-server API route is
+behind the repo-enforced boundary: a non-loopback caller needs the operator key
+in an `Authorization: Bearer` header. Reads and SSE also accept the opaque
+HttpOnly session cookie minted through `POST /api/session` (server-side tokens
+live only in memory); mutations still require the bearer key. Browser cross-origin access is additionally
+limited to the exact origins in `PERFECTMAN_ALLOWED_ORIGINS`; there is no wildcard
+CORS path. Authentication failures are fixed-window rate-limited per socket
+address.
+
+Loopback remains deliberately open only outside production wiring, so the normal
+local pair (`pnpm --filter @perfectman/server web` plus the Vite dev server) does
+not need a key. Set `PERFECTMAN_ALLOW_LOOPBACK=false` when that is not wanted.
+If `PERFECTMAN_ACCESS_KEY` is absent, the server does not become anonymously
+public: non-loopback API access is refused with 403. A missing key is therefore
+a closed deployment, not an open one.
+
+Runs still cost machine time once an authorized caller starts them, and a model
+key pasted per run becomes an environment variable for that run's lifetime. The
+server access key and pasted provider keys must never appear in URLs, committed
+deployment files, logs, or run artifacts. This documentation describes the repo
+boundary only; it is not evidence that the live Fly/Vercel deployment has been
+redeployed, that secrets were rotated, or that the currently running public
+service is closed.

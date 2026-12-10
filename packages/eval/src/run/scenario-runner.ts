@@ -6,13 +6,15 @@
  */
 
 import {
-  ALL_PERSONAS,
   type AgentState,
   type CommittedEvent,
   type RoleplayScenario,
   type AgentSeedSpec,
   type EventSeedSpec,
   type Memory,
+  type PersonaConfig,
+  type PersonaPack,
+  type ScenarioPersonaBundle,
   getPersonaById,
   getPersonaPackById,
 } from "@perfectman/shared";
@@ -39,6 +41,125 @@ import { eventsToBehavioral, runAllProbes, type ProbeResult } from "../probes/in
 import { checkExpectedSignals, type SignalOutcome } from "./signal-checker.js";
 import { personaAwareProviderFactory } from "../bench/persona-aware-mock.js";
 
+
+/** Exact persona data resolved for one scenario cast reference. */
+export type ScenarioPersonaResolution = {
+  persona: PersonaConfig;
+  pack?: PersonaPack;
+};
+
+/**
+ * Dependency-injected persona substrate. Resolution is exact and
+ * fail-closed: a resolver may not rename, alias, or substitute a different
+ * persona for the id the scenario wrote.
+ */
+export type ScenarioPersonaResolver = {
+  id: string;
+  resolve(personaId: string): ScenarioPersonaResolution | undefined;
+};
+
+export type ScenarioPersonaResolutionOptions = {
+  personaResolver?: ScenarioPersonaResolver;
+};
+
+function requireBundleShape(bundle: ScenarioPersonaBundle): void {
+  if (bundle.schemaVersion !== 1) throw new Error(`persona bundle ${bundle.id} has unsupported schemaVersion ${String(bundle.schemaVersion)}`);
+  if (!Array.isArray(bundle.personas)) throw new Error(`persona bundle ${bundle.id} has no personas array`);
+  const seen = new Set<string>();
+  for (const entry of bundle.personas) {
+    const id = entry?.persona?.id;
+    if (typeof id !== "string" || id.length === 0) throw new Error(`persona bundle ${bundle.id} has an entry with no persona.id`);
+    if (seen.has(id)) throw new Error(`persona bundle ${bundle.id} duplicates persona id ${id}`);
+    seen.add(id);
+    if (entry.pack && entry.pack.personaId !== id) {
+      throw new Error(`persona bundle ${bundle.id} pack ${entry.pack.personaId} is attached to persona ${id}`);
+    }
+  }
+}
+
+/** Exact resolver over an explicit measurement bundle. Unknown ids resolve to undefined; the runner turns that into a hard error. */
+export function personaBundleResolver(bundle: ScenarioPersonaBundle): ScenarioPersonaResolver {
+  requireBundleShape(bundle);
+  const entries = new Map(bundle.personas.map((entry) => [entry.persona.id, entry]));
+  return {
+    id: `bundle:${bundle.id}`,
+    resolve: (personaId) => entries.get(personaId),
+  };
+}
+
+/**
+ * The legacy bench's canonical substrate, named explicitly at the call site.
+ * It is exact-only: the historical first-persona substitution is not part of
+ * this resolver. Every registered legacy scenario already references a
+ * canonical id, so exact resolution preserves the bench's reachable semantics
+ * while removing the silent contamination path.
+ */
+export function canonicalPersonaResolver(): ScenarioPersonaResolver {
+  return {
+    id: "canonical-exact-v1",
+    resolve: (personaId) => {
+      const persona = getPersonaById(personaId);
+      if (!persona) return undefined;
+      const pack = getPersonaPackById(personaId);
+      return { persona, ...(pack ? { pack } : {}) };
+    },
+  };
+}
+
+function defaultPersonaResolver(scenario: RoleplayScenario): ScenarioPersonaResolver {
+  return scenario.personaBundle ? personaBundleResolver(scenario.personaBundle) : canonicalPersonaResolver();
+}
+
+function choosePersonaResolver(scenario: RoleplayScenario, opts: ScenarioPersonaResolutionOptions): ScenarioPersonaResolver {
+  return opts.personaResolver ?? defaultPersonaResolver(scenario);
+}
+
+function requireScenarioPersona(
+  resolver: ScenarioPersonaResolver,
+  scenario: RoleplayScenario,
+  spec: Pick<AgentSeedSpec, "agentId" | "personaId">,
+): ScenarioPersonaResolution {
+  const resolved = resolver.resolve(spec.personaId);
+  if (!resolved) {
+    throw new Error(
+      `Unknown persona "${spec.personaId}" for agent "${spec.agentId}" in scenario "${scenario.id}" under resolver ${resolver.id}; persona resolution is fail-closed and no canonical substitute was applied`,
+    );
+  }
+  if (resolved.persona.id !== spec.personaId) {
+    throw new Error(
+      `Persona resolver ${resolver.id} substituted "${resolved.persona.id}" for requested persona "${spec.personaId}" in scenario "${scenario.id}"; exact ids are required`,
+    );
+  }
+  if (resolved.pack && resolved.pack.personaId !== spec.personaId) {
+    throw new Error(
+      `Persona resolver ${resolver.id} attached pack "${resolved.pack.personaId}" to requested persona "${spec.personaId}" in scenario "${scenario.id}"`,
+    );
+  }
+  return resolved;
+}
+
+/**
+ * `buildConfiguredSimulation` inflates config personas through the canonical
+ * registry before it invokes the runtime factory. The factory is the one seam
+ * that runs before agent contexts are captured, so reinstall the scenario's
+ * exact resolved objects on the mutable configured-agent records there. For
+ * canonical ids these are the same calibration values the bench already used;
+ * for an explicit measurement bundle this is what prevents a silent default
+ * calibration substitution inside server config inflation.
+ */
+function installResolvedPersonas(
+  registry: AgentConfigRegistry,
+  scenario: RoleplayScenario,
+  personaResolver: ScenarioPersonaResolver,
+): void {
+  const specs = new Map(scenario.agents.map((spec) => [spec.agentId, spec]));
+  for (const configured of registry.list()) {
+    const spec = specs.get(configured.id);
+    if (!spec) throw new Error(`configured agent ${configured.id} is absent from scenario ${scenario.id}`);
+    configured.persona = requireScenarioPersona(personaResolver, scenario, spec).persona;
+  }
+}
+
 export type RunnerOpts = {
   providerFactory?: (llmConfig: import("@perfectman/server").LLMConfig, agentId: string) => LLMProvider;
   llmMode?: "mock" | "local";
@@ -53,6 +174,8 @@ export type RunnerOpts = {
   repetition?: import("@perfectman/server").RepetitionPolicy;
   /** Sampling seed for local-mode LLM calls; defaults to `benchSeed()` (PERFECTMAN_LLM_SEED or 42). */
   seed?: number;
+  /** Explicit persona substrate. Omitting it uses the scenario's embedded bundle when present, otherwise the exact canonical registry. */
+  personaResolver?: ScenarioPersonaResolver;
 };
 
 export type ScenarioRunArtifact = {
@@ -182,19 +305,35 @@ export class ScenarioRunner {
     // start from identical budget state and stay deterministic.
     llmBudget.reset(scenario.id);
     const started = Date.now();
-    const packs = new Map<string, import("@perfectman/shared").PersonaPack>();
-    for (const p of ALL_PERSONAS) {
-      const pack = getPersonaPackById(p.id);
-      if (pack) packs.set(p.id, pack);
+    const personaResolver = choosePersonaResolver(scenario, opts);
+    const packs = new Map<string, PersonaPack>();
+    // Resolve the whole cast before building or seeding anything. This is the
+    // measurement boundary: an unknown id is a setup error, never a silent
+    // canonical-persona substitution.
+    const explicitNoncanonicalSubstrate =
+      scenario.personaBundle !== undefined ||
+      (opts.personaResolver !== undefined && opts.personaResolver.id !== "canonical-exact-v1");
+    for (const spec of scenario.agents) {
+      const resolved = requireScenarioPersona(personaResolver, scenario, spec);
+      if (resolved.pack) {
+        // Historical bench compatibility keyed packs by persona id; the mock
+        // factory reads them by agent id. Keep the legacy canonical path byte-
+        // stable, but expose explicit measurement packs under both keys so a
+        // re-skinned measurement agent cannot silently fall back to the
+        // generic mock persona.
+        packs.set(spec.personaId, resolved.pack);
+        if (explicitNoncanonicalSubstrate) packs.set(spec.agentId, resolved.pack);
+      }
     }
 
     let tracking: TrackingRuntime | undefined;
     const providerFactory =
       opts.providerFactory ?? (opts.llmMode === "local" ? undefined : personaAwareProviderFactory(packs, scenario.seed));
     const handle = await buildConfiguredSimulation(
-      scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed),
+      scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed, { personaResolver }),
       {
         agentRuntimeFactory: (registry) => {
+          installResolvedPersonas(registry, scenario, personaResolver);
           tracking = new TrackingRuntime(registry, providerFactory, opts.repetition);
           return tracking;
         },
@@ -217,7 +356,7 @@ export class ScenarioRunner {
     // the final value with the raw seed: prior events are appended below but applied by no pulse.
     const initialSocial = new Map<string, import("@perfectman/shared").SocialEmotions>();
     for (const spec of scenario.agents) {
-      const state = buildAgentState(spec, scenario);
+      const state = buildAgentState(spec, scenario, personaResolver);
       initialSocial.set(spec.agentId, { ...state.socialEmotions });
       await handle.repositories.agentStateRepo.upsert(state);
     }
@@ -379,10 +518,17 @@ export function countFallbacks(
 // Exported for tests: proves an AgentSeedSpec.hiddenObjective (and
 // .scenarioContext) actually reach the agent's promptProfile, not just
 // scenario metadata.
-export function scenarioToConfig(scenario: RoleplayScenario, llmMode: "mock" | "local", seed?: number): SimulationAppConfig {
+export function scenarioToConfig(
+  scenario: RoleplayScenario,
+  llmMode: "mock" | "local",
+  seed?: number,
+  personaResolution: ScenarioPersonaResolutionOptions = {},
+): SimulationAppConfig {
+  const personaResolver = choosePersonaResolver(scenario, personaResolution);
   const agents: AgentConfig[] = scenario.agents.map(spec => {
-    const persona = getPersonaById(spec.personaId) ?? ALL_PERSONAS[0]!;
-    const pack = getPersonaPackById(spec.personaId);
+    const resolved = requireScenarioPersona(personaResolver, scenario, spec);
+    const persona = resolved.persona;
+    const pack = resolved.pack;
     const mood = fullMood(spec, persona);
     const social = fullSocial(spec);
     // Re-skin the pack onto the scene: scene name wins, pack peers survive
@@ -391,7 +537,7 @@ export function scenarioToConfig(scenario: RoleplayScenario, llmMode: "mock" | "
     const castDisplayNames = Object.fromEntries(
       scenario.agents.map(a => [
         a.agentId,
-        a.scenarioContext?.displayName ?? getPersonaPackById(a.personaId)?.displayName ?? a.agentId,
+        a.scenarioContext?.displayName ?? requireScenarioPersona(personaResolver, scenario, a).pack?.displayName ?? a.agentId,
       ]),
     );
     const basePromptProfile = pack
@@ -690,8 +836,12 @@ function buildRelationalStates(
   return out;
 }
 
-function buildAgentState(spec: AgentSeedSpec, scenario: RoleplayScenario): AgentState {
-  const persona = getPersonaById(spec.personaId) ?? ALL_PERSONAS[0]!;
+function buildAgentState(
+  spec: AgentSeedSpec,
+  scenario: RoleplayScenario,
+  personaResolver: ScenarioPersonaResolver = choosePersonaResolver(scenario, {}),
+): AgentState {
+  const persona = requireScenarioPersona(personaResolver, scenario, spec).persona;
   const now = Date.now();
   const relationalStates = new Map(Object.entries(buildRelationalStates(spec)));
   const memories: Memory[] = (spec.memories ?? []).map((m, i) => ({

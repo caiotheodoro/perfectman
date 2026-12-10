@@ -1,0 +1,82 @@
+name: Container smoke
+
+on:
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - "docker/app/Dockerfile"
+      - "packages/hotel/Dockerfile"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/container-smoke.yml"
+      - ".github/workflows/docker-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  toolchain-and-root-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Container toolchain pins agree with package.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          pm="$(sed -n 's/.*"packageManager": "pnpm@\([^"]*\)".*/\1/p' package.json)"
+          test -n "$pm"
+          echo "$pm" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+          for file in Dockerfile docker/app/Dockerfile packages/hotel/Dockerfile; do
+            echo "checking $file against pnpm@$pm"
+            test "$(grep -Eo 'corepack prepare pnpm@[^ ]+' "$file" | sort -u)" = "corepack prepare pnpm@$pm"
+            if grep -Eq 'npm install( -g| -g )?.*pnpm@|pnpm@10([^0-9.]|$)' "$file"; then
+              echo "$file contains a floating or npm-installed pnpm toolchain" >&2
+              exit 1
+            fi
+            awk '/^FROM node:/ && ($2 !~ /^node:22\.24\.0-/ || $2 !~ /@sha256:[0-9a-f]{64}$/) { bad=1 } END { exit bad }' "$file" || {
+              echo "$file has a mutable or unexpected node base image" >&2
+              exit 1
+            }
+          done
+          for file in .github/workflows/docker-release.yml .github/workflows/container-smoke.yml; do
+            echo "checking action pins in $file"
+            unpinned="$(grep -E '^[[:space:]]+- uses: ' "$file" | grep -Ev '@[0-9a-f]{40}( |#|$)' || true)"
+            test -z "$unpinned" || { echo "$unpinned" >&2; exit 1; }
+          done
+
+      - name: Build the root server image
+        run: docker build -f Dockerfile -t perfectman-container-smoke:local .
+
+      - name: Smoke pinned node and pnpm inside the image
+        run: |
+          set -euo pipefail
+          pm="$(sed -n 's/.*"packageManager": "pnpm@\([^"]*\)".*/\1/p' package.json)"
+          node_version="$(docker run --rm --entrypoint node perfectman-container-smoke:local --version)"
+          pnpm_version="$(docker run --rm perfectman-container-smoke:local corepack pnpm --version | tail -n 1)"
+          echo "node=$node_version pnpm=$pnpm_version"
+          test "$node_version" = "v22.24.0"
+          test "$pnpm_version" = "$pm"
+
+      - name: Smoke server process startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          cid=""
+          cleanup() { if [ -n "$cid" ]; then docker rm -f "$cid" >/dev/null 2>&1 || true; fi; }
+          trap cleanup EXIT
+          cid="$(docker run -d perfectman-container-smoke:local)"
+          ok=0
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            if docker logs "$cid" 2>&1 | grep -q 'perfectman web runner on http://localhost:4317'; then
+              ok=1
+              break
+            fi
+            sleep 1
+          done
+          docker logs "$cid" 2>&1
+          test "$ok" = 1

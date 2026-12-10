@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "persona-scenario-example-provenance-v1",
   "createdAt": "2026-12-09T00:00:00.000Z",
-  "updatedAt": "2026-12-09T00:00:00.000Z",
+  "updatedAt": "2026-12-10T00:00:00.000Z",
   "decisionRefs": [
     "2026-12-09-round78-provenance-manifest-and-clean-room-drafting-examples"
   ],
@@ -2255,5 +2255,41 @@
       },
       "notes": "Fixture for compiler/runtime tests only; test fixture use is not authorship or deployment clearance."
     }
-  ]
+  ],
+  "measurementTemplates": {
+    "provenance-clean-measurement": {
+      "status": "lane_local_static_template",
+      "path": "templates/provenance-clean-measurement/",
+      "selfDeclared": true,
+      "independentlyVerified": false,
+      "measurementEvidence": false,
+      "liveModelRunPerformed": false,
+      "publicationClearanceClaim": false,
+      "humanDeploymentClearanceClaim": false,
+      "providerEgressClearanceClaim": false,
+      "purpose": "Explicit persona substrate template and negative controls for fail-closed measurement resolution. This entry is an integrity boundary, not an experiment registration or behavioral evidence.",
+      "files": [
+        {
+          "path": "templates/provenance-clean-measurement/README.md",
+          "sha256": "d05e78f0ef65bd19ba77ed1e47f32bb55a3635bb95ecd3a2adfcef359c95b9d9"
+        },
+        {
+          "path": "templates/provenance-clean-measurement/measurement-scenario.json",
+          "sha256": "0bf7a140ad2df2c8002130c7ada9bfd2d88551764fdc0342bb992596563d39f5"
+        },
+        {
+          "path": "templates/provenance-clean-measurement/negative-fixtures/unknown-persona.json",
+          "sha256": "e5abe76950eef3b55ab5586325600e5639888417f1a2c4886bee5f39827a5d66"
+        },
+        {
+          "path": "templates/provenance-clean-measurement/negative-fixtures/missing-provenance.json",
+          "sha256": "cf0c8b7d560221bab6e2ba7436554b078c167cc52847588edc9ed3a87cd69c27"
+        },
+        {
+          "path": "templates/provenance-clean-measurement/negative-fixtures/unresolved-human-source.json",
+          "sha256": "a57841ab92592108c42852d5c21a9db0b10baea4910d9d287bf84b988bb64c57"
+        }
+      ]
+    }
+  }
 }

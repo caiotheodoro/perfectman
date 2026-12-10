@@ -11,6 +11,8 @@
  */
 
 import type { CoreMood, SocialEmotions, RelationalState, Memory } from "../index.js";
+import type { PersonaConfig } from "../agent/agent.types.js";
+import type { PersonaPack } from "../persona/persona-pack.types.js";
 
 export type ScenarioCategory =
   | "v1_behavior"          // one of the 9 V1 target behaviors
@@ -130,6 +132,32 @@ export type AgentSeedSpec = {
   secretKeywords?: string[];
 };
 
+
+/**
+ * Explicit, data-only persona substrate for a measurement scenario.
+ *
+ * The eval runner resolves persona ids exactly. A measurement scene that
+ * carries this bundle is therefore independent of the canonical pre-round-17
+ * persona registry: the engine calibration (`persona`) and prompt/persona pack
+ * travel with the scene, and an unknown cast reference fails instead of being
+ * silently rebound. The bundle is still self-declared input metadata; its
+ * pack provenance ledger is what the research/publish/deployment gates read.
+ */
+export type ScenarioPersonaBundleEntry = {
+  /** Complete engine calibration for this fictional measurement shell. */
+  persona: PersonaConfig;
+  /** Prompt/persona pack. Measurement templates carry this so provenance is explicit. */
+  pack?: PersonaPack;
+};
+
+export type ScenarioPersonaBundle = {
+  schemaVersion: 1;
+  id: string;
+  /** Short provenance/process note, never consent or reviewer evidence by itself. */
+  note?: string;
+  personas: ScenarioPersonaBundleEntry[];
+};
+
 export type EventSeedSpec = {
   type: string;
   actorId: string;
@@ -219,6 +247,8 @@ export type RoleplayScenario = {
   seed: number;
   channels: ChannelSeedSpec[];
   agents: AgentSeedSpec[];
+  /** Optional explicit measurement persona substrate. When present, the default runner resolution uses exactly these ids and never the canonical registry. */
+  personaBundle?: ScenarioPersonaBundle;
   priorEvents: EventSeedSpec[];
   expectedSignals: ExpectedSignal[];
   rubric: JudgeRubric;

@@ -63,6 +63,7 @@ This page is the stranger's index to what was decided, when, and what remains op
 | 2026-12-09 | Production Dependency Audit and the Zod Major-Version Exception | docs/adr/0027-production-dependency-audit.md | ADR | Accepted (2026-12-09) — production dependency hygiene is gated in CI; the single remaining high advisory is a documented zod major-version exception, not a silent ignore. |
 | 2026-12-09 | decision-gate mutant kill rule made strict | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-09 | portable live reproduction path beside the frozen experiment-4 runner | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
+| 2026-12-10 | Release Artifact and Measurement Runtime Pinning Policy | docs/adr/0028-release-artifact-policy.md | ADR | Accepted (2026-12-10) — release containers, their build toolchain, and future live-measurement Python environments use explicit immutable pins; mutable aliases are conveniences, never evidence. |
 <!-- generated:end -->
 
 ## Open owner decisions

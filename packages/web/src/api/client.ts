@@ -19,11 +19,113 @@ import type {
 } from "@perfectman/shared";
 import { apiUrl } from "./origin.js";
 
-async function json<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(apiUrl(path), {
-    ...init,
-    headers: init?.body ? { "content-type": "application/json" } : {},
+type AccessKeyRequester = () => string | null | Promise<string | null>;
+
+let accessKey: string | null = null;
+let accessKeyRequester: AccessKeyRequester = defaultAccessKeyRequester;
+let sessionEstablished = false;
+let sessionPromise: Promise<void> | null = null;
+
+/** Install the key in memory only. It is never appended to a URL or written to storage by this module. */
+export function setAccessKey(key: string | null): void {
+  accessKey = key && key.length > 0 ? key : null;
+  sessionEstablished = false;
+}
+
+export function clearAccessKey(): void {
+  setAccessKey(null);
+}
+
+/** Test and application-integration seam for replacing the browser prompt with real UI. */
+export function setAccessKeyRequester(requester: AccessKeyRequester | null): void {
+  accessKeyRequester = requester ?? defaultAccessKeyRequester;
+}
+
+/**
+ * Fetch with the public-edge boundary applied. Bearer keys stay in headers;
+ * the session cookie established for EventSource is included by credentials.
+ */
+export async function fetchApi(path: string, init: RequestInit = {}, retry = true): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (init.body && !headers.has("content-type")) headers.set("content-type", "application/json");
+  if (accessKey && !headers.has("authorization")) headers.set("authorization", `Bearer ${accessKey}`);
+  const res = await fetch(apiUrl(path), { ...init, headers, credentials: "include" });
+  if (res.status === 401 && retry) {
+    sessionEstablished = false;
+    await establishApiSession();
+    return fetchApi(path, init, false);
+  }
+  return res;
+}
+
+/**
+ * Mint the HttpOnly session cookie EventSource needs. Loopback development can
+ * mint it without a key; a non-loopback deployment answers 401, at which point
+ * the requester supplies the bearer key for this one exchange.
+ */
+export async function establishApiSession(): Promise<void> {
+  if (sessionEstablished) return;
+  sessionPromise ??= establishSession().finally(() => {
+    sessionPromise = null;
   });
+  return sessionPromise;
+}
+
+async function establishSession(): Promise<void> {
+  const first = await postSession(accessKey);
+  if (first.ok) {
+    sessionEstablished = true;
+    return;
+  }
+  if (first.status !== 401) throw await errorFromResponse(first, "/api/session");
+
+  const requested = await accessKeyRequester();
+  if (!requested) {
+    throw new ApiRequestError(
+      "The run server requires an access key.",
+      401,
+      "Enter the operator-provided server access key. It is sent as an Authorization header, never in the URL.",
+    );
+  }
+  accessKey = requested;
+  const second = await postSession(accessKey);
+  if (second.status === 401) {
+    accessKey = null;
+    throw new ApiRequestError("The run server refused the access key.", 401);
+  }
+  if (!second.ok) throw await errorFromResponse(second, "/api/session");
+  sessionEstablished = true;
+}
+
+async function postSession(key: string | null): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (key) headers["authorization"] = `Bearer ${key}`;
+  return fetch(apiUrl("/api/session"), { method: "POST", headers, credentials: "include" });
+}
+
+function defaultAccessKeyRequester(): string | null {
+  if (typeof window === "undefined" || typeof window.prompt !== "function") return null;
+  return window.prompt(
+    "This run server requires its operator-provided access key. The key is sent in an Authorization header, not in the URL.",
+  );
+}
+
+async function errorFromResponse(res: Response, path: string): Promise<ApiRequestError> {
+  let body: ApiError | null = null;
+  try {
+    body = await res.json() as ApiError;
+  } catch {
+    body = null;
+  }
+  return new ApiRequestError(
+    body?.error?.message ?? `${res.status} ${res.statusText}`,
+    res.status,
+    body?.error?.hint ?? `The session request to ${path} failed.`,
+  );
+}
+
+async function json<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetchApi(path, init ?? {});
   const text = await res.text();
   let body: unknown = null;
   try {
