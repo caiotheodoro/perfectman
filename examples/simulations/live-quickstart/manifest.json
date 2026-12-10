@@ -41,7 +41,7 @@
   },
   "documentation": {
     "path": "examples/simulations/live-quickstart/README.md",
-    "sha256": "bb82ae95b5b839aefd54b4c4808905645dc964a27ad84a40d98fdfafcd2ef13d"
+    "sha256": "05bb3f00a22cbe6cf0feae3a46bc82f73ecd1c38d7d4521a58cecb1bb1fdb076"
   },
   "model": {
     "servedModelId": "qwen2.5-1.5b-instruct-q4_k_m",
@@ -67,6 +67,10 @@
       "path": "experiments/decision-gate/serve_llama.py",
       "sha256": "3b85f09719cd5b77c55605174ffeb0a210599c50a18f31125368dd920f8300b9"
     },
+    "orchestrationScript": {
+      "path": "examples/simulations/live-quickstart/run-live.mjs",
+      "sha256": "d758a9257e14e1f9441a7517591067245eee578fb46f0cdcfa10e2129ac95170"
+    },
     "requirements": {
       "path": "experiments/decision-gate/requirements-live.txt",
       "sha256": "99e5941860a2fa640f44082491c267423bea1fd4bc978969ee50c4c042fbea3a"
@@ -83,6 +87,8 @@
   },
   "validation": {
     "staticCommand": "node scripts/ci/check-live-quickstart.mjs",
-    "semanticTestCommand": "pnpm --filter @perfectman/server exec vitest run src/config/__tests__/live-quickstart.test.ts"
+    "semanticTestCommand": "pnpm --filter @perfectman/server exec vitest run src/config/__tests__/live-quickstart.test.ts",
+    "plumbingTestCommand": "node --test examples/simulations/live-quickstart/test/plumbing.test.mjs",
+    "offlineSetupCommand": "node examples/simulations/live-quickstart/run-live.mjs --out out/live-quickstart"
   }
 }

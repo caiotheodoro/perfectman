@@ -113,6 +113,8 @@ function main() {
   if (docPin) inputPins.push(docPin);
   const serverPin = validatePinnedFile(manifest.serving?.serverScript, "server script pin");
   if (serverPin) inputPins.push(serverPin);
+  const orchestrationPin = validatePinnedFile(manifest.serving?.orchestrationScript, "quickstart orchestration script pin");
+  if (orchestrationPin) inputPins.push(orchestrationPin);
   const requirementsPin = validatePinnedFile(manifest.serving?.requirements, "server requirements pin");
   if (requirementsPin) inputPins.push(requirementsPin);
 
