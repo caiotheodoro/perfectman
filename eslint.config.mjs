@@ -1,10 +1,24 @@
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import tseslint from "typescript-eslint";
 import importX from "eslint-plugin-import-x";
 
-const typeAwareProject = [
-  "packages/*/tsconfig.json",
-  "packages/*/tsconfig.test.json",
-];
+const packageNames = readdirSync(new URL("./packages", import.meta.url), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+
+// A tsconfig.test.json extends its production config and includes both source
+// and tests. Using it for lint avoids loading the same implementation files in
+// two separate typechecker programs while preserving type information.
+const typeAwareProject = packageNames.map((name) => {
+  const testConfig = `packages/${name}/tsconfig.test.json`;
+  return existsSync(join(import.meta.dirname, testConfig))
+    ? testConfig
+    : `packages/${name}/tsconfig.json`;
+});
 
 const testFiles = [
   "packages/*/src/**/*.test.ts",
