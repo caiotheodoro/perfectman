@@ -266,3 +266,11 @@ Experiment 5 uses a new clean-room persona population, because experiment 4's pe
 This entry is written before any experiment-5 frame outcome, mock consult census, pilot row, seed spending, freeze tag, or confirmatory row exists. It authorizes only the prefreeze clean-room build; it is not evidence about behavior and does not permit weakening or bypassing the provenance gate.
 
 Reversal clause: reverse only if documented consent for the pre-round-17 source passes a trusted authorization path that exists before the tag; never after a row exists.
+
+## 2026-12-10: experiment 5 prefreeze plumbing phase 2, still not evidence
+
+Written before the phase-2 implementation artifacts are committed. What is known at this boundary: the phase-1 clean-room persona roster, census-frame constructor, plan, arm constructors, and prefreeze boundary check exist as non-evidence plumbing; experiment 4's committed outcome artifacts exist and may be read programmatically only as already-committed historical inputs to power arithmetic; independent verification accepted phase 1 while naming the missing-pack registry asymmetry and the not-yet-wired prefreeze check. What is absent: no experiment-5 freeze, `PRE-REGISTRATION.md`, freeze manifest, tag, pushed proof, live pilot, live inference, confirmatory row, outcome row, call log, analysis, report, or outcome/contrast evidence exists. No owner authorization exists for a freeze, tag, publication, or live run in this lane.
+
+In force for the phase-2 prefreeze build: the runner persona registry must be coherent one-to-one config/pack pairing or fail closed; the mock census is consult-count plumbing only and is never outcome, contrast, validity, or behavioral evidence; power arithmetic may use only mock consult counts plus experiment-4 committed per-consult rates read programmatically from artifacts; analysis/report/check/runner code is written and tested prefreeze but must treat absent or partial designs as `registered-live-result-unavailable`, must never print outcomes, and must never convert partial rows into confirmatory evidence.
+
+Reversal clause: reverse or amend this boundary only by a later dated owner decision written before any experiment-5 outcome-producing row exists. Once any experiment-5 outcome-producing row exists, this prefreeze boundary is permanent history and cannot be retroactively revised.
