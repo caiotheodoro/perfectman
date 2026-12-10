@@ -66,6 +66,7 @@ This page is the stranger's index to what was decided, when, and what remains op
 | 2026-12-10 | Release Artifact and Measurement Runtime Pinning Policy | docs/adr/0028-release-artifact-policy.md | ADR | Accepted (2026-12-10) — release containers, their build toolchain, and future live-measurement Python environments use explicit immutable pins; mutable aliases are conveniences, never evidence. |
 | 2026-12-10 | Mock dice keyed on a hash of the agent id | docs/adr/0029-mock-dice-agent-hash.md | ADR | Accepted (2026-12-10) — the behavior bench mock keys its per-pulse dice on `randDigest(input.agentId, 31)`; this keying was selected before the code change and no alternative keying will be tried. |
 | 2026-12-10 | experiment 5 prefreeze plumbing phase 2, still not evidence | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
+| 2026-12-10 | experiment 5 prefreeze power JSON uses canonical output precision | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-10 | experiment 5 uses a new clean-room persona population | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 <!-- generated:end -->
 
