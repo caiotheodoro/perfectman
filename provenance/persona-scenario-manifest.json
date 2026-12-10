@@ -10,7 +10,7 @@
   "independentlyVerified": false,
   "status": "active",
   "coverage": {
-    "description": "Tracked or untracked-nonignored repository files matching persona/scenario suffixes plus JSON example artifacts under examples/presets, examples/simulations, examples/personas/compiled, examples/video, and the drafting-skill examples.",
+    "description": "Tracked or untracked-nonignored repository files matching persona/scenario suffixes, executable TypeScript persona sources under packages/shared/src/persona-packs/replication, plus JSON example artifacts under examples/presets, examples/simulations, examples/personas/compiled, examples/video, and the drafting-skill examples.",
     "personaScenarioSuffixes": [
       ".persona.md",
       ".scenario.md"
@@ -2254,6 +2254,30 @@
         "providerEgress": false
       },
       "notes": "Fixture for compiler/runtime tests only; test fixture use is not authorship or deployment clearance."
+    },
+    {
+      "path": "packages/shared/src/persona-packs/replication/index.ts",
+      "artifactKind": "persona_source",
+      "sha256": "fe402d8e5cbb66cddd2536895c399bb0905b85c5c326ed9eeae0f0ded2647e18",
+      "provenanceClass": "registered_clean_room_synthetic",
+      "provenance": {
+        "originKind": "synthetic_original",
+        "status": "active",
+        "cleanRoom": true,
+        "basis": "experiment-5 clean-room persona source written new before any replication outcome, census, pilot row, freeze, or measurement evidence; self-declared authoring metadata only",
+        "sourceKinds": [
+          "model_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": true,
+        "researchLocal": true,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Covers the five executable replication personas brisa, celso, mina, otto, and zefa. Registration is a hash/boundary pin, not independent authorship proof, publication clearance, human-deployment clearance, provider-egress clearance, or behavioral evidence."
     }
   ],
   "measurementTemplates": {

@@ -19,7 +19,7 @@ const problems = [];
 const fail = (message) => problems.push(message);
 const check = (condition, message) => { if (!condition) fail(message); };
 const hex64 = (value) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
-const ARTIFACT_KINDS = new Set(["persona_markdown", "scenario_markdown", "persona_json", "simulation_config", "preset_metadata", "scripted_video_example", "registration_manifest", "drafting_plan", "drafting_example_json"]);
+const ARTIFACT_KINDS = new Set(["persona_markdown", "scenario_markdown", "persona_json", "persona_source", "simulation_config", "preset_metadata", "scripted_video_example", "registration_manifest", "drafting_plan", "drafting_example_json"]);
 const PROVENANCE_CLASSES = new Set(["clean_room_synthetic", "registered_clean_room_synthetic", "embedded_composite_restricted", "legacy_unresolved_quarantined", "test_fixture", "mock_example_unprovenanced", "supporting_metadata", "scripted_example_not_model_input", "provenance_registration"]);
 const sha256File = (path) => createHash("sha256").update(readFileSync(join(ROOT, path))).digest("hex");
 const readText = (path) => readFileSync(join(ROOT, path), "utf8");
@@ -45,6 +45,7 @@ function covered(path) {
     if (path.endsWith("/plan.json")) return "drafting_plan";
     return "drafting_example_json";
   }
+  if (/^packages\/shared\/src\/persona-packs\/replication\/.*\.ts$/.test(path)) return "persona_source";
   return undefined;
 }
 

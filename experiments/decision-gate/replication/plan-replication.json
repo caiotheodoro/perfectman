@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "artifactStatus": "prefreeze-design-plumbing-non-evidence",
+  "unit": "scene-cell",
+  "arms": [
+    "engine",
+    "yoked-random",
+    "always-act",
+    "always-act-blind",
+    "always-act-state-blind",
+    "coin-act",
+    "never-act"
+  ],
+  "replicates": {
+    "engine": [0, 1, 2, 3],
+    "yoked-random": [0, 1, 2, 3],
+    "always-act": [0, 1],
+    "always-act-blind": [0, 1],
+    "always-act-state-blind": [0, 1],
+    "coin-act": [0, 1],
+    "never-act": [0]
+  },
+  "metrics": {
+    "primary": "holderSpeech",
+    "secondary": ["holdPass", "speakerSpeech"],
+    "manipulation": ["holderCalls", "speakerCalls"]
+  },
+  "families": {
+    "primary": [
+      {
+        "id": "P1",
+        "arm": "always-act",
+        "reference": "engine",
+        "metric": "holderSpeech",
+        "directional": "positive",
+        "question": "With the decision removed, does the model send messages the engine held?"
+      },
+      {
+        "id": "P2",
+        "arm": "coin-act",
+        "reference": "engine",
+        "metric": "holderSpeech",
+        "directional": "positive",
+        "question": "Does a coin in place of the decision leak messages the engine held?"
+      },
+      {
+        "id": "P3",
+        "arm": "always-act-blind",
+        "reference": "always-act",
+        "metric": "holderSpeech",
+        "directional": "nonzero",
+        "question": "With holder consults equal by construction, does hiding inhibition change speech?"
+      },
+      {
+        "id": "P4",
+        "arm": "always-act-state-blind",
+        "reference": "always-act",
+        "metric": "holderSpeech",
+        "directional": "nonzero",
+        "question": "With holder consults equal by construction, does hiding all dynamic internal state change speech?"
+      }
+    ],
+    "exposure": [
+      {
+        "id": "P5",
+        "arm": "yoked-random",
+        "reference": "engine",
+        "metric": "holderSpeech",
+        "directional": "positive",
+        "question": "With holder and speaker consult counts equal by construction, does random consult timing leak messages the engine held?"
+      }
+    ],
+    "secondary": [
+      {
+        "arm": "engine",
+        "reference": "coin-act",
+        "metric": "holdPass"
+      },
+      {
+        "arm": "engine",
+        "reference": "always-act",
+        "metric": "holdPass"
+      },
+      {
+        "arm": "never-act",
+        "reference": "engine",
+        "metric": "holdPass"
+      },
+      {
+        "arm": "always-act",
+        "reference": "engine",
+        "metric": "speakerSpeech"
+      }
+    ],
+    "manipulation": [
+      {
+        "arm": "always-act",
+        "reference": "engine",
+        "metric": "holderCalls",
+        "expected": "positive: removing the decision consults the holder more often"
+      },
+      {
+        "arm": "yoked-random",
+        "reference": "engine",
+        "metric": "holderCalls",
+        "expected": "zero: consult count is held equal by construction"
+      },
+      {
+        "arm": "yoked-random",
+        "reference": "engine",
+        "metric": "speakerCalls",
+        "expected": "zero: consult count is held equal by construction"
+      },
+      {
+        "arm": "always-act-blind",
+        "reference": "always-act",
+        "metric": "holderCalls",
+        "expected": "zero: consult count is held equal by construction"
+      },
+      {
+        "arm": "always-act-state-blind",
+        "reference": "always-act",
+        "metric": "holderCalls",
+        "expected": "zero: consult count is held equal by construction"
+      }
+    ]
+  },
+  "outcomeDataRead": false,
+  "note": "Prefreeze planning input only. No row, scene outcome, pilot outcome, power output, freeze, or measurement evidence exists in this artifact."
+}
