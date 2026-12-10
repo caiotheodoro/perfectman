@@ -39,8 +39,7 @@ const out = BANNER + body.trimStart().replace(/\r\n/g, "\n");
 // The cue vocabularies (camera-and-audio.md 8) as constants, so the planner and the checks share one list.
 const cue = JSON.parse(await readFile(cuePath, "utf8"));
 const lit = (v) => JSON.stringify(v, null, 2);
-const cueOut = `/* eslint-disable */
-/**
+const cueOut = `/**
  * GENERATED, DO NOT EDIT.
  * Source: packages/hotel/schema/cue-vocab.json (vendored from Tilehouse,
  * see schema/SOURCE.md). Regenerate: pnpm --filter @perfectman/hotel gen:director
@@ -79,8 +78,7 @@ if (tableErrors.length > 0) {
   console.error(`schema/verb-vocab.json fails its own table_schema (TBL-1):\n${tableErrors.join("\n")}`);
   process.exit(1);
 }
-const vocabOut = `/* eslint-disable */
-/**
+const vocabOut = `/**
  * GENERATED, DO NOT EDIT.
  * Source: packages/hotel/schema/verb-vocab.json (the hotel's published verb table, see schema/SOURCE.md).
  * Regenerate: pnpm --filter @perfectman/hotel gen:director
@@ -101,8 +99,7 @@ export const VOCAB_CONSTANTS = ${lit(vocab.constants)} as const;
 
 // The ids the verb table carries, for `@perfectman/shared`: `ACT_VERBS` (the verbs a run may propose, validate and offer a model) is this list, so a verb the hotel's table
 // does not have yet is never offered, and one it adds is live the moment this file is regenerated (the types and per-verb tables of `act-verbs.ts` know it already).
-const sharedVerbsOut = `/* eslint-disable */
-/**
+const sharedVerbsOut = `/**
  * GENERATED, DO NOT EDIT.
  * Source: packages/hotel/schema/verb-vocab.json (the hotel's published verb table, see packages/hotel/schema/SOURCE.md).
  * Regenerate: pnpm --filter @perfectman/hotel gen:director

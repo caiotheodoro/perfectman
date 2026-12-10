@@ -1,4 +1,3 @@
-/* eslint-disable */
 /**
  * GENERATED, DO NOT EDIT.
  * Source: packages/hotel/schema/cue-vocab.json (vendored from Tilehouse,
