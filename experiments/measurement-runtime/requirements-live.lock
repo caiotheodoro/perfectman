@@ -1,0 +1,23 @@
+# Forward-looking CPU live-measurement runtime for Python 3.11 on x86_64 Linux.
+# Hashes were read from the PyPI JSON API on 2026-12-10. The numpy and
+# MarkupSafe hashes are the cp311 manylinux x86_64 wheels; the pure-Python
+# packages use their py3-none-any wheels. llama-cpp-python has no PyPI wheel for
+# 0.3.38, so its pinned source distribution is compiled at install time. Install
+# requirements-build.lock first and use --no-build-isolation as documented there.
+#
+# This file deliberately does not rewrite experiments/decision-gate/requirements-live.txt:
+# that historical file truthfully records that the prebuilt CPU wheel index used by
+# the completed experiments was not recorded. This lock is only for future runs.
+
+llama-cpp-python==0.3.38 \
+    --hash=sha256:0570c9736b5e2a239b651da18687238eeba7fc2369dcdfd8cbb009dc1321e23f
+numpy==2.4.6 \
+    --hash=sha256:89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93
+diskcache==5.6.3 \
+    --hash=sha256:5e31b2d5fbad117cc363ebaf6b689474db18a1f6438bc82358b024abd4c2ca19
+jinja2==3.1.6 \
+    --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
+markupsafe==3.0.4 \
+    --hash=sha256:6da83a088f8ef93b2d483a8232a4dbf4d69d3d8496b568a03c56becac43e1808
+typing_extensions==4.16.0 \
+    --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
