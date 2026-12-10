@@ -1,0 +1,522 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://perfectman.local/schemas/live-measurement-envelope-v1.json",
+  "title": "perfectman live measurement envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "envelopeId",
+    "experimentId",
+    "createdAt",
+    "timestampAuthority",
+    "externalTimestamping",
+    "externalTimestampingClaim",
+    "repository",
+    "configPath",
+    "configSha256",
+    "inputs",
+    "runtime",
+    "servers",
+    "binding"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-live-measurement-envelope"
+    },
+    "envelopeId": {
+      "type": "string",
+      "minLength": 8
+    },
+    "experimentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "timestampAuthority": {
+      "const": "self_asserted_not_external"
+    },
+    "externalTimestamping": {
+      "const": false
+    },
+    "externalTimestampingClaim": {
+      "const": false
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit",
+        "worktreeClean",
+        "worktreeStatusLines"
+      ],
+      "properties": {
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "worktreeClean": {
+          "const": true
+        },
+        "worktreeStatusLines": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "configPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "configSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "role"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "runtime": {
+      "type": "object"
+    },
+    "servers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "serverInstanceId",
+          "endpoint",
+          "serverConfig",
+          "modelArtifact",
+          "serverScript",
+          "runtime"
+        ],
+        "properties": {
+          "serverInstanceId": {
+            "type": "string",
+            "minLength": 8
+          },
+          "modelArtifact": {
+            "type": "object",
+            "required": [
+              "servedModelId",
+              "sha256",
+              "bytes",
+              "revision",
+              "file"
+            ],
+            "properties": {
+              "servedModelId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "repository": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "file": {
+                "type": "string"
+              }
+            }
+          },
+          "serverScript": {
+            "type": "object",
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "process": {
+            "type": "object"
+          },
+          "endpoint": {
+            "type": "object",
+            "required": [
+              "host",
+              "port",
+              "baseUrl",
+              "class"
+            ],
+            "properties": {
+              "host": {
+                "const": "127.0.0.1"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "baseUrl": {
+                "type": "string"
+              },
+              "class": {
+                "const": "loopback"
+              }
+            }
+          },
+          "runtime": {
+            "type": "object",
+            "required": [
+              "llamaCppPython"
+            ],
+            "properties": {
+              "llamaCppPython": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "serverConfig": {
+            "type": "object",
+            "required": [
+              "threads",
+              "nCtx",
+              "contexts"
+            ],
+            "properties": {
+              "threads": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "nCtx": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "contexts": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rowIdFormat",
+        "callIdFormat",
+        "rowSessionRequired",
+        "requestMeasurementRequired",
+        "timestampLinkageUsed"
+      ],
+      "properties": {
+        "rowIdFormat": {
+          "type": "string"
+        },
+        "callIdFormat": {
+          "const": "<rowId>/call/<ordinal>"
+        },
+        "rowSessionRequired": {
+          "const": true
+        },
+        "requestMeasurementRequired": {
+          "const": true
+        },
+        "timestampLinkageUsed": {
+          "const": false
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rowBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "envelopeId",
+        "rowId",
+        "serverInstanceId",
+        "sourceCommit",
+        "worktreeClean",
+        "configSha256",
+        "modelSha256",
+        "servedModelId",
+        "expectedCallCount",
+        "callIdFormat",
+        "timestampLinkageUsed"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "perfectman-live-row-binding-v1"
+        },
+        "envelopeId": {
+          "type": "string",
+          "minLength": 8
+        },
+        "rowId": {
+          "type": "string",
+          "pattern": "^row-[0-9a-f]{32}$"
+        },
+        "serverInstanceId": {
+          "type": "string",
+          "minLength": 8
+        },
+        "sourceCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "worktreeClean": {
+          "const": true
+        },
+        "configSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "modelSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "servedModelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expectedCallCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "callIdFormat": {
+          "const": "<rowId>/call/<ordinal>"
+        },
+        "timestampLinkageUsed": {
+          "const": false
+        }
+      }
+    },
+    "call": {
+      "type": "object",
+      "required": [
+        "kind",
+        "schemaVersion",
+        "timestampAuthority",
+        "rowId",
+        "callOrdinal",
+        "callId",
+        "envelopeId",
+        "serverInstanceId",
+        "sourceCommit",
+        "configSha256",
+        "modelSha256",
+        "model",
+        "gguf_sha256",
+        "llama_cpp_python",
+        "threads",
+        "request",
+        "requestCanonicalSha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "perfectman-live-call-v2"
+        },
+        "schemaVersion": {
+          "const": 2
+        },
+        "timestampAuthority": {
+          "const": "self_asserted_not_external"
+        },
+        "rowId": {
+          "type": "string",
+          "pattern": "^row-[0-9a-f]{32}$"
+        },
+        "callOrdinal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "callId": {
+          "type": "string"
+        },
+        "envelopeId": {
+          "type": "string",
+          "minLength": 8
+        },
+        "serverInstanceId": {
+          "type": "string",
+          "minLength": 8
+        },
+        "sourceCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "configSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "modelSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gguf_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "llama_cpp_python": {
+          "type": "string"
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "request": {
+          "type": "object"
+        },
+        "requestCanonicalSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "completion": {
+          "type": "string"
+        },
+        "completionSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "error": {
+          "type": "string"
+        },
+        "usage": {
+          "type": "object"
+        },
+        "finish_reason": {
+          "type": "string"
+        },
+        "wall_s": {
+          "type": "number"
+        },
+        "cpu_s": {
+          "type": "number"
+        },
+        "loadavg_1m": {
+          "type": "number"
+        },
+        "ts": {
+          "type": "number"
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "required": [
+        "kind",
+        "event",
+        "rowId",
+        "envelopeId",
+        "serverInstanceId",
+        "sourceCommit",
+        "configSha256",
+        "modelSha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "perfectman-live-row-session-v2"
+        },
+        "event": {
+          "enum": [
+            "open",
+            "close"
+          ]
+        },
+        "rowId": {
+          "type": "string",
+          "pattern": "^row-[0-9a-f]{32}$"
+        },
+        "envelopeId": {
+          "type": "string",
+          "minLength": 8
+        },
+        "serverInstanceId": {
+          "type": "string",
+          "minLength": 8
+        },
+        "sourceCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "configSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "modelSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expectedCallCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actualCallCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ts": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

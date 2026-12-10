@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "kind": "perfectman-live-measurement-envelope",
+  "envelopeId": "11111111-2222-4333-8444-555555555555",
+  "experimentId": "synthetic-envelope-fixture",
+  "createdAt": "2026-12-10T00:00:00.000Z",
+  "timestampAuthority": "self_asserted_not_external",
+  "externalTimestamping": false,
+  "externalTimestampingClaim": false,
+  "repository": {
+    "commit": "ffffffffffffffffffffffffffffffffffffffff",
+    "worktreeClean": true,
+    "worktreeStatusLines": []
+  },
+  "configPath": "experiments/measurement-runtime/fixtures/valid/config.json",
+  "configSha256": "0766c41c157efc958c69f487e9a09fa16fe3b0a14372a605a9a5407bdd2aa37e",
+  "inputs": [
+    {
+      "path": "experiments/measurement-runtime/fixtures/valid/config.json",
+      "sha256": "7b17f06ad2f077e9f6928e7cf13ff8a0cd80fbea31112bd2d263d3d00781be3b",
+      "role": "synthetic fixture config"
+    }
+  ],
+  "runtime": {
+    "python": "synthetic",
+    "llamaCppProbe": {
+      "versionLine": "synthetic-fixture"
+    }
+  },
+  "servers": [
+    {
+      "serverInstanceId": "server-fixture-0001",
+      "endpoint": {
+        "host": "127.0.0.1",
+        "port": 19999,
+        "baseUrl": "http://127.0.0.1:19999/v1",
+        "class": "loopback"
+      },
+      "modelArtifact": {
+        "servedModelId": "qwen2.5-1.5b-instruct-q4_k_m",
+        "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+        "bytes": 1117320736,
+        "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+        "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+        "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+      },
+      "serverScript": {
+        "path": "experiments/measurement-runtime/serve_llama_v2.py",
+        "sha256": "03cdaca1304439e6ec65985f0ddf8e30cfb6e9665797ba4396770b585ee53adc"
+      },
+      "process": {
+        "pid": 0,
+        "command": [
+          "synthetic-fixture"
+        ],
+        "nice": 0
+      },
+      "runtime": {
+        "llamaCppPython": "synthetic-fixture"
+      },
+      "serverConfig": {
+        "threads": 1,
+        "nCtx": 4096,
+        "contexts": 2
+      }
+    }
+  ],
+  "binding": {
+    "rowIdFormat": "row-[32 lowercase hex chars of canonical row-key sha256]",
+    "callIdFormat": "<rowId>/call/<ordinal>",
+    "rowSessionRequired": true,
+    "requestMeasurementRequired": true,
+    "timestampLinkageUsed": false
+  }
+}
