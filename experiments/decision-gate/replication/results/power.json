@@ -1,6 +1,13 @@
 {
  "schemaVersion": 1,
  "artifactStatus": "prefreeze-power-plumbing-non-evidence",
+ "canonicalSerialization": {
+  "significantDigits": 10,
+  "appliedAt": "output-document-serialization-after-planning-arithmetic",
+  "comparison": "strict-byte-equality-no-numeric-tolerance",
+  "scope": "prefreeze-power-planning-artifact-only-never-outcome-rows-or-analyses",
+  "integerHandling": "safe-integers-exact-negative-zero-zero-nonfinite-rejected"
+ },
  "design": {
   "scenes": 59,
   "engineReplicates": 4,
@@ -12,8 +19,8 @@
   "path": "experiments/decision-gate/replication/pilot/mock-consults.json",
   "sha256": "43ac726a55fee33a3752e6bfcf8f884f19b198d7292a2230895f1cde7e41cb6c",
   "holderK": {
-   "mean": 0.6779661016949152,
-   "variance": 0.7607009480034468,
+   "mean": 0.6779661017,
+   "variance": 0.760700948,
    "distribution": {
     "0": 35,
     "1": 8,
@@ -21,8 +28,8 @@
    }
   },
   "speakerK": {
-   "mean": 1.4915254237288136,
-   "variance": 0.31772479172651513,
+   "mean": 1.491525424,
+   "variance": 0.3177247917,
    "distribution": {
     "1": 32,
     "2": 25,
@@ -38,7 +45,7 @@
     "sha256": "14abab8f0739957d912727475f5c4c1c44c32a91777a798122c5930db3d170f3"
    },
    "perConsultRates": {
-    "alwaysActPerConsult": 0.4888888888888889,
+    "alwaysActPerConsult": 0.4888888889,
     "enginePerConsult": 0.3,
     "inputs": {
      "alwaysActHolderSpeech": 22,
@@ -53,7 +60,7 @@
       "scenesTied": 4,
       "scenesHigher": 11,
       "scenesLower": 0,
-      "tieRate": 0.26666666666666666,
+      "tieRate": 0.2666666667,
       "positiveRate": 1
      },
      "powerN59": 1
@@ -64,16 +71,16 @@
       "scenesHigher": 11,
       "scenesLower": 1,
       "tieRate": 0.2,
-      "positiveRate": 0.9166666666666666
+      "positiveRate": 0.9166666667
      },
-     "powerN59": 0.9999924326742095
+     "powerN59": 0.9999924327
     }
    },
    "exposureP5": {
-    "expectedDifference": 0.128060263653484,
-    "variancePerSceneMean": 0.105086235330418,
-    "z": 3.034362625564202,
-    "power": 0.8586701657960711,
+    "expectedDifference": 0.1280602637,
+    "variancePerSceneMean": 0.1050862353,
+    "z": 3.034362626,
+    "power": 0.8586701658,
     "expectation": "positive-under-experiment-4-like-rates"
    }
   },
@@ -98,7 +105,7 @@
       "scenesTied": 4,
       "scenesHigher": 11,
       "scenesLower": 0,
-      "tieRate": 0.26666666666666666,
+      "tieRate": 0.2666666667,
       "positiveRate": 1
      },
      "powerN59": 1
@@ -108,17 +115,17 @@
       "scenesTied": 8,
       "scenesHigher": 6,
       "scenesLower": 1,
-      "tieRate": 0.5333333333333333,
-      "positiveRate": 0.8571428571428571
+      "tieRate": 0.5333333333,
+      "positiveRate": 0.8571428571
      },
-     "powerN59": 0.9170776226685294
+     "powerN59": 0.9170776227
     }
    },
    "exposureP5": {
-    "expectedDifference": -0.06779661016949151,
-    "variancePerSceneMean": 0.09065785693766158,
-    "z": -1.729542590973332,
-    "power": 0.4089805827192868,
+    "expectedDifference": -0.06779661017,
+    "variancePerSceneMean": 0.09065785694,
+    "z": -1.729542591,
+    "power": 0.4089805827,
     "expectation": "not-positive-registered-expectation"
    }
   }

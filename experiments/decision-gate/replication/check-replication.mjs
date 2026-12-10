@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { hashedSeed } from "../hold/arms-hold.mjs";
 import { replicationOrder } from "./arms-replication.mjs";
 import { frameDocument } from "./select-cells.mjs";
-import { powerDocument } from "./power-replication.mjs";
+import { POWER_JSON_SIGNIFICANT_DIGITS, powerDocument, serializePowerDocument } from "./power-replication.mjs";
 import { analyzeReplication, designComplete, parseRowsJsonl } from "./analyze-replication.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 
@@ -179,9 +179,10 @@ function verifyDeterministicInputs() {
   const powerPath = join(RESULTS, "power.json");
   check(existsSync(powerPath), "results/power.json is missing");
   if (existsSync(powerPath) && existsSync(censusPath)) {
-    check(readFileSync(powerPath, "utf8") === jsonText(powerDocument()), "results/power.json does not byte-match power-replication.mjs output");
+    check(readFileSync(powerPath, "utf8") === serializePowerDocument(powerDocument()), "results/power.json does not byte-match power-replication.mjs output");
     const power = JSON.parse(readFileSync(powerPath, "utf8"));
     check(power.registeredExpectations?.llama1b?.includes("not positive"), "power artifact lacks the registered not-positive Llama P5 expectation");
+    check(power.canonicalSerialization?.significantDigits === POWER_JSON_SIGNIFICANT_DIGITS && power.canonicalSerialization?.comparison === "strict-byte-equality-no-numeric-tolerance" && power.canonicalSerialization?.scope === "prefreeze-power-planning-artifact-only-never-outcome-rows-or-analyses", "power artifact lacks the governed canonical serialization declaration");
   }
 }
 

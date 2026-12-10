@@ -12,6 +12,13 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const sha256File = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
+const EXPERIMENT4_INPUT_SHA256 = Object.freeze({
+  qwen15: "14abab8f0739957d912727475f5c4c1c44c32a91777a798122c5930db3d170f3",
+  llama1b: "2c437e34c6ec45b6fb85ea916372e24c3cc32529380ceb06b80eb48b444d38bf",
+});
+
+export const POWER_JSON_SIGNIFICANT_DIGITS = 10;
+
 const alpha = 0.05;
 const primaryFamilySize = 4;
 const scenes = 59;
@@ -55,6 +62,46 @@ function erf(x) {
 }
 const normalCdf = (z) => 0.5 * (1 + erf(z / Math.sqrt(2)));
 
+/**
+ * Canonical decimal serialization for this prefreeze planning document only.
+ * Scientific arithmetic above remains unrounded until the output document is
+ * written. Integers that JSON can represent exactly stay exact; every other
+ * finite number is decimal-rounded to the governed significant precision. The
+ * checker still compares bytes exactly: this is canonicalization, never an
+ * approximate numeric equality tolerance.
+ */
+export function canonicalizePowerPlanningNumber(value) {
+  if (typeof value !== "number") throw new Error(`power planning value is not a number: ${typeof value}`);
+  if (!Number.isFinite(value)) throw new Error("power planning serialization refuses a non-finite number");
+  if (Object.is(value, -0)) return 0;
+  if (Number.isInteger(value)) {
+    if (!Number.isSafeInteger(value)) throw new Error("power planning serialization refuses a non-safe integer");
+    return value;
+  }
+  return Number(value.toPrecision(POWER_JSON_SIGNIFICANT_DIGITS));
+}
+
+export function canonicalizePowerPlanningValue(value, path = "$") {
+  if (typeof value === "number") {
+    try {
+      return canonicalizePowerPlanningNumber(value);
+    } catch (error) {
+      throw new Error(`${path}: ${error.message}`);
+    }
+  }
+  if (value === null || typeof value === "boolean" || typeof value === "string") return value;
+  if (Array.isArray(value)) return value.map((entry, index) => canonicalizePowerPlanningValue(entry, `${path}[${index}]`));
+  if (typeof value === "object") {
+    const out = {};
+    for (const [key, entry] of Object.entries(value)) out[key] = canonicalizePowerPlanningValue(entry, `${path}.${key}`);
+    return out;
+  }
+  throw new Error(`${path}: power planning serialization refuses ${typeof value}`);
+}
+
+export function serializePowerDocument(document) {
+  return JSON.stringify(canonicalizePowerPlanningValue(document), null, 1) + "\n";
+}
 
 function summarizeK(values) {
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
@@ -111,12 +158,14 @@ export function powerDocument(root = HERE) {
   const llamaAnalysis = readJson(llamaPath);
   const models = {};
   for (const [key, analysis, path] of [["qwen15", qwenAnalysis, qwenPath], ["llama1b", llamaAnalysis, llamaPath]]) {
+    const experiment4Sha256 = sha256File(path);
+    if (experiment4Sha256 !== EXPERIMENT4_INPUT_SHA256[key]) throw new Error(`${key} experiment-4 analysis input does not match its pinned committed artifact sha256`);
     const rates = ratesFromAnalysis(analysis);
     const p1 = primaryInputs(analysis, "always-act");
     const p2 = primaryInputs(analysis, "coin-act");
     const p5 = exposurePower({ kMean: holderK.mean, kVariance: holderK.variance, pa: rates.alwaysActPerConsult, pe: rates.enginePerConsult });
     models[key] = {
-      experiment4Artifact: { path: "experiments/decision-gate/sampled/results/analysis-" + key + ".json", sha256: sha256File(path) },
+      experiment4Artifact: { path: "experiments/decision-gate/sampled/results/analysis-" + key + ".json", sha256: experiment4Sha256 },
       perConsultRates: rates,
       signPower: {
         P1: { inputs: p1, powerN59: signDecisionPower({ n: scenes, tieRate: p1.tieRate, positiveRate: p1.positiveRate }) },
@@ -131,6 +180,13 @@ export function powerDocument(root = HERE) {
   return {
     schemaVersion: 1,
     artifactStatus: "prefreeze-power-plumbing-non-evidence",
+    canonicalSerialization: {
+      significantDigits: POWER_JSON_SIGNIFICANT_DIGITS,
+      appliedAt: "output-document-serialization-after-planning-arithmetic",
+      comparison: "strict-byte-equality-no-numeric-tolerance",
+      scope: "prefreeze-power-planning-artifact-only-never-outcome-rows-or-analyses",
+      integerHandling: "safe-integers-exact-negative-zero-zero-nonfinite-rejected",
+    },
     design: { scenes, engineReplicates: replicates, yokedRandomReplicates: replicates, primaryFamilySize, alpha },
     mockConsultInput: {
       path: "experiments/decision-gate/replication/pilot/mock-consults.json",
@@ -152,6 +208,6 @@ export function powerDocument(root = HERE) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const outIndex = process.argv.indexOf("--out");
   const out = resolve(outIndex >= 0 ? process.argv[outIndex + 1] : join(HERE, "results/power.json"));
-  writeFileSync(out, JSON.stringify(powerDocument(), null, 1) + "\n");
+  writeFileSync(out, serializePowerDocument(powerDocument()));
   console.error("power arithmetic written; prefreeze plumbing only");
 }

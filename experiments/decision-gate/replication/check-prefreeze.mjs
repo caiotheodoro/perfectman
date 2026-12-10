@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameDocument } from "./select-cells.mjs";
-import { powerDocument } from "./power-replication.mjs";
+import { POWER_JSON_SIGNIFICANT_DIGITS, powerDocument, serializePowerDocument } from "./power-replication.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const problems = [];
@@ -50,9 +50,10 @@ if (existsSync(censusPath)) {
 const powerPath = join(HERE, "results/power.json");
 check(existsSync(powerPath), "results/power.json is missing");
 if (existsSync(powerPath) && existsSync(censusPath)) {
-  check(readFileSync(powerPath, "utf8") === jsonText(powerDocument()), "results/power.json does not byte-match power-replication.mjs output");
+  check(readFileSync(powerPath, "utf8") === serializePowerDocument(powerDocument()), "results/power.json does not byte-match power-replication.mjs output");
   const power = JSON.parse(readFileSync(powerPath, "utf8"));
   check(power.artifactStatus === "prefreeze-power-plumbing-non-evidence" && power.outcomeDataRead === false, "power artifact is not marked prefreeze non-evidence");
+  check(power.canonicalSerialization?.significantDigits === POWER_JSON_SIGNIFICANT_DIGITS && power.canonicalSerialization?.comparison === "strict-byte-equality-no-numeric-tolerance" && power.canonicalSerialization?.scope === "prefreeze-power-planning-artifact-only-never-outcome-rows-or-analyses", "power artifact lacks the governed canonical serialization declaration");
 }
 
 const reportPath = join(HERE, "RESULTS.md");
