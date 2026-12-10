@@ -178,6 +178,9 @@ export function compilePersonaMarkdown(
         if (parsed.value.originKind === "real_person_derived") {
           bag.warn("Real-person-derived Markdown provenance is self-declared metadata, not reviewer-attested authorization; publication, human deployment, and provider egress fail closed.", { path: "provenance.originKind" });
         }
+        if (parsed.value.originKind === "unknown") {
+          bag.warn("Persona provenance originKind is unknown. An active ledger means only that this is the current ledger, not authorization; mock/compile inspection may proceed, but real local inference, publication, human deployment, and non-local provider egress fail closed.", { path: "provenance.originKind" });
+        }
         provenance = parsed.value;
       }
     } else {

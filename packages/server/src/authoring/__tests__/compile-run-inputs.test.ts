@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { roomFiles } from "@perfectman/shared";
 import { compileRunInputs, type RunInputs } from "../compile-run-inputs.js";
 import type { LLMConfig } from "../../llm/llm-config.js";
 
@@ -65,6 +66,30 @@ describe("compileRunInputs — the summary the preview panel reads", () => {
     expect(iris?.persona.id).toBe("tomas");
     expect(iris?.promptProfile.personaId).toBe("iris");
     expect(iris?.promptProfile.provenance).toMatchObject({ personaId: "iris", originKind: "synthetic_original", status: "active" });
+  });
+
+  it("compiles a generated room for deterministic mock inspection with unknown-provenance warnings and no blocking error", () => {
+    const generated = roomFiles({
+      title: "The empty platform",
+      situation: "Two fictional travellers blame each other for a missed train.",
+      people: [
+        { name: "Casey Fiction", role: "connector", goal: "Catch the train." },
+        { name: "Devon Fiction", role: "skeptic", goal: "Prove the delay was avoidable." },
+      ],
+    });
+    const result = compile({ kind: "markdown", personas: generated.personas, scenario: generated.scenario });
+    expect(result.ok).toBe(true);
+    expect(result.config).not.toBeNull();
+    expect(result.diagnostics.filter((d) => d.level === "error")).toEqual([]);
+    const warnings = result.diagnostics.filter((d) => d.level === "warning").map((d) => d.message).join(" ");
+    expect(warnings).toContain("originKind is unknown");
+    expect(warnings).toContain("active ledger means only that this is the current ledger, not authorization");
+    expect(warnings).toContain("mock/compile inspection may proceed");
+    expect(warnings).toContain("real local inference, publication, human deployment, and non-local provider egress fail closed");
+    for (const agent of result.config?.agents ?? []) {
+      expect(agent.promptProfile.provenance).toMatchObject({ originKind: "unknown", status: "active" });
+      expect(agent.llm.providerType).toBe("mock");
+    }
   });
 
   it("keys the language table by the same filename the agents point at", () => {

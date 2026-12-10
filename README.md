@@ -160,9 +160,12 @@ what the characters think instead of what they say.
 
 Type one line, pick a starter, or choose **Start a room** to reach the setup page.
 A story is already selected: pick another, or **Write your own** (two to six
-characters, each with a personality and a private goal). Paste an API key for an
-OpenAI-compatible model, press **Start the room**, and watch. The form writes
-ordinary Markdown; no Markdown knowledge is needed.
+characters, each with a personality and a private goal). The form writes ordinary
+Markdown; no Markdown knowledge is needed. At this revision a self-written
+generated room is compile/mock inspection only: authorship and consent are
+unverified, so its personas carry unknown provenance and run-start preflight
+blocks real local inference and non-local provider egress before any probe. Do
+not paste a hosted-model API key expecting that generated room to run.
 
 <details>
 <summary>Editing the files, the compiled config, and UI work</summary>

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LlmEnv } from "../config.js";
 import type { Sidecar } from "../sidecar.js";
 import type { FakeDirector } from "../testing/fake-director.js";
-import { bootSidecar, compiledScenario, waitFor } from "../testing/helpers.js";
+import { bootSidecar, compiledProviderEgressScenario, waitFor } from "../testing/helpers.js";
 import type { SidecarFrame } from "../director/index.js";
 
 let fake: FakeDirector | undefined;
@@ -114,18 +114,11 @@ describe("a run through the provider chain (local HTTP, no real model)", () => {
       { name: "local", baseUrl: `http://127.0.0.1:${port}/v1`, apiKeyEnv: "TEST_LINK_A_KEY", model: "model-a" },
       { name: "hosted", baseUrl: "https://hosted.invalid/v1", apiKeyEnv: "TEST_LINK_B_KEY", model: "model-b" },
     ];
-    const scenario = compiledScenario().body as { config: { agents: Array<{ promptProfile: { provenance?: import("@perfectman/shared").PersonaProvenance } }> } };
-    for (const agent of scenario.config.agents) {
-      if (!agent.promptProfile.provenance) throw new Error("compiled test persona lacks provenance");
-      agent.promptProfile.provenance = {
-        ...agent.promptProfile.provenance,
-        originKind: "synthetic_composite",
-        // Deployment is allowed, provider egress is deliberately absent: the failover policy, not the human-presence gate, is what must stop link 2.
-        sourceRefs: [{ kind: "author_notes", ref: "deployment-only-test-input", consentScope: "deployment", consentStatus: "documented" }],
-      };
-    }
+    // The default synthetic chain fixture is deliberately deployment-sufficient
+    // but has no provider-egress grant: the loopback link can be reached, while
+    // the failover policy itself is what must stop hosted link 2.
     const llmEnv: LlmEnv = { provider: "openai-compatible", baseUrl: chain[0]!.baseUrl, apiKeyEnv: "TEST_LINK_A_KEY", models: ["model-a", "model-b"], chain, prices: {}, concurrency: 3, softCallsPerMin: 600, softTokensPerHour: 5_000_000 };
-    const b = await bootSidecar({ config: { llm: llmEnv }, timing: { baseIntervalMs: 60_000 }, versions: { 31: scenario } });
+    const b = await bootSidecar({ config: { llm: llmEnv }, timing: { baseIntervalMs: 60_000 } });
     fake = b.fake;
     sidecar = b.sidecar;
     b.fake.startRun({ run: 7, room: 12, scenarioVersion: 31 });
@@ -322,7 +315,7 @@ describe("a run through the provider chain (local HTTP, no real model)", () => {
     process.env["TEST_LINK_A_KEY"] = "key-a";
     const chain = [{ name: "a", baseUrl: "http://127.0.0.1:9/a/v1", apiKeyEnv: "TEST_LINK_A_KEY", model: "model-a" }];
     const llmEnv: LlmEnv = { provider: "openai-compatible", baseUrl: chain[0]!.baseUrl, apiKeyEnv: "TEST_LINK_A_KEY", models: ["model-a"], chain, prices: { "model-a": { inUsdPerMTok: 0, outUsdPerMTok: 0 }, "sao10k/l3-lunaris-8b": { inUsdPerMTok: 0.04, outUsdPerMTok: 0.05 } }, concurrency: 3, softCallsPerMin: 600, softTokensPerHour: 5_000_000 };
-    const b = await bootSidecar({ config: { llm: llmEnv }, timing: { baseIntervalMs: 60_000 } });
+    const b = await bootSidecar({ config: { llm: llmEnv }, timing: { baseIntervalMs: 60_000 }, versions: { 31: compiledProviderEgressScenario().body } });
     fake = b.fake;
     sidecar = b.sidecar;
     b.fake.startRun({ run: 7, room: 12, scenarioVersion: 31, model: { id: "sao10k/l3-lunaris-8b", context: 8192, price_in: 0.04, price_out: 0.05 } });

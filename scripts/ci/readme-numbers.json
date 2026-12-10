@@ -660,25 +660,25 @@
     },
     {
       "file": "README.md",
-      "line": 180,
+      "line": 183,
       "token": "5317",
       "reason": "local development port/configuration value, not a measurement"
     },
     {
       "file": "README.md",
-      "line": 227,
+      "line": 230,
       "token": "1.2",
       "reason": "reported inference-speed approximation with no committed benchmark artifact; NOT_VERIFIED operational context"
     },
     {
       "file": "README.md",
-      "line": 227,
+      "line": 230,
       "token": "1.5",
       "reason": "reported inference-speed approximation with no committed benchmark artifact; NOT_VERIFIED operational context"
     },
     {
       "file": "README.md",
-      "line": 228,
+      "line": 231,
       "token": "40",
       "reason": "reported inference-speed approximation with no committed benchmark artifact; NOT_VERIFIED operational context"
     },

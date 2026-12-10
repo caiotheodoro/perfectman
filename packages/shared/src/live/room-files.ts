@@ -108,6 +108,9 @@ export function roomFiles(draft: RoomDraft): RoomFiles {
   const manner = MANNER[tongue];
   const script = draft.beats === undefined ? undefined : repairBeats(draft.beats, draft.people.map(person => person.name), tongue);
   const idOf = (name: string | undefined) => ids[names.indexOf(prose(name ?? "").toLowerCase())];
+  // One runtime ledger timestamp per generated room. It records when this
+  // unverified draft was compiled; it is not evidence of authorship or consent.
+  const now = new Date().toISOString();
   const personas = draft.people.map((person, index) => {
     const role = ROLES[person.role];
     if (!role || !prose(person.goal)) throw new Error("Choose a personality and a private goal for each character.");
@@ -130,13 +133,16 @@ export function roomFiles(draft: RoomDraft): RoomFiles {
       archetype: person.role, language: draft.language ?? "en", ...(spite ? {} : { calibrationFrom: role.calibration }), writingStyle: voice,
       presence: { messageLength: person.messageLength ?? "short", ...(speed ? { responseDelayMs: speed } : {}) },
       provenance: {
-        schemaVersion: 1, personaId: ids[index], displayName: name, originKind: "synthetic_original", status: "active",
-        authoredBy: "room drafting form", createdAt: "2026-12-06T00:00:00.000Z", updatedAt: "2026-12-06T00:00:00.000Z",
-        sourceRefs: [{ kind: "program_generated", ref: "roomFiles:v1", consentScope: "none", consentStatus: "not_applicable" }],
-        transformation: { method: "none", identifiersRemoved: true, incidentsRemovedOrFictionalized: true, relationshipGraphFictionalized: true, styleParaphrased: true },
-        sensitivity: { psychologicalInferences: false, relationshipInferences: false, incidentReferences: false, directStyleEvidence: false },
-        permissions: { mayUseInLocalResearch: true, mayUseInPublishedArtifacts: true, mayUseInHumanDeployment: true },
-        decisionRefs: ["round17-generated-persona-provenance"],
+        schemaVersion: 1, personaId: ids[index], displayName: name, originKind: "unknown", status: "active",
+        authoredBy: "room user (unverified)", createdAt: now, updatedAt: now,
+        sourceRefs: [
+          { kind: "author_notes", ref: "roomFiles:user-unverified-draft-fields:v1", consentStatus: "unknown" },
+          { kind: "program_generated", ref: "roomFiles:fixed-role-scaffold:v1", consentScope: "none", consentStatus: "not_applicable" },
+        ],
+        transformation: { method: "none", identifiersRemoved: false, incidentsRemovedOrFictionalized: false, relationshipGraphFictionalized: false, styleParaphrased: false },
+        sensitivity: { psychologicalInferences: true, relationshipInferences: true, incidentReferences: true, directStyleEvidence: true },
+        permissions: { mayUseInLocalResearch: false, mayUseInPublishedArtifacts: false, mayUseInHumanDeployment: false },
+        decisionRefs: [],
       } }) +
       `\n## Identity\n${words.identity} ${name}. ${identity ? `${identity} ` : ""}${voice}\n\n## Voice\n${[voice, ...carriage].map(line => `- ${line}`).join("\n")}\n\n## Style Examples\n${lines.map(line => `- ${line}`).join("\n")}\n\n## Private Motives\n- ${prose(person.goal)}\n` +
       (triggers.length ? `\n## Triggers\n\n\`\`\`yaml\n${triggers.map(t => `- trigger: ${JSON.stringify(t.trigger)}\n  behavior: ${JSON.stringify(t.behavior)}`).join("\n")}\n\`\`\`\n` : "") };

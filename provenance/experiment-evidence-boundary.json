@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "experiment-raw-call-evidence-boundary-v1",
+  "selfDeclared": true,
+  "independentlyVerified": false,
+  "reviewerAttestedAuthorization": "absent",
+  "boundary": {
+    "localAuditAndFrozenReanalysis": true,
+    "modelInput": false,
+    "providerEgress": false,
+    "wholesaleRedistribution": false,
+    "newUnregisteredMeasurementUse": false
+  },
+  "artifacts": [
+    {
+      "path": "experiments/decision-gate/hold/results/live-calls-a.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/hold/results/SHA256SUMS",
+      "checksumEntry": "live-calls-a.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/hold/results/live-calls-b.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/hold/results/SHA256SUMS",
+      "checksumEntry": "live-calls-b.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/hold/results/pilot/pilot-calls.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/hold/results/SHA256SUMS",
+      "checksumEntry": "pilot/pilot-calls.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/results/live-calls-a.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/results/SHA256SUMS",
+      "checksumEntry": "live-calls-a.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/results/live-calls-b.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/results/SHA256SUMS",
+      "checksumEntry": "live-calls-b.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/results/posthoc-rerun/calls-a.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/results/SHA256SUMS",
+      "checksumEntry": "posthoc-rerun/calls-a.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/results/posthoc-rerun/calls-b.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/results/SHA256SUMS",
+      "checksumEntry": "posthoc-rerun/calls-b.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/sampled/pilot/calls-llama1b.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/sampled/pilot/SHA256SUMS",
+      "checksumEntry": "calls-llama1b.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/sampled/pilot/calls-qwen05.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/sampled/pilot/SHA256SUMS",
+      "checksumEntry": "calls-qwen05.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/sampled/pilot/calls-qwen15.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/sampled/pilot/SHA256SUMS",
+      "checksumEntry": "calls-qwen15.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/sampled/pilot/calls-smollm17-partial.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/sampled/pilot/SHA256SUMS",
+      "checksumEntry": "calls-smollm17-partial.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/sampled/results/calls-llama1b.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/sampled/results/SHA256SUMS",
+      "checksumEntry": "calls-llama1b.jsonl"
+    },
+    {
+      "path": "experiments/decision-gate/sampled/results/calls-qwen15.jsonl",
+      "artifactRole": "raw_call_log",
+      "personaLineage": "canonical_unknown_consent_unresolved",
+      "checksumFile": "experiments/decision-gate/sampled/results/SHA256SUMS",
+      "checksumEntry": "calls-qwen15.jsonl"
+    }
+  ]
+}
