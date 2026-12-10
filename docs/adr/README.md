@@ -38,6 +38,7 @@ ADR-0001..0007 pre-date this convention and are historical records: their Status
 | [ADR-0026](0026-hotel-adapter-package.md) | `packages/hotel` as the Hotel Adapter Package |
 | [ADR-0027](0027-production-dependency-audit.md) | Production Dependency Audit and the Zod Major-Version Exception |
 | [ADR-0028](0028-release-artifact-policy.md) | Release Artifact and Measurement Runtime Pinning Policy |
+| [ADR-0029](0029-mock-dice-agent-hash.md) | Mock Dice Keyed on a Hash of the Agent Id |
 
 ## Template
 
