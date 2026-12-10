@@ -33,6 +33,19 @@ The provenance ledger is executable input validation, not evidence that a review
 
 Shipped persona/scenario examples are inventoried in [`../provenance/persona-scenario-manifest.json`](../provenance/persona-scenario-manifest.json). The hash-pinned audit runs in `test:gate`; a covered file added or edited without updating the manifest fails closed. The bundled preset library is a restricted remediation library, not a clean-room quickstart. The clean-room authoring shapes are the drafting skill examples, and the registered local real-model smoke path is [`../examples/simulations/live-quickstart/`](../examples/simulations/live-quickstart/).
 
+
+## Measurement scenarios are a different substrate
+
+The Markdown/web path above is an authoring and interactive-run path. It intentionally inherits or defaults the engine calibration side of a persona through `calibrationFrom` / config inflation. That is acceptable for remediation inspection and interactive authoring, but it is **not** the provenance-clean measurement substrate.
+
+For eval measurement scenes, `RoleplayScenario` may carry an explicit `personaBundle` (`packages/shared/src/scenarios/scenario.types.ts`). Each entry contains the complete engine `PersonaConfig` plus its `PersonaPack`; `ScenarioRunner` resolves cast ids exactly and fails closed on an unknown, aliased, or mismatched id. The legacy behavior bench passes `canonicalPersonaResolver()` explicitly at its call site. There is no longer a hidden first-canonical-persona substitution in the eval scenario runner.
+
+The static starting shape is [`../templates/provenance-clean-measurement/`](../templates/provenance-clean-measurement/). It is a compile/resolution template only: no live outcome, no experiment registration, no publication/deployment clearance, and no behavioral evidence. Validate it after a build with:
+
+```bash
+node scripts/ci/check-measurement-template.mjs
+```
+
 ## Scenario file minimum
 
 A scenario file is YAML frontmatter plus Markdown sections. The compiler requires:

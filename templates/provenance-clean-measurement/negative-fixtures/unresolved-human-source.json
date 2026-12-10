@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "measurement-template-negative-fixture",
+  "base": "../measurement-scenario.json",
+  "expectedProblem": "derived input",
+  "mutations": [
+    {
+      "op": "set",
+      "path": "/personaBundle/personas/0/pack/provenance/originKind",
+      "value": "real_person_derived"
+    },
+    {
+      "op": "set",
+      "path": "/personaBundle/personas/0/pack/provenance/sourceRefs/0/kind",
+      "value": "interview"
+    },
+    {
+      "op": "set",
+      "path": "/personaBundle/personas/0/pack/provenance/sourceRefs/0/consentStatus",
+      "value": "unknown"
+    },
+    {
+      "op": "remove",
+      "path": "/personaBundle/personas/0/pack/provenance/sourceRefs/0/consentScope"
+    }
+  ]
+}

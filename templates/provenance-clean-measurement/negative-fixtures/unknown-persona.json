@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "kind": "measurement-template-negative-fixture",
+  "base": "../measurement-scenario.json",
+  "expectedProblem": "Unknown persona",
+  "mutations": [
+    {
+      "op": "set",
+      "path": "/agents/0/personaId",
+      "value": "missing-measurement-shell"
+    }
+  ]
+}
