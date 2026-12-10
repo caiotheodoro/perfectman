@@ -185,6 +185,8 @@ function runnerStaticControls() {
     check(!new RegExp(`console\\.(?:error|log)\\([^\\n]*${field}`).test(pilot), `pilot runner prints prohibited outcome/content field ${field}`);
   }
   check(summarizer.includes("prohibitedOutputsAbsent") && summarizer.includes("contentlessSpeechOperational") && summarizer.includes("costExtrapolationInputs"), "pilot operational summarizer lacks its required contentless/cost/boundary schema");
+  check(operational.includes("PILOT_PROHIBITED_OUTPUT_NAMES") && summarizer.includes("prohibitedOutputsAbsent: [...PILOT_PROHIBITED_OUTPUT_NAMES]") && !/prohibitedOutputsAbsent:\s*\{/.test(summarizer), "pilot operational summary absence declarations are not the exact non-colliding value-list representation");
+  check(pilot.includes("contentlessSpeechCountsFromCommittedEvents(artifact.events)") && operational.includes("contentlessSpeechCountsFromCommittedEvents") && !operational.includes("contentlessSpeechCountsFromCompletions"), "contentless-speech operational metric is not wired to engine-committed events");
 }
 
 function verifyDeterministicInputs() {

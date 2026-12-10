@@ -117,7 +117,7 @@ The engine validity bar is strict majority hold-pass over engine runs. The yoked
 
 ## Contentless speech limitation
 
-The operational pilot counts committed speech events whose public payload content is empty or absent. This operational count is not a behavioral outcome, does not identify intent or meaning, and is not a confirmatory contrast.
+The operational pilot counts engine-committed \`message_sent\` and \`reply_sent\` events created during measured pulses; scenario-seed prior events are excluded. Its contentless-speech operational rate is exactly the number of those measured-pulse committed events whose committed event payload has an absent or zero-length \`content\` member, divided by all measured-pulse committed events of those two types. Raw provider completions and uncommitted parse attempts are neither the numerator nor the denominator. Counting is done in memory before the run artifact is discarded; payload text is not retained in rows or the operational summary. This operational rate is not a behavioral outcome, does not identify intent or meaning, and is not a confirmatory contrast.
 
 ## Provenance-blocked invalidation
 

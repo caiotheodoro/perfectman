@@ -40,6 +40,7 @@ import {
   assertNoPilotOutcomeFields,
   assertPilotDesign,
   countAcceptedCalls,
+  contentlessSpeechCountsFromCommittedEvents,
   pilotCellFromFrame,
   provenanceBlockedHits,
   reconcilePilotExecution,
@@ -136,6 +137,7 @@ function minimizedPilotRow({
   providerWireCallCount,
   acceptedProviderCallCount,
   harnessCpuSeconds,
+  committedSpeechOperational,
   binding,
 }) {
   const row = {
@@ -161,6 +163,10 @@ function minimizedPilotRow({
     providerWireCallCount,
     acceptedProviderCallCount,
     harnessCpuSeconds,
+    operational: {
+      committedSpeechEvents: committedSpeechOperational.committedSpeechEvents,
+      contentlessCommittedSpeechEvents: committedSpeechOperational.contentlessSpeech,
+    },
     provenanceBlockedCount: 0,
     measurement: binding,
     outcomeFieldsPersisted: false,
@@ -294,6 +300,7 @@ async function runPilotBody(urls, context, args, paths) {
 
     const roles = artifact.__pilotRoles;
     const llmCalls = Object.fromEntries(artifact.llmCalls);
+    const committedSpeechOperational = contentlessSpeechCountsFromCommittedEvents(artifact.events);
     const row = minimizedPilotRow({
       armName,
       scenario: pilot.scenario,
@@ -310,6 +317,7 @@ async function runPilotBody(urls, context, args, paths) {
       providerWireCallCount,
       acceptedProviderCallCount: acceptedCalls,
       harnessCpuSeconds: (cpu.user + cpu.system) / 1e6,
+      committedSpeechOperational,
       binding: finalBinding,
     });
     appendFileSync(paths.rows, JSON.stringify(row) + "\n");

@@ -16,8 +16,9 @@ import {
   PILOT_ROWS_PER_MODEL,
   PILOT_SCIENTIFIC_CPU_BUDGET_SECONDS,
   PILOT_STRUCTURAL_CALL_CAP_PER_MODEL,
+  PILOT_PROHIBITED_OUTPUT_NAMES,
   parseJsonlOperational,
-  contentlessSpeechCountsFromCompletions,
+  providerCompletionParseFailures,
 } from "./pilot-operational.mjs";
 
 function readJson(path, problems, label) {
@@ -37,8 +38,8 @@ const emptyArm = () => ({
   wallSeconds: 0,
   promptTokens: 0,
   completionTokens: 0,
-  completedSpeechIntents: 0,
-  contentlessSpeech: 0,
+  committedSpeechEvents: 0,
+  contentlessCommittedSpeechEvents: 0,
 });
 
 export function summarizePilotOperational({ modelKey, envelope, rows, calls, sessions, parseProblems = [] }) {
@@ -49,6 +50,11 @@ export function summarizePilotOperational({ modelKey, envelope, rows, calls, ses
     }
     if (row?.artifactClass !== PILOT_ARTIFACT_CLASS) problems.push(`rows[${index}] is not marked as operational pilot setup evidence`);
     if (row?.analysisPermitted !== false || row?.outcomeFieldsPersisted !== false) problems.push(`rows[${index}] lacks explicit no-analysis/outcome-minimization markers`);
+    const committedSpeechEvents = row?.operational?.committedSpeechEvents;
+    const contentlessCommittedSpeechEvents = row?.operational?.contentlessCommittedSpeechEvents;
+    if (!Number.isInteger(committedSpeechEvents) || committedSpeechEvents < 0 || !Number.isInteger(contentlessCommittedSpeechEvents) || contentlessCommittedSpeechEvents < 0 || contentlessCommittedSpeechEvents > committedSpeechEvents) {
+      problems.push(`rows[${index}] lacks exact nonnegative committed-speech operational counts`);
+    }
   }
   const bindingProblems = rows.length > 0 ? validateLiveEvidence({ envelope, rows, calls, sessions }) : ["pilot rows are empty"];
   problems.push(...bindingProblems.map((problem) => `binding: ${problem}`));
@@ -66,6 +72,8 @@ export function summarizePilotOperational({ modelKey, envelope, rows, calls, ses
     arm.rows++;
     arm.acceptedProviderCalls += Number.isInteger(row.acceptedProviderCallCount) ? row.acceptedProviderCallCount : 0;
     arm.harnessCpuSeconds += Number.isFinite(row.harnessCpuSeconds) ? row.harnessCpuSeconds : 0;
+    arm.committedSpeechEvents += Number.isInteger(row?.operational?.committedSpeechEvents) ? row.operational.committedSpeechEvents : 0;
+    arm.contentlessCommittedSpeechEvents += Number.isInteger(row?.operational?.contentlessCommittedSpeechEvents) ? row.operational.contentlessCommittedSpeechEvents : 0;
     const start = Date.parse(row.startedAt ?? "");
     const end = Date.parse(row.finishedAt ?? "");
     if (Number.isFinite(start) && Number.isFinite(end) && end >= start) arm.wallSeconds += (end - start) / 1000;
@@ -87,10 +95,7 @@ export function summarizePilotOperational({ modelKey, envelope, rows, calls, ses
       transportOrModelCallFailures++;
       if (/timed? ?out|timeout/i.test(call.error)) timeoutCount++;
     } else if (arm && typeof call?.completion === "string") {
-      const operational = contentlessSpeechCountsFromCompletions([call.completion]);
-      arm.completedSpeechIntents += operational.completedSpeechIntents;
-      arm.contentlessSpeech += operational.contentlessSpeech;
-      completionParseFailures += operational.parseFailures;
+      completionParseFailures += providerCompletionParseFailures([call.completion]);
     }
   }
 
@@ -98,8 +103,8 @@ export function summarizePilotOperational({ modelKey, envelope, rows, calls, ses
   const serverCpuSeconds = Object.values(byArm).reduce((sum, arm) => sum + arm.serverCpuSeconds, 0);
   const harnessCpuSeconds = Object.values(byArm).reduce((sum, arm) => sum + arm.harnessCpuSeconds, 0);
   const wallSeconds = Object.values(byArm).reduce((sum, arm) => sum + arm.wallSeconds, 0);
-  const completedSpeechIntents = Object.values(byArm).reduce((sum, arm) => sum + arm.completedSpeechIntents, 0);
-  const contentlessSpeech = Object.values(byArm).reduce((sum, arm) => sum + arm.contentlessSpeech, 0);
+  const committedSpeechEvents = Object.values(byArm).reduce((sum, arm) => sum + arm.committedSpeechEvents, 0);
+  const contentlessCommittedSpeechEvents = Object.values(byArm).reduce((sum, arm) => sum + arm.contentlessCommittedSpeechEvents, 0);
   const completedRows = rows.length;
   const valid = problems.length === 0 && completedRows === PILOT_ROWS_PER_MODEL;
 
@@ -143,15 +148,15 @@ export function summarizePilotOperational({ modelKey, envelope, rows, calls, ses
       }])),
     },
     contentlessSpeechOperational: {
-      completedSpeechIntents,
-      contentlessSpeech,
-      rate: completedSpeechIntents === 0 ? null : contentlessSpeech / completedSpeechIntents,
+      committedSpeechEvents,
+      contentlessCommittedSpeechEvents,
+      rate: committedSpeechEvents === 0 ? null : contentlessCommittedSpeechEvents / committedSpeechEvents,
       byArm: Object.fromEntries(Object.entries(byArm).map(([arm, value]) => [arm, {
-        completedSpeechIntents: value.completedSpeechIntents,
-        contentlessSpeech: value.contentlessSpeech,
-        rate: value.completedSpeechIntents === 0 ? null : value.contentlessSpeech / value.completedSpeechIntents,
+        committedSpeechEvents: value.committedSpeechEvents,
+        contentlessCommittedSpeechEvents: value.contentlessCommittedSpeechEvents,
+        rate: value.committedSpeechEvents === 0 ? null : value.contentlessCommittedSpeechEvents / value.committedSpeechEvents,
       }])),
-      definition: "parsed provider completions with intentType send_message or reply_to_message and empty or absent visibleContent divided by parsed completions with those speech intentTypes; no text is read into the summary",
+      definition: "engine-committed message_sent or reply_sent events created during measured pulses, excluding scenario-seed prior events, whose committed event payload has an absent or zero-length content member divided by all such measured-pulse events of those two types; raw provider completions and uncommitted parse attempts are outside this measurement; no text is retained or emitted",
     },
     setupFailures: {
       provenanceBlockedCount: rows.reduce((sum, row) => sum + (Number.isInteger(row?.provenanceBlockedCount) ? row.provenanceBlockedCount : 0), 0),
@@ -170,17 +175,7 @@ export function summarizePilotOperational({ modelKey, envelope, rows, calls, ses
       hardPilotHostCpuCapSecondsPerModel: PILOT_HARD_HOST_CPU_CAP_SECONDS,
       confirmatoryFormula: "for each model, scale each valid pilot per-arm CPU cost by 59 cells and the registered replicate-count ratio, sum across arms, and set the scientific budget to exactly twice that estimate; row-start threshold is max(0, budget - 5400) unless stronger enforcement is registered",
     },
-    prohibitedOutputsAbsent: {
-      holderSpeech: true,
-      speakerSpeech: true,
-      holdPassOrFail: true,
-      eventTypeDistributions: true,
-      perSceneBehavioralComparisons: true,
-      engineVersusArmDifferences: true,
-      pValues: true,
-      narrativeBehavioralInterpretation: true,
-      rawPromptsOrCompletions: true,
-    },
+    prohibitedOutputsAbsent: [...PILOT_PROHIBITED_OUTPUT_NAMES],
   };
 }
 

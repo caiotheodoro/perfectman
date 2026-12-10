@@ -24,6 +24,18 @@ export const PILOT_ARTIFACT_CLASS = "prefreeze_operational_pilot_nonconfirmatory
 export const PILOT_JOURNAL_KIND = "exp5-pilot-row-journal-v1";
 export const PILOT_JOURNAL_STATES = Object.freeze(["opened", "scenario-complete", "close-accepted", "row-committed"]);
 export const PILOT_OUTCOME_FIELDS = Object.freeze(["holderSpeech", "speakerSpeech", "holdPass", "failed", "eventTypes", "speech", "speechByAgent", "signalsPassed", "signalsTotal", "providerSilence", "completion", "messages", "visibleContent", "privateMotiveSummary", "perScene", "families", "pHolm"]);
+/** Names declared absent by operational summaries. They are values, never object keys, so the declaration cannot collide with a prohibited outcome field name. */
+export const PILOT_PROHIBITED_OUTPUT_NAMES = Object.freeze([
+  "holderSpeech",
+  "speakerSpeech",
+  "holdPassOrFail",
+  "eventTypeDistributions",
+  "perSceneBehavioralComparisons",
+  "engineVersusArmDifferences",
+  "pValues",
+  "narrativeBehavioralInterpretation",
+  "rawPromptsOrCompletions",
+]);
 
 export function pilotCellFromFrame(frame, buildHoldScene) {
   const id = frame?.pilotCellExcluded;
@@ -188,28 +200,38 @@ export function provenanceBlockedHits(artifact) {
 }
 
 /**
- * Operational contentless-speech counts over parsed provider completion JSON.
- * Only intentType and the presence/emptiness of visibleContent are inspected;
- * text is never retained or emitted. Unparseable completions are counted by the
- * caller as parse failures and are not treated as speech intents.
+ * Operational contentless-speech counts over engine-committed events. The
+ * measurement is exactly committed `message_sent`/`reply_sent` events created
+ * during the measured pulses (scenario-seed prior events are excluded) whose
+ * committed event payload has an absent or zero-length `content` member,
+ * divided by all such measured-pulse events. Only event type, the
+ * scenario-seed visibility marker, and the presence/length of the payload
+ * member are inspected; payload text is never retained or emitted. Raw provider completions and uncommitted parse attempts
+ * are outside this measurement.
  */
-export function contentlessSpeechCountsFromCompletions(completions) {
-  let completedSpeechIntents = 0;
+export function contentlessSpeechCountsFromCommittedEvents(events) {
+  let committedSpeechEvents = 0;
   let contentlessSpeech = 0;
+  for (const event of events) {
+    if (event?.type !== "message_sent" && event?.type !== "reply_sent") continue;
+    if (event.visibility?.visibilityReason === "scenario_seed") continue;
+    committedSpeechEvents++;
+    if (typeof event.payload?.content !== "string" || event.payload.content.length === 0) contentlessSpeech++;
+  }
+  return { committedSpeechEvents, contentlessSpeech };
+}
+
+/** Count provider-completion JSON parse failures as setup failures without interpreting any parsed intent as a committed event. */
+export function providerCompletionParseFailures(completions) {
   let parseFailures = 0;
   for (const completion of completions) {
-    let intent;
     try {
-      intent = JSON.parse(completion);
+      JSON.parse(completion);
     } catch {
       parseFailures++;
-      continue;
     }
-    if (intent?.intentType !== "send_message" && intent?.intentType !== "reply_to_message") continue;
-    completedSpeechIntents++;
-    if (typeof intent.visibleContent !== "string" || intent.visibleContent.length === 0) contentlessSpeech++;
   }
-  return { completedSpeechIntents, contentlessSpeech, parseFailures };
+  return parseFailures;
 }
 
 export function assertNoPilotOutcomeFields(row) {

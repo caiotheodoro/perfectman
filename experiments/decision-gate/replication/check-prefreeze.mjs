@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { frameDocument } from "./select-cells.mjs";
 import { POWER_JSON_SIGNIFICANT_DIGITS, powerDocument, serializePowerDocument } from "./power-replication.mjs";
 import { PILOT_PINNED_ARTIFACTS } from "./pin-pilot-artifacts.mjs";
+import { PILOT_PROHIBITED_OUTPUT_NAMES } from "./pilot-operational.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const problems = [];
@@ -45,6 +46,9 @@ function validateOperationalSummary(path) {
     check(summary.artifactClass === "prefreeze_operational_pilot_nonconfirmatory_setup_evidence", "operational summary has the wrong artifact class");
     check(summary.outcomeDataRead === false && summary.analysisPermitted === false, "operational summary lacks explicit no-outcome/no-analysis markers");
     check(summary.schemaVersion === 1 && summary.models && typeof summary.models === "object", "operational summary lacks its schemaVersion/models operational shape");
+    for (const [modelKey, model] of Object.entries(summary.models && typeof summary.models === "object" ? summary.models : {})) {
+      check(JSON.stringify(model?.prohibitedOutputsAbsent) === JSON.stringify(PILOT_PROHIBITED_OUTPUT_NAMES), `operational summary model ${modelKey} does not declare prohibited outputs as the exact non-colliding value list`);
+    }
     scan(summary, "operational-summary");
   } catch {
     problems.push("pilot operational-summary.json is not parseable JSON");
@@ -142,6 +146,7 @@ if (PHASE === "freeze-preparation") {
     check(draft.includes("DRAFT — unfrozen — not evidence — not authorization"), "draft pre-registration lacks its exact unfrozen/non-evidence status");
     check(!draft.includes("ARTIFACT-MISSING"), "freeze-preparation draft still contains artifact-missing placeholders");
     check(draft.includes("Exact stop and cap semantics") && draft.includes("Provenance-blocked invalidation") && draft.includes("Contentless speech limitation"), "freeze-preparation draft lacks required cap/provenance/contentless-speech sections");
+    check(draft.includes("engine-committed `message_sent` and `reply_sent` events created during measured pulses; scenario-seed prior events are excluded") && draft.includes("Raw provider completions and uncommitted parse attempts are neither the numerator nor the denominator"), "freeze-preparation draft does not state the exact committed-event contentless-speech measurement");
   }
   if (existsSync(draftFrozenPath)) {
     const lines = readFileSync(draftFrozenPath, "utf8").split("\n").filter((line) => line.trim());

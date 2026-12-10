@@ -1,16 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
+  PILOT_ARTIFACT_CLASS,
+  PILOT_EXPERIMENT_ID,
+  PILOT_JOURNAL_KIND,
+  PILOT_PROHIBITED_OUTPUT_NAMES,
   PILOT_STRUCTURAL_CALL_CAP_PER_MODEL,
   PILOT_STRUCTURAL_ROW_CAP_PER_MODEL,
   assertNoPilotOutcomeFields,
   assertPilotDesign,
-  contentlessSpeechCountsFromCompletions,
+  contentlessSpeechCountsFromCommittedEvents,
   provenanceBlockedHits,
+  providerCompletionParseFailures,
   reconcilePilotExecution,
 } from "./pilot-operational.mjs";
 import { renderReplicationReport } from "./report-replication.mjs";
@@ -22,6 +29,18 @@ import { reconcileMeasurementJournal } from "./row-journal.mjs";
 import { analyzeReplication } from "./analyze-replication.mjs";
 import { PILOT_PINNED_ARTIFACTS, pinPilotArtifacts } from "./pin-pilot-artifacts.mjs";
 import { createServer } from "node:net";
+import {
+  LIVE_CALL_KIND,
+  LIVE_SESSION_KIND,
+  createStartupEnvelope,
+  finalizeMeasurementBinding,
+  measurementRequestFields,
+  measurementRowId,
+  measurementRowIdentity,
+  sha256Canonical,
+  sha256Text,
+} from "../../measurement-runtime/envelope.mjs";
+import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../../..");
@@ -51,14 +70,20 @@ test("pilot rows reject outcome fields structurally", () => {
   assert.doesNotThrow(() => assertNoPilotOutcomeFields({ holderCalls: 1, measurement: {} }));
 });
 
-test("contentless speech operational count retains no text", () => {
-  assert.deepEqual(contentlessSpeechCountsFromCompletions([
-    JSON.stringify({ intentType: "send_message", visibleContent: "text" }),
-    JSON.stringify({ intentType: "reply_to_message", visibleContent: "" }),
-    JSON.stringify({ intentType: "send_message" }),
-    JSON.stringify({ intentType: "no_op" }),
-    "not-json",
-  ]), { completedSpeechIntents: 3, contentlessSpeech: 2, parseFailures: 1 });
+test("contentless speech operational count measures committed events, never raw uncommitted completions", () => {
+  const rejectedRawCompletion = JSON.stringify({ intentType: "send_message", visibleContent: "" });
+  // This raw provider completion is parseable but is not an engine-committed
+  // speech event; with no committed events it contributes neither numerator nor denominator.
+  assert.equal(providerCompletionParseFailures([rejectedRawCompletion]), 0);
+  assert.deepEqual(contentlessSpeechCountsFromCommittedEvents([]), { committedSpeechEvents: 0, contentlessSpeech: 0 });
+  assert.deepEqual(contentlessSpeechCountsFromCommittedEvents([
+    { type: "message_sent", payload: { content: "" } },
+    { type: "reply_sent", payload: {} },
+    { type: "message_sent", payload: { content: "committed text" } },
+    { type: "message_sent", payload: { content: "" }, visibility: { visibilityReason: "scenario_seed" } },
+    { type: "no_op_recorded", payload: {} },
+  ]), { committedSpeechEvents: 3, contentlessSpeech: 2 });
+  assert.equal(providerCompletionParseFailures(["not-json"]), 1);
 });
 
 function fixture(stateSequence) {
@@ -94,6 +119,7 @@ test("static boundaries: runner wiring, blindness, caps, no analysis", () => {
   assert.match(pilot, /enforcePilotModelOrder/);
   assert.match(pilot, /fixed pilot model order violation/);
   assert.match(pilot, /provenanceBlockedHits\(artifact\)/);
+  assert.match(pilot, /contentlessSpeechCountsFromCommittedEvents\(artifact\.events\)/);
   assert.match(pilot, /PILOT_STRUCTURAL_CALL_CAP_PER_MODEL/);
   assert.doesNotMatch(pilot, /analyze-replication|report-replication|analyzeReplication\(/);
   assert.doesNotMatch(pilot, /console\.(?:error|log)\([^\n]*(?:holderSpeech|speakerSpeech|holdPass|visibleContent|privateMotiveSummary|completion)/);
@@ -109,9 +135,12 @@ test("static boundaries: phase gate, operational-only summary, report refusal de
   assert.match(phase, /plumbing phase keeps the old pilot-artifact prohibition/);
   const summary = read("experiments/decision-gate/replication/summarize-pilot-operational.mjs");
   assert.match(summary, /prohibitedOutputsAbsent/);
+  assert.match(summary, /PILOT_PROHIBITED_OUTPUT_NAMES/);
   assert.match(summary, /contentlessSpeechOperational/);
+  assert.match(summary, /contentlessSpeechCountsFromCommittedEvents|committedSpeechEvents/);
   assert.match(summary, /costExtrapolationInputs/);
-  assert.match(summary, /rawPromptsOrCompletions/);
+  assert.match(read("experiments/decision-gate/replication/pilot-operational.mjs"), /rawPromptsOrCompletions/);
+  assert.doesNotMatch(summary, /prohibitedOutputsAbsent:\s*\{/);
   const analyzer = read("experiments/decision-gate/replication/analyze-replication.mjs");
   assert.match(analyzer, /pilot-cell or pilot-identity rows are prohibited/);
   const report = read("experiments/decision-gate/replication/report-replication.mjs");
@@ -245,6 +274,10 @@ test("draft pre-registration uses artifact-missing placeholders and validated ca
   };
   const draft = draftPreregistration({ operationalSummary: summary, operationalSummaryPath: "/tmp/operational-summary.json", generatedAt: "test" });
   assert.match(draft, /`qwen15`: scientific budget placeholder `2006` CPU-seconds/);
+  assert.match(draft, /engine-committed `message_sent` and `reply_sent` events created during measured pulses; scenario-seed prior events are excluded/);
+  assert.match(draft, /absent or zero-length `content` member/);
+  assert.match(draft, /Raw provider completions and uncommitted parse attempts are neither the numerator nor the denominator/);
+  assert.doesNotMatch(draft, /parsed provider completions with intentType/);
   assert.doesNotMatch(draft, /holderSpeech: [^`]/);
 });
 
@@ -276,6 +309,208 @@ test("analyzer refuses pilot identity and excluded pilot cell before design anal
     assert.match(result.reason, /pilot-cell or pilot-identity/);
     assert.equal("families" in result, false);
   }
+});
+
+function copyReplicationPhaseTree() {
+  const sandbox = mkdtempSync(join(tmpdir(), "pilot-phase-integration-"));
+  const repoRoot = join(sandbox, "repo");
+  const decisionGate = join(repoRoot, "experiments/decision-gate");
+  const replicationRoot = join(decisionGate, "replication");
+  mkdirSync(replicationRoot, { recursive: true });
+  mkdirSync(join(decisionGate, "sampled/results"), { recursive: true });
+  mkdirSync(join(decisionGate, "hold"), { recursive: true });
+  mkdirSync(join(repoRoot, "packages/shared"), { recursive: true });
+  mkdirSync(join(repoRoot, "experiments/measurement-runtime"), { recursive: true });
+  mkdirSync(join(repoRoot, "scripts/repro"), { recursive: true });
+  cpSync(HERE, replicationRoot, { recursive: true });
+  cpSync(join(HERE, "../arms.mjs"), join(decisionGate, "arms.mjs"));
+  cpSync(join(HERE, "../hold/arms-hold.mjs"), join(decisionGate, "hold/arms-hold.mjs"));
+  cpSync(join(ROOT, "packages/shared/dist"), join(repoRoot, "packages/shared/dist"), { recursive: true });
+  cpSync(join(ROOT, "experiments/measurement-runtime/envelope.mjs"), join(repoRoot, "experiments/measurement-runtime/envelope.mjs"));
+  for (const rel of ["requirements-build.lock", "requirements-live.lock"]) {
+    cpSync(join(ROOT, "experiments/measurement-runtime", rel), join(repoRoot, "experiments/measurement-runtime", rel));
+  }
+  cpSync(join(ROOT, "scripts/repro/models.json"), join(repoRoot, "scripts/repro/models.json"));
+  symlinkSync(join(ROOT, "node_modules"), join(repoRoot, "node_modules"), { type: "dir" });
+  if (existsSync(join(ROOT, "packages/shared/node_modules"))) symlinkSync(join(ROOT, "packages/shared/node_modules"), join(repoRoot, "packages/shared/node_modules"), { type: "dir" });
+  for (const name of ["analysis-qwen15.json", "analysis-llama1b.json"]) {
+    cpSync(join(HERE, "../sampled/results", name), join(decisionGate, "sampled/results", name));
+  }
+  return { repoRoot, replicationRoot };
+}
+
+function syntheticPilotBundle(modelKey) {
+  const commit = "d".repeat(40);
+  const serverInstanceId = `server-${modelKey}-synthetic`;
+  const server = {
+    serverInstanceId,
+    modelArtifact: { sha256: "a".repeat(64), servedModelId: modelKey, revision: "b".repeat(40), bytes: 1 },
+    serverScript: { sha256: "c".repeat(64) },
+    endpoint: { class: "loopback", host: "127.0.0.1", port: 1 },
+    serverConfig: { threads: 1, nCtx: 4096, contexts: 2 },
+    runtime: { llamaCppPython: "synthetic-python-runtime" },
+  };
+  const gitImpl = () => ({ status: 0, stdout: "", stderr: "" });
+  const envelope = createStartupEnvelope({
+    root: ROOT,
+    experimentId: PILOT_EXPERIMENT_ID,
+    config: { syntheticOperationalIntegrationFixture: true, modelKey },
+    inputs: [],
+    servers: [server],
+    createdAt: "2026-12-10T00:00:00.000Z",
+    envelopeId: `envelope-${modelKey}-synthetic`,
+    gitImpl: (command, args) => ({ ...gitImpl(command, args), stdout: args.includes("rev-parse") ? `${commit}\n` : "" }),
+  });
+  const rows = [];
+  const calls = [];
+  const sessions = [];
+  const sceneId = REGISTERED_FRAME.pilotCellExcluded;
+  const sceneParts = sceneId.split("_");
+  const holder = sceneParts.at(-2);
+  const speaker = sceneParts.at(-1);
+  for (const [position, arm] of REGISTERED_PLAN.arms.entries()) {
+    const seed = 7700 + position;
+    const rowId = measurementRowId({ experimentId: PILOT_EXPERIMENT_ID, arm, sceneId, replicate: 0, modelId: modelKey, seed });
+    const identity = measurementRowIdentity({ envelope, serverInstanceId, rowId });
+    const binding = finalizeMeasurementBinding(identity, 1);
+    const request = { syntheticOperationalFixture: true, measurement: measurementRequestFields(binding) };
+    const completion = JSON.stringify({ intentType: "send_message", visibleContent: "" });
+    rows.push({
+      schemaVersion: 1,
+      artifactClass: PILOT_ARTIFACT_CLASS,
+      experimentId: PILOT_EXPERIMENT_ID,
+      arm,
+      id: sceneId,
+      scene: sceneId,
+      rep: 0,
+      seed,
+      mode: "live",
+      model: modelKey,
+      pulses: 3,
+      armPosition: position,
+      armOrder: REGISTERED_PLAN.arms,
+      startedAt: "2026-12-10T00:00:00.000Z",
+      finishedAt: "2026-12-10T00:00:01.000Z",
+      holder,
+      speaker,
+      holderCalls: 1,
+      speakerCalls: 0,
+      providerWireCallCount: 1,
+      acceptedProviderCallCount: 1,
+      harnessCpuSeconds: 0.1,
+      operational: { committedSpeechEvents: 2, contentlessCommittedSpeechEvents: 1 },
+      provenanceBlockedCount: 0,
+      measurement: binding,
+      outcomeFieldsPersisted: false,
+      analysisPermitted: false,
+    });
+    calls.push({
+      kind: LIVE_CALL_KIND,
+      schemaVersion: 2,
+      callId: `${rowId}/call/1`,
+      rowId,
+      callOrdinal: 1,
+      envelopeId: binding.envelopeId,
+      serverInstanceId: binding.serverInstanceId,
+      sourceCommit: binding.sourceCommit,
+      configSha256: binding.configSha256,
+      modelSha256: binding.modelSha256,
+      model: modelKey,
+      llama_cpp_python: server.runtime.llamaCppPython,
+      threads: server.serverConfig.threads,
+      request,
+      requestCanonicalSha256: sha256Canonical(request),
+      completion,
+      completionSha256: sha256Text(completion),
+      cpu_s: 0.25,
+      usage: { prompt_tokens: 1, completion_tokens: 1 },
+    });
+    for (const event of ["open", "close"]) {
+      sessions.push({
+        kind: LIVE_SESSION_KIND,
+        schemaVersion: 2,
+        event,
+        rowId,
+        envelopeId: binding.envelopeId,
+        serverInstanceId: binding.serverInstanceId,
+        sourceCommit: binding.sourceCommit,
+        configSha256: binding.configSha256,
+        modelSha256: binding.modelSha256,
+        ...(event === "close" ? { expectedCallCount: 1, actualCallCount: 1 } : {}),
+      });
+    }
+  }
+  return { envelope, rows, calls, sessions };
+}
+
+function writeSyntheticPilotModel(dir, modelKey) {
+  const bundle = syntheticPilotBundle(modelKey);
+  mkdirSync(dir, { recursive: true });
+  const lines = (records) => records.map((record) => JSON.stringify(record)).join("\n") + "\n";
+  writeFileSync(join(dir, "rows.jsonl"), lines(bundle.rows));
+  writeFileSync(join(dir, `calls-${modelKey}.jsonl`), lines(bundle.calls));
+  writeFileSync(join(dir, `sessions-${modelKey}.jsonl`), lines(bundle.sessions));
+  writeFileSync(join(dir, "live-envelope.json"), JSON.stringify(bundle.envelope, null, 1) + "\n");
+  const journal = bundle.rows.flatMap((row) => ["opened", "scenario-complete", "close-accepted", "row-committed"].map((state) => ({ kind: PILOT_JOURNAL_KIND, rowId: row.measurement.rowId, state })));
+  writeFileSync(join(dir, "row-journal.jsonl"), lines(journal));
+  writeFileSync(join(dir, `server-${modelKey}.log`), "synthetic no-inference operational fixture\n");
+  writeFileSync(join(dir, "runtime.txt"), "synthetic no-inference operational fixture\n");
+  writeFileSync(join(dir, "shared-host-preflight.json"), JSON.stringify({ ok: true, synthetic: true }, null, 1) + "\n");
+}
+
+test("actual summarizer output passes pilot and freeze-preparation phase shape without inference", () => {
+  const { repoRoot, replicationRoot } = copyReplicationPhaseTree();
+  const pilotDir = join(replicationRoot, "pilot");
+  for (const name of readdirSync(pilotDir)) if (name !== "mock-consults.json") rmSync(join(pilotDir, name), { recursive: true, force: true });
+  for (const name of ["DRAFT-PRE-REGISTRATION.md", "FROZEN.draft.sha256"]) rmSync(join(replicationRoot, name), { force: true });
+  for (const modelKey of ["qwen15", "llama1b"]) writeSyntheticPilotModel(join(pilotDir, `pilot-live-${modelKey}`), modelKey);
+  const summaryPath = join(pilotDir, "operational-summary.json");
+  const summarizer = spawnSync(process.execPath, [
+    join(replicationRoot, "summarize-pilot-operational.mjs"),
+    "--model", `qwen15=${join(pilotDir, "pilot-live-qwen15")}`,
+    "--model", `llama1b=${join(pilotDir, "pilot-live-llama1b")}`,
+    "--out", summaryPath,
+  ], { encoding: "utf8" });
+  assert.equal(summarizer.status, 0, summarizer.stdout + summarizer.stderr);
+  const summary = JSON.parse(readFileSync(summaryPath, "utf8"));
+  for (const modelKey of ["qwen15", "llama1b"]) {
+    assert.equal(summary.models[modelKey].valid, true, JSON.stringify(summary.models[modelKey].operationalValidation));
+    assert.equal(summary.models[modelKey].rows.completed, 7);
+    assert.deepEqual(summary.models[modelKey].prohibitedOutputsAbsent, PILOT_PROHIBITED_OUTPUT_NAMES);
+    assert.equal(summary.models[modelKey].contentlessSpeechOperational.committedSpeechEvents, 14);
+    assert.equal(summary.models[modelKey].contentlessSpeechOperational.contentlessCommittedSpeechEvents, 7);
+    assert.equal(summary.models[modelKey].setupFailures.completionParseFailureCount, 0);
+    assert.match(summary.models[modelKey].contentlessSpeechOperational.definition, /raw provider completions and uncommitted parse attempts are outside/);
+  }
+
+  assert.equal(pinPilotArtifacts(pilotDir), 17);
+  const pilotPhase = spawnSync(process.execPath, [join(replicationRoot, "check-prefreeze.mjs"), "--phase", "pilot"], { encoding: "utf8" });
+  assert.equal(pilotPhase.status, 0, pilotPhase.stdout + pilotPhase.stderr);
+
+  const draftPath = join(replicationRoot, "DRAFT-PRE-REGISTRATION.md");
+  const draftBuild = spawnSync(process.execPath, [join(replicationRoot, "build-draft-preregistration.mjs"), "--out", draftPath, "--operational-summary", summaryPath], { encoding: "utf8" });
+  assert.equal(draftBuild.status, 0, draftBuild.stdout + draftBuild.stderr);
+  const draft = readFileSync(draftPath, "utf8");
+  assert.doesNotMatch(draft, /ARTIFACT-MISSING/);
+  assert.match(draft, /engine-committed `message_sent` and `reply_sent` events/);
+  assert.match(draft, /Raw provider completions and uncommitted parse attempts are neither the numerator nor the denominator/);
+
+  const fileHash = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+  const lines = [];
+  for (let i = 0; i < 120; i++) lines.push(`${createHash("sha256").update(`fixture-${i}`).digest("hex")}  fixture/dependency-${i}.txt`);
+  lines.push(`${fileHash(draftPath)}  experiments/decision-gate/replication/DRAFT-PRE-REGISTRATION.md`);
+  lines.push(`${fileHash(summaryPath)}  experiments/decision-gate/replication/pilot/operational-summary.json`);
+  writeFileSync(join(replicationRoot, "FROZEN.draft.sha256"), lines.join("\n") + "\n");
+  const freezeShape = spawnSync(process.execPath, [join(replicationRoot, "check-prefreeze.mjs"), "--phase", "freeze-preparation"], { encoding: "utf8" });
+  assert.equal(freezeShape.status, 0, freezeShape.stdout + freezeShape.stderr);
+
+  const colliding = JSON.parse(readFileSync(summaryPath, "utf8"));
+  colliding.models.qwen15.prohibitedOutputsAbsent = { holderSpeech: true, speakerSpeech: true };
+  writeFileSync(summaryPath, JSON.stringify(colliding, null, 1) + "\n");
+  const collisionPhase = spawnSync(process.execPath, [join(replicationRoot, "check-prefreeze.mjs"), "--phase", "pilot"], { encoding: "utf8" });
+  assert.notEqual(collisionPhase.status, 0);
+  assert.match(collisionPhase.stderr, /prohibited outcome\/content field operational-summary\.models\.qwen15\.prohibitedOutputsAbsent\.holderSpeech/);
+  assert.ok(existsSync(repoRoot));
 });
 
 test("pilot artifact pinning covers exact opaque names without parsing content", () => {
