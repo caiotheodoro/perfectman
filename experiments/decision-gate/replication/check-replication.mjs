@@ -152,7 +152,7 @@ function negativeControls() {
   });
   const yokedAnalysis = analyzeReplication(yokedMismatch);
   check(yokedAnalysis.status === "complete", "synthetic complete control did not analyze as complete");
-  check(yokedAnalysis.yokedExact?.exact === false, "yoked-count mismatch synthetic control did not set yokedExact false");
+  check(yokedAnalysis.yokedExact === false, "yoked-count mismatch synthetic control did not set yokedExact false");
 }
 
 function runnerStaticControls() {

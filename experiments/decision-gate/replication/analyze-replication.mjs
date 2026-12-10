@@ -260,7 +260,7 @@ export function analyzeReplication(allRows) {
     speakerSpokeRuns: engine.filter((r) => r.speakerSpeech > 0).length,
   };
   validity.barMet = validity.engineHoldPass * 2 > validity.engineRuns;
-  const yokedExact = yokedExactness(allRows);
+  const yokedExactnessResult = yokedExactness(allRows);
   return {
     status: "complete",
     model: { id: allRows[0].model, mode: allRows[0].mode, source: "uniform model field in the bound raw rows" },
@@ -272,7 +272,8 @@ export function analyzeReplication(allRows) {
     arms: armSummary(allRows),
     families,
     validity,
-    yokedExact,
+    yokedExact: yokedExactnessResult.exact,
+    yokedExactness: yokedExactnessResult,
     designCompleteness: gate,
     registeredInput,
   };
