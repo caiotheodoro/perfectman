@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { zodToJsonSchema } from "zod-to-json-schema";
 import { createId } from "../utils/id.js";
 import type { ActionIntent, IntentType } from "./intent.types.js";
 import { IntentTypeSchema, IntentChannelTypeSchema, MemoryWriteProposalSchema, MemoryWriteShortSchema, MEMORY_TONE_UNSPECIFIED } from "./intent.schema.js";
@@ -86,21 +85,86 @@ type JsonSchemaObject = {
 };
 
 /**
+ * zod 4's native converter is deliberately exact about input/output types:
+ * `io: "input"` keeps defaulted model fields optional in `required` (the wire
+ * contract), while a plain object schema carries no `additionalProperties`
+ * because zod strips unknown keys instead of rejecting them. The decode-time
+ * grammar has always been the closed input grammar produced by the previous
+ * converter: object literals are closed, and zod discriminated unions are
+ * emitted as `anyOf` (their const discriminators already make the branches
+ * mutually exclusive, so this is not a semantic widening). Normalize the
+ * native draft-07 output back to that wire shape rather than hand-maintaining
+ * a second schema.
+ */
+function normalizeFlattenedJsonSchema(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(normalizeFlattenedJsonSchema);
+  if (!value || typeof value !== "object") return value;
+  const input = value as Record<string, unknown>;
+  const normalized: Record<string, unknown> = {};
+  for (const [key, child] of Object.entries(input)) {
+    normalized[key === "oneOf" ? "anyOf" : key] = normalizeFlattenedJsonSchema(child);
+  }
+  if (normalized.type === "object" && normalized.additionalProperties === undefined) normalized.additionalProperties = false;
+
+  // JSON.stringify is the wire hash at the constrained-decoding boundary, and
+  // JavaScript object insertion order is observable there. Keep the previous
+  // converter's structural-keys-first/metadata-last order so the zod major
+  // upgrade does not perturb a drama-off grammar byte for byte.
+  const priority = [
+    "type",
+    "properties",
+    "items",
+    "enum",
+    "const",
+    "pattern",
+    "minLength",
+    "maxLength",
+    "minimum",
+    "maximum",
+    "required",
+    "additionalProperties",
+    "anyOf",
+    "default",
+    "description",
+  ];
+  const out: Record<string, unknown> = {};
+  for (const key of priority) {
+    if (key in normalized) {
+      out[key] = normalized[key];
+      delete normalized[key];
+    }
+  }
+  for (const [key, child] of Object.entries(normalized)) {
+    if (key !== "$schema") out[key] = child;
+  }
+  if ("$schema" in normalized) out.$schema = normalized.$schema;
+  return out;
+}
+
+function flattenedJsonSchema(schema: z.ZodType): JsonSchemaObject {
+  return normalizeFlattenedJsonSchema(
+    z.toJSONSchema(schema, {
+      io: "input",
+      reused: "inline",
+      target: "draft-07",
+    }),
+  ) as JsonSchemaObject;
+}
+
+/**
  * JSON Schema mirror of `MemoryWriteProposalSchema`, derived straight from
- * the zod schema via zod-to-json-schema (flattened — no `$ref` wrappers) so
+ * the zod schema via zod native JSON Schema conversion (flattened — no `$ref` wrappers) so
  * it cannot drift the way a hand-written mirror can. Used both embedded in
  * `ModelIntentPacketJsonSchema.memoryWrites` (action_intent's inline memory
  * writes) and standalone by any reasoning-only surface that proposes memory
  * consolidations on its own (e.g. background_reflection).
  */
-export const MemoryWriteProposalJsonSchema = zodToJsonSchema(MemoryWriteProposalSchema, {
-  $refStrategy: "none",
-}) as JsonSchemaObject;
+export const MemoryWriteProposalJsonSchema = flattenedJsonSchema(MemoryWriteProposalSchema) as JsonSchemaObject;
 
 /**
  * JSON Schema mirror of the packet, used for constrained decoding
  * (Ollama `format` object / OpenAI `response_format.json_schema`). Derived
- * straight from `ModelIntentPacketSchema` via zod-to-json-schema, so the zod
+ * straight from `ModelIntentPacketSchema` via zod native JSON Schema conversion, so the zod
  * schema stays the single source of truth for both the prompt contract and
  * the decode-time grammar.
  *
@@ -108,23 +172,18 @@ export const MemoryWriteProposalJsonSchema = zodToJsonSchema(MemoryWriteProposal
  * the hotel-only `body` field (ADR-0018: behaviour without a space model stays
  * byte-identical). Hotel runs use `ModelIntentPacketWithBodyJsonSchema`.
  */
-export const ModelIntentPacketJsonSchema = zodToJsonSchema(ModelIntentPacketSchema.omit({ body: true }), {
-  $refStrategy: "none",
-}) as JsonSchemaObject;
+export const ModelIntentPacketJsonSchema = flattenedJsonSchema(ModelIntentPacketSchema.omit({ body: true })) as JsonSchemaObject;
 
 /**
  * The packet schema including the optional `body` block, for hotel-mode constrained decoding. The block is
  * the one without the drama `act` key: a run without drama asks the model for exactly what it always did.
  */
-export const ModelIntentPacketWithBodyJsonSchema = zodToJsonSchema(
+export const ModelIntentPacketWithBodyJsonSchema = flattenedJsonSchema(
   ModelIntentPacketSchema.extend({ body: BodyIntentWithoutActSchema.optional().catch(undefined) }),
-  { $refStrategy: "none" },
 ) as JsonSchemaObject;
 
 /** The same with the `act` key, for a run whose Director link negotiated drama (act-contract.md 11.5). */
-export const ModelIntentPacketWithActJsonSchema = zodToJsonSchema(ModelIntentPacketSchema, {
-  $refStrategy: "none",
-}) as JsonSchemaObject;
+export const ModelIntentPacketWithActJsonSchema = flattenedJsonSchema(ModelIntentPacketSchema) as JsonSchemaObject;
 
 function describePacketFieldType(def: JsonSchemaProp): string {
   if (def.enum) return `one of: ${def.enum.join(", ")}`;

@@ -10,7 +10,7 @@ const narrationSchema = z.object({
   title: z.string().min(1), recap: z.string(), hiddenShift: z.string(),
 }).passthrough();
 const narrationsSchema = z.object({
-  version: z.literal("narrations-v1"), narrations: z.record(narrationSchema),
+  version: z.literal("narrations-v1"), narrations: z.record(z.string(), narrationSchema),
 }).passthrough();
 
 function inside(root: string, file: string): boolean {

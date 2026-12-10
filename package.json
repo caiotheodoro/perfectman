@@ -53,15 +53,9 @@
       "tar": "8.1.6",
       "ws": "8.23.1",
       "discord.js>undici": "6.29.2",
-      "@discordjs/rest>undici": "6.29.2"
-    },
-    "auditConfig": {
-      "ignoreCves": [
-        "CVE-2023-54404"
-      ],
-      "ignoreGhsas": [
-        "GHSA-mrhx-c7xc-m3w5"
-      ]
+      "@discordjs/rest>undici": "6.29.2",
+      "puppeteer-core": "25.18.1",
+      "@puppeteer/browsers": "3.2.7"
     }
   }
 }

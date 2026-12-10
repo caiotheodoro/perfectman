@@ -7,20 +7,20 @@ import { eventChannels, mergeChannels, recordedAudience, recordedChannels, withC
 
 const Frame = z.object({
   pulseIndex: z.number().int(),
-  committedEvents: z.array(z.record(z.unknown())),
-  agentStates: z.record(ReplayState).optional(),
-  agentThinking: z.record(z.record(z.unknown())).optional(),
+  committedEvents: z.array(z.record(z.string(), z.unknown())),
+  agentStates: z.record(z.string(), ReplayState).optional(),
+  agentThinking: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
   operatorEvents: z.array(ReplayOperator).optional(),
 }).passthrough();
 const Replay = z.object({
   simulationName: z.string().optional(),
   agentIds: z.array(z.string().min(1)),
-  agentNames: z.record(z.string()).optional(),
+  agentNames: z.record(z.string(), z.string()).optional(),
   channels: z.array(z.object({ id: z.string(), type: z.string(), name: z.string().optional() }).passthrough()).optional(),
   pulses: z.array(Frame),
-  goals: z.array(z.record(z.unknown())).optional(),
+  goals: z.array(z.record(z.string(), z.unknown())).optional(),
   endReason: z.string().optional(),
-  endingOffer: z.record(z.unknown()).optional(),
+  endingOffer: z.record(z.string(), z.unknown()).optional(),
 }).passthrough();
 
 export function isReplaySource(value: unknown): boolean {

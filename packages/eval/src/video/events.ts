@@ -5,7 +5,7 @@ import { agentsFromSteps, isRecord, MISSING_EMOTION_NOTICE, OPERATOR_EVENT_TYPES
 import { eventChannels, eventSocialMetadata, mergeChannels, recordedChannels, withChannelVisibility, type PriorEventActors } from "./social-metadata.js";
 
 const jsonValue: z.ZodType<unknown> = z.lazy(() => z.union([
-  z.string(), z.number().finite(), z.boolean(), z.null(), z.array(jsonValue), z.record(jsonValue),
+  z.string(), z.number().finite(), z.boolean(), z.null(), z.array(jsonValue), z.record(z.string(), jsonValue),
 ]));
 const eventSchema = z.object({
   id: z.string().min(1).optional(),
@@ -15,7 +15,7 @@ const eventSchema = z.object({
   pulseIndex: z.number().int().optional(),
   sourceIntentId: z.string().optional(),
   phase: z.string().min(1).optional(),
-  payload: z.record(jsonValue),
+  payload: z.record(z.string(), jsonValue),
   emotionalSalience: z.enum(["low", "medium", "high", "critical"]).optional(),
   visibility: z.object({
     visibleToAgents: z.array(z.string()).optional(),

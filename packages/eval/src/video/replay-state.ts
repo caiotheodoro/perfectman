@@ -2,20 +2,20 @@ import { z } from "zod";
 import { isEngineAuthoredMotive } from "@perfectman/shared";
 import type { RecordedEmotion, VideoStep } from "./types.js";
 
-const Numbers = z.record(z.number().finite());
+const Numbers = z.record(z.string(), z.number().finite());
 export const ReplayState = z.object({
   agentId: z.string().optional(),
   presence: z.string().optional(),
   coreMood: Numbers.optional(),
   socialEmotions: Numbers.optional(),
-  relationalStates: z.record(z.record(z.unknown())).optional(),
+  relationalStates: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
 }).passthrough();
 export const ReplayOperator = z.object({
   type: z.string().min(1),
   agentId: z.string().optional(),
   pulseIndex: z.number().int().optional(),
   detail: z.string().optional(),
-  data: z.record(z.unknown()).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
 }).passthrough();
 type State = z.infer<typeof ReplayState>;
 type Operator = z.infer<typeof ReplayOperator>;

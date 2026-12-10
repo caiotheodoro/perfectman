@@ -20,7 +20,7 @@ const evidenceSchema = z.object({
   name: z.string().optional(),
   scenarioId: z.string().optional(),
   transcript: rowsSchema,
-  finalStates: z.record(z.record(z.number().finite())).optional(),
+  finalStates: z.record(z.string(), z.record(z.string(), z.number().finite())).optional(),
 }).passthrough();
 
 export function normalizeEvidence(value: unknown, fallbackTitle = "Perfectman run"): VideoStory {

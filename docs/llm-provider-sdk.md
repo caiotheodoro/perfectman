@@ -19,6 +19,8 @@
 | `ollama` (official Ollama JS SDK) `^0.6.3` | The native `/api/chat` transport (Qwen3/Ollama provider path) |
 | `zod` (direct, peer of `ai`) | `ai` 7 requires zod `^3.25.76 \|\| ^4.1.8`; the workspace already resolves zod `3.25.76` (through `@perfectman/shared`), so the server package pins the same version — no new zod major enters the lockfile |
 
+**2026-12-10 follow-up:** the zod row above is the historical Wave-2 recommendation, not the current resolution. ADR-0027's follow-up migrated shared/server/eval validation to zod `^4.6.7`; `ai` 7 accepts that major within its peer range.
+
 **Rejected**: the community `ollama-ai-provider` (the "+ optional" package in D-1's provisional default) — evidence in §4.4. All SDK wiring stays confined to `packages/server/src/llm/sdk-transport.ts` + `packages/server/package.json` (D-4); the facades, `LLMProvider` boundary, factory, and 19 provider tests are unaffected by this choice.
 
 **Deviation from the provisional default (D-1)**: D-1 named `ai` + `@ai-sdk/openai-compatible` (+ optional community `ollama-ai-provider`). The research confirms the first two and **replaces the community Ollama package with the official `ollama` JS SDK**. Reason: no currently compatible AI-SDK provider package can express Ollama's native `/api/chat` (see §4.4, §5) — the official Ollama SDK is the canonical maintained client for that endpoint and keeps the "no bespoke fetch" property of the ticket, which a hand-written `/api/chat` workaround would not.

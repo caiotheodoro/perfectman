@@ -9,7 +9,7 @@ const emotion = z.object({
   source: z.literal("authored").optional(),
   label: text.optional(),
   drivers: z.array(text).optional(),
-  values: z.record(z.number().finite()).optional(),
+  values: z.record(z.string(), z.number().finite()).optional(),
 }).strict().refine(value => value.label || value.drivers?.length || Object.keys(value.values ?? {}).length, {
   message: "An authored emotion needs a label, drivers, or numeric values",
 });
