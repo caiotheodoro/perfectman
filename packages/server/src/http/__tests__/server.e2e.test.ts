@@ -2,13 +2,14 @@
  * The HTTP surface, driven the way the browser drives it: real sockets, real
  * SSE, mock provider so it finishes in milliseconds.
  */
-import { readFile, rm } from "node:fs/promises";
+import { readFile, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createServer } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { LiveEvent } from "@perfectman/shared";
 import { createWebServer } from "../server.js";
+import { AccessPolicy } from "../access-policy.js";
 
 const FIXTURES = join(__dirname, "../../authoring/__tests__/fixtures");
 type ApiErrorBody = { error: { message: string } };
@@ -252,4 +253,182 @@ describe("web server", () => {
     const response = await fetch(`${base}/api/nonsense`);
     expect(response.status).toBe(404);
   });
+});
+
+async function guardedServer(policy: AccessPolicy): Promise<{
+  base: string;
+  runsRoot: string;
+  web: ReturnType<typeof createWebServer>;
+}> {
+  const runsRoot = join(tmpdir(), `perfectman-guarded-http-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  const web = createWebServer({ runsRoot, accessPolicy: policy });
+  const port = await web.listen(0);
+  return { base: `http://127.0.0.1:${port}`, runsRoot, web };
+}
+
+async function closeGuarded(guarded: Awaited<ReturnType<typeof guardedServer>>): Promise<void> {
+  guarded.web.server.closeAllConnections();
+  await guarded.web.close();
+  await rm(guarded.runsRoot, { recursive: true, force: true });
+}
+
+async function artifactText(root: string): Promise<string> {
+  const parts: string[] = [];
+  async function walk(dir: string): Promise<void> {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) await walk(path);
+      else if (entry.isFile()) parts.push(await readFile(path, "utf8"));
+    }
+  }
+  await walk(root).catch(() => undefined);
+  return parts.join("\n");
+}
+
+describe("web server public-edge boundary", () => {
+  const accessKey = "server-test-access-key";
+  const origin = "https://interface.example";
+  const bearer = { authorization: `Bearer ${accessKey}` };
+  const policy = () => new AccessPolicy({
+    accessKey,
+    allowedOrigins: [origin],
+    allowLoopback: false,
+    secureCookies: true,
+  });
+
+  it("uses exact origins rather than a wildcard, including on preflight", async () => {
+    const guarded = await guardedServer(policy());
+    try {
+      const good = await fetch(`${guarded.base}/api/runs/current`, {
+        method: "OPTIONS",
+        headers: {
+          origin,
+          "access-control-request-method": "GET",
+          "access-control-request-headers": "authorization,content-type",
+        },
+      });
+      expect(good.status).toBe(204);
+      expect(good.headers.get("access-control-allow-origin")).toBe(origin);
+      expect(good.headers.get("access-control-allow-origin")).not.toBe("*");
+      expect(good.headers.get("access-control-allow-credentials")).toBe("true");
+      expect(good.headers.get("access-control-allow-headers")).toContain("authorization");
+
+      const bad = await fetch(`${guarded.base}/api/runs/current`, {
+        method: "OPTIONS",
+        headers: { origin: "https://evil.example", "access-control-request-method": "GET" },
+      });
+      expect(bad.status).toBe(403);
+      expect(bad.headers.get("access-control-allow-origin")).toBeNull();
+
+      const badSimple = await fetch(`${guarded.base}/api/health`, { headers: { origin: "https://evil.example" } });
+      expect(badSimple.status).toBe(403);
+    } finally {
+      await closeGuarded(guarded);
+    }
+  });
+
+  it("refuses anonymous and wrongly authenticated API access, then rate-limits repeated failures", async () => {
+    const guarded = await guardedServer(policy());
+    try {
+      const anonymous = await fetch(`${guarded.base}/api/runs/current`);
+      expect(anonymous.status).toBe(401);
+      expect(anonymous.headers.get("www-authenticate")).toContain("Bearer");
+
+      let last = 0;
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const response = await fetch(`${guarded.base}/api/runs/current`, {
+          headers: { authorization: "Bearer wrong-key" },
+        });
+        last = response.status;
+      }
+      expect(last).toBe(429);
+    } finally {
+      await closeGuarded(guarded);
+    }
+  });
+
+  it("fails closed off loopback when no access key is configured", async () => {
+    const guarded = await guardedServer(new AccessPolicy({ allowLoopback: false }));
+    try {
+      const response = await fetch(`${guarded.base}/api/runs/current`);
+      expect(response.status).toBe(403);
+      expect((await response.json() as ApiErrorBody).error.message).toMatch(/no access key configured/);
+    } finally {
+      await closeGuarded(guarded);
+    }
+  });
+
+  it("mints an HttpOnly session without putting the key in a URL, and accepts it for reads", async () => {
+    const guarded = await guardedServer(policy());
+    try {
+      const session = await fetch(`${guarded.base}/api/session`, {
+        method: "POST",
+        headers: { ...bearer, origin },
+      });
+      expect(session.status).toBe(200);
+      const cookie = session.headers.get("set-cookie") ?? "";
+      expect(cookie).toContain("HttpOnly");
+      expect(cookie).toContain("Secure");
+      expect(cookie).toContain("SameSite=None");
+      expect(cookie).not.toContain(accessKey);
+      expect(session.url).not.toContain(accessKey);
+
+      const cookieHeader = cookie.split(";")[0] ?? "";
+      const current = await fetch(`${guarded.base}/api/runs/current`, { headers: { cookie: cookieHeader, origin } });
+      expect(current.status).toBe(200);
+      // EventSource relies on this same cookie path: an authenticated but stale
+      // stream reaches route logic (404) instead of being stopped at the boundary.
+      const stream = await fetch(`${guarded.base}/api/runs/not-current/stream`, { headers: { cookie: cookieHeader, origin } });
+      expect(stream.status).toBe(404);
+      // The cookie is an EventSource/read credential, not a CSRF-usable mutation
+      // credential. Machine-costing POSTs still require the bearer key.
+      const mutation = await fetch(`${guarded.base}/api/runs/not-current/stop`, {
+        method: "POST",
+        headers: { cookie: cookieHeader, origin },
+      });
+      expect(mutation.status).toBe(401);
+    } finally {
+      await closeGuarded(guarded);
+    }
+  });
+
+  it("authorizes run start, stream, stop, replay and manifest without leaking either secret", async () => {
+    const guarded = await guardedServer(policy());
+    const providerKey = "provider-test-secret-never-artifacted";
+    const abort = new AbortController();
+    try {
+      const start = await fetch(`${guarded.base}/api/runs`, {
+        method: "POST",
+        headers: { ...bearer, "content-type": "application/json", origin },
+        body: JSON.stringify({
+          inputs: await markdownInputs(),
+          llm: { providerType: "mock", modelName: "mock", apiKey: providerKey },
+          limits: { maxPulses: 1 },
+        }),
+      });
+      expect(start.status).toBe(201);
+      const { runId, streamUrl } = await start.json() as RunStartBody;
+      expect(streamUrl).not.toContain(accessKey);
+      expect(streamUrl).not.toContain(providerKey);
+
+      const stream = await fetch(`${guarded.base}${streamUrl}`, { headers: bearer, signal: abort.signal });
+      expect(stream.status).toBe(200);
+      abort.abort();
+      await guarded.web.controller.completion();
+
+      const stop = await fetch(`${guarded.base}/api/runs/${runId}/stop`, { method: "POST", headers: bearer });
+      expect(stop.status).toBe(202);
+      const replay = await fetch(`${guarded.base}/api/runs/${runId}/replay`, { headers: bearer });
+      expect(replay.status).toBe(200);
+      const manifest = await fetch(`${guarded.base}/api/runs/${runId}/manifest`, { headers: bearer });
+      expect(manifest.status).toBe(200);
+
+      const artifacts = await artifactText(guarded.runsRoot);
+      expect(artifacts).not.toContain(accessKey);
+      expect(artifacts).not.toContain(providerKey);
+    } finally {
+      abort.abort();
+      await closeGuarded(guarded);
+    }
+  }, 60_000);
 });

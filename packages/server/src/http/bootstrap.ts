@@ -11,6 +11,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnvFile } from "../cli/env.js";
 import { createWebServer } from "./server.js";
+import { accessPolicyFromEnv } from "./access-policy.js";
 import { defaultRunsRoot } from "./run/run-artifacts.js";
 
 const DEFAULT_PORT = 4317;
@@ -24,16 +25,23 @@ async function main(): Promise<void> {
   const runsRoot = process.env["PERFECTMAN_RUNS_DIR"] ?? defaultRunsRoot();
   const staticDir = process.env["PERFECTMAN_WEB_STATIC"] ?? defaultStaticDir();
   const presetsRoot = process.env["PERFECTMAN_PRESETS_DIR"] ?? resolveFromPackage("../../../../examples/presets");
+  const accessPolicy = accessPolicyFromEnv();
 
   const web = createWebServer({
     runsRoot,
     presetsRoot,
+    accessPolicy,
     ...(existsSync(staticDir) ? { staticDir } : {}),
   });
 
   const actual = await web.listen(port);
   process.stdout.write(`perfectman web runner on http://localhost:${actual}\n`);
   process.stdout.write(`runs are written to ${runsRoot}\n`);
+  process.stdout.write(
+    accessPolicy.hasAccessKey()
+      ? "non-loopback API access requires the configured bearer key or its session cookie\n"
+      : "PERFECTMAN_ACCESS_KEY is not set: loopback development remains open; non-loopback API access is refused\n",
+  );
   if (!existsSync(staticDir)) {
     process.stdout.write(
       "no built UI found — run `pnpm --filter @perfectman/web dev` for the interface\n",

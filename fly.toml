@@ -8,6 +8,13 @@ primary_region = "iad"
 [env]
   PORT = "8080"
   PERFECTMAN_RUNS_DIR = "/tmp/runs"
+  # The deliberate unauthenticated loopback path is development-only. The bearer
+  # key itself is a Fly secret, never this committed file.
+  PERFECTMAN_ALLOW_LOOPBACK = "false"
+  PERFECTMAN_SECURE_COOKIES = "true"
+  # Exact browser origin allowed to call the API; never a wildcard. If the
+  # interface gets a stable alias, replace this exact string before deploying.
+  PERFECTMAN_ALLOWED_ORIGINS = "https://web-rli81upwa-caiotheodoros-projects.vercel.app"
 
 [http_service]
   internal_port = 8080
@@ -26,7 +33,7 @@ primary_region = "iad"
 
   [[http_service.checks]]
     method = "GET"
-    path = "/api/runs/current"
+    path = "/api/health"
     interval = "30s"
     timeout = "5s"
     grace_period = "20s"

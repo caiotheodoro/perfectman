@@ -60,6 +60,10 @@ COPY --from=build /app/examples/presets examples/presets
 # and a run's replay is downloadable while the instance is up.
 ENV PERFECTMAN_RUNS_DIR=/tmp/runs
 ENV PERFECTMAN_PRESETS_DIR=/app/examples/presets
+# Production images fail closed off loopback unless the operator deliberately
+# overrides this. PERFECTMAN_ACCESS_KEY is supplied as a runtime secret only.
+ENV PERFECTMAN_ALLOW_LOOPBACK=false
+ENV PERFECTMAN_SECURE_COOKIES=true
 EXPOSE 8080
 
 CMD ["node", "packages/server/dist/http/bootstrap.js"]
