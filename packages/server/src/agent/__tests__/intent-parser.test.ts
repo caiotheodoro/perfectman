@@ -192,7 +192,22 @@ Hope you like it!
 
     expect(result.fallbackApplied).toBe(true);
     expect(result.intent.intentType).toBe("no_op");
-    expect(result.intent.privateMotiveSummary).toContain("Required");
+    // zod 4 reports a missing required input as an invalid_type issue whose
+    // message names both sides; the malformed-input compatibility snapshot is
+    // packages/shared/src/__tests__/zod-v4-compat.test.ts.
+    expect(result.errorDetail).toMatchInlineSnapshot(`
+      "[
+        {
+          \"expected\": \"string\",
+          \"code\": \"invalid_type\",
+          \"path\": [
+            \"privateMotiveSummary\"
+          ],
+          \"message\": \"Invalid input: expected string, received undefined\"
+        }
+      ]"
+    `);
+    expect(result.intent.privateMotiveSummary).toContain("Invalid input: expected string, received undefined");
   });
 
   it("should apply safe fallback if privateMotiveSummary is empty", () => {

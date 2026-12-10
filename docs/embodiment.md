@@ -244,7 +244,7 @@ export const BodyIntentSchema = z.object({
 - `Expression` mapping from the engine's `FaceState`: `neutral -> neutral`, `smile -> smile`, `angry -> angry`, `worried -> sad`, `tired -> sleepy`, `shock -> surprised`.
 - Keep it small: if the Phase 1 spike shows degradation, flatten `move` first (section 11).
 - `body` is parsed whenever present, but the default prompt field contract and decode schema (`modelIntentPacketFieldContract()`, `ModelIntentPacketJsonSchema`) omit it so non-hotel runs stay byte-identical; hotel mode asks for it with `modelIntentPacketFieldContract({ body: true })` and `ModelIntentPacketWithBodyJsonSchema`. `sdk-transport.ts` still sends the former and must switch in hotel mode.
-- Zod schema above is the spec text; the JSON Schema for constrained decoding is derived from it by `zod-to-json-schema` ([`intent-packet.schema.ts:109`](../packages/shared/src/intent/intent-packet.schema.ts) **[V]**).
+- Zod schema above is the spec text; the JSON Schema for constrained decoding is derived from it by zod's native converter and normalized to the closed flattened wire grammar ([`intent-packet.schema.ts`](../packages/shared/src/intent/intent-packet.schema.ts) **[V]**).
 
 ### 6.2 Validator
 

@@ -31,7 +31,7 @@ export const PersonaConfigSchema = z.object({
   conflictSensitivity: z.number().min(0).max(3),
   boredomSensitivity: z.number().min(0).max(3),
   intimacySensitivity: z.number().min(0).max(3),
-  socialSensitivities: z.record(z.number().min(0).max(3)),
+  socialSensitivities: z.record(z.string(), z.number().min(0).max(3)),
 });
 
 export const AgentStateSchema = z.object({
@@ -48,7 +48,7 @@ export const AgentStateSchema = z.object({
   lastActionAt:          z.number().nullable(),
   lastRuminationPulse:   z.number().nullable(),
   arrivalPulse:          z.number().nullable(),
-  pressureDischargedAt:  z.record(z.number()).optional(),
+  pressureDischargedAt:  z.record(z.string(), z.number()).optional(),
   createdAt:             z.number(),
   updatedAt:             z.number(),
 });

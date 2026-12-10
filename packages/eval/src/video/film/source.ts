@@ -6,15 +6,15 @@ import { readTextSource } from "../source-file.js";
 
 const Pulse = z.object({
   pulseIndex: z.number().int(),
-  committedEvents: z.array(z.object({ id: z.string(), channelId: z.string(), actorId: z.string(), type: z.string(), payload: z.record(z.unknown()) }).passthrough()),
-  agentStates: z.record(z.object({ coreMood: z.object({ valence: z.number(), arousal: z.number(), energy: z.number() }).passthrough(), socialEmotions: z.record(z.unknown()) }).passthrough()),
+  committedEvents: z.array(z.object({ id: z.string(), channelId: z.string(), actorId: z.string(), type: z.string(), payload: z.record(z.string(), z.unknown()) }).passthrough()),
+  agentStates: z.record(z.string(), z.object({ coreMood: z.object({ valence: z.number(), arousal: z.number(), energy: z.number() }).passthrough(), socialEmotions: z.record(z.string(), z.unknown()) }).passthrough()),
 }).passthrough();
 
 const Replay = z.object({
   simulationName: z.string().optional(),
   agentIds: z.array(z.string().min(1)).min(1),
-  agentNames: z.record(z.string()),
-  agentArchetypes: z.record(z.string()),
+  agentNames: z.record(z.string(), z.string()),
+  agentArchetypes: z.record(z.string(), z.string()),
   channels: z.array(z.object({ id: z.string(), name: z.string(), type: z.string(), memberAgentIds: z.array(z.string()) })),
   pulses: z.array(Pulse).min(1),
 }).passthrough();

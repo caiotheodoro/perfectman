@@ -1,10 +1,20 @@
 import { z } from "zod";
 
-export const JudgeProviderTypeSchema = z.enum([
-  "openai-compatible",
-  "rule",
-  "mock",
-]);
+export const JudgeProviderTypeSchema = z.enum(
+  [
+    "openai-compatible",
+    "rule",
+    "mock",
+  ],
+  {
+    // zod 4's default enum diagnostic no longer echoes the offending input.
+    // Config files are hand-edited, so keep the received value in the parse
+    // failure; the existing loader deliberately distinguishes "deepseek" as
+    // an endpoint name from a provider type.
+    error: (issue) =>
+      `Invalid option: expected one of "openai-compatible"|"rule"|"mock", received ${JSON.stringify(issue.input)}`,
+  },
+);
 
 function isSecretsField(key: string): boolean {
   return key === "apiKey" || key === "token" || key === "botToken";

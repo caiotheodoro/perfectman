@@ -55,7 +55,7 @@ export const EventPayloadValueSchema: z.ZodType<EventPayloadValue> = z.lazy(() =
     z.boolean(),
     z.null(),
     z.array(EventPayloadValueSchema),
-    z.record(EventPayloadValueSchema),
+    z.record(z.string(), EventPayloadValueSchema),
   ]),
 );
 
@@ -65,7 +65,7 @@ export const SimulationEventSchema = z.object({
   channelId: z.string().min(1),
   actorId: z.string().min(1),
   type: EventTypeSchema,
-  payload: z.record(EventPayloadValueSchema),
+  payload: z.record(z.string(), EventPayloadValueSchema),
   createdAt: z.number().int().positive().optional(),
   pulseIndex: z.number().int().nonnegative().optional(),
   sourceIntentId: z.string().optional(),
