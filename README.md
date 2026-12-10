@@ -459,7 +459,13 @@ Download the latest release image:
 docker pull ghcr.io/caiotheodoro/perfectman:latest
 ```
 
-For reproducible runs, use a release-specific image tag instead of `latest`.
+For reproducible runs, use the pushed immutable image digest and exact source
+commit rather than the mutable `latest` convenience alias. The forward-looking
+release-evidence rule is in [`docs/release-policy.md`](docs/release-policy.md).
+
+The run-server image fails closed off loopback. Supply `PERFECTMAN_ACCESS_KEY`
+as a runtime secret before expecting non-loopback API access; deployment and
+key-handling instructions are in [`docs/deploying.md`](docs/deploying.md).
 
 ## Contributing
 

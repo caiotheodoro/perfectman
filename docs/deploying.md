@@ -1,8 +1,8 @@
 # Deploying
 
-Three pieces, each deployed by hand. Nothing deploys on push to `main`: the only
-workflows are `pr-gate.yml` and `docker-release.yml` (publishes an
-image to GHCR on `v*` tags, and does not touch Fly or the Habbo server).
+Three pieces, each deployed by hand. Nothing deploys on push to `main`.
+`docker-release.yml` publishes an image to GHCR on `v*` tags; neither it nor
+the CI/hygiene workflows touch Fly or the Habbo server.
 
 | Piece | Where | How |
 |---|---|---|
