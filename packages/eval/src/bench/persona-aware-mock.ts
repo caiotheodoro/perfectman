@@ -52,7 +52,7 @@ export class PersonaAwareMockProvider implements LLMProvider {
     prompt: BuiltPrompt,
   ): Promise<LLMProviderResult> {
     this.lastInput = input;
-    const rand = mulberry32(this.seed + (context.pulseIndex ?? 0) * 7919 + input.agentId.length * 31);
+    const rand = mulberry32(this.seed + (context.pulseIndex ?? 0) * 7919 + randDigest(input.agentId, 31));
     const pick = <T,>(arr: T[]): T => arr[Math.floor(rand() * arr.length)] ?? arr[0]!;
 
     const style = this.pack.styleExamples;

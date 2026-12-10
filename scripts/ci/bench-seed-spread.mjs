@@ -26,6 +26,17 @@ const arg = (flag) => {
   const i = argv.indexOf(flag);
   return i === -1 ? undefined : argv[i + 1];
 };
+
+/** Wilson score interval for a binomial failure rate, 95% (z = 1.959963984540054). */
+function wilson95(failed, runs) {
+  const z = 1.959963984540054;
+  const p = failed / runs;
+  const denominator = 1 + (z * z) / runs;
+  const center = (p + (z * z) / (2 * runs)) / denominator;
+  const half = (z * Math.sqrt((p * (1 - p) + (z * z) / (4 * runs)) / runs)) / denominator;
+  return [Math.max(0, center - half), Math.min(1, center + half)];
+}
+
 const offsets = Number(arg("--offsets") ?? 20);
 if (!Number.isInteger(offsets) || offsets < 1) {
   console.error(`--offsets must be a positive integer, got ${arg("--offsets")}`);
@@ -71,7 +82,7 @@ for (let k = 0; k < offsets; k++) {
   console.error(`offset +${k}: ${passed}/${total}`);
 }
 
-const rows = [...bySignal.values()];
+const rows = [...bySignal.values()].map((r) => ({ ...r, failureRate: r.failed / r.runs, wilson95: wilson95(r.failed, r.runs) })).sort((a, b) => a.scene.localeCompare(b.scene) || a.signal.localeCompare(b.signal));
 const always = rows.filter((r) => r.failed === r.runs);
 const sometimes = rows.filter((r) => r.failed > 0 && r.failed < r.runs).sort((a, b) => b.failed / b.runs - a.failed / a.runs);
 const clean = perOffset.filter((o) => o.passed === o.total).length;
@@ -87,5 +98,5 @@ for (const r of sometimes) console.log(`    ${r.scene} ${r.signal}  ${r.failed}/
 
 const out = arg("--json");
 if (out) {
-  writeFileSync(out, `${JSON.stringify({ version: "bench-seed-spread-v1", scenes: bases.length, runs: runs.length, offsets, perOffset, always, sometimes }, null, 2)}\n`);
+  writeFileSync(out, `${JSON.stringify({ version: "bench-seed-spread-v2", scenes: bases.length, runs: runs.length, offsets, perOffset, signals: rows, always, sometimes }, null, 2)}\n`);
 }
