@@ -22,7 +22,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
  *
  * `measurement` is required and must contain `{ experimentId, config,
  * configPath?, inputs? }`. There is no unbound measurement mode. Non-measurement
- * smoke servers belong to their own quickstart path, not to this evidence path.
+ * smoke servers belong to `withQuickstartServers`, not to this evidence path.
  */
 export async function withServers({
   python,
@@ -130,6 +130,120 @@ export async function withServers({
 
     for (const { baseUrl } of Object.values(urls)) await waitReady(`${baseUrl}/models`, fetchImpl, readyDelayMs, readyTimeoutMs);
     return await body(urls, { envelope, out });
+  } finally {
+    for (const p of procs) p.kill();
+  }
+}
+
+/**
+ * Starts hash-checked loopback servers for the registered non-measurement
+ * live quickstart. This deliberately uses the v1 OpenAI-compatible serving
+ * script: the v2 measurement server correctly rejects ordinary quickstart
+ * chat requests because they carry no measurement row binding. The setup
+ * envelope written here is plumbing evidence only. It is not a measurement
+ * envelope, and a ready server or smoke transcript is not behavioral evidence.
+ *
+ * The quickstart descriptor must be `{ id, measurement: false, config,
+ * configPath? }`. Unlike measurement evidence, a dirty worktree is not a
+ * startup refusal; the exact status is recorded because this path exists to
+ * expose setup state honestly rather than to admit evidence.
+ */
+export async function withQuickstartServers({
+  python,
+  out,
+  models,
+  contexts = 2,
+  quickstart,
+  root = ROOT,
+  basePort = 18881,
+  serverScript = join(ROOT, "experiments/decision-gate/serve_llama.py"),
+  ensureModelImpl = ensureModel,
+  spawnImpl = spawn,
+  spawnSyncImpl = spawnSync,
+  fetchImpl = fetch,
+  gitImpl = spawnSync,
+  readyDelayMs = 2000,
+  readyTimeoutMs = 120_000,
+}, body) {
+  if (!quickstart || typeof quickstart !== "object" || quickstart.measurement !== false || typeof quickstart.id !== "string") {
+    throw new Error("withQuickstartServers requires a quickstart descriptor with measurement:false; measurement evidence must use withServers");
+  }
+  mkdirSync(out, { recursive: true });
+  const info = spawnSyncImpl(python, ["-c", "import llama_cpp; print(llama_cpp.__version__); print(llama_cpp.llama_print_system_info().decode())"], { encoding: "utf8" });
+  writeFileSync(join(out, "runtime.txt"), `${info.stdout ?? ""}${info.stderr ?? ""}`);
+  if (info.error) throw info.error;
+  if (info.status !== 0) throw new Error(`python llama_cpp probe failed with status ${info.status}: ${(info.stderr || info.stdout || "").trim()}`);
+
+  const procs = [];
+  const urls = {};
+  try {
+    const modelArtifacts = [];
+    for (const key of models) modelArtifacts.push([key, await ensureModelImpl(key)]);
+    const repository = readGitMetadata(root, gitImpl);
+    const configSha256 = sha256Canonical(quickstart.config);
+    const scriptSha256 = sha256FileSync(serverScript);
+    const setupEnvelope = {
+      schemaVersion: 1,
+      kind: "live-quickstart-setup-envelope",
+      evidenceClass: "setup_plumbing_only_non_measurement_non_evidence",
+      measurement: false,
+      behavioralEvidence: false,
+      generatedAt: new Date().toISOString(),
+      quickstart: {
+        id: quickstart.id,
+        configPath: quickstart.configPath ?? null,
+        configSha256,
+      },
+      repository,
+      servers: modelArtifacts.map(([key, model], i) => ({
+        key,
+        endpoint: { host: "127.0.0.1", port: basePort + i, baseUrl: `http://127.0.0.1:${basePort + i}/v1`, class: "loopback" },
+        serverConfig: { threads: 1, nCtx: 4096, contexts },
+        modelArtifact: {
+          servedModelId: model.modelId,
+          sha256: model.sha256,
+          bytes: model.bytes,
+          repository: model.repo,
+          revision: model.revision,
+          file: model.file,
+        },
+        serverScript: { path: serverScript.startsWith(root) ? serverScript.slice(root.length + 1) : serverScript, sha256: scriptSha256 },
+        process: {},
+      })),
+      runtime: {
+        python,
+        llamaCppProbe: {
+          stdoutSha256: sha256Text(info.stdout ?? ""),
+          stderrSha256: sha256Text(info.stderr ?? ""),
+          versionLine: String(info.stdout ?? "").split("\n")[0] ?? "",
+        },
+      },
+      measurementBoundary: {
+        measurementEnvelope: false,
+        measurementShapedUse: "prohibited",
+        providerOrBehaviorClaim: false,
+      },
+    };
+
+    for (const [i, [key, model]] of modelArtifacts.entries()) {
+      const port = basePort + i;
+      const log = openSync(join(out, `server-${key}.log`), "a");
+      const child = spawnImpl("nice", ["-n", "10", python, serverScript, "--port", String(port), "--threads", "1", "--n-ctx", "4096",
+        "--contexts", String(contexts), "--log", join(out, `calls-${key}.jsonl`),
+        "--model-id", model.modelId, "--gguf", model.path, "--sha256", model.sha256], { stdio: ["ignore", log, log] });
+      closeSync(log);
+      procs.push(child);
+      setupEnvelope.servers[i].process = { pid: child.pid ?? null, command: [python, serverScript], nice: 10 };
+      urls[key] = {
+        baseUrl: `http://127.0.0.1:${port}/v1`,
+        modelId: model.modelId,
+        modelSha256: model.sha256,
+      };
+    }
+
+    writeFileSync(join(out, "quickstart-setup-envelope.json"), `${JSON.stringify(setupEnvelope, null, 2)}\n`);
+    for (const { baseUrl } of Object.values(urls)) await waitReady(`${baseUrl}/models`, fetchImpl, readyDelayMs, readyTimeoutMs);
+    return await body(urls, { setupEnvelope, out });
   } finally {
     for (const p of procs) p.kill();
   }

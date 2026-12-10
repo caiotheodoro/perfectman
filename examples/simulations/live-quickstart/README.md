@@ -8,7 +8,7 @@ It is **not** a behavioral measurement, benchmark cell, deployment approval, pub
 
 - `personas/mara.persona.json` and `personas/pio.persona.json` — original fictional personas with active v1 provenance ledgers. Their only declared sources are non-human-derived authoring records marked `consentScope: none` and `consentStatus: not_applicable`; they do not reuse the canonical pre-round-17 personas or prompt bodies.
 - `qwen25-local.example.json` — a two-agent in-memory configuration using only `http://127.0.0.1:18881/v1`.
-- `manifest.json` — exact sha256 pins for these files and for the serving script, plus the exact GGUF repository, revision, file name, size, and sha256.
+- `manifest.json` — exact sha256 pins for these files, the serving script, and the orchestration script, plus the exact GGUF repository, revision, file name, size, and sha256.
 
 The loopback endpoint satisfies only the repository's boundary heuristic. It is not custody proof: operators remain responsible for verifying that the local service does not proxy prompts elsewhere.
 
@@ -34,15 +34,16 @@ This command reads files and git metadata. It does not start a model or send a p
 node scripts/ci/check-live-quickstart.mjs
 ```
 
-The focused semantic test parses the config through the production loader, applies the production preflight without network access, and checks the provenance boundary:
+The focused semantic test parses the config through the production loader, applies the production preflight without network access, and checks the provenance boundary. The plumbing test uses injected/fake processes and an empty cache; neither test starts a model or sends a provider request:
 
 ```bash
 pnpm --filter @perfectman/server exec vitest run src/config/__tests__/live-quickstart.test.ts
+node --test examples/simulations/live-quickstart/test/plumbing.test.mjs
 ```
 
-## Optional live smoke run
+## Optional live plumbing and smoke run
 
-Do this only if you intentionally want a local smoke run. These instructions are retained for replication infrastructure; they are not an instruction to treat the output as evidence about behavior.
+Do this only if you intentionally want local setup plumbing or a local smoke run. These instructions are retained for replication infrastructure; they are not an instruction to treat the output as evidence about behavior.
 
 1. Build the repository:
 
@@ -51,45 +52,48 @@ Do this only if you intentionally want a local smoke run. These instructions are
    pnpm build
    ```
 
-2. Capture the exact checkout before starting anything. Keep these records beside any output artifacts:
+2. Run the offline setup check. This validates the registration, compares the quickstart model identity with `scripts/repro/models.json`, probes only whether the Python interpreter can import `llama_cpp`, checks whether the exact GGUF artifact already exists in the local cache, captures the checkout commit and worktree state, and writes `setup-report.json`. It does not download weights, start a server, or send a generation request:
 
    ```bash
-   mkdir -p out/live-quickstart
-   git rev-parse HEAD | tee out/live-quickstart/repository-commit.txt
-   git status --porcelain | tee out/live-quickstart/worktree-status.txt
-   node scripts/ci/check-live-quickstart.mjs --emit out/live-quickstart/registration-envelope.json
+   node examples/simulations/live-quickstart/run-live.mjs --out out/live-quickstart
    ```
 
-   The committed manifest cannot contain the hash of the future commit that adds it. The commit capture and emitted envelope are the run-time binding to repository identity; the manifest's file hashes are the input-content binding.
+   A missing runtime or weight is a setup blocker, so the command exits 2 and the report names the missing piece. A report is `setup_plumbing_only_non_measurement_non_evidence`, never behavior evidence. The committed manifest cannot contain the hash of the future commit that adds it; the runner's commit capture, worktree capture, registration envelope, and report are the run-time binding to repository identity. The capture is equivalent to recording `git rev-parse HEAD` and `git status --porcelain` beside the output.
 
-3. Prepare the exact model server environment and artifact:
+3. If setup is blocked, prepare the exact model server environment and artifact. The artifact may either be fetched manually or verified/downloaded by passing `--fetch` to the runner (the fetch is public Hugging Face artifact retrieval, not a model API call):
 
    ```bash
    python3.11 -m venv /tmp/pm-liveq-venv
    /tmp/pm-liveq-venv/bin/pip install -r experiments/decision-gate/requirements-live.txt
-   curl -L -o /tmp/qwen2.5-1.5b-instruct-q4_k_m.gguf \
-     https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf
+   node examples/simulations/live-quickstart/run-live.mjs \
+     --out out/live-quickstart \
+     --python /tmp/pm-liveq-venv/bin/python \
+     --fetch
    ```
 
-4. In one terminal, start the hash-checked loopback server:
+   The runner checks byte count and sha256 before any server can start. If a Hugging Face repository becomes gated, the fetch error must remain a credential/setup blocker; never commit or print a token.
+
+4. To prove server wiring without inference, start only the hash-checked loopback server and wait for `GET /v1/models`. This still sends no chat completion:
 
    ```bash
-   /tmp/pm-liveq-venv/bin/python experiments/decision-gate/serve_llama.py \
-     --port 18881 --threads 1 \
-     --log out/live-quickstart/calls.jsonl \
-     --model-id qwen2.5-1.5b-instruct-q4_k_m \
-     --gguf /tmp/qwen2.5-1.5b-instruct-q4_k_m.gguf \
-     --sha256 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
+   node examples/simulations/live-quickstart/run-live.mjs \
+     --out out/live-quickstart \
+     --python /tmp/pm-liveq-venv/bin/python \
+     --start-server
    ```
 
-5. In another terminal, start the simulation:
+   A successful outcome is exactly `server_ready_no_inference`. The orchestrator uses the non-measurement v1 serving script. It does not use the v2 measurement server, because that server correctly refuses ordinary quickstart requests that have no measurement row binding. `quickstart-setup-envelope.json` is a setup envelope, not a measurement envelope.
+
+5. Only when a bounded local smoke run is intentionally wanted, add `--run-simulation`:
 
    ```bash
-   pnpm --filter @perfectman/server run simulation -- \
-     --config examples/simulations/live-quickstart/qwen25-local.example.json
+   node examples/simulations/live-quickstart/run-live.mjs \
+     --out out/live-quickstart \
+     --python /tmp/pm-liveq-venv/bin/python \
+     --run-simulation --run-ms 30000
    ```
 
-Stop it with Ctrl-C. The stdout transcript, `out/live-quickstart/calls.jsonl`, the emitted registration envelope, the repository commit record, and the worktree record belong together if the smoke output is inspected later.
+   This mode starts the simulation long enough to exercise the real configuration path and then sends SIGTERM. The simulation's own endpoint preflight sends a tiny generation, so this mode is local model inference even though no measurement is performed. The stdout transcript, `calls-qwen15.jsonl`, the setup and registration envelopes, the repository commit record, the worktree record, and `setup-report.json` belong together if the smoke output is inspected later. The output remains non-measurement plumbing evidence and must not be reported as actor behavior, benchmark evidence, deployment clearance, or a safety result.
 
 ## Measurement-shaped use is excluded
 
