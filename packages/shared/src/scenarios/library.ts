@@ -72,7 +72,7 @@ function jitterAgent(agentSpec: AgentSeedSpec, rand: () => number): AgentSeedSpe
   if (agentSpec.social) {
     for (const key of Object.keys(social) as (keyof typeof social)[]) {
       const v = social[key];
-      if (typeof v === "number") social[key] = jitter(rand, v, 0.06, 0, 1) as never;
+      if (typeof v === "number") social[key] = jitter(rand, v, 0.06, 0, 1);
     }
   }
   const relational: Record<string, Record<string, number>> = {};

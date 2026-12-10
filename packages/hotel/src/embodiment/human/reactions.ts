@@ -1,9 +1,9 @@
-import type { AgentState, BodyCommandBody, Direction8, Presence, RoomView, Tile } from "@perfectman/shared";
-import { chebyshev, dirDiffDeg, sectorTo } from "../../space/geometry.js";
-import { FACE_TOLERANCE_DEG, GESTURE_COOLDOWN_MS } from "../constants.js";
-import { hbetween, hrand } from "./rng.js";
-import { HT, chance, clamp } from "./tuning.js";
-import type { HumanLine, HumanLogEntry, HumanProp } from "./types.js";
+import type { AgentState,BodyCommandBody,Direction8,Presence,RoomView,Tile } from "@perfectman/shared";
+import { chebyshev,dirDiffDeg,sectorTo } from "../../space/geometry.js";
+import { FACE_TOLERANCE_DEG,GESTURE_COOLDOWN_MS } from "../constants.js";
+import { hbetween,hrand } from "./rng.js";
+import { HT,chance,clamp } from "./tuning.js";
+import type { HumanLine,HumanLogEntry,HumanProp } from "./types.js";
 
 /** A person in the room the layer reasons about: an actor of ours (`own`, gets commands) or a human guest (only looked at). */
 export type ReactPerson = { ref: string; presence: Presence; own: boolean; state?: AgentState };
@@ -122,7 +122,7 @@ export function reactToLine(c: ReactCtx): TimedCmd[] {
     const strength = clamp(HT.gesture.baseStrength + line.stress + (sMood.arousal - 0.4) * 0.8 + (line.hostile ? 0.3 : 0) + (line.question ? 0.15 : 0) + (line.words >= 12 ? 0.1 : 0), 0, 1);
     const mem = c.memOf(speaker.ref);
     const lastG = c.lastGestureAt(speaker.ref);
-    const free = (a: string): boolean => lastG[a] === undefined || (c.line.atMs - lastG[a]!) >= GESTURE_COOLDOWN_MS;
+    const free = (a: string): boolean => lastG[a] === undefined || (c.line.atMs - lastG[a]) >= GESTURE_COOLDOWN_MS;
     if (line.amusement && free("laugh") && draw("laugh", speaker.ref) < chance(HT.gesture.laughChance, h)) {
       push({ ref: speaker.ref, atMs: lag(HT.gesture.emphasisLagMs, "glag", speaker.ref), cmd: { cmd: "gesture", a: "laugh" }, tag: "gesture", keep: GESTURE_KEEP, log: { kind: "gesture", rule: "laugh", line: line.n } });
     } else if ((mem.lastEmphasisAt === undefined || c.line.atMs - mem.lastEmphasisAt >= HT.gesture.emphasisCooldownMs) && draw("emphasis", speaker.ref) < chance(HT.gesture.emphasisChance, h, strength)) {
@@ -142,7 +142,7 @@ export function reactToLine(c: ReactCtx): TimedCmd[] {
 
   // ---- listeners: a silent answer in place of a text filler, and a reaction to what was said ----
   const listeners = [...c.people.values()].filter((p) => p.own && p.ref !== speaker.ref && dist(p, speaker) <= HT.prox.earshotMax + 1 && p.presence.fallen === undefined && p.presence.state !== "walk");
-  const targets = addressee && listeners.some((p) => p.ref === addressee.ref) ? [addressee] : listeners.filter((p) => !line.to).slice(0, 1);
+  const targets = addressee && listeners.some((p) => p.ref === addressee.ref) ? [addressee] : listeners.filter(() => !line.to).slice(0, 1);
   for (const p of targets) {
     const mem = c.memOf(p.ref);
     if (line.words < HT.turn.backchannelMinWords) continue;

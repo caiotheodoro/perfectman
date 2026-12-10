@@ -34,7 +34,7 @@ export const line = (actorId: string, senderName: string, content: string, extra
     sourceEventIds: [],
     emotionalSalience: "low",
     visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" },
-  }) as CommittedEvent;
+  });
 
 export function input(visible: CommittedEvent[], own: string[] = [], trigger: CommittedEvent | null = null, bodies = false): AgentRuntimeInput {
   const base = makeAgentRuntimeInput({ triggeringEvent: trigger, visibleContextEvents: visible, ownRecentUtterances: own });
@@ -77,7 +77,7 @@ export async function run(answers: Scripted[], inp: AgentRuntimeInput, policy: R
   const ctx: StepRunContext = {
     now: 1000,
     pulseIndex: 3,
-    provider: { generateIntent } as StepRunContext["provider"],
+    provider: { generateIntent },
     llmConfig,
     profile,
     prompt,

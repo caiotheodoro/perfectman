@@ -260,7 +260,7 @@ export class DramaBody implements DramaFrameSink {
         continue;
       }
       if (wire === undefined || !port?.active) continue;
-      const res = this.decide(ref, wire, { verb: c.kind, with: this.d.mirror.avatarId(c.with) as number, origin: "model" }, base, { queue: 1, hold: false });
+      const res = this.decide(ref, wire, { verb: c.kind, with: this.d.mirror.avatarId(c.with), origin: "model" }, base, { queue: 1, hold: false });
       out.push(...res.approach);
     }
     return this.withoutOwnWalks(ref, out);

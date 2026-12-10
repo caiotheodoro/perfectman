@@ -163,7 +163,7 @@
    "signalPassRate": 0.935672514619883
   },
   "probes": {
-   "passRate": 0.9360795454545454
+   "passRate": 0.9356060606060606
   },
   "perScene": [
    {
@@ -704,9 +704,9 @@
  "inhibitionsOff": {
   "scenes": 42,
   "runs": 132,
-  "signalsPassed": 324,
+  "signalsPassed": 325,
   "signalsTotal": 336,
-  "signalPassRate": 0.9642857142857143,
+  "signalPassRate": 0.9672619047619048,
   "mockInvariantKinds": {
    "kinds": [
     "no_llm_failures",
@@ -720,12 +720,12 @@
     "no_llm_failures",
     "forbidden_phrase_absent"
    ],
-   "signalsPassed": 159,
+   "signalsPassed": 160,
    "signalsTotal": 171,
-   "signalPassRate": 0.9298245614035088
+   "signalPassRate": 0.935672514619883
   },
   "probes": {
-   "passRate": 0.9180871212121212
+   "passRate": 0.9171401515151515
   },
   "perScene": [
    {
@@ -917,7 +917,7 @@
    {
     "scene": "stagnation_rumination_spiral",
     "runs": 3,
-    "signalsPassed": 8,
+    "signalsPassed": 9,
     "signalsTotal": 9
    },
    {
@@ -993,8 +993,8 @@
  "mechanismComparison": {
   "mechanism": "inhibitions",
   "runs": 132,
-  "runsChanged": 60,
-  "signalSetsChanged": 1,
+  "runsChanged": 56,
+  "signalSetsChanged": 0,
   "scenesFailingMoreInEveryVariant": 0
  },
  "knownFailures": {
@@ -1033,7 +1033,7 @@
   "insensitiveToMechanismOff": [
    {
     "mechanism": "inhibitions",
-    "reason": "With computeInhibitions returning nothing, 60 of 132 runs change in a recorded field and the probe pass rate moves from 93.6% to 91.8%. One run fails a different signal, but no scene fails more in every variant, so the expected signals still do not expose the inhibition stage at scene level. These figures are for the seeds the scenes declare. At other seeds a few runs fail different signals with the stage off, in both directions, as they do when only the seed changes (docs/bench/behavior-floor.md). Closing this needs a scene whose expectation is an inhibited action, which is a scene-design decision."
+    "reason": "With computeInhibitions returning nothing, 56 of 132 runs change in a recorded field and the probe pass rate moves from 93.6% to 91.7%. No run fails a different signal and no scene fails more in every variant, so the expected signals do not expose the inhibition stage at scene level. These figures are for the seeds the scenes declare. At other seeds a few runs fail different signals with the stage off, in both directions, as they do when only the seed changes (docs/bench/behavior-floor.md). Closing this needs a scene whose expectation is an inhibited action, which is a scene-design decision."
    }
   ],
   "insensitiveToMechanismOffCount": 1

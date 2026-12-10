@@ -41,7 +41,7 @@ export type CinematicOptions = {
   clock: Clock;
   world: CineWorld;
   narrator: Narrator;
-  send(msg: SidecarMsg): boolean;
+  send: (msg: SidecarMsg) => boolean;
   logger: Logger;
   config?: Partial<CineConfig>;
   /** The scenario's own title or situation, for the opening card. */
@@ -338,7 +338,7 @@ export class CinematicDirector {
   enqueue(item: DistributiveOmit<CineItem, "id" | "seq" | "at">, hold?: (full: CineItem) => void): string | undefined {
     if (this.phase === "ended") return undefined;
     const seq = ++this.seq;
-    const full = { ...item, id: `b${seq}`, seq, at: this.o.clock.now() } as CineItem;
+    const full = { ...item, id: `b${seq}`, seq, at: this.o.clock.now() };
     // Registered before the item can play: a covered shot releases at program time 0, inside the advance below. The item itself goes to the command,
     // so a line the planner cut short (a talked-over line) is sent as the part the room saw.
     if (hold) this.held.set(full.id, () => hold(full));

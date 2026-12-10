@@ -1,9 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { PromptBuilder } from "../prompt-builder.js";
+import type { AgentRuntimeInput,AvailableAction,Memory } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
 import { BackgroundReflectionPromptBuilder } from "../background-reflection-prompt-builder.js";
 import { GENERIC_PROMPT_PROFILE } from "../persona-prompt-profile.js";
-import type { AgentRuntimeInput, AvailableAction, Memory } from "@perfectman/shared";
-import type { BuiltPrompt } from "../agent-runtime.types.js";
+import { PromptBuilder } from "../prompt-builder.js";
 
 function memory(overrides: Partial<Memory> = {}): Memory {
   return {
@@ -146,7 +145,7 @@ describe("BackgroundReflectionPromptBuilder", () => {
 
   it("is dispatched by PromptBuilder without throwing", () => {
     const built = PromptBuilder.build(input([memory()]), profile, "background_reflection");
-    expect((built as BuiltPrompt).purpose).toBe("background_reflection");
+    expect((built).purpose).toBe("background_reflection");
   });
 
   it("maps to the reflection call type", async () => {

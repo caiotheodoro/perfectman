@@ -149,7 +149,7 @@ export class ReplayRun {
     } catch (err) {
       throw new ReplayError("replay_not_found", `scenario version ${artifacts.manifest.scenarioVersion} is not available: ${(err as Error).message}`);
     }
-    const parsed = parseScenarioBody(raw !== null && typeof raw === "object" && "body" in raw ? (raw as { body: unknown }).body : raw);
+    const parsed = parseScenarioBody(raw !== null && typeof raw === "object" && "body" in raw ? (raw).body : raw);
     if (!parsed.ok) throw new ReplayError("replay_corrupt", "the recorded scenario version no longer parses");
     for (const a of parsed.body.config.agents) {
       const look = parsed.body.looks?.[a.id];
@@ -392,12 +392,14 @@ export class ReplayRun {
   mirrorMoved(_ref: string): void {}
   mirrorLeft(_ref: string): void {}
   humanTyping(_room: RoomId, _typing: boolean, _at: number): void {}
+  // eslint-disable-next-line @typescript-eslint/require-await -- Replay implements the live run interface but has no live steering.
   async steer(_text: string, _to?: string): Promise<boolean> {
     return false;
   }
   resolveWhisperTarget(_args: string): undefined {
     return undefined;
   }
+  // eslint-disable-next-line @typescript-eslint/require-await -- Replay implements the live run interface but has no memory mutation.
   async wipeMemory(_args: string): Promise<boolean> {
     return false;
   }

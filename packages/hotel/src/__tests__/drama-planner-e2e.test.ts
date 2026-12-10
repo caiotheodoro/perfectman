@@ -28,7 +28,7 @@ async function started() {
   await waitFor(() => fake?.received.filter((f) => f.t === "actor_spawn").length === 3, "three spawns");
   const ids = await waitFor(() => {
     const a = ["person-1", "person-2", "person-3"].map((r) => fake?.avatarByRef(r, 7)?.id);
-    return a.every((x) => x !== undefined) ? (a as number[]) : undefined;
+    return a.every((x) => x !== undefined) ? (a) : undefined;
   }, "three actors in the room");
   const run = booted.sidecar.manager?.getRun(7);
   if (!run) throw new Error("no run");

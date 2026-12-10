@@ -6,22 +6,22 @@
  * at. Choosing the story and the model happens on the setup page; a run that
  * cannot begin sends the viewer back there with the reason.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { idlePlacement, liveToDirector, placeBeats, type CompileResponse } from "@perfectman/shared";
-import type { RunStream } from "../api/useRunStream.js";
 import type { LiveChannel } from "@perfectman/shared";
-import type { StageAgent } from "../stage/Stage.js";
-import { Panel } from "../stage/Panel.js";
+import { idlePlacement,liveToDirector,placeBeats,type CompileResponse } from "@perfectman/shared";
+import { useEffect,useMemo,useState } from "react";
+import type { RunStream } from "../api/useRunStream.js";
 import { Attribution } from "../stage/Attribution.js";
 import { ContactSheet } from "../stage/ContactSheet.js";
-import { frameFor, frameLabel } from "../stage/Frame.js";
+import { frameFor,frameLabel } from "../stage/Frame.js";
+import { useDocumentVisible,useReadingPosition } from "../stage/motion.js";
+import { Panel } from "../stage/Panel.js";
+import type { StageAgent } from "../stage/Stage.js";
 import { useStageClock } from "../stage/useStageClock.js";
-import { useDocumentVisible, useReadingPosition } from "../stage/motion.js";
-import { useStageBeats } from "./useStageBeats.js";
-import { useSoundtrack } from "./useSoundtrack.js";
-import { Transport } from "./Transport.js";
 import { FilmPlayer } from "../watch/FilmPlayer.js";
 import { DetailsDrawer } from "./DetailsDrawer.js";
+import { Transport } from "./Transport.js";
+import { useSoundtrack } from "./useSoundtrack.js";
+import { useStageBeats } from "./useStageBeats.js";
 
 const IDLE_STATES = new Set(["idle", "done", "failed"]);
 // Stable empties, so the memos below do not recompute on every render before
@@ -136,7 +136,7 @@ export function RunScreen({
           {/* One page for the whole run. The warm-up room is the same Panel as
               the first line, so the first beat continues the picture rather
               than replacing it. */}
-          {showFilm ? <FilmPlayer replay={film!} title={stream.replay?.simulationName ?? sceneTitle ?? "Your scene"} live={running} autoplay /> : null}
+          {showFilm ? <FilmPlayer replay={film} title={stream.replay?.simulationName ?? sceneTitle ?? "Your scene"} live={running} autoplay /> : null}
           <div className="flipbook" ref={reading.ref} hidden={showFilm}>
             <Panel
               playing={onStage && clock.playing}

@@ -57,7 +57,7 @@ export async function rigFromGiven(row: HotelRow): Promise<{ rig: Rig; cmd: { ve
   const human = g.humans[String(humanId)];
   if (human?.chip === "cooldown") rig.act({ actId: "chipcd", verb: "hug", actor: C, with: humanId, outcome: "dodged", chip: true, answer: "dodge" });
   if (human?.chip === "busy") rig.hotel(actFrames({ actId: "chipbusy", verb: "kiss", actor: C, with: humanId, run: RUN, room: ROOM, scene: rig.dir.scene, outcome: "landed", chip: true, answer: "take" }).slice(0, 2));
-  for (let i = 0; i < g.harm_in_window; i++) rig.act({ actId: `harm${i}`, verb: "shove", actor: [A, B, C][i % 3] as number, with: humanId, outcome: "landed", chip: true, answer: "take" });
+  for (let i = 0; i < g.harm_in_window; i++) rig.act({ actId: `harm${i}`, verb: "shove", actor: [A, B, C][i % 3], with: humanId, outcome: "landed", chip: true, answer: "take" });
   if (g.witnesses === 0) {
     rig.world.remove(C);
     if (cmd.with !== humanId) rig.world.remove(humanId);

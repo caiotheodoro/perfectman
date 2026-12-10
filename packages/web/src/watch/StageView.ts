@@ -39,8 +39,10 @@ class LightPair {
 
 export type StageViewOptions = {
   /** Where it happens; falls back to the rooftop. */
+  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- unknown place names intentionally fall back to the rooftop plate.
   setting?: SceneSetting | string;
   /** The second place for the through-the-door staging. */
+  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- unknown place names intentionally fall back to the rooftop plate.
   room2?: SceneSetting | string;
 };
 

@@ -30,7 +30,7 @@ describe("drafting a story from an idea", () => {
     render(<StoryWriter initial={INITIAL_ROOM} provider={keyed} onChange={onChange} />);
     fireEvent.change(screen.getByLabelText("Describe your idea"), { target: { value: "a killing in a snowed-in cabin" } });
     fireEvent.click(screen.getByRole("button", { name: "Draft it with my model" }));
-    await waitFor(() => expect((screen.getByLabelText("Name the story") as HTMLInputElement).value).toBe("Blood on the Snow"));
+    await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>("Name the story").value).toBe("Blood on the Snow"));
     const [url, init] = fetcher.mock.calls[0] ?? [];
     expect(String(url)).toContain("/api/draft");
     expect(JSON.parse(String(init?.body))).toMatchObject({ idea: "a killing in a snowed-in cabin", llm: { apiKey: "sk-test-key", maxOutputTokens: 2400 } });
@@ -46,6 +46,6 @@ describe("drafting a story from an idea", () => {
     fireEvent.change(screen.getByLabelText("Describe your idea"), { target: { value: "a killing in a snowed-in cabin" } });
     fireEvent.click(screen.getByRole("button", { name: "Draft it with my model" }));
     expect((await screen.findByRole("alert")).textContent).toContain("refused the key");
-    expect((screen.getByLabelText("Name the story") as HTMLInputElement).value).toBe(INITIAL_ROOM.title);
+    expect(screen.getByLabelText<HTMLInputElement>("Name the story").value).toBe(INITIAL_ROOM.title);
   });
 });

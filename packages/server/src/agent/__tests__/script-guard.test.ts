@@ -75,7 +75,7 @@ describe("notes", () => {
 });
 
 describe("the room as the checks read it", () => {
-  const ev = (id: string, actorId: string, name: string, content: string, extra: Record<string, unknown> = {}): CommittedEvent => ({ ...humanLine(content, name), id, actorId, payload: { content, senderName: name, ...extra } }) as CommittedEvent;
+  const ev = (id: string, actorId: string, name: string, content: string, extra: Record<string, unknown> = {}): CommittedEvent => ({ ...humanLine(content, name), id, actorId, payload: { content, senderName: name, ...extra } });
 
   it("lists public speech oldest first, marks the actor's own lines and leaves whispers out", () => {
     const input = hotelInput([ev("e1", "ana", "Ana", "Bento, cadê a chave?"), ev("e2", "example-character", "Ex", "Na gaveta."), ev("e3", "caco", "Caco", "Psiu.", { mode: "whisper" })]);
@@ -112,7 +112,7 @@ describe("the prompts", () => {
   });
 
   it("puts the owed-answer note in the decision only when the checks are on, and flags the prompt", () => {
-    const ev = (id: string, actorId: string, name: string, content: string): CommittedEvent => ({ ...humanLine(content, name), id, actorId, payload: { content, senderName: name } }) as CommittedEvent;
+    const ev = (id: string, actorId: string, name: string, content: string): CommittedEvent => ({ ...humanLine(content, name), id, actorId, payload: { content, senderName: name } });
     const owed = hotelInput([ev("e1", "ana", "Ana", `${EXAMPLE_PROMPT_PROFILE.displayName}, cadê a chave?`), ev("e2", "caco", "Caco", "Eu vi uma chave."), ev("e3", "bia", "Bia", "Ninguém mexeu em nada.")]);
     const onBuilt = PromptBuilder.build(owed, withScript, "action_intent", undefined, "compact");
     const offBuilt = PromptBuilder.build(owed, profile, "action_intent", undefined, "compact");

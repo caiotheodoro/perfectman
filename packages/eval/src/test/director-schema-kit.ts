@@ -35,6 +35,6 @@ export function frameErrors(direction: "hotel_to_sidecar" | "sidecar_to_hotel", 
   compiled ??= build();
   const validate = direction === "hotel_to_sidecar" ? compiled.hotel : compiled.sidecar;
   const body = frame && typeof frame === "object" ? Object.fromEntries(Object.entries(frame).filter(([k]) => k !== "seq")) : frame;
-  const ok = validate(body) as boolean;
+  const ok = validate(body);
   return ok ? [] : (validate.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message ?? "invalid"}`);
 }

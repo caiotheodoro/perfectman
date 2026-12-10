@@ -337,8 +337,8 @@ export function compileSceneDrama(raw: unknown, cast: readonly SceneCastMember[]
   const read = (o: unknown): unknown => {
     if (!isRecord(o)) return o;
     const out: Record<string, unknown> = { ...o };
-    if (Array.isArray(o["may_target"])) out["may_target"] = o["may_target"].map((pair) => (Array.isArray(pair) ? pair.map(nameOfId) : pair));
-    if (Array.isArray(o["may_die"])) out["may_die"] = o["may_die"].map(nameOfId);
+    if (Array.isArray(o["may_target"])) out["may_target"] = (o["may_target"] as unknown[]).map((pair: unknown) => (Array.isArray(pair) ? (pair as unknown[]).map(nameOfId) : pair));
+    if (Array.isArray(o["may_die"])) out["may_die"] = (o["may_die"] as unknown[]).map(nameOfId);
     return out;
   };
   return compileDramaForm(read(raw), { names: cast.map((c) => c.displayName), ids: cast.map((c) => c.id) }, opts);

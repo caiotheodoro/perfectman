@@ -322,7 +322,7 @@ function parseChannels(value: unknown, bag: DiagnosticBag, line: number): Channe
       type: str(entry["type"]) ?? "public_channel",
       memberAgentIds: members,
       ...(entry["default"] === true ? { default: true } : {}),
-      ...(str(entry["createdBy"]) ? { createdBy: str(entry["createdBy"]) as string } : {}),
+      ...(str(entry["createdBy"]) ? { createdBy: str(entry["createdBy"]) } : {}),
     });
   });
 
@@ -434,13 +434,13 @@ function parseCast(value: unknown, doc: MdDocument, bag: DiagnosticBag): CastMem
     cast.push({
       agentId,
       persona,
-      ...(str(entry["displayName"]) ? { displayName: str(entry["displayName"]) as string } : {}),
-      ...(str(entry["presence"]) ? { presence: str(entry["presence"]) as string } : {}),
+      ...(str(entry["displayName"]) ? { displayName: str(entry["displayName"]) } : {}),
+      ...(str(entry["presence"]) ? { presence: str(entry["presence"]) } : {}),
       ...(entry["arrivalPulse"] === null || typeof entry["arrivalPulse"] === "number"
-        ? { arrivalPulse: entry["arrivalPulse"] as number | null }
+        ? { arrivalPulse: entry["arrivalPulse"] }
         : {}),
-      ...(isRecord(entry["mood"]) ? { mood: entry["mood"] as Partial<CoreMood> } : {}),
-      ...(isRecord(entry["social"]) ? { social: entry["social"] as Partial<SocialEmotions> } : {}),
+      ...(isRecord(entry["mood"]) ? { mood: entry["mood"] } : {}),
+      ...(isRecord(entry["social"]) ? { social: entry["social"] } : {}),
       ...override,
       memorySeeds: override?.memorySeeds ?? [],
     });

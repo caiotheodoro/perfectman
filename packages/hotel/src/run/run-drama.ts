@@ -1,80 +1,16 @@
-import type { ActionEmotions, ActionIntent, AgentRuntimeInput, AgentState, BlockedReason, BodyHandleMap, BodyIntent, CommittedEvent, Memory, PairedActAbortedPayload, RoomId, SimulationEvent, SpaceView, SpeechMode } from "@perfectman/shared";
-import { BeatCraft, SCRIPT_NORMS, normsFor } from "@perfectman/shared";
-import type { ScriptScore } from "@perfectman/shared";
 import {
-  AgentRuntime,
-  MockLLMProvider,
-  PromptBuilder,
-  applySeeds,
-  buildConfiguredSimulation,
-  beatCraftEnabled,
-  createLLMProvider,
-  loadSlimKbFromEnv,
-  scrubConfigForArtifact,
+beatCraftEnabled,
+loadSlimKbFromEnv
 } from "@perfectman/server/hotel";
-import type { AgentCommitInfo, BuiltPrompt, ConfiguredSimulationHandle, GuardKind, HotelSimulationOptions, LLMConfig, LLMProvider, OnConsult, ResolvedBody, SimulationAppConfig } from "@perfectman/server/hotel";
-import { join } from "node:path";
-import { MockActMemory, withMockBody } from "../llm/mock-body.js";
-import type { MockDrama } from "../llm/mock-body.js";
-import { WallClockPulseLoop } from "../clock/wall-clock-pulse-loop.js";
-import type { Clock, TimerHandle } from "../clock/clock.js";
-import { sleepOn } from "../clock/clock.js";
-import { linksOf } from "../config.js";
-import type { HotelConfig, ModelPrice } from "../config.js";
-import { CinematicDirector, MirrorCineWorld, Narrator, TrackFileSink, moodOfState } from "../director/cine/index.js";
-import type { CineConfig, NarratorLlm } from "../director/cine/index.js";
-import type { HotelFrame, PauseCause, RunMode, RunState, SidecarEndReason, SidecarMsg } from "../director/index.js";
-import { resolveRunDrama, summarizeRunDrama } from "../authoring/scenario-drama.js";
+import type { CameraIntent,SheetBeat } from "@perfectman/shared";
+import { BeatCraft } from "@perfectman/shared";
 import type { ScenarioBeat } from "../authoring/scenario-beats.js";
-import type { RunDrama } from "../authoring/scenario-drama.js";
-import { BeatPlayer, DramaDirector, composeDramaSinks, mirrorWorld } from "../director/drama/index.js";
-import type { DramaDecisionPort, DramaHost, SceneAdvance } from "../director/drama/index.js";
-import { BodyExecutor } from "../embodiment/body-executor.js";
-import type { PairInfo } from "../embodiment/body-executor.js";
-import { DramaBody } from "../embodiment/drama-body.js";
-import { chooseSpeechMode, leaveDirective, namedIn, noteExchange, planFacing, updateMemory } from "../embodiment/plan.js";
-import { pickTile } from "../embodiment/tiles.js";
-import type { PlannedCommand, PlannerMemory } from "../embodiment/types.js";
-import { HotelGateway } from "../gateway/hotel-gateway.js";
-import type { CastEntry, GatewayExecutor, GatewayTiming } from "../gateway/hotel-gateway.js";
-import { GuestIngestor } from "../ingest/guest-ingestor.js";
-import { BreakerDriver } from "../llm/breaker.js";
-import { COST_HEADER, LlmChain } from "../llm/chain.js";
-import { AMBIENT_QUIET_MS, GENERATE_DEADLINE_MS, hostLlmConfig, pingLlm } from "../llm/env.js";
-import { LlmGovernor } from "../llm/governor.js";
-import { NARRATOR_CHAIN_DEADLINE_MS, makeNarratorLlm } from "../llm/narrator-llm.js";
-import type { RunNarratorLlm } from "../llm/narrator-llm.js";
-import { EXPERIMENTAL_CAST_WARN } from "../llm/chain-config.js";
-import type { ModelTier } from "../llm/chain-config.js";
-import { pickTier, pricesWithPick, withPickedModel } from "../llm/run-model.js";
-import type { PickedModel } from "../llm/run-model.js";
-import { LlmMeter } from "../llm/meter.js";
-import { narratorChainAuthorizer, personaChainEgressAuthorizer } from "../llm/provenance-egress.js";
-import { HOUSE_RULES_VERSION } from "../llm/guards.js";
-import { chebyshev, tileKey } from "../space/geometry.js";
-import { SAY_CLEAR_TILES } from "../space/hearing.js";
-import type { HotelSpaceMirror } from "../space/space-mirror.js";
-import type { ScopedMirror } from "../space/scoped-mirror.js";
-import type { Logger } from "../util/log.js";
-import { bodyDigest } from "../authoring/authoring-service.js";
-import { DRAMA_LOG_FILE, GUARD_LOG_FILE, NdjsonEventSink, TRACK_FILE, writeRunArtifacts } from "./artifacts.js";
-import { RunDramaLog, dramaLogEnabled } from "./drama-log.js";
-import { BODY_LOG_FILE, RunBodyLog, bodyLogEnabled } from "./body-log.js";
-import { HUMAN_PLAN_PREFIX, HumanBody, resolveHumanLikeness, seedOf } from "../embodiment/human/index.js";
-import { GuardLog, guardLogEnabled } from "./guard-log.js";
-import type { ReplayManifest } from "./artifacts.js";
-import { MEMORY_ID_PREFIX, PlayerMemory } from "./player-memory.js";
-import { SceneRecorder, SceneSpine, buildSceneSpine, sceneSpineEnabled, scriptGuardEnabled, scriptLikenessManifest } from "./scene-recorder.js";
-import { SpineEscalation, spineEscalateEnabled } from "./spine-escalation.js";
-import { SheetRuntime, ensureSheet, sheetIneligible } from "./sheet-run.js";
-import type { CameraIntent, SheetBeat } from "@perfectman/shared";
-import type { MemoryStore } from "./player-memory.js";
-import type { WrittenArtifacts } from "./artifacts.js";
-import { FrameLogRecorder } from "./frame-log.js";
-import { createRuntimePort } from "./runtime-port.js";
-import type { RuntimePort } from "./runtime-port.js";
-import { HOST_MODEL_PLACEHOLDER, parseScenarioBody } from "./scenario-body.js";
+import { resolveRunDrama,summarizeRunDrama } from "../authoring/scenario-drama.js";
+import { BeatPlayer,DramaDirector,composeDramaSinks,mirrorWorld } from "../director/drama/index.js";
 import type { ScenarioBody } from "./scenario-body.js";
+import { SceneRecorder,SceneSpine,buildSceneSpine,sceneSpineEnabled } from "./scene-recorder.js";
+import { SheetRuntime,ensureSheet,sheetIneligible } from "./sheet-run.js";
+import { SpineEscalation,spineEscalateEnabled } from "./spine-escalation.js";
 
 import { RunSpeechOps } from "./speech-hold.js";
 

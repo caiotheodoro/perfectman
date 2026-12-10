@@ -10,21 +10,20 @@
  * - After engine step: decision.outcome = "act", triggeringReason = "initiative"
  */
 
+import { ALL_PERSONAS,VASCO } from "../constants/personas.js";
 import type {
-  Simulation,
-  Channel,
-  ChannelMembership,
-  AgentState,
-  PersonaConfig,
-  CommittedEvent,
+AgentState,
+Channel,
+ChannelMembership,
+CommittedEvent,
+PersonaConfig,
+Simulation,
 } from "../index.js";
-import { VASCO, ALL_PERSONAS } from "../constants/personas.js";
 import {
-  makeSimulation,
-  makePublicChannel,
-  membershipFor,
-  makeAgentState,
-  makeCommittedEvent,
+makeAgentState,
+makePublicChannel,
+makeSimulation,
+membershipFor
 } from "./helpers.js";
 
 export type VascoColdStartScenario = {

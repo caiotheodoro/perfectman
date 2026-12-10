@@ -271,6 +271,9 @@ type Json = Record<string, unknown>;
 
 const isObj = (v: unknown): v is Json => v !== null && typeof v === "object" && !Array.isArray(v);
 const text = (v: unknown): string | undefined => (typeof v === "string" && v !== "" ? v : undefined);
+/** Wire ids may be numeric avatar handles; malformed objects are not meaningful ids. */
+const wireText = (v: unknown): string =>
+  typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" || typeof v === "bigint" ? String(v) : "";
 const finite = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
 /** Same-instant events read in this order (the contract's FRM-1 order), so an act is never `done` before it is `started`. */
@@ -361,9 +364,9 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
   // Who is who: the hotel's negative avatar ids to the actors' refs (learned from `actor_spawned`). A positive id is a
   // human, always `h:<id>`: a chat line never renames them.
   const names = new Map<string, string>();
-  for (const f of sorted) if (f.kind === "actor_spawned" && f.data["actor"] !== undefined && text(f.data["ref"])) names.set(String(f.data["actor"]), String(f.data["ref"]));
+  for (const f of sorted) if (f.kind === "actor_spawned" && f.data["actor"] !== undefined && text(f.data["ref"])) names.set(wireText(f.data["actor"]), text(f.data["ref"]) ?? wireText(f.data["ref"]));
   const who = (id: unknown): string => {
-    const key = String(id);
+    const key = wireText(id);
     return names.get(key) ?? (/^\d+$/.test(key) ? `h:${key}` : key);
   };
   const whoList = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((id) => typeof id === "number" || typeof id === "string").map(who) : undefined);
@@ -423,12 +426,12 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
     const d = f.data;
     switch (f.kind) {
       case "actor_spawned": {
-        if (f.room !== undefined && d["ref"] !== undefined) roomOf.set(String(d["ref"]), f.room);
+        if (f.room !== undefined && d["ref"] !== undefined) roomOf.set(wireText(d["ref"]), f.room);
         break;
       }
       case "moved_room": {
         const actor = who(d["actor"] ?? d["agentId"]);
-        if (d["to"] !== undefined) roomOf.set(actor, String(d["to"]));
+        if (d["to"] !== undefined) roomOf.set(actor, wireText(d["to"]));
         break;
       }
       case "chat": {

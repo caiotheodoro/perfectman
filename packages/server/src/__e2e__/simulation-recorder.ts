@@ -8,24 +8,23 @@
  *  - Captures the last ActionIntent per agent (for "thinking" panels)
  */
 import type {
-  ActionIntent,
-  SimulationEvent,
+ActionIntent,
+SimulationEvent,
 } from "@perfectman/shared";
-import { serializeAgentState, type SerializedAgentState } from "../agent/agent-state-serializer.js";
-export type { SerializedAgentState };
+import { serializeAgentState,type SerializedAgentState } from "../agent/agent-state-serializer.js";
 import type {
-  AgentThinking,
-  PulseFrame,
-  SimulationReplay,
-} from "../html/replay-types.js";
-export type { AgentThinking, PulseFrame, SimulationReplay };
-import type {
-  SimulationAppConfig,
-  ConfiguredSimulationHandle,
+ConfiguredSimulationHandle,
+SimulationAppConfig,
 } from "../config/simulation-config.js";
 import { buildConfiguredSimulation } from "../config/simulation-config.js";
 import { MockDeliveryGateway } from "../delivery/mock-delivery-gateway.js";
+import type {
+AgentThinking,
+PulseFrame,
+SimulationReplay,
+} from "../html/replay-types.js";
 import { PersonaAwareRuntime } from "./persona-aware-runtime.js";
+export type { AgentThinking,PulseFrame,SerializedAgentState,SimulationReplay };
 
 // ── Recorder ─────────────────────────────────────────────────────────────────
 
@@ -100,8 +99,6 @@ export class SimulationRecorder {
     const preOpCount = this.gateway.operatorEvents.length;
 
     // Reset last intents so we can detect which agents were called this pulse
-    const agentIdsBefore = new Set(this.personaRuntime.lastIntents.keys());
-
     const result = await this.handle.runtime.runPulse(this.handle.simulationId);
 
     // ── Collect new committed events ──────────────────────────────────────────

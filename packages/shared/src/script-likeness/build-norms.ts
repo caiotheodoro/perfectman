@@ -1,11 +1,11 @@
-import { MIN_SAY_TURNS, analyze, computeScriptStats, noveltyStats } from "./metrics.js";
 import type { ScriptStats } from "./metrics.js";
-import { BEAT_METRICS, BUCKETS, SCENE_BUCKETS, SCENE_FROM_TURNS, beatMetrics, bucketOf, ladderOf, sceneBucketOf } from "./norms.js";
-import type { BeatMetric, Bucket, BucketNorms, Ladder, LangNorms, SceneBucket, SceneNorms, ScriptMedium, ScriptNorms, TacticNorms } from "./norms.js";
+import { MIN_SAY_TURNS,analyze,computeScriptStats,noveltyStats } from "./metrics.js";
+import type { BeatMetric,Bucket,BucketNorms,Ladder,LangNorms,SceneNorms,ScriptMedium,ScriptNorms,TacticNorms } from "./norms.js";
+import { BEAT_METRICS,BUCKETS,SCENE_BUCKETS,SCENE_FROM_TURNS,beatMetrics,bucketOf,ladderOf,sceneBucketOf } from "./norms.js";
 import { scoreStats } from "./score.js";
 import type { ScriptLang } from "./text.js";
-import { isSay, parseBeatText } from "./turns.js";
 import type { ScriptTurn } from "./turns.js";
+import { isSay,parseBeatText } from "./turns.js";
 
 const round = (v: number, digits = 4): number => Math.round(v * 10 ** digits) / 10 ** digits;
 

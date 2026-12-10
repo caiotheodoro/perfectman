@@ -17,8 +17,8 @@ function findPlace(room: RoomView, name: string): { tile: Tile; front?: Tile; la
   const key = fold(name);
   if (key === "") return undefined;
   const items: Array<{ label: string; tile: Tile; front?: Tile }> = [
-    ...room.furni.map((f) => ({ label: fold(f.label), tile: (f.front[0] ?? f.tiles[0] ?? [0, 0]) as Tile, ...(f.front[0] ? { front: f.front[0] as Tile } : {}) })),
-    ...room.zones.map((z) => ({ label: fold(`${z.label} ${z.kind}`), tile: z.center as Tile })),
+    ...room.furni.map((f) => ({ label: fold(f.label), tile: (f.front[0] ?? f.tiles[0] ?? [0, 0]), ...(f.front[0] ? { front: f.front[0] } : {}) })),
+    ...room.zones.map((z) => ({ label: fold(`${z.label} ${z.kind}`), tile: z.center })),
   ];
   const exact = items.find((i) => i.label.split(" ").includes(key) || i.label === key);
   const loose = exact ?? items.find((i) => i.label !== "" && (i.label.includes(key) || key.includes(i.label)));
@@ -61,7 +61,7 @@ export function placeToTile(place: SheetPlace, ctx: StageCtx): Tile | undefined 
 /** `block`: the walk to the place (or out through the door for `exit`). Empty when the actor is already there; undefined when there is nowhere to go (the player may try again later). */
 export function planBlock(place: SheetPlace, how: "walk" | "enter" | "exit" | "storm" | undefined, ctx: StageCtx): PlannedCommand[] | undefined {
   const me = ctx.room.occupants.find((p) => p.ref === ctx.self);
-  const to = how === "exit" ? (ctx.room.door as Tile) : placeToTile(place, ctx);
+  const to = how === "exit" ? (ctx.room.door) : placeToTile(place, ctx);
   if (!to) return undefined;
   if (me && chebyshev(me.tile, to) === 0) return [];
   return [{ agentId: ctx.self, cmd: "walk", to, plan: ctx.plan }];

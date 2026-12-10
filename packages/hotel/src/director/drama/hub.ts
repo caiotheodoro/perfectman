@@ -86,12 +86,15 @@ export function composeDramaSinks(...sinks: DramaFrameSink[]): DramaFrameSink {
       let first: unknown;
       for (const s of sinks) {
         try {
-          (s[method] as (a: never) => void)(arg);
+          (s[method])(arg);
         } catch (err) {
           first ??= err;
         }
       }
-      if (first !== undefined) throw first;
+      if (first !== undefined) {
+        if (first instanceof Error) throw first;
+        throw new Error(typeof first === "string" ? first : JSON.stringify(first) ?? "drama sink failed");
+      }
     }) as DramaFrameSink[K];
   return {
     onSession: all("onSession"),

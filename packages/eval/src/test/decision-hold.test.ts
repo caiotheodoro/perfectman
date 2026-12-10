@@ -64,7 +64,7 @@ describe("agent_speech_range", () => {
       sourceEventIds: [],
       emotionalSalience: "low",
       visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: reason },
-    }) as CommittedEvent;
+    });
   const check = (events: CommittedEvent[]) =>
     checkExpectedSignals(scenario, events, new Map<string, AgentState>(), () => 0).map((r) => r.passed);
 

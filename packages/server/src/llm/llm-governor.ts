@@ -56,7 +56,7 @@ function statusOf(error: unknown): number | undefined {
   if (typeof error !== "object" || error === null) return undefined;
   const e = error as Record<string, unknown>;
   for (const key of ["status", "statusCode", "status_code"]) {
-    if (typeof e[key] === "number") return e[key] as number;
+    if (typeof e[key] === "number") return e[key];
   }
   const cause = e["cause"];
   if (cause && cause !== error) return statusOf(cause);

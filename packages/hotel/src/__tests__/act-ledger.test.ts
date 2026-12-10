@@ -1,12 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { ActLedger } from "../embodiment/act-ledger.js";
+import { describe,expect,it } from "vitest";
 import type { HotelFrame } from "../director/index.js";
+import { ActLedger } from "../embodiment/act-ledger.js";
 import { feedFrames } from "../testing/drama-feed.js";
-import { actFrames, dramaStateFrame, helloDrama, sceneCutFrames } from "../testing/fake-drama.js";
+import { actFrames,dramaStateFrame,helloDrama,sceneCutFrames } from "../testing/fake-drama.js";
 import { ManualClock } from "../testing/manual-clock.js";
 
 const REFS: Record<number, string> = { [-701]: "duda", [-702]: "rafa", [-703]: "gabi", [-704]: "renan", 9: "h:9" };
-const IDS = Object.fromEntries(Object.entries(REFS).map(([id, ref]) => [ref, Number(id)]));
 const T0 = 1_730_000_123_456;
 
 function setup(near: Record<string, string[]> = {}) {

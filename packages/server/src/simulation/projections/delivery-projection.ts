@@ -1,14 +1,14 @@
-import type {
-  CommittedEvent,
-  Channel,
-  ChannelMembership,
-  SimulationSettings,
-  OperatorEvent,
-  SpeechMode,
-} from "@perfectman/shared";
 import { filterVisibleEventsForAgent } from "@perfectman/engine";
-import type { IDeliveryGateway, DeliveryMessage } from "../scheduler-contracts.js";
-import { payloadChannelType, payloadString, payloadStringArray } from "../payload-readers.js";
+import type {
+Channel,
+ChannelMembership,
+CommittedEvent,
+OperatorEvent,
+SimulationSettings,
+SpeechMode,
+} from "@perfectman/shared";
+import { payloadChannelType,payloadString,payloadStringArray } from "../payload-readers.js";
+import type { DeliveryMessage,IDeliveryGateway } from "../scheduler-contracts.js";
 
 /** The mode a hotel stamped on the line, so the gateway delivers exactly what the hearing was computed for. */
 function speechMeta(event: CommittedEvent): { mode?: SpeechMode; whisperTo?: string } {
@@ -25,7 +25,7 @@ export class DeliveryProjection {
     event: CommittedEvent,
     channels: Channel[],
     membership: ChannelMembership[],
-    settings: SimulationSettings,
+    _settings: SimulationSettings,
   ): Promise<void> {
     switch (event.type) {
       case "message_sent": {

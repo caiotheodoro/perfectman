@@ -1,15 +1,14 @@
 import type {
-  CommittedEvent,
-  AgentState,
-  Channel,
-  Memory,
-  TranslatedEmotionalState,
-  AvailableAction,
-  PerceptionPacket,
-  AttentionResult,
+AgentState,
+AttentionResult,
+AvailableAction,
+Channel,
+CommittedEvent,
+PerceptionPacket,
+TranslatedEmotionalState
 } from "@perfectman/shared";
-import { selectRelevantMemories } from "./memory-salience.js";
 import { OWN_UTTERANCE_WINDOW } from "@perfectman/shared";
+import { selectRelevantMemories } from "./memory-salience.js";
 
 /**
  * Build the PerceptionPacket for an agent this pulse.

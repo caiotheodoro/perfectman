@@ -1,40 +1,30 @@
-import { isValidStoryClockStart, type StoryClockConfig } from "../simulation/story-clock.js";
-import { isSceneProp, isSceneSetting, MAX_SCENE_PROPS, MAX_SCENE_ROOMS, SCENE_SETTINGS, type SceneLook } from "@perfectman/shared";
-import type { ScenarioContextBlock as ParsedScenarioContextBlock, AgentObjective as ParsedAgentObjective } from "@perfectman/shared";
 import type {
-  AgentState,
-  ChannelType,
-  CoreMood,
-  GoalLayerConfig,
-  JudgeAppConfig,
-  PersonaConfig,
-  PresenceMode,
-  RelationalState,
-  SimulationSettings,
-  SocialEmotions,
+ChannelType,
+CoreMood,
+GoalLayerConfig,
+JudgeAppConfig,AgentObjective as ParsedAgentObjective,ScenarioContextBlock as ParsedScenarioContextBlock,PersonaConfig,
+PresenceMode,
+RelationalState,
+SimulationSettings,
+SocialEmotions
 } from "@perfectman/shared";
 import {
-  ChannelTypeSchema,
-  CoreMoodSchema,
-  GoalLayerConfigSchema,
-  JudgeAppConfigSchema,
-  PresenceModeSchema,
-  RelationalStateSchema,
-  SimulationSettingsSchema,
-  SocialEmotionsSchema,
-  getPersonaById,
-  validatePersonaProvenance,
+ChannelTypeSchema,
+CoreMoodSchema,getPersonaById,GoalLayerConfigSchema,isSceneProp,isSceneSetting,JudgeAppConfigSchema,MAX_SCENE_PROPS,MAX_SCENE_ROOMS,PresenceModeSchema,
+RelationalStateSchema,SCENE_SETTINGS,SimulationSettingsSchema,
+SocialEmotionsSchema,validatePersonaProvenance,type SceneLook
 } from "@perfectman/shared";
 import type { PersonaPromptProfile } from "../agent/persona-prompt-profile.js";
 import type { LLMConfig } from "../llm/llm-config.js";
+import { isValidStoryClockStart,type StoryClockConfig } from "../simulation/story-clock.js";
 import type {
-  AgentConfig,
-  ConfigPersona,
-  DebugConfig,
-  DeliveryGatewayConfig,
-  InitialChannelConfig,
-  PersistenceConfig,
-  SimulationAppConfig,
+AgentConfig,
+ConfigPersona,
+DebugConfig,
+DeliveryGatewayConfig,
+InitialChannelConfig,
+PersistenceConfig,
+SimulationAppConfig,
 } from "./simulation-config.types.js";
 
 function parseSceneLook(config: Record<string, unknown>): SceneLook | undefined {
@@ -864,16 +854,6 @@ function asStringArray(value: unknown, path: string): string[] {
   return result;
 }
 
-function asStringRecord(value: unknown, path: string): Record<string, string> {
-  const record = asRecord(value, path);
-  const result: Record<string, string> = {};
-  for (const [key, item] of Object.entries(record)) {
-    if (typeof item !== "string")
-      throw new Error(`${path}.${key} must be a string`);
-    result[key] = item;
-  }
-  return result;
-}
 
 function requiredString(value: unknown, path: string): string {
   if (typeof value !== "string" || value.length === 0)

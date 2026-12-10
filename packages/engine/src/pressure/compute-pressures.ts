@@ -1,12 +1,11 @@
 import type {
-  ActionEmotions,
-  AgentState,
-  Pressure,
-  PressureType,
-  PressureIntensity,
-  VisibilityPreference,
+ActionEmotions,
+AgentState,
+Pressure,
+PressureIntensity,
+PressureType,
 } from "@perfectman/shared";
-import { ACTION_PRESSURE_MAP, PRESSURE_DISCHARGE, PRESSURE_REFRACTORY_PULSES } from "@perfectman/shared";
+import { ACTION_PRESSURE_MAP,PRESSURE_DISCHARGE,PRESSURE_REFRACTORY_PULSES } from "@perfectman/shared";
 
 const PRESSURE_THRESHOLD = 0.20;
 /**
@@ -54,7 +53,7 @@ export function computePressures(
   const pressures: Pressure[] = [];
 
   for (const mapping of ACTION_PRESSURE_MAP) {
-    const value = actionEmotions[mapping.actionEmotion as keyof ActionEmotions] as number;
+    const value = actionEmotions[mapping.actionEmotion as keyof ActionEmotions];
     if (value === undefined) continue;
     const intensity = dischargedIntensity(value * mapping.pressureWeight, mapping.pressureType, agentState, pulseIndex);
     if (intensity < PRESSURE_THRESHOLD) continue;
@@ -67,7 +66,7 @@ export function computePressures(
       sourceEventIds,
       sourceMotivations:   [],
       sourceEmotions:      [mapping.actionEmotion],
-      visibilityPreference: mapping.visibilityBias as VisibilityPreference,
+      visibilityPreference: mapping.visibilityBias,
       decayRate:           0.15,
     });
   }

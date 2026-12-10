@@ -60,11 +60,15 @@ export function parseNdjson(text: string, warnings: string[], label: string): Js
 }
 
 const num = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+/** Text coercion for tolerant artifact input: numbers and booleans are meaningful ids; objects are malformed, not "[object Object]". */
+const textOf = (v: unknown, fallback = ""): string =>
+  typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" || typeof v === "bigint" ? String(v) : fallback;
+const optionalTextOf = (v: unknown): string | undefined => (v === undefined || v === null ? undefined : textOf(v));
 const refOfPerson = (p: unknown): string | undefined => {
   if (typeof p === "string") return p;
   if (!isObj(p)) return undefined;
   const v = p["ref"] ?? p["name"] ?? p["id"] ?? p["user"];
-  return v === undefined ? undefined : String(v);
+  return v === undefined ? undefined : textOf(v);
 };
 
 type Stamp = { atMs: number; dir: "in" | "out" };
@@ -87,7 +91,7 @@ export function normalizeFrame(raw: Json): BodyFrame | undefined {
   if (typeof raw["kind"] === "string" && num(raw["atMs"]) !== undefined) {
     const dir = raw["dir"] === "out" ? "out" : "in";
     const data = isObj(raw["data"]) ? raw["data"] : {};
-    return { atMs: raw["atMs"] as number, dir, kind: raw["kind"], data, ...(raw["room"] !== undefined ? { room: String(raw["room"]) } : {}) };
+    return { atMs: raw["atMs"] as number, dir, kind: raw["kind"], data, ...(raw["room"] !== undefined ? { room: textOf(raw["room"]) } : {}) };
   }
   const inner = raw["t"] === undefined && isObj(raw["frame"]) ? raw["frame"] : undefined;
   if (inner) {
@@ -101,12 +105,12 @@ function normalizeDirectorFrame(raw: Json, stamp: Stamp): BodyFrame | undefined 
   const t = raw["t"];
   if (typeof t !== "string") return undefined;
   const { atMs, dir } = stamp;
-  const room = raw["room"] !== undefined && raw["room"] !== null ? String(raw["room"]) : undefined;
+  const room = optionalTextOf(raw["room"]);
   const base = { atMs, dir, ...(room ? { room } : {}) } as const;
   if (t === "human_chat") {
     const to = raw["to"];
     const from = raw["from"];
-    const fromId = isObj(from) && from["id"] !== undefined ? String(from["id"]) : undefined;
+    const fromId = isObj(from) ? optionalTextOf(from["id"]) : undefined;
     // The hotel names a human `h:<id>` everywhere else (event log, body log); a bare name is only the fallback.
     const ref = fromId !== undefined ? `h:${fromId}` : (refOfPerson(from) ?? "human");
     return {
@@ -115,22 +119,22 @@ function normalizeDirectorFrame(raw: Json, stamp: Stamp): BodyFrame | undefined 
       data: {
         ref,
         ...(fromId !== undefined ? { fromId } : {}),
-        text: String(raw["text"] ?? ""),
-        mode: String(raw["mode"] ?? "say"),
-        ...(to !== undefined && to !== null ? { toRef: String(to) } : {}),
+        text: textOf(raw["text"]),
+        mode: textOf(raw["mode"], "say"),
+        ...(to !== undefined && to !== null ? { toRef: textOf(to) } : {}),
       },
     };
   }
   if (t === "actor_cmd" && isObj(raw["cmd"])) {
     const cmd = raw["cmd"];
-    const agentId = String(raw["actor"] ?? "");
+    const agentId = textOf(raw["actor"]);
     if (cmd["k"] === "chat") {
       const to = cmd["to"];
       return {
         ...base,
         dir: "in",
         kind: "chat",
-        data: { agentId, mode: String(cmd["mode"] ?? "say"), text: String(cmd["text"] ?? ""), ...(to !== undefined && to !== null ? { toRef: String(to) } : {}) },
+        data: { agentId, mode: textOf(cmd["mode"], "say"), text: textOf(cmd["text"]), ...(to !== undefined && to !== null ? { toRef: textOf(to) } : {}) },
       };
     }
     return { ...base, kind: "actor_cmd", data: { agentId, cmd } };
@@ -145,13 +149,13 @@ function normalizeDirectorFrame(raw: Json, stamp: Stamp): BodyFrame | undefined 
  */
 const MIRROR_WINDOW_MS = 5_000;
 
-const speakerOf = (f: BodyFrame): string => String(f.data[f.kind === "chat" ? "agentId" : "ref"] ?? "");
+const speakerOf = (f: BodyFrame): string => textOf(f.data[f.kind === "chat" ? "agentId" : "ref"]);
 const isSpeech = (f: BodyFrame): boolean => f.kind === "chat" || f.kind === "human_chat";
 const mirrors = (a: BodyFrame, b: BodyFrame): boolean =>
   a.kind === b.kind &&
   a.dir !== b.dir &&
   speakerOf(a) === speakerOf(b) &&
-  String(a.data["mode"] ?? "say") === String(b.data["mode"] ?? "say") &&
+  textOf(a.data["mode"], "say") === textOf(b.data["mode"], "say") &&
   (a.data["text"] === undefined || b.data["text"] === undefined || a.data["text"] === b.data["text"]) &&
   Math.abs(a.atMs - b.atMs) <= MIRROR_WINDOW_MS;
 
@@ -169,11 +173,11 @@ const mirrors = (a: BodyFrame, b: BodyFrame): boolean =>
 export function alignWireFrames(frames: readonly BodyFrame[], mirrored: BodyFrame[] = []): BodyFrame[] {
   const names = new Map<string, string>();
   for (const f of frames) {
-    if (f.kind === "actor_spawned" && f.data["actor"] !== undefined && typeof f.data["ref"] === "string") names.set(String(f.data["actor"]), f.data["ref"]);
-    if (f.kind === "human_chat" && typeof f.data["fromId"] === "string") names.set(f.data["fromId"], String(f.data["ref"]));
+    if (f.kind === "actor_spawned" && f.data["actor"] !== undefined && typeof f.data["ref"] === "string") names.set(textOf(f.data["actor"]), f.data["ref"]);
+    if (f.kind === "human_chat" && typeof f.data["fromId"] === "string") names.set(f.data["fromId"], textOf(f.data["ref"]));
   }
   const name = (id: unknown): string => {
-    const key = String(id);
+    const key = textOf(id);
     return names.get(key) ?? key;
   };
   const out: BodyFrame[] = [];
@@ -185,7 +189,7 @@ export function alignWireFrames(frames: readonly BodyFrame[], mirrored: BodyFram
       if (msg["t"] === "moves" && Array.isArray(msg["moves"])) {
         for (const m of msg["moves"]) {
           if (!isObj(m) || num(m["x"]) === undefined || num(m["y"]) === undefined) continue;
-          out.push({ ...base, kind: "moves", data: { agentId: name(m["id"]), tile: [m["x"], m["y"]], dir: num(m["dir"]) ?? 0, state: String(m["state"] ?? "walk") } });
+          out.push({ ...base, kind: "moves", data: { agentId: name(m["id"]), tile: [m["x"], m["y"]], dir: num(m["dir"]) ?? 0, state: textOf(m["state"], "walk") } });
         }
         continue;
       }
@@ -299,6 +303,6 @@ export function loadHotelRun(dir: string): HotelRunArtifact {
   }
 
   frames.sort((a, b) => a.atMs - b.atMs);
-  const runId = manifest && manifest["run"] !== undefined ? String(manifest["run"]) : basename(dir);
+  const runId = manifest && manifest["run"] !== undefined ? textOf(manifest["run"]) : basename(dir);
   return { runId, dir, ...(manifest ? { manifest } : {}), events, frames, snapshots, cast: loadCast(dir, warnings), warnings };
 }

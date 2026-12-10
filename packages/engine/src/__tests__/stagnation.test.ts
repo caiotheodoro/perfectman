@@ -200,8 +200,8 @@ describe("detectAttractorStates", () => {
   it("detects dormant_agents when most agents offline", () => {
     const agents = new Map([
       ["a1", makeAgent("a1")],
-      ["a2", { ...makeAgent("a2"), presence: "offline" } as AgentState],
-      ["a3", { ...makeAgent("a3"), presence: "offline" } as AgentState],
+      ["a2", { ...makeAgent("a2"), presence: "offline" as const }],
+      ["a3", { ...makeAgent("a3"), presence: "offline" as const }],
     ]);
     const result = detectAttractorStates([], agents);
     expect(result).toContain("dormant_agents");

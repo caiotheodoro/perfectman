@@ -1,4 +1,3 @@
-/* eslint-disable */
 /**
  * GENERATED, DO NOT EDIT.
  * Source: packages/hotel/schema/verb-vocab.json (the hotel's published verb table, see packages/hotel/schema/SOURCE.md).

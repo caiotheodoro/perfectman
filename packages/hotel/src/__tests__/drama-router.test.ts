@@ -92,8 +92,8 @@ describe("the frame router skeleton", () => {
   it("[SCENE-4] [DEATH-7] hands over scene_cut before the actor_revive it causes, and actor_gone{died} is not a drama frame", () => {
     const frames = sceneCutFrames({ scene: "7.3", prev: "7.2", revived: [-702], removed: [-703] });
     expect(frames.map((f) => f.t)).toEqual(["scene_cut", "actor_revive", "actor_gone"]);
-    expect(isDramaFrame({ ...frames[2]!, seq: 1 } as HotelFrame)).toBe(false);
-    expect(isDramaFrame({ ...frames[0]!, seq: 1 } as HotelFrame)).toBe(true);
+    expect(isDramaFrame({ ...frames[2]!, seq: 1 })).toBe(false);
+    expect(isDramaFrame({ ...frames[0]!, seq: 1 })).toBe(true);
   });
 
   it("the no-op sink reads every frame and does nothing", () => {

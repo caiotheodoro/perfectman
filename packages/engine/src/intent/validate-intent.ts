@@ -1,10 +1,10 @@
 import type {
-  ActionIntent,
-  AvailableAction,
-  AgentState,
-  SimulationSettings,
-  IntentValidationResult,
-  IntentViolation,
+ActionIntent,
+AgentState,
+AvailableAction,
+IntentValidationResult,
+IntentViolation,
+SimulationSettings,
 } from "@perfectman/shared";
 
 const VALID_INTENT_TYPES = new Set([
@@ -33,8 +33,8 @@ const MAX_PERSON_TARGETS = 10;
 export function validateIntentPure(
   intent: ActionIntent,
   availableActions: AvailableAction[],
-  agentState: AgentState,
-  settings: SimulationSettings,
+  _agentState: AgentState,
+  _settings: SimulationSettings,
 ): IntentValidationResult {
   const violations: IntentViolation[] = [];
 

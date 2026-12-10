@@ -112,7 +112,7 @@ async function startAndStop(
   if (stopped === undefined) {
     throw new Error("goal test run produced no simulation_stopped event");
   }
-  return { simId, payload: stopped.payload as Record<string, unknown> };
+  return { simId, payload: stopped.payload };
 }
 
 const ATTACH_CHANNEL: ConfiguredInitialChannel = {

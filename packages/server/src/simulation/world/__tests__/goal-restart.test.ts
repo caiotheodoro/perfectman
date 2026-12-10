@@ -4,52 +4,52 @@
  * persistence suite keeps :memory: everywhere else; a closed :memory: DB
  * cannot reopen, so this one file uses mkdtempSync + a real sqlite file.
  */
-import { describe, it, expect, afterEach, vi } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import type {
-  ActionIntent,
-  AgentState,
-  PersonaConfig,
-  SimulationEvent,
-  SimulationSettings,
-  AgentRuntimeInput,
+ActionIntent,
+AgentRuntimeInput,
+AgentState,
+PersonaConfig,
+SimulationEvent,
+SimulationSettings,
 } from "@perfectman/shared";
 import { createId } from "@perfectman/shared";
-import { SimulationRuntime } from "../../simulation-runtime.js";
-import {
-  InMemoryAgentStateRepository,
-  InMemoryChannelRepository,
-  InMemoryEventRepository,
-  InMemorySimulationRepository,
-} from "../../in-memory-stores.js";
-import { ChannelRegistry } from "../../channel-registry.js";
-import { MockDeliveryGateway } from "../../../delivery/mock-delivery-gateway.js";
-import { LLMBudgetTracker } from "../../../llm/llm-budget.js";
-import { GoalRegistry } from "../goal-registry.js";
-import { WorldEvaluator, resolveGoalLayerConfig } from "../world-evaluator.js";
-import type { GoalRegistryPersister } from "../world-evaluator.js";
-import { GoalLayerLLMClient } from "../goal-layer-llm.js";
-import type { GoalLayerCallInput, GoalLayerLLMOutcome } from "../goal-layer-llm.js";
-import type { GoalLayerClientFactory } from "../goal-synthesizer.js";
-import type { AgentRuntime } from "../../pulse-scheduler.js";
+import { mkdtempSync,rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach,describe,expect,it,vi } from "vitest";
 import type { AgentRuntimeOutput } from "../../../agent/agent-runtime.types.js";
 import {
-  buildConfiguredSimulation,
-  parseSimulationConfig,
-  type ConfiguredSimulationHandle,
-  type SimulationAppConfig,
+buildConfiguredSimulation,
+parseSimulationConfig,
+type ConfiguredSimulationHandle,
+type SimulationAppConfig,
 } from "../../../config/simulation-config.js";
-import { openDatabase, closeDatabase } from "../../../persistence/sqlite/database.js";
+import { MockDeliveryGateway } from "../../../delivery/mock-delivery-gateway.js";
+import { LLMBudgetTracker } from "../../../llm/llm-budget.js";
+import { closeDatabase,openDatabase } from "../../../persistence/sqlite/database.js";
 import {
-  SqliteAgentStateRepository,
-  SqliteChannelRepository,
-  SqliteEventRepository,
-  SqliteGoalRegistryRepository,
-  SqliteSimulationRepository,
+SqliteAgentStateRepository,
+SqliteChannelRepository,
+SqliteEventRepository,
+SqliteGoalRegistryRepository,
+SqliteSimulationRepository,
 } from "../../../persistence/sqlite/index.js";
-import { activeSimulations, evaluatorRegistry } from "./runtime-test-access.js";
+import { ChannelRegistry } from "../../channel-registry.js";
+import {
+InMemoryAgentStateRepository,
+InMemoryChannelRepository,
+InMemoryEventRepository,
+InMemorySimulationRepository,
+} from "../../in-memory-stores.js";
+import type { AgentRuntime } from "../../pulse-scheduler.js";
+import { SimulationRuntime } from "../../simulation-runtime.js";
+import type { GoalLayerCallInput,GoalLayerLLMOutcome } from "../goal-layer-llm.js";
+import { GoalLayerLLMClient } from "../goal-layer-llm.js";
+import { GoalRegistry } from "../goal-registry.js";
+import type { GoalLayerClientFactory } from "../goal-synthesizer.js";
+import type { GoalRegistryPersister } from "../world-evaluator.js";
+import { WorldEvaluator,resolveGoalLayerConfig } from "../world-evaluator.js";
+import { activeSimulations,evaluatorRegistry } from "./runtime-test-access.js";
 
 const SIM_ID = "sim_goal_restart";
 const CHANNEL_ID = "general";
@@ -690,7 +690,7 @@ function deludedLlmOutcome(input: GoalLayerCallInput): GoalLayerLLMOutcome {
   };
 }
 
-const clientFactory: GoalLayerClientFactory = (params) => {
+const clientFactory: GoalLayerClientFactory = (_params) => {
   const caller = Object.create(GoalLayerLLMClient.prototype) as GoalLayerLLMClient;
   caller.call = async (input: GoalLayerCallInput): Promise<GoalLayerLLMOutcome> =>
     deludedLlmOutcome(input);

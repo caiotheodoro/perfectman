@@ -12,16 +12,16 @@
  *      MockDeliveryGateway call sequences.
  */
 
-import { describe, it, expect, beforeEach } from "vitest";
 import type {
-  CommittedEvent,
-  Channel,
-  ChannelMembership,
-  SimulationSettings,
-  SpectatorEvent,
-  OperatorEvent,
-  EventPayload,
+Channel,
+ChannelMembership,
+CommittedEvent,
+EventPayload,
+OperatorEvent,
+SimulationSettings,
+SpectatorEvent,
 } from "@perfectman/shared";
+import { beforeEach,describe,expect,it } from "vitest";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Inline MockDeliveryGateway (plan: scheduler-contracts.ts)
@@ -88,7 +88,7 @@ function buildDeliveryProjection(gateway: MockDeliveryGateway) {
       event: CommittedEvent,
       channels: Channel[],
       membership: ChannelMembership[],
-      settings: SimulationSettings,
+      _settings: SimulationSettings,
     ): Promise<void> {
       const channel = channels.find((c) => c.id === event.channelId);
       if (!channel) return;

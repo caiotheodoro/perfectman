@@ -1,16 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe,expect,it } from "vitest";
 import {
-  ACT_HIT_STOP_MS,
-  ACT_INTENSITY,
-  ACT_ORIGINS,
-  ACT_TARGET_MODE,
-  ACT_VERBS,
-  LADDER_VERBS,
-  PHYSICAL_VERBS,
-  impactClassOf,
-  ladderRung,
+ACT_HIT_STOP_MS,
+ACT_INTENSITY,
+ACT_ORIGINS,
+ACT_TARGET_MODE,
+ACT_VERBS,
+LADDER_VERBS,
+PHYSICAL_VERBS,
+impactClassOf,
+ladderRung,
 } from "../act-verbs.js";
-import type { ActVerb } from "../act-verbs.js";
 
 describe("act verbs (act-contract.md section 0.2)", () => {
   it("[ACT-6] lists exactly the 25 verbs (the 18 of the contract and the 7 of verb table rev 4), once each", () => {
@@ -63,7 +62,7 @@ describe("impact class (TBL-4)", () => {
   });
 
   it("every verb has a default intensity in [0, 1]", () => {
-    for (const v of ACT_VERBS as readonly ActVerb[]) {
+    for (const v of ACT_VERBS) {
       expect(ACT_INTENSITY[v].default).toBeGreaterThanOrEqual(0);
       expect(ACT_INTENSITY[v].default).toBeLessThanOrEqual(1);
     }

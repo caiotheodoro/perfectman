@@ -1,11 +1,10 @@
 import type {
-  AgentState,
-  PersonaConfig,
-  ActionEmotions,
-  Motivation,
-  MotivationType,
-  MotivationStrength,
-  RelationalState,
+ActionEmotions,
+AgentState,
+Motivation,
+MotivationStrength,
+MotivationType,
+PersonaConfig
 } from "@perfectman/shared";
 import { meanOf } from "@perfectman/shared";
 

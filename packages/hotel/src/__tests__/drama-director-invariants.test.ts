@@ -25,7 +25,7 @@ const op: fc.Arbitrary<Op> = fc.oneof(
   { weight: 8, arbitrary: fc.record({ t: fc.constant("ask" as const), actor: fc.constantFrom(...ACTORS), verb: fc.constantFrom(...ACT_VERBS), target: fc.constantFrom(...TARGETS), scenario: fc.boolean(), skip: fc.boolean(), passive: fc.boolean() }) },
   // Authored physical beats, so the budgets are leaned on far more often than random verbs would manage.
   { weight: 6, arbitrary: fc.record({ t: fc.constant("ask" as const), actor: fc.constantFrom(...ACTORS), verb: fc.constantFrom(...PHYSICAL_VERBS), target: fc.constantFrom(...TARGETS), scenario: fc.constant(true), skip: fc.constant(true), passive: fc.constant(false) }) },
-  { weight: 3, arbitrary: fc.record({ t: fc.constant("ask" as const), actor: fc.constantFrom(A, C), verb: fc.constant("kill" as ActVerb), target: fc.constantFrom(B, H), scenario: fc.constant(true), skip: fc.constant(true), passive: fc.constant(false) }) },
+  { weight: 3, arbitrary: fc.record({ t: fc.constant("ask" as const), actor: fc.constantFrom(A, C), verb: fc.constant("kill"), target: fc.constantFrom(B, H), scenario: fc.constant(true), skip: fc.constant(true), passive: fc.constant(false) }) },
   { weight: 4, arbitrary: fc.record({ t: fc.constant("adv" as const), ms: fc.constantFrom(0, 400, 5_000, 19_999, 20_000, 59_999, 61_000) }) },
   { weight: 1, arbitrary: fc.constant({ t: "cut" as const }) },
   { weight: 3, arbitrary: fc.constant({ t: "settle" as const }) },

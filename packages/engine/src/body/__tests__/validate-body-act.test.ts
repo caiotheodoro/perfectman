@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { ACT_VERBS, BLOCKED_REASON_CODES, type BodyHandleMap, type BodyIntent, type SpaceView } from "@perfectman/shared";
-import { applySpaceAction } from "../../space/space-reducer.js";
-import { loungeModel, person, T0, viewOf } from "../../space/__tests__/fixture.js";
+import { ACT_VERBS,BLOCKED_REASON_CODES,type BodyIntent,type SpaceView } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
 import { buildBodyPerception } from "../../perception/build-body-perception.js";
+import { loungeModel,person,T0,viewOf } from "../../space/__tests__/fixture.js";
+import { applySpaceAction } from "../../space/space-reducer.js";
 import { blockedReasonLine } from "../blocked-reason-lines.js";
 import { validateBodyIntent } from "../validate-body-intent.js";
 
@@ -14,7 +14,7 @@ function world() {
   const { handles } = buildBodyPerception({ view, targetTokens: 100_000 });
   const duda = Object.entries(handles).find(([, t]) => t.kind === "person")![0];
   const bar = Object.entries(handles).find(([, t]) => t.kind === "zone")![0];
-  return { model, view, handles: handles as BodyHandleMap, duda, bar };
+  return { model, view, handles: handles, duda, bar };
 }
 
 const body = (b: Partial<BodyIntent>): BodyIntent => ({ order: "move_then_speak", ...b });

@@ -1,31 +1,30 @@
-import { describe, it, expect } from "vitest";
-import { PulseScheduler } from "../pulse-scheduler.js";
-import {
-  InMemoryEventRepository,
-  InMemoryAgentStateRepository,
-  InMemoryChannelRepository,
-} from "../in-memory-stores.js";
-import { ChannelRegistry } from "../channel-registry.js";
-import { RateLimitGate } from "../rate-limit-gate.js";
-import { IntentResolver } from "../intent-resolver.js";
-import { EngineSnapshotProjection } from "../projections/engine-snapshot-projection.js";
-import { DeliveryProjection } from "../projections/delivery-projection.js";
-import { SpectatorProjection } from "../projections/spectator-projection.js";
-import { OperatorProjection } from "../projections/operator-projection.js";
-import { EngineEventBuilder } from "../engine-event-builder.js";
-import { MockDeliveryGateway } from "../../delivery/mock-delivery-gateway.js";
-import type { AgentContext, AgentRuntime, LLMBudget } from "../pulse-scheduler.js";
-import type {
-  ActionIntent,
-  AgentState,
-  EngineSnapshot,
-  EngineStepResult,
-  PersonaConfig,
-  Simulation,
-  SimulationSettings,
-} from "@perfectman/shared";
-import { DARIO, VASCO, createId } from "@perfectman/shared";
 import { runEngineStep } from "@perfectman/engine";
+import type {
+AgentState,
+EngineSnapshot,
+EngineStepResult,
+PersonaConfig,
+Simulation,
+SimulationSettings
+} from "@perfectman/shared";
+import { DARIO,VASCO,createId } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
+import { MockDeliveryGateway } from "../../delivery/mock-delivery-gateway.js";
+import { ChannelRegistry } from "../channel-registry.js";
+import { EngineEventBuilder } from "../engine-event-builder.js";
+import {
+InMemoryAgentStateRepository,
+InMemoryChannelRepository,
+InMemoryEventRepository,
+} from "../in-memory-stores.js";
+import { IntentResolver } from "../intent-resolver.js";
+import { DeliveryProjection } from "../projections/delivery-projection.js";
+import { EngineSnapshotProjection } from "../projections/engine-snapshot-projection.js";
+import { OperatorProjection } from "../projections/operator-projection.js";
+import { SpectatorProjection } from "../projections/spectator-projection.js";
+import type { AgentContext,AgentRuntime,LLMBudget } from "../pulse-scheduler.js";
+import { PulseScheduler } from "../pulse-scheduler.js";
+import { RateLimitGate } from "../rate-limit-gate.js";
 
 /**
  * Spec acceptance criterion (issue #132): over a 40-pulse 2-agent run, no
@@ -102,7 +101,7 @@ function makeCannedRuntime(): AgentRuntime {
       intent: {
         id: createId(),
         actorId: input.agentId,
-        intentType: "send_message" as ActionIntent["intentType"],
+        intentType: "send_message",
         visibleContent: `${input.agentId} breaks the silence`,
         personTargets: [],
         privateMotiveSummary: "something needs saying",

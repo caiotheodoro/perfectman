@@ -207,7 +207,7 @@ describe("the main behavior gate's exact full-registry coverage", () => {
 
   it("fails closed on wrong-mode rows and on a wrong report mode", () => {
     const wrongRow = conformantReport();
-    wrongRow.perScenario[4]!.mode = "live" as never;
+    wrongRow.perScenario[4]!.mode = "live";
     const rowResult = runGate(wrongRow);
     expect(rowResult.code).toBe(1);
     expect(rowResult.out).toContain("stale or wrong-mode behavior registry entr");
@@ -220,7 +220,7 @@ describe("the main behavior gate's exact full-registry coverage", () => {
 
   it("fails closed on stale scenario metadata", () => {
     const report = conformantReport();
-    report.perScenario[2]!.category = "stale_category" as never;
+    report.perScenario[2]!.category = "stale_category";
     report.perScenario[2]!.name = "stale name";
     const result = runGate(report);
     expect(result.code).toBe(1);

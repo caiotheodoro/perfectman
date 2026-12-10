@@ -31,7 +31,7 @@ function rowToMemory(row: MemoryRow): Memory {
     subjectAgentIds: JSON.parse(row.subject_agent_ids) as string[],
     sourceEventIds: JSON.parse(row.source_event_ids) as string[],
     summary: row.summary,
-    emotionalTone: row.emotional_tone as Memory["emotionalTone"],
+    emotionalTone: row.emotional_tone,
     confidence: row.confidence,
     intensity: row.intensity,
     unresolved: row.unresolved === 1,

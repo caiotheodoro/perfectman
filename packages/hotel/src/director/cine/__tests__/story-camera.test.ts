@@ -98,7 +98,7 @@ describe("acts with a body", () => {
     expect(fx(p, "grade")[0]).toMatchObject({ tint: "#5a0d0d" });
     expect(uis(p).some((u) => u.k === "sfx" && u.cue === SFX_FOR_MOVE.slowmo?.cue)).toBe(true);
     expect(p.steps.every((s) => s.k !== "ui" || s.ui.k !== "camera"), "the table's own shots are left alone").toBe(true);
-    expect(p.steps.map((s) => s.k === "ui" && s.at).filter((a) => typeof a === "number").every((a) => (a as number) >= 500)).toBe(true);
+    expect(p.steps.map((s) => s.k === "ui" && s.at).filter((a) => typeof a === "number").every((a) => (a) >= 500)).toBe(true);
   });
 
   it("every fx the acts ask for passes the cue vocabulary", () => {

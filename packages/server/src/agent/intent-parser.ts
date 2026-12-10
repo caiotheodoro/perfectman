@@ -45,8 +45,8 @@ export function stripUnknownBodyRefs(body: BodyIntent, known: BodyHandleMap): { 
   const fix = (ref: string): string => readHandle(ref, known);
   if (out.move) {
     const move = { ...out.move } as Record<string, unknown>;
-    for (const key of ["target", "place", "to"] as const) if (typeof move[key] === "string") move[key] = fix(move[key] as string);
-    const refs = ["target", "place", "to"].flatMap((k) => (typeof move[k] === "string" ? [move[k] as string] : []));
+    for (const key of ["target", "place", "to"] as const) if (typeof move[key] === "string") move[key] = fix(move[key]);
+    const refs = ["target", "place", "to"].flatMap((k) => (typeof move[k] === "string" ? [move[k]] : []));
     const bad = refs.find((r) => known[r] === undefined);
     if (bad !== undefined) {
       say(bad, "move");
@@ -393,7 +393,7 @@ export class IntentParser {
         ...(droppedMemoryWrites > 0 ? { droppedMemoryWrites } : {}),
         ...(bodyDropped ? { bodyDropped } : {}),
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       const errorMsg = error instanceof Error ? error.message : String(error);
       const fallbackReason = `Fallback applied: ${errorMsg}`;
 

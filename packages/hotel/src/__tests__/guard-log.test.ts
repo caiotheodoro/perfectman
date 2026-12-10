@@ -69,7 +69,7 @@ describe("GuardLog and the run's artifacts", () => {
       { t_ms: 4500, actor: "Otávio", rule: "silenced", before: "Tá.", after: "" },
     ]);
 
-    const written = await writeRunArtifacts(dataDir, 9, [], { frames: [], snapshots: [] } as never, { run: 9, simulationId: "s", scenarioVersion: 1, scenarioSha256: "x", finalState: "ended", stopReason: "completed", startedAt: 0, endedAt: 1, pulse: 1, counters: {} });
+    const written = await writeRunArtifacts(dataDir, 9, [], { frames: [], snapshots: [] }, { run: 9, simulationId: "s", scenarioVersion: 1, scenarioSha256: "x", finalState: "ended", stopReason: "completed", startedAt: 0, endedAt: 1, pulse: 1, counters: {} });
     expect(written.files["guard_log"]).toBe(join(runDir, GUARD_LOG_FILE));
     const manifest = JSON.parse(readFileSync(join(runDir, "replay.json"), "utf8")) as { files: Record<string, string> };
     expect(manifest.files["guard_log"]).toBe("guard-log.jsonl");
@@ -80,7 +80,7 @@ describe("GuardLog and the run's artifacts", () => {
     const log = new GuardLog(join(dataDir, "runs", "10", GUARD_LOG_FILE), () => 0);
     log.record("stall_nudge", {});
     await log.flush();
-    const written = await writeRunArtifacts(dataDir, 10, [], { frames: [], snapshots: [] } as never, { run: 10, simulationId: "s", scenarioVersion: 1, scenarioSha256: "x", finalState: "ended", stopReason: "completed", startedAt: 0, endedAt: 1, pulse: 1, counters: {} });
+    const written = await writeRunArtifacts(dataDir, 10, [], { frames: [], snapshots: [] }, { run: 10, simulationId: "s", scenarioVersion: 1, scenarioSha256: "x", finalState: "ended", stopReason: "completed", startedAt: 0, endedAt: 1, pulse: 1, counters: {} });
     expect(Object.keys(written.files)).toEqual(["events", "director", "replay", "body_frames"]);
   });
 

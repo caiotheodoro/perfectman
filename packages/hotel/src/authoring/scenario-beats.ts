@@ -100,7 +100,10 @@ export function compileSceneBeats(raw: unknown, cast: readonly SceneCastMember[]
     else if (given === HUMAN_REF) errors.push({ path: `${at}.with`, message: `${HUMAN_REF} is nobody in particular: a beat names an actor` });
     else {
       target = idOf(given);
-      if (target === undefined) errors.push({ path: `${at}.with`, message: `"${String(given)}" is not in the cast` });
+      if (target === undefined) {
+        const label = typeof given === "string" ? given : JSON.stringify(given) ?? typeof given;
+        errors.push({ path: `${at}.with`, message: `"${label}" is not in the cast` });
+      }
       else if (target === actor) errors.push({ path: `${at}.with`, message: "nobody aims at themselves" });
     }
     const skip = entry["skip"];
@@ -130,7 +133,7 @@ function vetoedBy(verb: ActVerb, actor: string, target: string | undefined, dram
 }
 
 function numbered(beats: Array<Bare>): ScenarioBeat[] {
-  return beats.map((b, i) => ({ ...b, id: `b${i + 1}` }) as ScenarioBeat);
+  return beats.map((b, i) => ({ ...b, id: `b${i + 1}` }));
 }
 
 /**
@@ -170,7 +173,7 @@ export function cleanBeats(raw: unknown, agentIds: readonly string[]): { beats?:
       id = `b${n}`;
     }
     seen.add(id);
-    return { ...k.beat, id } as ScenarioBeat;
+    return { ...k.beat, id };
   });
   return { beats };
 }

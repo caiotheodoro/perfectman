@@ -13,7 +13,7 @@
   "insensitiveToMechanismOff": [
     {
       "mechanism": "inhibitions",
-      "reason": "With computeInhibitions returning nothing, 60 of 132 runs change in a recorded field and the probe pass rate moves from 93.6% to 91.8%. One run fails a different signal, but no scene fails more in every variant, so the expected signals still do not expose the inhibition stage at scene level. These figures are for the seeds the scenes declare. At other seeds a few runs fail different signals with the stage off, in both directions, as they do when only the seed changes (docs/bench/behavior-floor.md). Closing this needs a scene whose expectation is an inhibited action, which is a scene-design decision."
+      "reason": "With computeInhibitions returning nothing, 56 of 132 runs change in a recorded field and the probe pass rate moves from 93.6% to 91.7%. No run fails a different signal and no scene fails more in every variant, so the expected signals do not expose the inhibition stage at scene level. These figures are for the seeds the scenes declare. At other seeds a few runs fail different signals with the stage off, in both directions, as they do when only the seed changes (docs/bench/behavior-floor.md). Closing this needs a scene whose expectation is an inhibited action, which is a scene-design decision."
     }
   ]
 }

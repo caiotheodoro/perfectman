@@ -12,6 +12,7 @@ import type { PickedModel } from "../llm/run-model.js";
 import { roomFiles } from "@perfectman/shared";
 import { compilePersonaMarkdown } from "@perfectman/server/hotel";
 import { formToDraft } from "../authoring/scenario-form.js";
+import type { ScenarioForm } from "../authoring/scenario-form.js";
 
 const LUNARIS: LlmLink = { name: "lunaris", baseUrl: "https://openrouter.ai/api/v1", apiKeyEnv: "OR_KEY", model: "sao10k/l3-lunaris-8b", maxContextTokens: 8192 };
 const GO: LlmLink = { name: "opencode", baseUrl: "https://opencode.ai/zen/go/v1", apiKeyEnv: "OC_KEY", model: "glm-5.3-flash" };
@@ -83,11 +84,11 @@ describe("a model picked for one run (D54)", () => {
 });
 
 describe("the builder's persona fields reach the persona file", () => {
-  const form = {
+  const form: ScenarioForm = {
     title: "Noite no lounge", situation: "Uma noite no lounge do hotel.", language: "pt-BR" as const,
     cast: ["Vasco", "Enzo"].map((name, i) => ({
       name, role: i ? "connector" : "performer", goal: "Fazer alguém aceitar a aposta.", voice: "Fala alto e rápido.",
-      identity: "Barbudo de relógio no pulso.", delay: (i ? "slow" : "quick") as "slow" | "quick",
+      identity: "Barbudo de relógio no pulso.", delay: (i ? "slow" : "quick"),
       triggers: [{ trigger: "Alguém duvida dele", behavior: "Dobra a aposta." }], lines: ["Duvido que vocês aguentem.", "Bora animar isso aqui!", "Quem topa?"],
     })),
   };

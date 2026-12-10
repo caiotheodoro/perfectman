@@ -135,7 +135,11 @@ export class NdjsonEventSink {
     }
     this.push(finalEvents);
     await this.chain;
-    if (this.failure) throw this.failure instanceof Error ? this.failure : new Error(String(this.failure));
+    if (this.failure) {
+      if (this.failure instanceof Error) throw this.failure;
+      const detail = typeof this.failure === "string" ? this.failure : JSON.stringify(this.failure) ?? "unknown write failure";
+      throw new Error(detail);
+    }
   }
 }
 

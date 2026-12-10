@@ -253,16 +253,16 @@ export function measureScene(scene: CineScene, info: SourceInfo, opts: MeasureOp
     const gaps: number[] = [];
     sp.forEach((s, i) => {
       if (i > 0) {
-        if (s.t0! < sp[i - 1]!.t1! - 0.05) overlaps += 1;
-        if (s.t0! - sp[i - 1]!.t1! < 0.25) rapid += 1;
-        const g = s.t0! - Math.max(cover, sp[i - 1]!.t1!);
+        if (s.t0! < sp[i - 1]!.t1 - 0.05) overlaps += 1;
+        if (s.t0! - sp[i - 1]!.t1 < 0.25) rapid += 1;
+        const g = s.t0! - Math.max(cover, sp[i - 1]!.t1);
         if (g > 0) gaps.push(g);
       }
       const from = Math.max(s.t0!, cover);
-      if (s.t1! > from) talk += s.t1! - from;
-      cover = Math.max(cover, s.t1!);
+      if (s.t1 > from) talk += s.t1 - from;
+      cover = Math.max(cover, s.t1);
     });
-    const span = sp.length ? sp[sp.length - 1]!.t1! - sp[0]!.t0! : 0;
+    const span = sp.length ? sp[sp.length - 1]!.t1 - sp[0]!.t0! : 0;
     if (span > 0 && sp.length > 1) {
       overlapShare = overlaps / (sp.length - 1);
       rapidShare = rapid / (sp.length - 1);

@@ -50,7 +50,7 @@ async function serve(narrator: "ok" | "down"): Promise<{ seen: Seen[]; env: LlmE
     });
   });
   await new Promise<void>((r) => llm?.listen(0, "127.0.0.1", () => r()));
-  const addr = llm!.address();
+  const addr = llm.address();
   const port = typeof addr === "object" && addr ? addr.port : 0;
   process.env["TEST_NARR_KEY"] = "key-narr";
   const chain: LlmLink[] = [{ name: "main", baseUrl: `http://127.0.0.1:${port}/v1`, apiKeyEnv: "TEST_NARR_KEY", model: "main-model" }];
@@ -118,7 +118,7 @@ describe("makeNarratorLlm", () => {
     const calls: number[] = [];
     const n = makeNarratorLlm({
       links: [link], clock, runId: 1, governor: new LlmGovernor(clock), prices: over.prices ?? { m: { inUsdPerMTok: 1, outUsdPerMTok: 1 } },
-      env: { K: "k" } as NodeJS.ProcessEnv,
+      env: { K: "k" },
       makeProvider: (config) => ({ generateIntent: async () => (calls.push(config.maxOutputTokens), reply) }),
       ...(over.maxCalls !== undefined ? { maxCalls: over.maxCalls } : {}), ...(over.maxCostUsd !== undefined ? { maxCostUsd: over.maxCostUsd } : {}),
     });

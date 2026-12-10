@@ -86,8 +86,8 @@ describe("[NEG-2] the offer on the wire", () => {
     const rows = readDramaFixture("hello-offer.jsonl");
     expect(rows).toHaveLength(5);
     for (const row of rows) {
-      await client?.stop();
-      await fake?.stop();
+      client?.stop();
+      if (fake) await fake.stop();
       const { fake: hotel } = await connect({ configure: (f) => (f.nextHello = row.in) });
       const want = JSON.parse(JSON.stringify(row.expect[0])) as { seq: number; sidecar: { verb_vocab?: { rev?: number; sha256?: string } } };
       const got = JSON.parse(JSON.stringify(hotel.ack)) as typeof want;
@@ -209,7 +209,7 @@ describe("[NEG-4] [NEG-5] the dialect", () => {
     await waitFor(() => v1.frames.some((f) => f.t === "lease"), "the lease sentinel");
     expect(v1.frames.map((f) => f.t)).toEqual(["lease"]);
     expect(v1.client.droppedDrama).toBe(actFrames({ actId: "x1", verb: "slap", with: -702, outcome: "landed" }).length + 1);
-    await v1.client.stop();
+    v1.client.stop();
     await v1.fake.stop();
     const v2 = await connect({ offer: OFFER });
     v2.fake.scriptAct({ actId: "x1", verb: "slap", with: -702, outcome: "landed" });
@@ -233,7 +233,7 @@ describe("[NEG-7] the vocab handshake", () => {
     const mismatch = await connect({ offer: { vocab: { version: VERB_VOCAB_VERSION + 1, rev: 1, sha256: "a".repeat(64) } } });
     expect(mismatch.fake.ack?.proto).toBe(1);
     expect(mismatch.warnings.some((w) => w.includes("verb vocab version"))).toBe(true);
-    await mismatch.client.stop();
+    mismatch.client.stop();
     await mismatch.fake.stop();
     const sha = await connect({ offer: { vocab: { version: VERB_VOCAB_VERSION, rev: VERB_VOCAB_REV + 5, sha256: "b".repeat(64) } } });
     expect(sha.fake.ack?.proto).toBe(2);
@@ -296,7 +296,7 @@ describe("[SAFE-1] the sidecar has no drama switch (owner's order 2026-11-09, er
     const withOffer = await connect({ offer: OFFER });
     expect(withOffer.fake.dialect).toBe(2);
     expect(withOffer.fake.ack).toMatchObject({ proto: 2, caps: ["drama.v1"] });
-    await withOffer.client.stop();
+    withOffer.client.stop();
     await withOffer.fake.stop();
     const without = await connect();
     expect(without.fake.dialect).toBe(1);

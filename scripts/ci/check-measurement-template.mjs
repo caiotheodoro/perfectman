@@ -92,9 +92,8 @@ function validateMeasurementScenario(scenario, modules) {
     check(!new RegExp(`\\b${id}\\b`, "i").test(serialized), `template mentions or reuses legacy/quarantined persona id ${id}`);
   }
 
-  let resolver;
   try {
-    resolver = modules.personaBundleResolver(scenario.personaBundle);
+    modules.personaBundleResolver(scenario.personaBundle);
   } catch (error) {
     problems.push(`personaBundle invalid: ${error instanceof Error ? error.message : String(error)}`);
     return problems;

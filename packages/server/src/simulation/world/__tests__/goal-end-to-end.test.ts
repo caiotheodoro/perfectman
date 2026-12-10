@@ -1,45 +1,43 @@
-import { describe, expect, it } from "vitest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { evaluateEndCondition } from "@perfectman/engine";
 import type {
-  ActionIntent,
-  AgentState,
-  CommittedEvent,
-  EmergentGoal,
-  PersonaConfig,
-  SelfVerdict,
-  SimulationEvent,
-  SimulationSettings,
-  WorldVerdict,
+ActionIntent,
+AgentState,
+CommittedEvent,
+PersonaConfig,
+SimulationEvent,
+SimulationSettings,
+WorldVerdict
 } from "@perfectman/shared";
 import { createId } from "@perfectman/shared";
-import { evaluateEndCondition } from "@perfectman/engine";
-import { SimulationRuntime } from "../../simulation-runtime.js";
-import {
-  InMemoryAgentStateRepository,
-  InMemoryChannelRepository,
-  InMemoryEventRepository,
-  InMemorySimulationRepository,
-} from "../../in-memory-stores.js";
-import { ChannelRegistry } from "../../channel-registry.js";
-import { MockDeliveryGateway } from "../../../delivery/mock-delivery-gateway.js";
-import { LLMBudgetTracker } from "../../../llm/llm-budget.js";
-import { GoalRegistry } from "../goal-registry.js";
-import { WorldEvaluator, resolveGoalLayerConfig } from "../world-evaluator.js";
-import type { GoalLayerRuntime, WorldLLMRuntime } from "../world-evaluator.js";
-import { GoalLayerLLMClient } from "../goal-layer-llm.js";
-import type { GoalLayerCallInput, GoalLayerLLMOutcome } from "../goal-layer-llm.js";
-import type { GoalLayerClientFactory } from "../goal-synthesizer.js";
-import type { AgentRuntime } from "../../pulse-scheduler.js";
+import { mkdtempSync,readFileSync,rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe,expect,it } from "vitest";
 import type { AgentRuntimeOutput } from "../../../agent/agent-runtime.types.js";
 import {
-  buildConfiguredSimulation,
-  parseSimulationConfig,
-  type ConfiguredSimulationHandle,
-  type DeliveryGatewayConfig,
-  type SimulationAppConfig,
+buildConfiguredSimulation,
+parseSimulationConfig,
+type ConfiguredSimulationHandle,
+type DeliveryGatewayConfig,
+type SimulationAppConfig,
 } from "../../../config/simulation-config.js";
+import { MockDeliveryGateway } from "../../../delivery/mock-delivery-gateway.js";
+import { LLMBudgetTracker } from "../../../llm/llm-budget.js";
+import { ChannelRegistry } from "../../channel-registry.js";
+import {
+InMemoryAgentStateRepository,
+InMemoryChannelRepository,
+InMemoryEventRepository,
+InMemorySimulationRepository,
+} from "../../in-memory-stores.js";
+import type { AgentRuntime } from "../../pulse-scheduler.js";
+import { SimulationRuntime } from "../../simulation-runtime.js";
+import type { GoalLayerCallInput,GoalLayerLLMOutcome } from "../goal-layer-llm.js";
+import { GoalLayerLLMClient } from "../goal-layer-llm.js";
+import { GoalRegistry } from "../goal-registry.js";
+import type { GoalLayerClientFactory } from "../goal-synthesizer.js";
+import type { GoalLayerRuntime } from "../world-evaluator.js";
+import { WorldEvaluator,resolveGoalLayerConfig } from "../world-evaluator.js";
 import { activeSimulations as activeSimulationIds } from "./runtime-test-access.js";
 
 const SIM_ID = "sim_goal_e2e";
@@ -346,13 +344,13 @@ describe("goal layer end-to-end", () => {
   );
 });
 
-const PANEL_VERDICT = {
-  distanceToTarget: 0,
-  progressRate: 0,
-  plateaued: false,
-  consensus: "",
-  determination: "",
-  confidence: 0,
+type PanelVerdict = {
+  distanceToTarget: number;
+  progressRate: number;
+  plateaued: boolean;
+  consensus: string;
+  determination: string;
+  confidence: number;
 };
 
 type ArtifactReplay = {
@@ -368,7 +366,7 @@ type ArtifactReplay = {
     status: string;
     proposalPulse: number;
     acceptedPulse?: number;
-    latestVerdict?: typeof PANEL_VERDICT;
+    latestVerdict?: PanelVerdict;
     gapSamples: Array<{
       pulseIndex: number;
       magnitude: number;
@@ -643,7 +641,7 @@ describe("goal layer end-to-end — LLM self-verdicts (TT502)", () => {
           maxSelfVerdictsPerReview: 3,
         },
       });
-      const clientFactory: GoalLayerClientFactory = (params) => {
+      const clientFactory: GoalLayerClientFactory = (_params) => {
         const caller = Object.create(GoalLayerLLMClient.prototype) as GoalLayerLLMClient;
         caller.call = async (input: GoalLayerCallInput): Promise<GoalLayerLLMOutcome> =>
           deludedLlmOutcome(input);

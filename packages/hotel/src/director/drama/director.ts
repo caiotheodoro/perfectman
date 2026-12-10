@@ -350,7 +350,7 @@ export class DramaDirector implements DramaDecisionPort, DramaFrameSink {
       ...this.detailOf(turn.actor, focus?.verb, focus?.target, turn.emotion, this.floor()),
       actor: this.d.world.refOf(turn.actor) ?? String(turn.actor),
       kind: "originate",
-      result: reason === "no_emotion" ? "no_emotion" : refused ? focus!.why : result,
+      result: reason === "no_emotion" ? "no_emotion" : refused ? focus.why : result,
       ...(reason !== undefined ? { reason } : refused && focus?.rule !== undefined ? { reason: focus.rule } : focus && focus.why !== "ok" ? { reason: focus.why } : why !== undefined ? { reason: why } : {}),
     };
     return out;
@@ -520,7 +520,7 @@ export class DramaDirector implements DramaDecisionPort, DramaFrameSink {
       k: "act",
       act_id: this.nextId(),
       // The wire schema (`generated.ts`) lists the verbs of the hotel's table; `validateActCmd` refuses any other before it is sent.
-      verb: verb as ActCmd["verb"],
+      verb: verb,
       ...(target !== undefined ? { with: target } : {}),
       ...(intensity !== undefined ? { intensity } : {}),
       origin,
@@ -537,7 +537,7 @@ export class DramaDirector implements DramaDecisionPort, DramaFrameSink {
     const target = cmd.with ?? undefined;
     this.startedAt.set(`${actor}|${cmd.verb}`, now);
     this.ledger.reserve({ actId: cmd.act_id, actor, target, room, verb: cmd.verb, origin: cmd.origin ?? "director", scene: this.ledger.sceneId, humanTarget: target !== undefined && target > 0, at: now });
-    this.d.record?.("out", room === undefined ? undefined : String(room), "actor_cmd", { actor: this.d.world.refOf(actor) ?? String(actor), cmd: cmd as unknown as Record<string, unknown> });
+    this.d.record?.("out", room === undefined ? undefined : String(room), "actor_cmd", { actor: this.d.world.refOf(actor) ?? String(actor), cmd: cmd });
     const approval: DramaApproval = {
       kind,
       actId: cmd.act_id,

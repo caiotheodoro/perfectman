@@ -89,7 +89,7 @@ describe("chip-timeout-dodge (CHIP-3, CHIP-5)", () => {
 
   it("is the share of timed-out chips that ended as the contract says, 1 when none timed out, passing only at 1", () => {
     expect(chipTimeoutDodge(input([]))).toMatchObject({ measured: 1, judged: 0 });
-    const mixed = (["dodged", "dodged", "dodged", "landed"] as const).flatMap((o, i) => timedOut("slap", o).map((e) => ({ ...e, ...("actId" in e ? { actId: `c${i}`, pairId: `c${i}` } : {}) }) as DramaEvent));
+    const mixed = (["dodged", "dodged", "dodged", "landed"] as const).flatMap((o, i) => timedOut("slap", o).map((e) => ({ ...e, ...("actId" in e ? { actId: `c${i}`, pairId: `c${i}` } : {}) })));
     const r = chipTimeoutDodge(input(mixed));
     expect(r.measured).toBe(0.75);
     expect(r.measured).toBeLessThan(PROBE_BANDS["chip-timeout-dodge"]![0]);

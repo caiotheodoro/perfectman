@@ -113,7 +113,7 @@ describe("DiscordRateLimiter", () => {
   });
 
   it("skips messages with notBefore > now", async () => {
-    let time = 1000;
+    const time = 1000;
     const limiter = new DiscordRateLimiter({}, () => time);
     limiter.enqueue(makeMsg({ id: "a", notBefore: 5000 }));
 

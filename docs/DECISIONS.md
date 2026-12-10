@@ -64,6 +64,7 @@ This page is the stranger's index to what was decided, when, and what remains op
 | 2026-12-09 | decision-gate mutant kill rule made strict | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-09 | portable live reproduction path beside the frozen experiment-4 runner | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-10 | Release Artifact and Measurement Runtime Pinning Policy | docs/adr/0028-release-artifact-policy.md | ADR | Accepted (2026-12-10) — release containers, their build toolchain, and future live-measurement Python environments use explicit immutable pins; mutable aliases are conveniences, never evidence. |
+| 2026-12-10 | Mock dice keyed on a hash of the agent id | docs/adr/0029-mock-dice-agent-hash.md | ADR | Accepted (2026-12-10) — the behavior bench mock keys its per-pulse dice on `randDigest(input.agentId, 31)`; this keying was selected before the code change and no alternative keying will be tried. |
 <!-- generated:end -->
 
 ## Open owner decisions
@@ -71,5 +72,4 @@ This page is the stranger's index to what was decided, when, and what remains op
 | Since | Decision needed | Where it is deferred | Trigger that closes it | Tracking |
 |---|---|---|---|---|
 | 2026-12-09 | Expect `reply_sent`, or open a new thread, in the three scenes whose runs never commit `message_sent` | `docs/bench/behavior-floor.md` "Known failures" | owner decision recorded and the scene expectations or mock behavior changed accordingly | `docs/PLAN-STATUS.md` when it exists |
-| 2026-12-09 | Mock dice keyed on agent-id length | `docs/bench/behavior-floor.md` "The dice" | engineering re-key decision entry and rebuilt bench ledgers | engineering issue #281 |
 | 2026-12-09 | Inhibition blind spot needs a scene whose expectation is an inhibited action | `docs/bench/behavior-floor.md` "An engine stage the signals do not see" | a registered scene design accepted by the owner | `docs/PLAN-STATUS.md` when it exists |

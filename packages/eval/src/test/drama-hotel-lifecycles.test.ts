@@ -1,7 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe,expect,it } from "vitest";
 import { PROBE_BANDS } from "../probes/types.js";
-import { LIFECYCLES, eventsOf, innerOf, lifecycleLines, mapFrames, probesOf, without } from "./drama-hotel-kit.js";
-import type { Line } from "./drama-hotel-kit.js";
+import { LIFECYCLES,eventsOf,lifecycleLines,probesOf } from "./drama-hotel-kit.js";
 
 const NAMES = [
   "body-act-rate",
@@ -24,12 +23,6 @@ const NAMES = [
   "single-act-done",
   "kill-victim-die-reaction",
 ];
-
-/** The probes that fail on a set of lines, with the D-codes they name. */
-const failures = (lines: readonly Line[]): Record<string, string[]> =>
-  Object.fromEntries([...probesOf(lines)].filter(([, r]) => !r.passed).map(([name, r]) => [name, r.codes]));
-
-const isT = (t: string) => (f: Record<string, unknown>) => f["t"] === t;
 
 describe("the hotel's real lifecycles through extractDramaEvents and the drama probes", () => {
   it("[FRM-1] read every drama frame the hotel recorded, in the order it sent them", () => {

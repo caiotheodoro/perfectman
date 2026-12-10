@@ -1,6 +1,6 @@
-import type { AvatarState, Direction8, FurniModel, Presence, SpaceModel, SpaceView, Tile } from "@perfectman/shared";
-import { applySpaceAction, createSpaceModel, type RoomSnapshot } from "../space-reducer.js";
+import type { FurniModel,Presence,SpaceModel,SpaceView,Tile } from "@perfectman/shared";
 import { projectSpaceView } from "../project-view.js";
+import { applySpaceAction,createSpaceModel,type RoomSnapshot } from "../space-reducer.js";
 
 export const T0 = 1_000_000;
 
@@ -14,8 +14,8 @@ export function person(ref: string, name: string, tile: Tile, over: Partial<Pres
     name,
     kind: ref.startsWith("h:") ? "human" : "actor",
     tile,
-    dir: 2 as Direction8,
-    state: "stand" as AvatarState,
+    dir: 2,
+    state: "stand",
     since: 0,
     lastMovedAt: 0,
     ...over,

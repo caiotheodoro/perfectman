@@ -1,10 +1,9 @@
-import { readFileSync } from "node:fs";
 import { ACT_VERBS } from "@perfectman/shared";
-import type { ActVerb } from "@perfectman/shared";
-import { describe, expect, it } from "vitest";
-import { NO_REWARD_MS, TABLEAU_RADIUS_TILES } from "../embodiment/constants.js";
+import { readFileSync } from "node:fs";
+import { describe,expect,it } from "vitest";
+import { NO_REWARD_MS,TABLEAU_RADIUS_TILES } from "../embodiment/constants.js";
 import { isReplaceable } from "../embodiment/reactions.js";
-import { CONTACT_VERBS, HOLDS_THE_ROOM, verbMemory } from "../embodiment/verb-facts.js";
+import { CONTACT_VERBS,HOLDS_THE_ROOM,verbMemory } from "../embodiment/verb-facts.js";
 
 type Step = { reaction?: string };
 type Entry = {
@@ -33,7 +32,7 @@ describe("the planner's verb facts equal the table (VV-4)", () => {
   });
 
   it("[REA-3] a label is replaceable by the planner exactly when the table says it is one of look_back, watch, freeze_gasp or surprised", () => {
-    for (const v of ACT_VERBS as readonly ActVerb[]) {
+    for (const v of ACT_VERBS) {
       const e = table.verbs[v]!;
       for (const [role, steps] of [["target", e.roles.target ?? []], ["witness", e.roles.witnesses]] as const) {
         const labels = steps.map((s) => s.reaction).filter((l): l is string => l !== undefined);

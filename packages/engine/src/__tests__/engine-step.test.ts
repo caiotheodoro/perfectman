@@ -1,18 +1,18 @@
-import { describe, it, expect } from "vitest";
 import type {
-  EngineSnapshot,
-  AgentState,
-  Channel,
-  ChannelMembership,
-  CommittedEvent,
-  CoreMood,
-  SocialEmotions,
-  Simulation,
-  SimulationSettings,
-  RateLimitStatus,
-  WorldSignals,
+AgentState,
+Channel,
+ChannelMembership,
+CommittedEvent,
+CoreMood,
+EngineSnapshot,
+RateLimitStatus,
+Simulation,
+SimulationSettings,
+SocialEmotions,
+WorldSignals,
 } from "@perfectman/shared";
-import { TOMAS, DARIO, createSeededRng } from "@perfectman/shared";
+import { TOMAS,createSeededRng } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
 import { runEngineStep } from "../step/run-engine-step.js";
 
 // --- Helpers ---

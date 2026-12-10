@@ -12,7 +12,7 @@ export type ReactionDeps = {
   isOwn(ref: string): boolean;
   /** The reactor's emotion state, or undefined when it has not been planned yet (it then gets the plain default reaction). */
   state(ref: string): { agentState: AgentState; actionEmotions?: ActionEmotions } | undefined;
-  presence(ref: string): Presence | undefined;
+  presence: (ref: string) => Presence | undefined;
   nextActId(): string;
   send(cmds: PlannedCommand[]): void;
 };

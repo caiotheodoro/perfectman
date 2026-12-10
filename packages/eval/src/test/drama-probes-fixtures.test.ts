@@ -135,9 +135,9 @@ describe("adversarial frames in the real wrapper", () => {
 describe("act-rate (D6) does not count the reactions the contract owes", () => {
   type Ev = Parameters<typeof runDramaProbes>[0]["events"][number];
   const started = (actId: string, actor: string, verb: string, atMs: number, extra: Record<string, unknown> = {}): Ev =>
-    ({ kind: "act_started", actId, verb, actor, intensity: 1, scene: "3.1", room: "3", atMs, ...extra }) as Ev;
+    ({ kind: "act_started", actId, verb, actor, intensity: 1, scene: "3.1", room: "3", atMs, ...extra });
   const reaction = (actId: string, who: string, atMs: number, reaction: string, role: "target" | "witness" = "witness"): Ev =>
-    ({ kind: "act_reaction", actId, who, role, reaction, source: "planner", scene: "3.1", room: "3", atMs }) as Ev;
+    ({ kind: "act_reaction", actId, who, role, reaction, source: "planner", scene: "3.1", room: "3", atMs });
   const rate = (events: Ev[]) => runDramaProbes({ events, actorIds: ["ricardo", "otavio", "sofia", "beatriz", "helena"], durationMs: 60_000 }).find((r) => r.probe === "act-rate")!;
 
   // run 3 of assassinato-na-festa: one authored kill, then three witnesses cry inside 100 ms because the kill owes them a reaction.

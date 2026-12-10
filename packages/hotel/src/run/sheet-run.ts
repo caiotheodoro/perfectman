@@ -67,7 +67,7 @@ export class SheetRuntime {
       sheet,
       drama: h.drama,
       wireOf: (ref) => h.wireOf(ref),
-      ...(h.walkCloser ? { walkCloser: h.walkCloser } : {}),
+      ...(h.walkCloser ? { walkCloser: (actor: string, target: string) => h.walkCloser!(actor, target) } : {}),
       logger: h.logger,
       stage: {
         block: (b) => this.stage(b.actor, b.id, (ctx) => planBlock(b.to, b.how, ctx)),

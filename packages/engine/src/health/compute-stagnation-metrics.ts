@@ -243,7 +243,7 @@ export function detectAttractorStates(
     for (const a of msgActors) actorCount.set(a, (actorCount.get(a) ?? 0) + 1);
     const top2 = [...actorCount.values()].sort((a, b) => b - a).slice(0, 2);
     const top2Share = top2.reduce((a, b) => a + b, 0) / msgActors.length;
-    if (top2Share >= (ATTRACTOR_THRESHOLDS["message_loop"] as number)) {
+    if (top2Share >= (ATTRACTOR_THRESHOLDS["message_loop"])) {
       detected.push("message_loop");
     }
   }
@@ -251,7 +251,7 @@ export function detectAttractorStates(
   // silence_cascade: >60% decisions are no_op
   const noOps = windowEvents.filter(e => e.type === "no_op_recorded").length;
   const totalDecisions = noOps + msgActors.length;
-  if (totalDecisions > 0 && noOps / totalDecisions >= (ATTRACTOR_THRESHOLDS["silence_cascade"] as number)) {
+  if (totalDecisions > 0 && noOps / totalDecisions >= (ATTRACTOR_THRESHOLDS["silence_cascade"])) {
     detected.push("silence_cascade");
   }
 
@@ -259,7 +259,7 @@ export function detectAttractorStates(
   const dormantCount = [...agentStates.values()].filter(
     s => s.presence === "offline" || s.presence === "busy_elsewhere",
   ).length;
-  if (agentStates.size > 0 && dormantCount / agentStates.size >= (ATTRACTOR_THRESHOLDS["dormant_agents"] as number)) {
+  if (agentStates.size > 0 && dormantCount / agentStates.size >= (ATTRACTOR_THRESHOLDS["dormant_agents"])) {
     detected.push("dormant_agents");
   }
 
@@ -268,7 +268,7 @@ export function detectAttractorStates(
     e => e.type === "channel_created" &&
          (e.payload["channelType"] as string | undefined) === "private_channel",
   ).length;
-  if (privateCreations >= (ATTRACTOR_THRESHOLDS["private_channel_flood"] as number)) {
+  if (privateCreations >= (ATTRACTOR_THRESHOLDS["private_channel_flood"])) {
     detected.push("private_channel_flood");
   }
 
@@ -276,7 +276,7 @@ export function detectAttractorStates(
   const reactions = windowEvents.filter(e => e.type === "reaction_sent").length;
   const textMessages = msgActors.length;
   const totalResponses = reactions + textMessages;
-  if (totalResponses > 0 && reactions / totalResponses >= (ATTRACTOR_THRESHOLDS["reaction_only"] as number)) {
+  if (totalResponses > 0 && reactions / totalResponses >= (ATTRACTOR_THRESHOLDS["reaction_only"])) {
     detected.push("reaction_only");
   }
 

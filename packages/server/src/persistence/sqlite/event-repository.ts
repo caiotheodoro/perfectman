@@ -42,13 +42,13 @@ function rowToCommittedEvent(row: EventRow): CommittedEvent {
     channelId: row.channel_id,
     actorId: row.actor_id,
     type: row.type,
-    payload: JSON.parse(row.payload),
+    payload: JSON.parse(row.payload) as unknown,
     createdAt: row.created_at,
     pulseIndex: row.pulse_index,
     sourceIntentId: row.source_intent_id ?? undefined,
-    sourceEventIds: JSON.parse(row.source_event_ids),
+    sourceEventIds: JSON.parse(row.source_event_ids) as unknown,
     emotionalSalience: row.emotional_salience,
-    visibility: JSON.parse(row.visibility),
+    visibility: JSON.parse(row.visibility) as unknown,
   });
 }
 

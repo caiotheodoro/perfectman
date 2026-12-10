@@ -1,16 +1,16 @@
-import { describe, it, expect, beforeEach } from "vitest";
 import type {
-  AgentState,
-  CoreMood,
-  SocialEmotions,
-  ActionEmotions,
-  CommittedEvent,
+ActionEmotions,
+AgentState,
+CommittedEvent,
+CoreMood,
+SocialEmotions,
 } from "@perfectman/shared";
-import { TOMAS, DARIO, VASCO } from "@perfectman/shared";
-import { computePressures } from "../pressure/compute-pressures.js";
+import { DARIO,TOMAS,VASCO } from "@perfectman/shared";
+import { describe,expect,it } from "vitest";
 import { computeInhibitions } from "../inhibition/compute-inhibitions.js";
-import { deriveMotivations } from "../motivation/derive-motivations.js";
 import { interpretProgrammaticSignals } from "../interpretation/interpret-programmatic-signals.js";
+import { deriveMotivations } from "../motivation/derive-motivations.js";
+import { computePressures } from "../pressure/compute-pressures.js";
 
 // --- Helpers ---
 

@@ -91,10 +91,11 @@ async function hydrateAgentPersonaFiles(
   const root = asRecord(input, "config");
   const agents = root["agents"];
   if (!Array.isArray(agents)) return input;
+  const agentValues = agents as unknown[];
 
   const configDir = dirname(configPath);
   const hydratedAgents = await Promise.all(
-    agents.map(async (value, index) => {
+    agentValues.map(async (value, index) => {
       const agent = asRecord(value, `agents[${index}]`);
       const personaFile = optionalString(
         agent["personaFile"],

@@ -73,7 +73,7 @@ describe("extraBody in PERFECTMAN_LLM_CHAIN", () => {
     const { links } = parse([{ ...GO, frequencyPenalty: 0.3, extraBody: { ...THINKING_OFF, top_p: 0.9 } }]);
     const clock = new ManualClock();
     const base = hostLlmConfig({ provider: "openai-compatible", baseUrl: GO.baseUrl, apiKeyEnv: GO.apiKeyEnv, models: [GO.model], chain: links, prices: PRICES, concurrency: 3, softCallsPerMin: 1, softTokensPerHour: 1 });
-    const chain = new LlmChain({ links, clock, runId: 7, simulationId: "sim", governor: new LlmGovernor(clock, () => 0.5), prices: PRICES, env: { OPENCODE_KEY: "k" } as NodeJS.ProcessEnv, fetchImpl });
+    const chain = new LlmChain({ links, clock, runId: 7, simulationId: "sim", governor: new LlmGovernor(clock, () => 0.5), prices: PRICES, env: { OPENCODE_KEY: "k" }, fetchImpl });
     const prompt: BuiltPrompt = { system: "s", user: "u", inputTokensEstimate: 100, purpose: "action_intent", version: "v", templateVersion: "t" };
     await chain.provider({ ...base, extraBody: { fromBase: true } }, "duda").generateIntent({} as never, undefined as never, prompt);
     expect(bodies).toHaveLength(1);
@@ -91,7 +91,7 @@ describe("extraBody in PERFECTMAN_LLM_CHAIN", () => {
     const { links } = parse([{ ...GO, extraBody: { reasoningEffort: "none" } }]);
     const clock = new ManualClock();
     const base = hostLlmConfig({ provider: "openai-compatible", baseUrl: GO.baseUrl, apiKeyEnv: GO.apiKeyEnv, models: [GO.model], chain: links, prices: PRICES, concurrency: 3, softCallsPerMin: 1, softTokensPerHour: 1 });
-    const chain = new LlmChain({ links, clock, runId: 7, simulationId: "sim", governor: new LlmGovernor(clock, () => 0.5), prices: PRICES, env: { OPENCODE_KEY: "k" } as NodeJS.ProcessEnv, fetchImpl });
+    const chain = new LlmChain({ links, clock, runId: 7, simulationId: "sim", governor: new LlmGovernor(clock, () => 0.5), prices: PRICES, env: { OPENCODE_KEY: "k" }, fetchImpl });
     const prompt: BuiltPrompt = { system: "s", user: "u", inputTokensEstimate: 100, purpose: "action_intent", version: "v", templateVersion: "t" };
     await chain.provider(base, "duda").generateIntent({} as never, undefined as never, prompt);
     expect(sent["reasoning_effort"]).toBe("none");

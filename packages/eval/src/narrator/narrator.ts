@@ -7,7 +7,7 @@
  * LLM endpoint is configured.
  */
 
-import type { CommittedEvent, RoleplayScenario } from "@perfectman/shared";
+import type { CommittedEvent,RoleplayScenario } from "@perfectman/shared";
 import { PromptSection } from "@perfectman/shared";
 // Engine-authored fallback text is never a character's private motive; the
 // shared predicate is the single owner of that convention (see
@@ -16,7 +16,7 @@ import { PromptSection } from "@perfectman/shared";
 // exactly how a JSON failure gets narrated as tragedy.
 import { isEngineAuthoredMotive as isEngineFallbackMotive } from "@perfectman/server";
 import { chatCompletion } from "../llm/chat-completion-error.js";
-import { buildTranscriptView, renderTranscript } from "../transcript/render-transcript.js";
+import { buildTranscriptView,renderTranscript } from "../transcript/render-transcript.js";
 
 
 export type Narration = {
@@ -64,7 +64,7 @@ export async function narrateTranscript(
   transcript: string,
   name: string,
   description: string,
-  scenarioId = "",
+  _scenarioId = "",
 ): Promise<Narration> {
 
   const provider = process.env.PERFECTMAN_LLM_PROVIDER ?? "local";

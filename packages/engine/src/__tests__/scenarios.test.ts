@@ -61,8 +61,8 @@ function assertEmotionBounds(state: ReturnType<typeof runEngineStep>["updatedAge
   expect(coreMood.energy, "energy").toBeLessThanOrEqual(1);
 
   for (const [key, val] of Object.entries(socialEmotions)) {
-    expect(val as number, `socialEmotions.${key}`).toBeGreaterThanOrEqual(0);
-    expect(val as number, `socialEmotions.${key}`).toBeLessThanOrEqual(1);
+    expect(val, `socialEmotions.${key}`).toBeGreaterThanOrEqual(0);
+    expect(val, `socialEmotions.${key}`).toBeLessThanOrEqual(1);
   }
 }
 

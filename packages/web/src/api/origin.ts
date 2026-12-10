@@ -10,7 +10,9 @@
  * `VITE_API_BASE` names that server, baked in at build time because a static
  * host has nothing to inject it at runtime.
  */
-const RAW = import.meta.env["VITE_API_BASE"] ?? "";
+const env = import.meta.env as Record<string, unknown>;
+const configuredBase = env["VITE_API_BASE"];
+const RAW = typeof configuredBase === "string" ? configuredBase : "";
 
 /** No trailing slash, so callers can join with a leading-slash path. */
 export const API_BASE = RAW.replace(/\/+$/, "");

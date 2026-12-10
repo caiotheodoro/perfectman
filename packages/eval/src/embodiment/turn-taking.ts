@@ -1,6 +1,6 @@
 import { sampleLandingDelayMs } from "@perfectman/server";
-import { createSeededRng, type AgentRuntimeInput, type CommittedEvent, type SeededRng } from "@perfectman/shared";
-import { buildGridWorld, type GridWorld, type ModelPlan, type ScriptedModel } from "./grid-world.js";
+import { createSeededRng,type CommittedEvent,type SeededRng } from "@perfectman/shared";
+import { buildGridWorld,type GridWorld,type ModelPlan,type ScriptedModel } from "./grid-world.js";
 
 /**
  * Scripted, labeled turn-taking probes (docs/embodiment.md 8.3, plan

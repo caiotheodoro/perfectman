@@ -55,7 +55,10 @@ export function FilmPlayer({ replay, title, variant = "full", autoplay = false, 
   const restart = useRef<number | undefined>(undefined);
   // Keyed on who is in the room, not on the replay object, so a growing run keeps the same audio.
   const people = replay.agentIds.join("|");
-  const audio = useMemo(() => new FilmAudio((id) => replay.agentIds.indexOf(id)), [people]); // eslint-disable-line react-hooks/exhaustive-deps
+  const audio = useMemo(() => {
+    const ids = people.length === 0 ? [] : people.split("|");
+    return new FilmAudio((id) => ids.indexOf(id));
+  }, [people]);
 
   useEffect(() => {
     let alive = true;

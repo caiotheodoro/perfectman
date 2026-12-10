@@ -128,6 +128,7 @@ export type RoomModel = {
 
 export type SpaceModel = {
   rooms: Map<RoomId, RoomModel>;
+  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents -- RoomId is an open string alias; "in_transit" is the documented non-room sentinel.
   agentRoom: Map<string, RoomId | "in_transit">;
   body: Map<string, AgentBody>;
 };

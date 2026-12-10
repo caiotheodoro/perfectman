@@ -1,16 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { plan, updateMemory } from "../embodiment/plan.js";
-import type { PlanInput, PlannedCommand } from "../embodiment/types.js";
-import { HT, HT_SOURCES, leafKeys, resolveHumanLikeness, sourceOf, DEFAULT_HUMAN_LIKENESS, HUMAN_LIKENESS_ENV } from "../embodiment/human/tuning.js";
+import { describe,expect,it } from "vitest";
+import { groupSpot,mustUnstack,relationClass,windowFor } from "../embodiment/human/proxemics.js";
 import { hrand } from "../embodiment/human/rng.js";
-import { relationClass, windowFor, groupSpot, mustUnstack } from "../embodiment/human/proxemics.js";
-import { cutLine, feelOf, reactionLatencyMs, typingPlan, interrupts } from "../embodiment/human/turn.js";
-import { lineFacts } from "../embodiment/human/lines.js";
-import { reactToLine } from "../embodiment/human/reactions.js";
-import type { ReactPerson } from "../embodiment/human/reactions.js";
-import type { HumanLine, HumanPlanCtx } from "../embodiment/human/types.js";
-import { NOW, agentState, person, space } from "../testing/fixtures.js";
+import { DEFAULT_HUMAN_LIKENESS,HT,HT_SOURCES,HUMAN_LIKENESS_ENV,leafKeys,resolveHumanLikeness,sourceOf } from "../embodiment/human/tuning.js";
+import type { HumanLine,HumanPlanCtx } from "../embodiment/human/types.js";
+import { plan,updateMemory } from "../embodiment/plan.js";
+import type { PlanInput,PlannedCommand } from "../embodiment/types.js";
 import type { SpaceOpts } from "../testing/fixtures.js";
+import { NOW,agentState,person,space } from "../testing/fixtures.js";
 import { seededRng } from "../util/stats.js";
 
 const human = (over: Partial<HumanPlanCtx> = {}): HumanPlanCtx => ({ h: 0.6, seed: 11, lines: [], ...over });

@@ -1,7 +1,7 @@
 import type {
-  CommittedEvent,
-  Interpretation,
-  AgentState,
+AgentState,
+CommittedEvent,
+Interpretation,
 } from "@perfectman/shared";
 
 /**
@@ -144,7 +144,6 @@ function detectPublicPrivateAsymmetry(
 
   for (const e of recent) {
     if (e.actorId === agentId) continue;
-    const channel = e.channelId;
     // We can't know channel type from here — use visibility as proxy
     if (e.visibility.visibleToAgents.length > 0 &&
         !e.visibility.visibleToAgents.includes(agentId) &&

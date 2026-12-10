@@ -94,7 +94,7 @@ describe("the authored script inside a run", () => {
     await sidecar?.close();
     await fake?.stop();
     const { drama: _d, ...legacy } = compiledScenario().body as ScenarioBody;
-    const free = await boot({ offer: {}, beats: [], body: { ...legacy, drama: undefined } as never });
+    const free = await boot({ offer: {}, beats: [], body: { ...legacy, drama: undefined } });
     expect((await summary(free.hotel, free.cfg)).drama).toMatchObject({ source: "free_play", max_rung: 3 });
   });
 

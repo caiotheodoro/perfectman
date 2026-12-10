@@ -101,12 +101,13 @@ export function eventChannels(value: unknown): VideoChannel[] {
     // Internal event visibility says nothing about its surrounding channel.
     if (event.type === "private_motive_summary" || OPERATOR_EVENT_TYPES.has(String(event.type))) continue;
     // Invite-party visibility does not make the surrounding channel private.
-    if (event.type === "agent_invited" && !payload.channelType && !String(visibility.visibilityReason ?? "").includes("private_channel")) continue;
+    const visibilityReason = typeof visibility.visibilityReason === "string" ? visibility.visibilityReason : "";
+    if (event.type === "agent_invited" && !payload.channelType && !visibilityReason.includes("private_channel")) continue;
     const explicitKind = payload.channelType === "public_channel" ? "public"
       : payload.channelType === "private_channel" ? "private"
       : payload.channelType === "operator_channel" || payload.channelType === "spectator_channel" ? "operator" : undefined;
     const kind = explicitKind ?? (visibility.visibleToSpectators === false
-      || String(visibility.visibilityReason ?? "").includes("private") ? "private" : "public");
+      || visibilityReason.includes("private") ? "private" : "public");
     const members = event.type === "channel_created" && typeof event.actorId === "string"
       ? [event.actorId, ...(recordedAudience(payload.invitedAgentIds) ?? [])] : undefined;
     (explicitKind ? explicit : inferred).push({ id: event.channelId, name: typeof payload.channelName === "string" ? payload.channelName : event.channelId, kind,

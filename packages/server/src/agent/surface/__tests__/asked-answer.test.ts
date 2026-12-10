@@ -34,7 +34,7 @@ const line = (id: string, actorId: string, content: string, extra: Record<string
     sourceEventIds: [],
     emotionalSalience: "low",
     visibility: { visibleToAgents: [], visibleToSpectators: true, visibleToOperators: true, visibilityReason: "public" },
-  }) as CommittedEvent;
+  });
 
 const asked = line("g1", "h:1", "Agent A, o que você mais gosta aqui?", { untrusted: true, addresseeIds: ["agent-a"], mentionedAgentIds: ["agent-a"] });
 const idle = line("e2", "agent-b", "Alguém viu o gato do telhado por aí hoje?");
@@ -69,7 +69,7 @@ const prompt = { system: "sys", user: "user", inputTokensEstimate: 25, purpose: 
 async function run(answers: LLMProviderResult[], trigger: CommittedEvent, language: "pt-BR" | "en" = "pt-BR") {
   const generateIntent = vi.fn();
   for (const a of answers) generateIntent.mockResolvedValueOnce(a);
-  const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent } as StepRunContext["provider"], llmConfig, profile: { language } as StepRunContext["profile"], prompt, repetitionPolicy: { maxRetries: 2, roomThreshold: 0.7 } };
+  const ctx: StepRunContext = { now: 1000, pulseIndex: 3, provider: { generateIntent }, llmConfig, profile: { language } as StepRunContext["profile"], prompt, repetitionPolicy: { maxRetries: 2, roomThreshold: 0.7 } };
   const outcome = await new ActionIntentStep().execute(input(trigger), ctx);
   return { outcome, generateIntent, systems: generateIntent.mock.calls.slice(1).map((c) => (c[2] as { system: string }).system) };
 }

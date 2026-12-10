@@ -52,8 +52,8 @@ describe("DiscordDeliveryGateway", () => {
     rateLimiter = new DiscordRateLimiter();
 
     const guildPortByAgent = new Map([
-      ["alice", guildPort as import("../discord-guild-port.js").DiscordGuildPort],
-      ["bob", guildPort as import("../discord-guild-port.js").DiscordGuildPort],
+      ["alice", guildPort],
+      ["bob", guildPort],
     ]);
 
     gateway = new DiscordDeliveryGateway({

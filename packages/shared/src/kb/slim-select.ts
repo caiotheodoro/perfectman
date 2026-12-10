@@ -135,7 +135,10 @@ function diversify(ranked: SlimPick[], limit: number, maxPerWork: number): SlimP
     if (taken.length >= limit) break;
     const n = perWork.get(pick.beat.work) ?? 0;
     if (n >= maxPerWork) skipped.push(pick);
-    else (taken.push(pick), perWork.set(pick.beat.work, n + 1));
+    else {
+      taken.push(pick);
+      perWork.set(pick.beat.work, n + 1);
+    }
   }
   for (const pick of skipped) {
     if (taken.length >= limit) break;

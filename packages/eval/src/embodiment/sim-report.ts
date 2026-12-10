@@ -55,7 +55,7 @@ export function timelineOf(result: SimResult): string[] {
 export type ProbeRow = { probe: string; measured: number; passed: boolean; bound: [number, number]; codes: string[] };
 
 export function probeReport(result: SimResult) {
-  const probes: ProbeRow[] = result.probes.map((p) => ({ probe: p.probe, measured: Number(p.measured.toFixed(4)), passed: p.passed, bound: p.bound as [number, number], codes: p.codes }));
+  const probes: ProbeRow[] = result.probes.map((p) => ({ probe: p.probe, measured: Number(p.measured.toFixed(4)), passed: p.passed, bound: p.bound, codes: p.codes }));
   const failed = probes.filter((p) => !p.passed);
   const verbs: Record<string, number> = {};
   for (const e of result.events) if (e.kind === "act_started") verbs[e.verb] = (verbs[e.verb] ?? 0) + 1;
