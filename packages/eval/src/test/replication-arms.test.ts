@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 import {
   HOLD_PULSES,
@@ -13,7 +14,7 @@ import {
   type RoleplayScenario,
 } from "@perfectman/shared";
 import type { LLMProvider } from "@perfectman/server";
-import { ScenarioRunner, type RunnerOpts } from "../run/scenario-runner.js";
+import { ScenarioRunner, personaRegistryResolver, type RunnerOpts } from "../run/scenario-runner.js";
 
 type HoldArtifact = Awaited<ReturnType<typeof ScenarioRunner.run>>;
 interface HoldRow {
@@ -41,6 +42,13 @@ interface HoldSupport {
     pulses: number,
   ) => HoldRow;
 }
+
+interface RunnerSkeleton {
+  armsForRep: (plan: { arms: string[]; replicates: Record<string, number[]> }, rep: number) => string[];
+  plannedRowTotal: () => number;
+  modelCpuSecondsSoFar: (path: string) => number;
+}
+
 interface FrameModule {
   frameDocument: (personas?: readonly string[]) => {
     sourceCells: number;
@@ -57,6 +65,7 @@ const load = async <T>(rel: string) => (await import(pathToFileURL(join(ROOT, re
 const { REPLICATION_ARMS, yokedRandom, yokedSlots, replicationOrder } = await load<ReplicationArms>("experiments/decision-gate/replication/arms-replication.mjs");
 const { hashedSeed, holdRow } = await load<HoldSupport>("experiments/decision-gate/hold/arms-hold.mjs");
 const { frameDocument } = await load<FrameModule>("experiments/decision-gate/replication/select-cells.mjs");
+const runnerSkeleton = await load<RunnerSkeleton>("experiments/decision-gate/replication/run-replication.mjs");
 
 const personaRegistry = { configs: REPLICATION_PERSONAS, packs: REPLICATION_PERSONA_PACKS };
 const frame = frameDocument();
@@ -94,6 +103,39 @@ describe("experiment-5 replication prefreeze frame plumbing", () => {
 
     const committed = JSON.parse(readFileSync(join(ROOT, "experiments/decision-gate/replication/results/frame.json"), "utf8")) as ReturnType<FrameModule["frameDocument"]>;
     expect(committed).toEqual(frame);
+  });
+
+  it("marks the mock census and power arithmetic as consult-count/planning plumbing only", () => {
+    const census = JSON.parse(readFileSync(join(ROOT, "experiments/decision-gate/replication/pilot/mock-consults.json"), "utf8")) as {
+      artifactStatus: string;
+      consultCountsOnly: boolean;
+      outcomeDataRead: boolean;
+      cells: Array<Record<string, unknown>>;
+    };
+    expect(census.artifactStatus).toBe("prefreeze-mock-consult-count-plumbing-non-evidence");
+    expect(census.consultCountsOnly).toBe(true);
+    expect(census.outcomeDataRead).toBe(false);
+    expect(census.cells).toHaveLength(59);
+    for (const cell of census.cells) {
+      expect(Number.isInteger(cell["holderCalls"])).toBe(true);
+      expect(Number.isInteger(cell["speakerCalls"])).toBe(true);
+      expect(cell).not.toHaveProperty("holderSpeech");
+      expect(cell).not.toHaveProperty("speakerSpeech");
+      expect(cell).not.toHaveProperty("holdPass");
+    }
+
+    const power = JSON.parse(readFileSync(join(ROOT, "experiments/decision-gate/replication/results/power.json"), "utf8")) as {
+      artifactStatus: string;
+      outcomeDataRead: boolean;
+      models: Record<string, { exposureP5: { expectation: string; expectedDifference: number } }>;
+      registeredExpectations: Record<string, string>;
+    };
+    expect(power.artifactStatus).toBe("prefreeze-power-plumbing-non-evidence");
+    expect(power.outcomeDataRead).toBe(false);
+    expect(power.models["qwen15"]?.exposureP5.expectation).toBe("positive-under-experiment-4-like-rates");
+    expect(power.models["llama1b"]?.exposureP5.expectation).toBe("not-positive-registered-expectation");
+    expect(power.models["llama1b"]?.exposureP5.expectedDifference).toBeLessThan(0);
+    expect(power.registeredExpectations["llama1b"]).toContain("not positive");
   });
 
   it("places yoked-random immediately after engine in the deterministic arm order", () => {
@@ -169,6 +211,36 @@ describe("experiment-5 replication arms", () => {
   }, 30_000);
 });
 
+
+
+describe("experiment-5 outcome-blind runner skeleton", () => {
+  it("derives replicate-active arms and the full planned row count from the plan", () => {
+    const plan = JSON.parse(readFileSync(join(ROOT, "experiments/decision-gate/replication/plan-replication.json"), "utf8")) as { arms: string[]; replicates: Record<string, number[]> };
+    expect(runnerSkeleton.armsForRep(plan, 0).sort()).toEqual([...plan.arms].sort());
+    expect(runnerSkeleton.armsForRep(plan, 3)).toEqual(["engine", "yoked-random"]);
+    expect(runnerSkeleton.plannedRowTotal()).toBe(1003);
+  });
+
+  it("sums compute budget input without reading row outcomes", () => {
+    const dir = mkdtempSync(join(tmpdir(), "replication-runner-calls-"));
+    const calls = join(dir, "calls.jsonl");
+    writeFileSync(calls, `${JSON.stringify({ cpu_s: 2.5 })}\n${JSON.stringify({ cpu_s: 1.25 })}\n`);
+    expect(runnerSkeleton.modelCpuSecondsSoFar(calls)).toBeCloseTo(3.75);
+  });
+
+  it("statically contains count-only progress and no analyzer execution path", () => {
+    const source = readFileSync(join(ROOT, "experiments/decision-gate/replication/run-replication.mjs"), "utf8");
+    const consoleLines = source.split("\n").filter((line) => line.includes("console."));
+    expect(consoleLines.length).toBeGreaterThan(0);
+    for (const line of consoleLines) {
+      expect(line).not.toMatch(/holderSpeech|speakerSpeech|holdPass|fallbacks|providerSilence|holderCalls|speakerCalls/);
+    }
+    expect(source).not.toContain("analyzeReplication(");
+    expect(source).not.toContain("analyze-replication.mjs");
+    expect(source).not.toContain("report-replication.mjs");
+  });
+});
+
 describe("experiment-5 replication personas", () => {
   it("pass the research_local gate while a canonical pack does not", () => {
     expect(REPLICATION_PERSONA_PACKS).toHaveLength(5);
@@ -220,5 +292,21 @@ describe("experiment-5 replication personas", () => {
       agents: scenario.agents.map((agent, index) => (index === 0 ? { ...agent, personaId: "not-in-replication-registry" } : agent)),
     };
     await expect(ScenarioRunner.run(broken, { llmMode: "mock", pulseLimit: 0, personas: personaRegistry })).rejects.toThrow(/Unknown persona "not-in-replication-registry"/);
+  });
+
+  it("fails closed in mock mode when any registry config has no matching pack", async () => {
+    const missingPack = { configs: REPLICATION_PERSONAS, packs: REPLICATION_PERSONA_PACKS.slice(1) };
+    const missingId = REPLICATION_PERSONA_PACKS[0]!.personaId;
+    expect(() => personaRegistryResolver(missingPack)).toThrow(new RegExp(`config ${missingId} has no matching pack`));
+    await expect(ScenarioRunner.run(frameCells[0]!, { llmMode: "mock", pulseLimit: 0, personas: missingPack })).rejects.toThrow(/has no matching pack/);
+  });
+
+  it("rejects one-to-one registry mutations before resolution", () => {
+    const firstConfig = REPLICATION_PERSONAS[0]!;
+    const firstPack = REPLICATION_PERSONA_PACKS[0]!;
+    expect(() => personaRegistryResolver({ configs: [...REPLICATION_PERSONAS, firstConfig], packs: REPLICATION_PERSONA_PACKS })).toThrow(/duplicates config id/);
+    expect(() => personaRegistryResolver({ configs: REPLICATION_PERSONAS, packs: [...REPLICATION_PERSONA_PACKS, firstPack] })).toThrow(/duplicates pack id/);
+    const orphanPack = { ...firstPack, personaId: "orphan-pack-persona" };
+    expect(() => personaRegistryResolver({ configs: REPLICATION_PERSONAS, packs: [...REPLICATION_PERSONA_PACKS, orphanPack] })).toThrow(/pack orphan-pack-persona has no matching config/);
   });
 });
