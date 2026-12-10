@@ -258,3 +258,11 @@ Reversal clause: if a future scene set is selected to be sensitive to a random d
 `experiments/decision-gate/sampled/run-live.sh` remains byte-identical because it is the command named by experiment 4's frozen protocol. Its use of GNU `date -u -d` is not portable to BSD/macOS `date`. New runners must use `scripts/repro/cutoff.mjs` for any explicit-zone instant conversion and `scripts/repro/live.mjs` for server orchestration. Neither new script rewrites, re-scores, or claims experiment 4's rows. Experiment 4 live reruns remain refused because its canonical personas do not pass the `research_local` provenance gate at HEAD.
 
 Reversal clause: this entry can be superseded only by a dated owner decision that either retires experiment 4's reproduction instructions entirely or registers a new provenance-clean population. It does not authorize editing the frozen runner or bypassing the provenance gate.
+
+## 2026-12-10: experiment 5 uses a new clean-room persona population
+
+Experiment 5 uses a new clean-room persona population, because experiment 4's personas fail the `research_local` gate and no trusted consent path exists.
+
+This entry is written before any experiment-5 frame outcome, mock consult census, pilot row, seed spending, freeze tag, or confirmatory row exists. It authorizes only the prefreeze clean-room build; it is not evidence about behavior and does not permit weakening or bypassing the provenance gate.
+
+Reversal clause: reverse only if documented consent for the pre-round-17 source passes a trusted authorization path that exists before the tag; never after a row exists.

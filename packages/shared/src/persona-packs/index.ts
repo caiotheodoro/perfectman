@@ -6,6 +6,7 @@ import { RENAN_PACK } from "./renan.js";
 import { LARA_PACK } from "./lara.js";
 
 export { DARIO_PACK, TOMAS_PACK, VASCO_PACK, RENAN_PACK, LARA_PACK };
+export * from "./replication/index.js";
 
 export const ALL_PERSONA_PACKS: readonly PersonaPack[] = [
   VASCO_PACK,

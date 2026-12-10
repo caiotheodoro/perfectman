@@ -54,8 +54,15 @@ export type ScenarioPersonaResolver = {
   resolve(personaId: string): ScenarioPersonaResolution | undefined;
 };
 
+export type RunnerPersonaRegistry = {
+  configs: readonly PersonaConfig[];
+  packs: readonly PersonaPack[];
+};
+
 export type ScenarioPersonaResolutionOptions = {
   personaResolver?: ScenarioPersonaResolver;
+  /** Explicit config/pack registry for measurement runs. Unknown ids throw during exact resolution. */
+  personas?: RunnerPersonaRegistry;
 };
 
 function requireBundleShape(bundle: ScenarioPersonaBundle): void {
@@ -102,11 +109,39 @@ export function canonicalPersonaResolver(): ScenarioPersonaResolver {
   };
 }
 
+/** Exact resolver over a caller-supplied config/pack registry. */
+export function personaRegistryResolver(registry: RunnerPersonaRegistry): ScenarioPersonaResolver {
+  const configs = new Map<string, PersonaConfig>();
+  for (const persona of registry.configs) {
+    if (configs.has(persona.id)) throw new Error(`persona registry duplicates config id ${persona.id}`);
+    configs.set(persona.id, persona);
+  }
+  const packs = new Map<string, PersonaPack>();
+  for (const pack of registry.packs) {
+    if (packs.has(pack.personaId)) throw new Error(`persona registry duplicates pack id ${pack.personaId}`);
+    if (!configs.has(pack.personaId)) throw new Error(`persona registry pack ${pack.personaId} has no matching config`);
+    packs.set(pack.personaId, pack);
+  }
+  return {
+    id: "runner-persona-registry-v1",
+    resolve: (personaId) => {
+      const persona = configs.get(personaId);
+      if (!persona) return undefined;
+      const pack = packs.get(personaId);
+      return { persona, ...(pack ? { pack } : {}) };
+    },
+  };
+}
+
 function defaultPersonaResolver(scenario: RoleplayScenario): ScenarioPersonaResolver {
   return scenario.personaBundle ? personaBundleResolver(scenario.personaBundle) : canonicalPersonaResolver();
 }
 
 function choosePersonaResolver(scenario: RoleplayScenario, opts: ScenarioPersonaResolutionOptions): ScenarioPersonaResolver {
+  if (opts.personas && opts.personaResolver) {
+    throw new Error("pass either RunnerOpts.personas or RunnerOpts.personaResolver, not both");
+  }
+  if (opts.personas) return personaRegistryResolver(opts.personas);
   return opts.personaResolver ?? defaultPersonaResolver(scenario);
 }
 
@@ -172,6 +207,8 @@ export type RunnerOpts = {
   seed?: number;
   /** Explicit persona substrate. Omitting it uses the scenario's embedded bundle when present, otherwise the exact canonical registry. */
   personaResolver?: ScenarioPersonaResolver;
+  /** Persona registry for this run. Experiment 5 passes the clean-room set. Unknown ids throw. */
+  personas?: RunnerPersonaRegistry;
 };
 
 export type ScenarioRunArtifact = {
@@ -308,6 +345,7 @@ export class ScenarioRunner {
     // canonical-persona substitution.
     const explicitNoncanonicalSubstrate =
       scenario.personaBundle !== undefined ||
+      opts.personas !== undefined ||
       (opts.personaResolver !== undefined && opts.personaResolver.id !== "canonical-exact-v1");
     for (const spec of scenario.agents) {
       const resolved = requireScenarioPersona(personaResolver, scenario, spec);
@@ -326,7 +364,7 @@ export class ScenarioRunner {
     const providerFactory =
       opts.providerFactory ?? (opts.llmMode === "local" ? undefined : personaAwareProviderFactory(packs, scenario.seed));
     const handle = await buildConfiguredSimulation(
-      scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed, { personaResolver }),
+      scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed, { personaResolver: opts.personaResolver, personas: opts.personas }),
       {
         agentRuntimeFactory: (registry) => {
           installResolvedPersonas(registry, scenario, personaResolver);
