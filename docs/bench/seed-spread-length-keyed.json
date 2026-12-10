@@ -1,5 +1,6 @@
 {
   "version": "bench-seed-spread-v2",
+  "confidenceLevelPercent": 95,
   "scenes": 42,
   "runs": 132,
   "offsets": 20,
@@ -105,6 +106,15 @@
       "total": 336
     }
   ],
+  "aggregate": {
+    "sceneLevelSignals": 108,
+    "neverFail": 103,
+    "failAtEverySeed": 1,
+    "failAtSomeSeeds": 4,
+    "passedMin": 322,
+    "passedMax": 326,
+    "signalsPerOffset": 336
+  },
   "signals": [
     {
       "scene": "calibration_lurker_watch",

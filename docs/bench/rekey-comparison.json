@@ -1,0 +1,23 @@
+{
+  "version": "bench-rekey-comparison-v1",
+  "oldKeying": "input.agentId.length * 31",
+  "newKeying": "randDigest(input.agentId, 31)",
+  "signalsTotal": 336,
+  "changed": 0,
+  "toFail": 0,
+  "toPass": 0,
+  "oldDeclaredSeed": {
+    "signalsPassed": 325,
+    "signalsTotal": 336
+  },
+  "newDeclaredSeed": {
+    "signalsPassed": 325,
+    "signalsTotal": 336
+  },
+  "oldTwentyOffsetPassRange": [
+    322,
+    326
+  ],
+  "newPassInsideOldRange": true,
+  "transitions": []
+}

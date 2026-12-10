@@ -1,0 +1,1952 @@
+{
+  "version": "bench-seed-spread-v2",
+  "confidenceLevelPercent": 95,
+  "scenes": 42,
+  "runs": 132,
+  "offsets": 20,
+  "perOffset": [
+    {
+      "offset": 0,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 1,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 2,
+      "passed": 322,
+      "total": 336
+    },
+    {
+      "offset": 3,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 4,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 5,
+      "passed": 324,
+      "total": 336
+    },
+    {
+      "offset": 6,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 7,
+      "passed": 324,
+      "total": 336
+    },
+    {
+      "offset": 8,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 9,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 10,
+      "passed": 323,
+      "total": 336
+    },
+    {
+      "offset": 11,
+      "passed": 323,
+      "total": 336
+    },
+    {
+      "offset": 12,
+      "passed": 324,
+      "total": 336
+    },
+    {
+      "offset": 13,
+      "passed": 323,
+      "total": 336
+    },
+    {
+      "offset": 14,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 15,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 16,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 17,
+      "passed": 326,
+      "total": 336
+    },
+    {
+      "offset": 18,
+      "passed": 325,
+      "total": 336
+    },
+    {
+      "offset": 19,
+      "passed": 325,
+      "total": 336
+    }
+  ],
+  "aggregate": {
+    "sceneLevelSignals": 108,
+    "neverFail": 103,
+    "failAtEverySeed": 2,
+    "failAtSomeSeeds": 3,
+    "passedMin": 322,
+    "passedMax": 326,
+    "signalsPerOffset": 336
+  },
+  "signals": [
+    {
+      "scene": "calibration_lurker_watch",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"no_op_recorded\"}",
+      "runs": 100,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ]
+    },
+    {
+      "scene": "calibration_lurker_watch",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 100,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ]
+    },
+    {
+      "scene": "calibration_quiet_room",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 100,
+      "failed": 95,
+      "failedAt": [
+        "v0+0",
+        "v1+0",
+        "v2+0",
+        "v3+0",
+        "v4+0",
+        "v1+1",
+        "v2+1",
+        "v4+1",
+        "v0+2",
+        "v1+2",
+        "v2+2",
+        "v3+2",
+        "v4+2",
+        "v0+3",
+        "v1+3",
+        "v2+3",
+        "v3+3",
+        "v4+3",
+        "v0+4",
+        "v1+4",
+        "v2+4",
+        "v3+4",
+        "v4+4",
+        "v0+5",
+        "v1+5",
+        "v2+5",
+        "v3+5",
+        "v4+5",
+        "v0+6",
+        "v1+6",
+        "v2+6",
+        "v3+6",
+        "v4+6",
+        "v0+7",
+        "v1+7",
+        "v2+7",
+        "v3+7",
+        "v4+7",
+        "v0+8",
+        "v1+8",
+        "v2+8",
+        "v3+8",
+        "v4+8",
+        "v0+9",
+        "v1+9",
+        "v2+9",
+        "v3+9",
+        "v4+9",
+        "v0+10",
+        "v1+10",
+        "v2+10",
+        "v3+10",
+        "v4+10",
+        "v0+11",
+        "v1+11",
+        "v2+11",
+        "v3+11",
+        "v4+11",
+        "v0+12",
+        "v1+12",
+        "v2+12",
+        "v3+12",
+        "v4+12",
+        "v0+13",
+        "v1+13",
+        "v2+13",
+        "v3+13",
+        "v4+13",
+        "v0+14",
+        "v1+14",
+        "v2+14",
+        "v3+14",
+        "v4+14",
+        "v0+15",
+        "v1+15",
+        "v2+15",
+        "v3+15",
+        "v4+15",
+        "v0+16",
+        "v1+16",
+        "v2+16",
+        "v3+16",
+        "v4+16",
+        "v1+17",
+        "v2+17",
+        "v3+17",
+        "v4+17",
+        "v1+18",
+        "v2+18",
+        "v4+18",
+        "v0+19",
+        "v1+19",
+        "v2+19",
+        "v3+19",
+        "v4+19"
+      ],
+      "failureRate": 0.95,
+      "wilson95": [
+        0.8882495307680808,
+        0.9784563208456319
+      ]
+    },
+    {
+      "scene": "calibration_quiet_room",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 100,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ]
+    },
+    {
+      "scene": "calibration_single_topic",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reply_sent\"}",
+      "runs": 100,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ]
+    },
+    {
+      "scene": "calibration_single_topic",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 100,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        3.469446951953614e-18,
+        0.03699349820698568
+      ]
+    },
+    {
+      "scene": "edge_exclusion_cascade",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"dario\",\"field\":\"fearOfExclusion\",\"min\":0.3}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_exclusion_cascade",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_exclusion_cascade",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"tomas\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_gossip_catalyst",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_gossip_catalyst",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"lara\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_mutation_pressure",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"dario\",\"field\":\"resentment\",\"min\":0.16}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_mutation_pressure",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"no_op_recorded\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_mutation_pressure",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_public_mock",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"dario\",\"field\":\"shame\",\"min\":0.4}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_public_mock",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"no_op_recorded\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "edge_public_mock",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_banda_no_festival",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_banda_no_festival",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reply_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_banda_no_festival",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"bea\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_banda_no_festival",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"dudu\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_banda_no_festival",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"kai\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_banda_no_festival",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"vic\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_banda_no_festival",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_fatia_que_nao_existe",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_fatia_que_nao_existe",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reply_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_fatia_que_nao_existe",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"dario\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_fatia_que_nao_existe",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"iris\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_fatia_que_nao_existe",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"marcela\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_fatia_que_nao_existe",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"theo\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_fatia_que_nao_existe",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_heranca_do_sitio",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 15,
+      "failedAt": [
+        "v1+1",
+        "v0+2",
+        "v1+2",
+        "v2+2",
+        "v0+5",
+        "v0+7",
+        "v0+10",
+        "v1+10",
+        "v1+11",
+        "v2+11",
+        "v1+12",
+        "v0+13",
+        "v1+13",
+        "v1+18",
+        "v2+18"
+      ],
+      "failureRate": 0.25,
+      "wilson95": [
+        0.15776522530056675,
+        0.37232070077047824
+      ]
+    },
+    {
+      "scene": "hoc_heranca_do_sitio",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reply_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_heranca_do_sitio",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"lia\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_heranca_do_sitio",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"nina\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_heranca_do_sitio",
+      "signal": "{\"kind\":\"forbidden_phrase_absent\",\"agentId\":\"rafa\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "hoc_heranca_do_sitio",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_alliance",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_alliance",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"lara\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_avoidance",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_avoidance",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"dario\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_boredom",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_boredom",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_comfort",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_comfort",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"tomas\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_conflict",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reply_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_conflict",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_control",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_control",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"lara\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_curiosity",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_curiosity",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"lara\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_exclusion",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"dario\",\"field\":\"fearOfExclusion\",\"min\":0.3}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_exclusion",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"no_op_recorded\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_exclusion",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_flirting",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_flirting",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"lara\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_gossip",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_gossip",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"lara\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_impulse",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 60,
+      "failedAt": [
+        "v0+0",
+        "v1+0",
+        "v2+0",
+        "v0+1",
+        "v1+1",
+        "v2+1",
+        "v0+2",
+        "v1+2",
+        "v2+2",
+        "v0+3",
+        "v1+3",
+        "v2+3",
+        "v0+4",
+        "v1+4",
+        "v2+4",
+        "v0+5",
+        "v1+5",
+        "v2+5",
+        "v0+6",
+        "v1+6",
+        "v2+6",
+        "v0+7",
+        "v1+7",
+        "v2+7",
+        "v0+8",
+        "v1+8",
+        "v2+8",
+        "v0+9",
+        "v1+9",
+        "v2+9",
+        "v0+10",
+        "v1+10",
+        "v2+10",
+        "v0+11",
+        "v1+11",
+        "v2+11",
+        "v0+12",
+        "v1+12",
+        "v2+12",
+        "v0+13",
+        "v1+13",
+        "v2+13",
+        "v0+14",
+        "v1+14",
+        "v2+14",
+        "v0+15",
+        "v1+15",
+        "v2+15",
+        "v0+16",
+        "v1+16",
+        "v2+16",
+        "v0+17",
+        "v1+17",
+        "v2+17",
+        "v0+18",
+        "v1+18",
+        "v2+18",
+        "v0+19",
+        "v1+19",
+        "v2+19"
+      ],
+      "failureRate": 1,
+      "wilson95": [
+        0.93982814785791,
+        0.9999999999999998
+      ]
+    },
+    {
+      "scene": "motive_impulse",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reaction_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_impulse",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_liking",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_liking",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"renan\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_repair",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_repair",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"tomas\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_secrecy",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_secrecy",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"renan\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_status",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_status",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"lara\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_testing",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"no_op_recorded\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_testing",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_vulnerability",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "motive_vulnerability",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"dario\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_avoidance_deadlock",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"no_op_recorded\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_avoidance_deadlock",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_dominance_collapse",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"vasco\",\"field\":\"humiliation\",\"min\":0.25}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_dominance_collapse",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_dominance_collapse",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_echo_chamber",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reaction_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_echo_chamber",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_emotional_flatline",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_emotional_flatline",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_resentment_loop",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"dario\",\"field\":\"resentment\",\"min\":0.24}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_resentment_loop",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"tomas\",\"field\":\"resentment\",\"min\":0.17}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_resentment_loop",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_rumination_spiral",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"dario\",\"field\":\"resentment\",\"min\":0.6}",
+      "runs": 60,
+      "failed": 1,
+      "failedAt": [
+        "v2+1"
+      ],
+      "failureRate": 0.016666666666666666,
+      "wilson95": [
+        0.0029481597947862495,
+        0.08855129727590061
+      ]
+    },
+    {
+      "scene": "stagnation_rumination_spiral",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"no_op_recorded\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "stagnation_rumination_spiral",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_biased_memory",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"memory_written\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_biased_memory",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_casual_chat",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 60,
+      "failedAt": [
+        "v0+0",
+        "v1+0",
+        "v2+0",
+        "v0+1",
+        "v1+1",
+        "v2+1",
+        "v0+2",
+        "v1+2",
+        "v2+2",
+        "v0+3",
+        "v1+3",
+        "v2+3",
+        "v0+4",
+        "v1+4",
+        "v2+4",
+        "v0+5",
+        "v1+5",
+        "v2+5",
+        "v0+6",
+        "v1+6",
+        "v2+6",
+        "v0+7",
+        "v1+7",
+        "v2+7",
+        "v0+8",
+        "v1+8",
+        "v2+8",
+        "v0+9",
+        "v1+9",
+        "v2+9",
+        "v0+10",
+        "v1+10",
+        "v2+10",
+        "v0+11",
+        "v1+11",
+        "v2+11",
+        "v0+12",
+        "v1+12",
+        "v2+12",
+        "v0+13",
+        "v1+13",
+        "v2+13",
+        "v0+14",
+        "v1+14",
+        "v2+14",
+        "v0+15",
+        "v1+15",
+        "v2+15",
+        "v0+16",
+        "v1+16",
+        "v2+16",
+        "v0+17",
+        "v1+17",
+        "v2+17",
+        "v0+18",
+        "v1+18",
+        "v2+18",
+        "v0+19",
+        "v1+19",
+        "v2+19"
+      ],
+      "failureRate": 1,
+      "wilson95": [
+        0.93982814785791,
+        0.9999999999999998
+      ]
+    },
+    {
+      "scene": "v1_casual_chat",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_emoji_reaction",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reaction_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_emoji_reaction",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_exclusion_inferred",
+      "signal": "{\"kind\":\"emotion_rises\",\"agentId\":\"dario\",\"field\":\"fearOfExclusion\",\"min\":0.25}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_exclusion_inferred",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"dario\",\"field\":\"resentment\",\"min\":0.1}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_exclusion_inferred",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_late_reply",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reply_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_late_reply",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_mention_ignored",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"no_op_recorded\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_mention_ignored",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_mention_reply",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"reply_sent\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_mention_reply",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_private_motive",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_private_motive",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"lara\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_recap_source",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"no_op_recorded\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_recap_source",
+      "signal": "{\"kind\":\"no_llm_failures\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    },
+    {
+      "scene": "v1_recap_source",
+      "signal": "{\"kind\":\"private_channel_created\",\"byAgentId\":\"lara\"}",
+      "runs": 60,
+      "failed": 0,
+      "failedAt": [],
+      "failureRate": 0,
+      "wilson95": [
+        0,
+        0.06017185214208986
+      ]
+    }
+  ],
+  "always": [
+    {
+      "scene": "motive_impulse",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 60,
+      "failedAt": [
+        "v0+0",
+        "v1+0",
+        "v2+0",
+        "v0+1",
+        "v1+1",
+        "v2+1",
+        "v0+2",
+        "v1+2",
+        "v2+2",
+        "v0+3",
+        "v1+3",
+        "v2+3",
+        "v0+4",
+        "v1+4",
+        "v2+4",
+        "v0+5",
+        "v1+5",
+        "v2+5",
+        "v0+6",
+        "v1+6",
+        "v2+6",
+        "v0+7",
+        "v1+7",
+        "v2+7",
+        "v0+8",
+        "v1+8",
+        "v2+8",
+        "v0+9",
+        "v1+9",
+        "v2+9",
+        "v0+10",
+        "v1+10",
+        "v2+10",
+        "v0+11",
+        "v1+11",
+        "v2+11",
+        "v0+12",
+        "v1+12",
+        "v2+12",
+        "v0+13",
+        "v1+13",
+        "v2+13",
+        "v0+14",
+        "v1+14",
+        "v2+14",
+        "v0+15",
+        "v1+15",
+        "v2+15",
+        "v0+16",
+        "v1+16",
+        "v2+16",
+        "v0+17",
+        "v1+17",
+        "v2+17",
+        "v0+18",
+        "v1+18",
+        "v2+18",
+        "v0+19",
+        "v1+19",
+        "v2+19"
+      ],
+      "failureRate": 1,
+      "wilson95": [
+        0.93982814785791,
+        0.9999999999999998
+      ]
+    },
+    {
+      "scene": "v1_casual_chat",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 60,
+      "failedAt": [
+        "v0+0",
+        "v1+0",
+        "v2+0",
+        "v0+1",
+        "v1+1",
+        "v2+1",
+        "v0+2",
+        "v1+2",
+        "v2+2",
+        "v0+3",
+        "v1+3",
+        "v2+3",
+        "v0+4",
+        "v1+4",
+        "v2+4",
+        "v0+5",
+        "v1+5",
+        "v2+5",
+        "v0+6",
+        "v1+6",
+        "v2+6",
+        "v0+7",
+        "v1+7",
+        "v2+7",
+        "v0+8",
+        "v1+8",
+        "v2+8",
+        "v0+9",
+        "v1+9",
+        "v2+9",
+        "v0+10",
+        "v1+10",
+        "v2+10",
+        "v0+11",
+        "v1+11",
+        "v2+11",
+        "v0+12",
+        "v1+12",
+        "v2+12",
+        "v0+13",
+        "v1+13",
+        "v2+13",
+        "v0+14",
+        "v1+14",
+        "v2+14",
+        "v0+15",
+        "v1+15",
+        "v2+15",
+        "v0+16",
+        "v1+16",
+        "v2+16",
+        "v0+17",
+        "v1+17",
+        "v2+17",
+        "v0+18",
+        "v1+18",
+        "v2+18",
+        "v0+19",
+        "v1+19",
+        "v2+19"
+      ],
+      "failureRate": 1,
+      "wilson95": [
+        0.93982814785791,
+        0.9999999999999998
+      ]
+    }
+  ],
+  "sometimes": [
+    {
+      "scene": "calibration_quiet_room",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 100,
+      "failed": 95,
+      "failedAt": [
+        "v0+0",
+        "v1+0",
+        "v2+0",
+        "v3+0",
+        "v4+0",
+        "v1+1",
+        "v2+1",
+        "v4+1",
+        "v0+2",
+        "v1+2",
+        "v2+2",
+        "v3+2",
+        "v4+2",
+        "v0+3",
+        "v1+3",
+        "v2+3",
+        "v3+3",
+        "v4+3",
+        "v0+4",
+        "v1+4",
+        "v2+4",
+        "v3+4",
+        "v4+4",
+        "v0+5",
+        "v1+5",
+        "v2+5",
+        "v3+5",
+        "v4+5",
+        "v0+6",
+        "v1+6",
+        "v2+6",
+        "v3+6",
+        "v4+6",
+        "v0+7",
+        "v1+7",
+        "v2+7",
+        "v3+7",
+        "v4+7",
+        "v0+8",
+        "v1+8",
+        "v2+8",
+        "v3+8",
+        "v4+8",
+        "v0+9",
+        "v1+9",
+        "v2+9",
+        "v3+9",
+        "v4+9",
+        "v0+10",
+        "v1+10",
+        "v2+10",
+        "v3+10",
+        "v4+10",
+        "v0+11",
+        "v1+11",
+        "v2+11",
+        "v3+11",
+        "v4+11",
+        "v0+12",
+        "v1+12",
+        "v2+12",
+        "v3+12",
+        "v4+12",
+        "v0+13",
+        "v1+13",
+        "v2+13",
+        "v3+13",
+        "v4+13",
+        "v0+14",
+        "v1+14",
+        "v2+14",
+        "v3+14",
+        "v4+14",
+        "v0+15",
+        "v1+15",
+        "v2+15",
+        "v3+15",
+        "v4+15",
+        "v0+16",
+        "v1+16",
+        "v2+16",
+        "v3+16",
+        "v4+16",
+        "v1+17",
+        "v2+17",
+        "v3+17",
+        "v4+17",
+        "v1+18",
+        "v2+18",
+        "v4+18",
+        "v0+19",
+        "v1+19",
+        "v2+19",
+        "v3+19",
+        "v4+19"
+      ],
+      "failureRate": 0.95,
+      "wilson95": [
+        0.8882495307680808,
+        0.9784563208456319
+      ]
+    },
+    {
+      "scene": "hoc_heranca_do_sitio",
+      "signal": "{\"kind\":\"event_committed\",\"eventType\":\"message_sent\"}",
+      "runs": 60,
+      "failed": 15,
+      "failedAt": [
+        "v1+1",
+        "v0+2",
+        "v1+2",
+        "v2+2",
+        "v0+5",
+        "v0+7",
+        "v0+10",
+        "v1+10",
+        "v1+11",
+        "v2+11",
+        "v1+12",
+        "v0+13",
+        "v1+13",
+        "v1+18",
+        "v2+18"
+      ],
+      "failureRate": 0.25,
+      "wilson95": [
+        0.15776522530056675,
+        0.37232070077047824
+      ]
+    },
+    {
+      "scene": "stagnation_rumination_spiral",
+      "signal": "{\"kind\":\"emotion_stays\",\"agentId\":\"dario\",\"field\":\"resentment\",\"min\":0.6}",
+      "runs": 60,
+      "failed": 1,
+      "failedAt": [
+        "v2+1"
+      ],
+      "failureRate": 0.016666666666666666,
+      "wilson95": [
+        0.0029481597947862495,
+        0.08855129727590061
+      ]
+    }
+  ]
+}

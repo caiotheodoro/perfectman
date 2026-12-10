@@ -86,6 +86,15 @@ const rows = [...bySignal.values()].map((r) => ({ ...r, failureRate: r.failed / 
 const always = rows.filter((r) => r.failed === r.runs);
 const sometimes = rows.filter((r) => r.failed > 0 && r.failed < r.runs).sort((a, b) => b.failed / b.runs - a.failed / a.runs);
 const clean = perOffset.filter((o) => o.passed === o.total).length;
+const aggregate = {
+  sceneLevelSignals: rows.length,
+  neverFail: rows.length - always.length - sometimes.length,
+  failAtEverySeed: always.length,
+  failAtSomeSeeds: sometimes.length,
+  passedMin: Math.min(...perOffset.map((o) => o.passed)),
+  passedMax: Math.max(...perOffset.map((o) => o.passed)),
+  signalsPerOffset: perOffset[0].total,
+};
 
 console.log(`seed spread: ${bases.length} scenes, ${runs.length} runs, ${offsets} seed offsets, ${rows.length} scene-level signals`);
 console.log(`  offsets where every signal passes: ${clean} of ${offsets}`);
@@ -98,5 +107,5 @@ for (const r of sometimes) console.log(`    ${r.scene} ${r.signal}  ${r.failed}/
 
 const out = arg("--json");
 if (out) {
-  writeFileSync(out, `${JSON.stringify({ version: "bench-seed-spread-v2", scenes: bases.length, runs: runs.length, offsets, perOffset, signals: rows, always, sometimes }, null, 2)}\n`);
+  writeFileSync(out, `${JSON.stringify({ version: "bench-seed-spread-v2", confidenceLevelPercent: 95, scenes: bases.length, runs: runs.length, offsets, perOffset, aggregate, signals: rows, always, sometimes }, null, 2)}\n`);
 }

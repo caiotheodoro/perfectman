@@ -1,21 +1,19 @@
 # Static engineering hygiene scope
 
-**Status: static hygiene landed; measurement re-key pending.** This page names the static engineering-hygiene slice currently in the tree. It is not completion of engineering issue #281 until the separately governed mock-dice re-key and rebuilt measurement evidence land.
+**Status: engineering-hygiene slice landed locally.** This page names the static hygiene and governed measurement re-key currently in the tree.
 
 ## Included in this slice
 
 - Type-aware ESLint in `eslint.config.mjs`, with `pnpm lint` running package typechecking and ESLint. Production source keeps the full type-checked rule preset; test files have a narrow documented exception for unsafe mock-wire access, test diagnostic stringification, unbound spies, and synchronous test doubles.
 - Package test typechecking for `engine`, `kb`, `server`, and `shared`: each package typechecks its production configuration and its test configuration.
+- The decision-first mock-dice re-key recorded in [`docs/adr/0029-mock-dice-agent-hash.md`](adr/0029-mock-dice-agent-hash.md), with old and new seed spreads in [`docs/bench/seed-spread-length-keyed.json`](bench/seed-spread-length-keyed.json) and [`docs/bench/seed-spread.json`](bench/seed-spread.json), and the rebuilt known-failure, blind-spot, summary, README, floor, and decision-pin evidence.
 - Stable-import module splits for `packages/server/src/config/simulation-config.ts`, `packages/server/src/simulation/pulse-scheduler.ts`, and `packages/hotel/src/run/run.ts`.
-- Production dependency hygiene: lockfile dedupe checking, a production audit gate, narrow dependency overrides, and the dated zod exception recorded in [`docs/adr/0027-production-dependency-audit.md`](adr/0027-production-dependency-audit.md).
+- Production dependency hygiene: lockfile dedupe checking, a production audit gate, narrow dependency overrides, and the closed dated zod exception recorded in [`docs/adr/0027-production-dependency-audit.md`](adr/0027-production-dependency-audit.md).
 - Module-split fingerprint evidence in [`docs/evidence/module-split-fingerprints.json`](evidence/module-split-fingerprints.json).
 
-## Explicitly not included and not claimed
+## Explicitly not included
 
-- The decision-first mock dice re-key.
-- A rebuild of the known-failure, blind-spot, summary, or decision-pin evidence.
-- Completion of engineering issue #281.
-- Any live-model run, paid inference, or new measurement outcome.
+- Any live-model run, paid inference, human label, or external outcome.
 
 ## Caveats that remain load-bearing
 

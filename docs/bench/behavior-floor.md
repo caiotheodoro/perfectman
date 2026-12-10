@@ -1,6 +1,6 @@
 # Behavior tests: the floor, the mechanism-off arm, two control engines, the known failures and the dice
 
-What the behavior tests' pass rate means, measured. The declared-seed figures were rerun on the current tree on Node 22 with the mock provider; historical control-arm and seed-spread figures say so where they appear. No model is involved, so the figures describe the engine under the bench mock and say nothing about a language model.
+What the behavior tests' pass rate means, measured. The declared-seed figures and the twenty-offset seed spreads were rerun on the current tree on Node 22 with the mock provider after the predeclared mock-dice re-key in [`../adr/0029-mock-dice-agent-hash.md`](../adr/0029-mock-dice-agent-hash.md); historical control-arm figures say so where they appear. No model is involved, so the figures describe the engine under the bench mock and say nothing about a language model.
 
 ## The numbers
 
@@ -8,11 +8,11 @@ What the behavior tests' pass rate means, measured. The declared-seed figures we
 |---|---|---|
 | Engine (full run) | 325 of 336 (96.7%) | 160 of 171 (93.6%) |
 | Zero pulses (engine never stepped) | 189 of 336 (56.3%) | 24 of 171 (14.0%) |
-| Inhibitions off (engine without `computeInhibitions`) | 324 of 336 (96.4%) | 159 of 171 (93.0%) |
+| Inhibitions off (engine without `computeInhibitions`) | 325 of 336 (96.7%) | 160 of 171 (93.6%) |
 
 42 scenes expand to 132 runs. The gate and both comparator checks first require exact ordered coverage of that frozen registry in `scripts/ci/behavior-registry.json` — identity, order, scenario metadata and mock mode — so a count-preserving rename, duplicate, extra or deleted non-core run is a gate failure. `no_llm_failures` and `forbidden_phrase_absent` are the two mock-invariant kinds: the mock cannot fail them, so they pass in both arms and account for 165 of the 189 zero-pulse passes. The second column leaves them out. They stay in the registry because they do real work against a live model.
 
-No scene passes all of its signals at zero pulses. The floor tells 40 of 42 scenes apart from zero pulses, and 124 of 132 runs. The other 2 scenes are a known blind spot. The inhibition arm no longer equals the first row, but still does not expose the stage at whole-scene level. Both are covered below.
+No scene passes all of its signals at zero pulses. The floor tells 40 of 42 scenes apart from zero pulses, and 124 of 132 runs. The other 2 scenes are a known blind spot. The inhibition arm has the same pass count as the first row and still does not expose the stage at whole-scene level. Both are covered below.
 
 ```bash
 pnpm -r build
@@ -66,23 +66,22 @@ The list changes no signal and no pass rate. It records that these two scenes cu
 
 | | Engine | Inhibitions off |
 |---|---|---|
-| Signals passed | 325 of 336 | 324 of 336 |
-| Runs whose failed signals differ from the engine's | | 1 of 132 |
-| Runs that differ in some recorded field | | 60 of 132 |
-| Probe pass rate | 93.6% | 91.8% |
-| Gate on this report (`check-bench-gate.mjs`, no drama) | exit 0 | exit 1 |
+| Signals passed | 325 of 336 | 325 of 336 |
+| Runs whose failed signals differ from the engine's | | 0 of 132 |
+| Runs that differ in some recorded field | | 56 of 132 |
+| Probe pass rate | 93.6% | 91.7% |
 
-The stage was switched off: 60 runs change and the probe pass rate moves. One run (`stagnation_rumination_spiral__v1`) now fails its resentment floor only with inhibition off, so the ordinary signal gate rejects that arm. No scene fails more in every variant, so the expected signals still do not expose inhibition at whole-scene level.
+The stage was switched off: 56 runs change and the probe pass rate moves. No run's failed-signal set changes, and no scene fails more in every variant, so the expected signals still do not expose inhibition at whole-scene level.
 
-`check-bench-mechanism.mjs` passes this result because one run changed, but `inhibitions` remains listed in `scripts/ci/bench-known-blind-spots.json` as a scene-level blind spot and is printed as a known limitation on every run. The check fails once some scene fails more signals with the stage off in every one of its variants, so the entry cannot outlive a fix.
+`check-bench-mechanism.mjs` passes this result only because `inhibitions` is listed in `scripts/ci/bench-known-blind-spots.json` as a scene-level blind spot and is printed as a known limitation on every run. The check fails once some scene fails more signals with the stage off in every one of its variants, so the entry cannot outlive a fix.
 
-The rule for a listed stage asks for a whole scene because single runs move with the dice. At the declared seeds one run's failed signals change. At the declared seed plus 20 to 39 (next section), 32 of 2,640 runs fail different signals with inhibitions off, 15 by failing more and 17 by failing less, and at least one run changes at 13 of the 20 offsets. Rerunning the unchanged engine with every seed moved by 1,000 changes 33 runs, at 15 of the 20 offsets. A rule that called the entry out of date on one changed run would have fired on the seed alone. The whole-scene rule fired at 0 of 20 offsets for both and at 20 of 20 for zero pulses. When runs change and no scene meets the rule, the check prints the runs and passes.
+The rule for a listed stage asks for a whole scene because single runs move with the dice. At the declared seeds no run's failed signals change. In the historical control study at the declared seed plus 20 to 39 (next section), 32 of 2,640 runs fail different signals with inhibitions off, 15 by failing more and 17 by failing less, and at least one run changes at 13 of the 20 offsets. Rerunning the unchanged engine with every seed moved by 1,000 changes 33 runs, at 15 of the 20 offsets. A rule that called the entry out of date on one changed run would have fired on the seed alone. The whole-scene rule fired at 0 of 20 offsets for both and at 20 of 20 for zero pulses. When runs change and no scene meets the rule, the check prints the runs and passes.
 
 Closing it needs a scene whose expected signal is an action that inhibition prevents. No such scene was added here: writing an expectation to fit one measured run would be a fitted result. Inhibition is the only stage with a switch. The other stages (attention, emotion, motivation, pressure, initiative) have no mechanism-off arm, and nothing here says the signals see them.
 
 ## Two engines that are wrong on purpose
 
-**Measurement boundary.** The control-arm figures in this section were measured before the current persona provenance/occupancy slice. They are retained as evidence about seed sensitivity and gate design, not as current point measurements. The declared-seed rows above were rerun on the current tree on 2026-12-07.
+**Measurement boundary.** The control-arm figures in this section were measured before the current persona provenance/occupancy slice. They are retained as evidence about seed sensitivity and gate design, not as current point measurements. The declared-seed rows above were rerun on the current tree on 2026-12-10.
 
 `scripts/ci/bench-control-arms.mjs` reruns the registry with the decision of every engine step replaced before the runtime acts on it. `always-act` turns every decision into act with a model call. `coin-act` does the same on half of the agent-pulses, chosen by a hash of the agent id and the pulse number, and turns the other half into no-op. Neither is a stage of the engine. They are controls: an engine that never holds, and one whose choice to speak ignores the scene.
 
@@ -124,33 +123,36 @@ The first three surfaced when `event_committed` stopped counting seeded history.
 
 ## The dice
 
-The bench runs each scenario once, at the seed it declares. `scripts/ci/bench-seed-spread.mjs` reruns the registry at that seed plus 0 to 19. The figures below are historical: no committed machine-readable artifact at this revision reproduces them, so they are not current point measurements:
+The bench runs each scenario once, at the seed it declares. `scripts/ci/bench-seed-spread.mjs` reruns the registry at that seed plus offsets zero through nineteen. The fixed-offset measurements are committed twice: `docs/bench/seed-spread-length-keyed.json` for the superseded length keying and `docs/bench/seed-spread.json` for the current hash keying. Both carry every scene-level signal's failure count and Wilson 95% interval across the same offsets.
 
 ```bash
 node scripts/ci/bench-seed-spread.mjs --offsets 20   # about 5 minutes
 ```
 
-| | |
-|---|---|
-| Signals passed per offset | 322 to 326 of 336 |
-| Scene-level signals that never fail | 103 of 108 |
-| Fail at every seed | `motive_impulse` `message_sent` (60 of 60) |
-| Fail at some seeds | `v1_casual_chat` `message_sent` (59 of 60), `calibration_quiet_room` `message_sent` (98 of 100), `hoc_heranca_do_sitio` `message_sent` (14 of 60), `stagnation_rumination_spiral` `dario.resentment` (9 of 60) |
+| | Length keying (superseded) | Hash keying (current) |
+|---|---|---|
+| Signals passed per offset | 322 to 326 of 336 | 322 to 326 of 336 |
+| Scene-level signals measured | 108 | 108 |
+| Never fail | 103 | 103 |
+| Fail at every seed | 1 | 2 |
+| Fail at some seeds | 4 | 3 |
+
+Under the current keying, the always-failing signals are `motive_impulse` `message_sent`, `v1_casual_chat` `message_sent`. The signals that fail at some seeds and pass at others are `calibration_quiet_room` `message_sent`, `hoc_heranca_do_sitio` `message_sent`, `stagnation_rumination_spiral` `dario.resentment`. Under the superseded length keying, the always-failing signals were `motive_impulse` `message_sent`, and the sometimes-failing signals were `v1_casual_chat` `message_sent`, `calibration_quiet_room` `message_sent`, `hoc_heranca_do_sitio` `message_sent`, `stagnation_rumination_spiral` `dario.resentment`. A zero count in these fixed offsets is a measurement over those offsets, not proof that a signal is stable.
 
 Three things follow.
 
-- The `stagnation_rumination_spiral` floor of 0.6 sits inside the spread of the dice. In that historical 20-offset study it fails 9 of 60 seed-by-variant runs. The current declared-seed engine run passes it, while the inhibitions-off declared-seed run fails it in variant 1.
-- `hoc_heranca_do_sitio` passes at its declared seed and fails `message_sent` at 14 of 60 others. The spiral likewise passes at its declared seed and fails at 9 of 60 seed-by-variant runs, so both signals are seed-sensitive.
+- The `stagnation_rumination_spiral` floor of `0.6` is seed-sensitive when it appears in the sometimes-failing list above. At the declared seed the current engine run passes it, and the current inhibitions-off run changes no run's failed-signal set.
+- `hoc_heranca_do_sitio` is seed-sensitive when it appears in the sometimes-failing list above; one draw at a declared seed is not evidence that either threshold is stable.
 - The seed feeds the engine's RNG and the mock's, so this is the spread of the whole stack.
 
-The spiral first went red when the cast was renamed in `5ebe355`; the current declared draw is green. The mock seeds its dice per agent with `seed + pulseIndex * 7919 + agentId.length * 31` (`packages/eval/src/bench/persona-aware-mock.ts`). The rename changed id lengths (`caio` to `tomas`, `leo` to `renan`, `mariana` to `lara`, `goulart` to `vasco`), so every scene's dice re-rolled. Keying on length also means agents whose ids are the same length draw the same numbers in a pulse; `dario`, `tomas`, `renan` and `vasco` are all five letters. That is a defect in the mock. It is not fixed here, because changing the keying re-rolls every scene again and the result would be one more single draw.
+The superseded mock keyed its dice per agent with `seed + pulseIndex * 7919 + agentId.length * 31`. Agents whose ids were the same length, including `dario`, `tomas`, `renan` and `vasco`, drew the same numbers in a pulse. Under [the re-key ADR](../adr/0029-mock-dice-agent-hash.md), the mock now uses `seed + pulseIndex * 7919 + randDigest(input.agentId, 31)`. The predeclared re-key changed 0 of 336 declared-seed signal results and left the pass count at 325, inside the old 322 to 326 twenty-offset range. `packages/eval/src/bench/persona-aware-mock.test.ts` pins the equal-length collision as gone for `dario`/`tomas` and pins `vasco` against the same-length non-identical `vasci`.
 
 ## What this does not show
 
-- Passing the floor shows the signals depend on the engine having run. It does not show they depend on the engine being right. The one mechanism-off arm changes one run's failed signal but no whole scene's, so scene-level dependence on the inhibition stage is unestablished; the other stages are untested.
+- Passing the floor shows the signals depend on the engine having run. It does not show they depend on the engine being right. The one mechanism-off arm changes no run's failed signal and no whole scene's, so scene-level dependence on the inhibition stage is unestablished; the other stages are untested.
 - In 2 of 42 scenes, both in the core slice, no signal separates the engine from zero pulses.
 - An engine whose every decision is to act changes about as many failed signals as a change of seed does. Nothing in the gate reads how often an agent holds. A separate gate now does, on eight scenes outside the registry and with a provider that is told no inhibition: `pnpm bench:decision`, measured in [`experiments/decision-gate/hold/RESULTS.md`](../../experiments/decision-gate/hold/RESULTS.md). In the committed pre-change registry measurement, three broken decision stages (`inhibitions-off`, `decision-blind`, `noop-branch-acts`) changed no run's failed signals; that artifact is historical, not a current point measurement.
 - The mock repeats the engine's rule. When a consulted character's strongest inhibition is at least as strong as its strongest pressure, the mock returns silence (`packages/eval/src/bench/persona-aware-mock.ts`), which is the comparison `resolveDecision` makes. So an arm that switches inhibition off in the engine and leaves the mock reading it measures little, and no figure on this page separates the engine's decision from the mock's. [`experiments/decision-gate/RESULTS.md`](../../experiments/decision-gate/RESULTS.md) hides inhibition from each of the two in turn and reports what moves.
-- The seed offsets on this page are consecutive integers added to each scene's declared seed, and the mock keys its dice on the length of the agent's id. Runs at neighbouring offsets are different draws, but nothing here shows they are independent ones, and no interval on this page treats the scene as the unit. The decision-gate experiment uses hashed seeds and resamples scenes.
+- The seed offsets on this page are consecutive integers added to each scene's declared seed, and the mock now keys its dice on a hash of the whole agent id. Runs at neighbouring offsets are different draws, but nothing here shows they are independent ones, and no interval on this page treats the scene as the unit. The decision-gate experiment uses hashed seeds and resamples scenes.
 - One seed per scenario is one draw. The gate catches a change in behaviour at that seed; the spread table is the evidence for how stable a signal is.
 - Probe results are recorded and not gated.

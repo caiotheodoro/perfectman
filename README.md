@@ -341,6 +341,13 @@ private channel was opened, an emotion rose from its seed or held a floor) and
 runtime probes. CI runs the same steps. Probe results are recorded for
 comparison but not gated.
 
+Under [`docs/adr/0029-mock-dice-agent-hash.md`](docs/adr/0029-mock-dice-agent-hash.md),
+the bench mock's dice key on a hash of the whole agent id rather than its length.
+The predeclared re-key changed 0 of 336 declared-seed signal results and left
+325 passes inside the old 322 to 326 twenty-offset range; both spreads are in
+[`docs/bench/seed-spread-length-keyed.json`](docs/bench/seed-spread-length-keyed.json)
+and [`docs/bench/seed-spread.json`](docs/bench/seed-spread.json).
+
 - **The gate** (`scripts/ci/check-bench-gate.mjs`) first requires exact coverage
   of the frozen registry mirrored in
   [`scripts/ci/behavior-registry.json`](scripts/ci/behavior-registry.json): all
