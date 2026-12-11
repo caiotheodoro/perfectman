@@ -220,6 +220,7 @@ export abstract class RunCore {
   protected abstract holdSpeech(ref: string, intent: ActionIntent, deferral: NonNullable<ResolvedBody["deferral"]>, cmds: PlannedCommand[]): void;
   protected abstract dropPending(ref: string): PendingSpeech | undefined;
   protected abstract releaseSpeech(ref: string): Promise<void>;
+  protected abstract heldSpeechCarriesWalk(ref: string, planId: string): boolean;
   protected abstract teardown(reason: SidecarEndReason, summary: string | undefined, opts: StopOptions): Promise<void>;
   state: RunState = "starting";
   pauseCause: PauseCause | undefined;
@@ -305,8 +306,6 @@ export abstract class RunCore {
   protected readonly earshot = { approaches: 0, drops: 0, stripped: 0, dropped: new Map<string, number>() };
   /** The scenario's drama as the run enforces it, read once the body is built. */
   protected runDrama: RunDrama | undefined;
-  /** Lines held back until their speaker reaches the addressee (`move_then_speak`), by agent. */
-  protected readonly pending = new Map<string, PendingSpeech>();
   /** Rooms whose channel (`room:<id>`) the runtime knows. */
   protected readonly rooms = new Set<RoomId>();
   /** Room channel changes apply in the order the doors were taken. */
@@ -1362,7 +1361,7 @@ export abstract class RunCore {
     const talking = this.memory.get(agentId)?.interlocutor;
     if (talking && talking.until > this.d.clock.now()) this.faceInterlocutor(agentId, talking.ref, talking.ref.startsWith("h:") ? Number.POSITIVE_INFINITY : undefined);
     // A held line is released when the walk that was taking its speaker to the addressee ends.
-    if (this.pending.get(agentId)?.walkPlans.has(planId)) {
+    if (this.heldSpeechCarriesWalk(agentId, planId)) {
       await this.releaseSpeech(agentId);
       return;
     }

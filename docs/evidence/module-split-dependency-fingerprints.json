@@ -1,0 +1,25 @@
+{
+  "version": "module-split-dependency-fingerprints-v1",
+  "baseHead": "9127e5aafda40ac96d4ea6418cd1922b5a3430fa",
+  "scope": "Residual dependency-object conversion of the already landed simulation-config, pulse-scheduler, and hotel-run seam splits. No mock re-key, seed change, frozen experiment edit, or model run.",
+  "benchCommand": "pnpm -r build && pnpm bench && pnpm bench:floor && pnpm bench:mechanism && pnpm bench:decision",
+  "fingerprintCommand": "node scripts/ci/bench-fingerprint.mjs out/behavior.json out/behavior-zero-pulse.json out/behavior-inhibitions-off.json out/decision-gate.json",
+  "clockFieldsRemoved": [
+    "generatedAt"
+  ],
+  "before": {
+    "out/behavior.json": "9e5e5e211fe04005e6a979f387a0b945fe4d849f654a76e0eebf0c7c275916e9",
+    "out/behavior-zero-pulse.json": "3876f39f1403be26a13356de8480de0588362155b4c1f03b0ef61de3a4f1fbb4",
+    "out/behavior-inhibitions-off.json": "65c46c6441c617bcca639d7d2a361c5e165b2c41ca4ea4710d87cd18a096d57b",
+    "out/decision-gate.json": "495b747349cb344971344eec5c437fb596e1622d46e8a3626ed540df72758a77"
+  },
+  "after": {
+    "out/behavior.json": "9e5e5e211fe04005e6a979f387a0b945fe4d849f654a76e0eebf0c7c275916e9",
+    "out/behavior-zero-pulse.json": "3876f39f1403be26a13356de8480de0588362155b4c1f03b0ef61de3a4f1fbb4",
+    "out/behavior-inhibitions-off.json": "65c46c6441c617bcca639d7d2a361c5e165b2c41ca4ea4710d87cd18a096d57b",
+    "out/decision-gate.json": "495b747349cb344971344eec5c437fb596e1622d46e8a3626ed540df72758a77"
+  },
+  "identicalModuloRemovedClockFields": true,
+  "diffCommand": "diff /tmp/fp-before.txt /tmp/fp-after.txt",
+  "diffOutput": ""
+}

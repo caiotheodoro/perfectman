@@ -3,31 +3,43 @@ import { isEngineAuthoredMotive } from "../agent/engine-motive.js";
 import { runEngineStep } from "@perfectman/engine";
 import { buildWorldSignals } from "./world-signals-builder.js";
 import type { GeneratePriority } from "./split-pulse-support.js";
-import {
-  PulseSchedulerCore,
-  type AgentContext,
-  type AgentDecision,
-  type PulseFrame,
+import type {
+  PulseSchedulerConfig,
+  AgentContext,
+  AgentDecision,
+  PulseFrame,
+  DecisionContext,
 } from "./pulse-scheduler-core.js";
+import type { AgentState, Channel, ChannelMembership, CommittedEvent, Memory, SimulationEvent } from "@perfectman/shared";
 
-export abstract class PulseDecideOps extends PulseSchedulerCore {
-  /** Decide phase for one agent: snapshot, pure engine step, engine events, reinforcement. */
-  protected override async decideAgent(frame: PulseFrame, agent: AgentContext): Promise<AgentDecision> {
+export type DecideDeps = {
+  config: PulseSchedulerConfig;
+  currentChannelIdByAgent: ReadonlyMap<string, string>;
+  clock(): number;
+  appendAndProject(events: SimulationEvent[], channels: Channel[], membership: ChannelMembership[]): Promise<CommittedEvent[]>;
+  applyMemoryProjection(committed: CommittedEvent[], agentState: AgentState, now: number): void;
+  applyMemoryReinforcement(surfacedMemories: readonly Memory[], agentState: AgentState, now: number): Promise<void>;
+  lastDecisionContext: Map<string, DecisionContext>;
+  contextWindowPulsesLimit: number;
+};
+
+/** Decide phase for one agent: snapshot, pure engine step, engine events, reinforcement. */
+export async function decideAgent(deps: DecideDeps, frame: PulseFrame, agent: AgentContext): Promise<AgentDecision> {
     const sim = frame.sim;
     const { pulseIndex, now, dt, rng, channels, membership, contextEvents } = frame;
     // Refresh event window so this agent sees actions taken by prior agents this pulse.
     try {
-      frame.newEvents = await this.config.eventRepo.getAfter(sim.id, frame.pulseStartEventId);
+      frame.newEvents = await deps.config.eventRepo.getAfter(sim.id, frame.pulseStartEventId);
     } catch {
       // Keep the stale newEvents from pulse start — non-fatal
     }
     const newEvents = frame.newEvents;
 
     const agentState = frame.agentStates.get(agent.id) ?? agent.state;
-    const rateLimitStatus = this.config.rateLimitGate.getStatus(agent.id);
+    const rateLimitStatus = deps.config.rateLimitGate.getStatus(agent.id);
 
     const channelAnchorId =
-      this.currentChannelIdByAgent.get(agent.id) ?? this.config.defaultPublicChannelId;
+      deps.currentChannelIdByAgent.get(agent.id) ?? deps.config.defaultPublicChannelId;
 
     const worldSignals = buildWorldSignals(
       newEvents,
@@ -37,9 +49,9 @@ export abstract class PulseDecideOps extends PulseSchedulerCore {
       membership,
     );
 
-    const decidedAt = this.clock();
-    const space = this.config.spaceMirror?.view(agent.id, decidedAt);
-    const snapshot = this.config.engineSnapshotProjection.build({
+    const decidedAt = deps.clock();
+    const space = deps.config.spaceMirror?.view(agent.id, decidedAt);
+    const snapshot = deps.config.engineSnapshotProjection.build({
       pulseIndex,
       simulation: sim,
       // Operator-only events (motives, memory writes, no-op records) can
@@ -49,7 +61,7 @@ export abstract class PulseDecideOps extends PulseSchedulerCore {
       // halve how far back the room can remember.
       recentEventsWindow: contextEvents
         .filter((event) => event.visibility.visibilityReason !== "operator_only")
-        .slice(-PulseDecideOps.CONTEXT_WINDOW_PULSES_LIMIT),
+        .slice(-deps.contextWindowPulsesLimit),
       // The agent's own recent messages from the whole log: the shared
       // window is the wrong source for a per-agent repetition memory.
       ownHistoryWindow: contextEvents
@@ -83,12 +95,12 @@ export abstract class PulseDecideOps extends PulseSchedulerCore {
       ...(space ? { space } : {}),
     });
 
-    const stepResult = this.config.stepResolver
-      ? this.config.stepResolver(snapshot)
+    const stepResult = deps.config.stepResolver
+      ? deps.config.stepResolver(snapshot)
       : runEngineStep(snapshot);
 
     // Commit engine-emitted events before LLM path
-    const engineEvents = this.config.engineEventBuilder.fromStepResult(stepResult, {
+    const engineEvents = deps.config.engineEventBuilder.fromStepResult(stepResult, {
       simulationId: sim.id,
       agentId: agent.id,
       channelId: channelAnchorId,
@@ -96,15 +108,15 @@ export abstract class PulseDecideOps extends PulseSchedulerCore {
     });
 
     if (engineEvents.length > 0) {
-      const committed = await this.appendAndProject(engineEvents, channels, membership);
+      const committed = await deps.appendAndProject(engineEvents, channels, membership);
       frame.counters.eventsCommitted += committed.length;
-      this.applyMemoryProjection(committed, stepResult.updatedAgentState, now);
+      deps.applyMemoryProjection(committed, stepResult.updatedAgentState, now);
     }
 
     // Reinforcement (testing effect): every memory this pulse's selection
     // surfaced gets its decay clock reset, regardless of whether the
     // perception packet goes on to an LLM call.
-    await this.applyMemoryReinforcement(
+    await deps.applyMemoryReinforcement(
       stepResult.perceptionPacket.relevantMemories ?? [],
       stepResult.updatedAgentState,
       now,
@@ -123,7 +135,7 @@ export abstract class PulseDecideOps extends PulseSchedulerCore {
         ? 1
         : 2;
 
-    this.lastDecisionContext.set(agent.id, {
+    deps.lastDecisionContext.set(agent.id, {
       availableActions: stepResult.availableActions,
       actionEmotions: stepResult.actionEmotions,
       pressures: stepResult.pressures,
@@ -134,4 +146,3 @@ export abstract class PulseDecideOps extends PulseSchedulerCore {
 
     return { agent, agentState, stepResult, channelAnchorId, addressed, priority, decidedAt, ...(space ? { space } : {}) };
   }
-}
