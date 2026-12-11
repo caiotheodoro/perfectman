@@ -1,26 +1,66 @@
-import type { ResolvedBody } from "@perfectman/server/hotel";
-import type { ActionIntent } from "@perfectman/shared";
+import type { GuardKind, ResolvedBody } from "@perfectman/server/hotel";
+import type { ActionIntent, AgentState, BodyHandleMap, BodyIntent, CommittedEvent, SimulationEvent, SpaceView } from "@perfectman/shared";
 import type { PlannedCommand } from "../embodiment/types.js";
 import { chebyshev } from "../space/geometry.js";
 import { SAY_CLEAR_TILES } from "../space/hearing.js";
+import type { Clock } from "../clock/clock.js";
+import type { RunState } from "../director/index.js";
+import type { ScopedMirror } from "../space/scoped-mirror.js";
+import type { Logger } from "../util/log.js";
 
 import {
-DEFERRED_TYPING_HEAD_START_MS,
-MAX_HELD_REWALKS,
-REWALK_GRACE_MS,
-RunCore,
-type PendingSpeech,
+  DEFERRED_TYPING_HEAD_START_MS,
+  MAX_HELD_REWALKS,
+  REWALK_GRACE_MS,
+  type PendingSpeech,
 } from "./run-core.js";
 
-export abstract class RunSpeechOps extends RunCore {
-  // ---- held speech (move_then_speak) ------------------------------------------
+type EarshotCounters = {
+  approaches: number;
+  drops: number;
+  stripped: number;
+  dropped: Map<string, number>;
+};
+
+/** Everything the held-speech seam reads or mutates outside its own pending map. */
+export type SpeechHoldDeps = {
+  runId: number;
+  clock: Clock;
+  logger: Logger;
+  earshot: EarshotCounters;
+  guardHits: Map<GuardKind, number>;
+  space: ScopedMirror;
+  state(): RunState;
+  gatewayStopTyping(ref: string): void;
+  gatewayNoteConsult(ref: string, startedAt: number, force: boolean): void;
+  portResolveDeferred(ref: string, intent: ActionIntent): Promise<{ committedEvents: SimulationEvent[] }>;
+  agentState(ref: string): Promise<AgentState | null>;
+  planFor(
+    ref: string,
+    agentState: AgentState,
+    committedEvents: CommittedEvent[],
+    space: SpaceView,
+    carried?: { intent?: ActionIntent; bodyIntent: BodyIntent; handles: BodyHandleMap },
+  ): PlannedCommand[];
+  appendBodyEvent(type: SimulationEvent["type"], agentId: string, payload: SimulationEvent["payload"], visible: boolean): Promise<void>;
+  noteSpoken(ref: string, intent: ActionIntent | undefined, events: ReadonlyArray<Pick<SimulationEvent, "actorId" | "type" | "payload">>): void;
+};
+
+/**
+ * Held speech (`move_then_speak`). The pending map is owned here; walking,
+ * typing, planning and committing stay behind injected callbacks.
+ */
+export class SpeechHold {
+  private readonly pending = new Map<string, PendingSpeech>();
+
+  constructor(private readonly deps: SpeechHoldDeps) {}
 
   /**
    * The resolver held the line back until the speaker reaches the addressee
    * (`ResolvedBody.deferral`). The hotel keeps it; the walk's arrival releases it
    * through `resolveDeferred`, and a deadline drops it (embodiment.md 6.3).
    */
-  protected override holdSpeech(ref: string, intent: ActionIntent, deferral: NonNullable<ResolvedBody["deferral"]>, cmds: PlannedCommand[]): void {
+  hold(ref: string, intent: ActionIntent, deferral: NonNullable<ResolvedBody["deferral"]>, cmds: PlannedCommand[]): void {
     this.dropPending(ref);
     const walkPlans = new Set<string>();
     for (const c of cmds) if (c.cmd === "walk" && c.plan) walkPlans.add(c.plan);
@@ -29,17 +69,17 @@ export abstract class RunSpeechOps extends RunCore {
       // If the two have come within earshot since the line was decided it is said now; otherwise it is dropped, and counted.
       const gap = this.gapTo(ref, deferral.targetRef);
       if (gap !== undefined && gap <= SAY_CLEAR_TILES) {
-        this.pending.set(ref, { intent, targetRef: deferral.targetRef, walkPlans, timer: this.d.clock.setTimer(() => undefined, 0), rewalks: 0 });
-        void this.releaseSpeech(ref);
+        this.pending.set(ref, { intent, targetRef: deferral.targetRef, walkPlans, timer: this.deps.clock.setTimer(() => undefined, 0), rewalks: 0 });
+        void this.release(ref);
       } else void this.dropSpeech(ref, intent.id, gap === undefined ? "left_room" : "no_walk");
       return;
     }
-    this.earshot.approaches++;
-    const wait = Math.max(0, deferral.expiresAt - this.d.clock.now());
-    const timer = this.d.clock.setTimer(() => void this.expireSpeech(ref, intent.id), wait);
+    this.deps.earshot.approaches++;
+    const wait = Math.max(0, deferral.expiresAt - this.deps.clock.now());
+    const timer = this.deps.clock.setTimer(() => void this.expireSpeech(ref, intent.id), wait);
     this.pending.set(ref, { intent, targetRef: deferral.targetRef, walkPlans, timer, rewalks: 0 });
     // The typing bubble would hang over a walk; it comes back at arrival.
-    this.gateway.stopTyping(ref);
+    this.deps.gatewayStopTyping(ref);
   }
 
   /**
@@ -47,25 +87,35 @@ export abstract class RunSpeechOps extends RunCore {
    * operator's `body_blocked` with `not_in_earshot` and the why as its detail. `no_walk`: nothing could be planned; `expired`: the walk did not end in time;
    * `moved_off`: the addressee kept walking away; `left_room`: they are no longer in the room.
    */
-  protected async dropSpeech(ref: string, intentId: string, why: "no_walk" | "expired" | "moved_off" | "left_room"): Promise<void> {
-    this.earshot.drops++;
-    this.earshot.dropped.set(why, (this.earshot.dropped.get(why) ?? 0) + 1);
-    await this.appendBodyEvent("body_blocked", ref, { intentId, reasons: [{ code: "not_in_earshot", part: "speech", detail: why }] }, false);
+  private async dropSpeech(ref: string, intentId: string, why: "no_walk" | "expired" | "moved_off" | "left_room"): Promise<void> {
+    this.deps.earshot.drops++;
+    this.deps.earshot.dropped.set(why, (this.deps.earshot.dropped.get(why) ?? 0) + 1);
+    await this.deps.appendBodyEvent("body_blocked", ref, { intentId, reasons: [{ code: "not_in_earshot", part: "speech", detail: why }] }, false);
   }
 
-  protected override dropPending(ref: string): PendingSpeech | undefined {
+  dropPending(ref: string): PendingSpeech | undefined {
     const held = this.pending.get(ref);
     held?.timer.cancel();
     this.pending.delete(ref);
     return held;
   }
 
-  protected async expireSpeech(ref: string, intentId: string): Promise<void> {
+  /** Cancel every held line during teardown. */
+  clear(): void {
+    for (const ref of [...this.pending.keys()]) this.dropPending(ref);
+  }
+
+  /** Whether this arrival completes the walk carrying a held line. */
+  carriesWalk(ref: string, planId: string): boolean {
+    return this.pending.get(ref)?.walkPlans.has(planId) === true;
+  }
+
+  private async expireSpeech(ref: string, intentId: string): Promise<void> {
     const held = this.pending.get(ref);
     if (held?.intent.id !== intentId) return;
     const gap = this.gapTo(ref, held.targetRef);
     // The speaker is within earshot by now, whatever the walk's own arrival said: the line is said, not dropped.
-    if (gap !== undefined && gap <= SAY_CLEAR_TILES) return this.releaseSpeech(ref);
+    if (gap !== undefined && gap <= SAY_CLEAR_TILES) return this.release(ref);
     // The walk did not end in time (it was replaced, or slow): one more walk before the line is given up, if the addressee is in the room and still out of earshot.
     if (gap !== undefined && (await this.rewalk(ref, held))) return;
     if (this.pending.get(ref) !== held) return;
@@ -74,8 +124,8 @@ export abstract class RunSpeechOps extends RunCore {
   }
 
   /** Tiles between the speaker and the person a held line is for; undefined when they are not in the same room. */
-  protected gapTo(ref: string, targetRef: string): number | undefined {
-    const room = this.space.view(ref, this.d.clock.now())?.room;
+  private gapTo(ref: string, targetRef: string): number | undefined {
+    const room = this.deps.space.view(ref, this.deps.clock.now())?.room;
     const me = room?.occupants.find((o) => o.ref === ref);
     const them = room?.occupants.find((o) => o.ref === targetRef);
     return me && them ? chebyshev(me.tile, them.tile) : undefined;
@@ -86,15 +136,14 @@ export abstract class RunSpeechOps extends RunCore {
    * the speaker is within the say radius of them now (the same measure as at commit); if not, the walk is planned again
    * a bounded number of times, and a line whose addressee left the room or keeps moving off is dropped like an expired one.
    */
-  protected async rewalk(ref: string, held: PendingSpeech): Promise<boolean> {
-    const handle = this.handle;
-    if (!handle || held.rewalks >= MAX_HELD_REWALKS) return false;
-    const now = this.d.clock.now();
-    const space = this.space.view(ref, now);
-    const state = await handle.repositories.agentStateRepo.get(handle.simulationId, ref);
+  private async rewalk(ref: string, held: PendingSpeech): Promise<boolean> {
+    if (held.rewalks >= MAX_HELD_REWALKS) return false;
+    const now = this.deps.clock.now();
+    const space = this.deps.space.view(ref, now);
+    const state = await this.deps.agentState(ref);
     if (!space || !state || this.pending.get(ref) !== held) return false;
     held.rewalks++;
-    const cmds = this.planFor(ref, state, [], space, { intent: held.intent, bodyIntent: { order: "move_then_speak", move: { kind: "approach", target: "p1", band: "personal" } }, handles: { p1: { kind: "person", ref: held.targetRef } } });
+    const cmds = this.deps.planFor(ref, state, [], space, { intent: held.intent, bodyIntent: { order: "move_then_speak", move: { kind: "approach", target: "p1", band: "personal" } }, handles: { p1: { kind: "person", ref: held.targetRef } } });
     let walking = false;
     for (const c of cmds) {
       if (c.cmd === "walk" && c.plan) {
@@ -103,15 +152,16 @@ export abstract class RunSpeechOps extends RunCore {
       }
     }
     if (!walking) return false;
-    this.earshot.approaches++;
+    this.deps.earshot.approaches++;
     held.timer.cancel();
-    held.timer = this.d.clock.setTimer(() => void this.expireSpeech(ref, held.intent.id), REWALK_GRACE_MS);
+    held.timer = this.deps.clock.setTimer(() => void this.expireSpeech(ref, held.intent.id), REWALK_GRACE_MS);
     return true;
   }
 
-  protected override async releaseSpeech(ref: string): Promise<void> {
+  async release(ref: string): Promise<void> {
     const waiting = this.pending.get(ref);
-    if (!waiting || this.state === "stopping" || this.state === "ended") {
+    const state = this.deps.state();
+    if (!waiting || state === "stopping" || state === "ended") {
       this.dropPending(ref);
       return;
     }
@@ -126,15 +176,15 @@ export abstract class RunSpeechOps extends RunCore {
     if (!held) return;
     // Typing again, so the line lands after the persona's delay, as any other reply.
     // The walk already cost the time a typing bubble would: the line lands right away.
-    this.gateway.noteConsult(ref, this.d.clock.now() - DEFERRED_TYPING_HEAD_START_MS, true);
+    this.deps.gatewayNoteConsult(ref, this.deps.clock.now() - DEFERRED_TYPING_HEAD_START_MS, true);
     try {
-      const resolved = await this.port.resolveDeferred(ref, held.intent);
-      if (resolved.committedEvents.some((e) => e.type === "repetition_blocked")) this.guardHits.set("held_repeat", (this.guardHits.get("held_repeat") ?? 0) + 1);
-      this.noteSpoken(ref, held.intent, resolved.committedEvents);
-      if (!resolved.committedEvents.some((e) => e.type === "message_sent" || e.type === "reply_sent")) this.gateway.stopTyping(ref);
+      const resolved = await this.deps.portResolveDeferred(ref, held.intent);
+      if (resolved.committedEvents.some((e) => e.type === "repetition_blocked")) this.deps.guardHits.set("held_repeat", (this.deps.guardHits.get("held_repeat") ?? 0) + 1);
+      this.deps.noteSpoken(ref, held.intent, resolved.committedEvents);
+      if (!resolved.committedEvents.some((e) => e.type === "message_sent" || e.type === "reply_sent")) this.deps.gatewayStopTyping(ref);
     } catch (err) {
-      this.gateway.stopTyping(ref);
-      this.d.logger.warn("deferred line not resolved", { run: this.id, agent: ref, error: err instanceof Error ? err.message : String(err) });
+      this.deps.gatewayStopTyping(ref);
+      this.deps.logger.warn("deferred line not resolved", { run: this.deps.runId, agent: ref, error: err instanceof Error ? err.message : String(err) });
     }
   }
 }

@@ -4,12 +4,21 @@ import {
   OUTWARD_SOCIAL_ACT_TYPES,
   type AgentDecision,
   type PulseFrame,
+  type PulseSchedulerConfig,
 } from "./pulse-scheduler-core.js";
-import { PulseDecideOps } from "./pulse-decide.js";
+import type { AgentState, Channel, ChannelMembership, OperatorEvent, SimulationEvent } from "@perfectman/shared";
 
-export abstract class PulseCommitOps extends PulseDecideOps {
-  /** Commit phase for one agent: resolve, append, project, apply memory, stamp the outward act. */
-  protected override async commitIntent(
+export type CommitDeps = {
+  config: PulseSchedulerConfig;
+  agentNamesByAgentId: Readonly<Record<string, string>>;
+  emitOperatorEvent(event: OperatorEvent): Promise<void>;
+  schedulerError(detail: string, err: unknown, agentId?: string, eventId?: string): OperatorEvent;
+  appendAndProject(events: SimulationEvent[], channels: Channel[], membership: ChannelMembership[]): Promise<CommittedEvent[]>;
+  applyMemoryProjection(committed: CommittedEvent[], agentState: AgentState, now: number): void;
+};
+
+/** Commit phase for one agent: resolve, append, project, apply memory, stamp the outward act. */
+export async function commitIntent(deps: CommitDeps,
     frame: PulseFrame,
     decision: AgentDecision,
     runtimeOutput: AgentRuntimeOutput,
@@ -18,7 +27,7 @@ export abstract class PulseCommitOps extends PulseDecideOps {
     const sim = frame.sim;
     const { channels, membership, now } = frame;
 
-    const resolved = await this.config.intentResolver.resolve(runtimeOutput.intent, {
+    const resolved = await deps.config.intentResolver.resolve(runtimeOutput.intent, {
       simulationId: sim.id,
       channelId: channelAnchorId,
       pulseIndex: frame.pulseIndex,
@@ -28,7 +37,7 @@ export abstract class PulseCommitOps extends PulseDecideOps {
       membership,
       settings: sim.settings,
       actionEmotions: stepResult.actionEmotions,
-      agentNames: this.agentNamesByAgentId,
+      agentNames: deps.agentNamesByAgentId,
       decidedAt: decision.decidedAt,
       ...(stepResult.decision.holdSuggested === true ? { holdSuggested: true } : {}),
       ...(decision.space ? { space: decision.space } : {}),
@@ -36,7 +45,7 @@ export abstract class PulseCommitOps extends PulseDecideOps {
       ...(runtimeOutput.bodyDropped ? { bodyDropped: runtimeOutput.bodyDropped } : {}),
       ...(stepResult.perceptionPacket.triggeringEvent ? { trigger: stepResult.perceptionPacket.triggeringEvent } : {}),
     }).catch(async (err) => {
-      await this.emitOperatorEvent(this.schedulerError("Intent resolver failed", err, agent.id));
+      await deps.emitOperatorEvent(deps.schedulerError("Intent resolver failed", err, agent.id));
       return null;
     });
 
@@ -55,7 +64,7 @@ export abstract class PulseCommitOps extends PulseDecideOps {
         ? { providerFailure: runtimeOutput.providerFailed === true }
         : {}),
     };
-    await this.emitOperatorEvent({
+    await deps.emitOperatorEvent({
       type: "action_intent",
       simulationId: sim.id,
       agentId: agent.id,
@@ -67,18 +76,18 @@ export abstract class PulseCommitOps extends PulseDecideOps {
 
     let committedByResolution: CommittedEvent[] = [];
     if (resolved.committedEvents.length > 0) {
-      committedByResolution = await this.appendAndProject(resolved.committedEvents, channels, membership);
+      committedByResolution = await deps.appendAndProject(resolved.committedEvents, channels, membership);
       frame.counters.eventsCommitted += committedByResolution.length;
-      this.applyMemoryProjection(committedByResolution, stepResult.updatedAgentState, now);
+      deps.applyMemoryProjection(committedByResolution, stepResult.updatedAgentState, now);
     }
 
     for (const opEv of [...resolved.operatorEvents, ...runtimeOutput.operatorEvents]) {
-      await this.emitOperatorEvent(opEv);
+      await deps.emitOperatorEvent(opEv);
     }
 
-    if (this.config.onAgentCommitted) {
+    if (deps.config.onAgentCommitted) {
       try {
-        this.config.onAgentCommitted({
+        deps.config.onAgentCommitted({
           simulationId: sim.id,
           agentId: agent.id,
           reason: frame.reason,
@@ -92,7 +101,7 @@ export abstract class PulseCommitOps extends PulseDecideOps {
           actionEmotions: stepResult.actionEmotions,
         });
       } catch (err) {
-        await this.emitOperatorEvent(this.schedulerError("onAgentCommitted failed", err, agent.id));
+        await deps.emitOperatorEvent(deps.schedulerError("onAgentCommitted failed", err, agent.id));
       }
     }
 
@@ -138,4 +147,3 @@ export abstract class PulseCommitOps extends PulseDecideOps {
       stepResult.updatedAgentState.pressureDischargedAt = discharged;
     }
   }
-}

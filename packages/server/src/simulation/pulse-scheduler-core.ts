@@ -180,7 +180,7 @@ type GenerateTask = {
   turnIndex: number;
 };
 
-type DecisionContext = {
+export type DecisionContext = {
   availableActions: AvailableAction[];
   actionEmotions: ActionEmotions;
   pressures: Pressure[];
@@ -189,6 +189,8 @@ type DecisionContext = {
   /** The event that woke this agent: a whisper to it is answered as a whisper (hotel, D44). */
   trigger?: CommittedEvent;
 };
+
+export const PULSE_CONTEXT_WINDOW_PULSES_LIMIT = 40;
 
 export abstract class PulseSchedulerCore {
   protected abstract decideAgent(frame: PulseFrame, agent: AgentContext): Promise<AgentDecision>;
@@ -199,7 +201,7 @@ export abstract class PulseSchedulerCore {
   protected abstract applyMemoryEviction(agentState: AgentState, now: number): void;
   protected pulseIndex = 0;
   /** Rolling context limit: how many recent events the LLM sees. */
-  protected static readonly CONTEXT_WINDOW_PULSES_LIMIT = 40;
+  protected static readonly CONTEXT_WINDOW_PULSES_LIMIT = PULSE_CONTEXT_WINDOW_PULSES_LIMIT;
   /**
    * Simulated simulation clock (monotonic, ms). Advances pulseIntervalMs per
    * pulse. All emotion/attention/cooldown math uses SIM time — wall clock

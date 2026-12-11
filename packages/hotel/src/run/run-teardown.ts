@@ -1,137 +1,233 @@
-import {
-scrubConfigForArtifact
-} from "@perfectman/server/hotel";
-import type { CommittedEvent,ScriptScore } from "@perfectman/shared";
-import { SCRIPT_NORMS,normsFor } from "@perfectman/shared";
+import { scrubConfigForArtifact } from "@perfectman/server/hotel";
+import type { CommittedEvent, ScriptScore } from "@perfectman/shared";
+import { SCRIPT_NORMS, normsFor } from "@perfectman/shared";
+import type { ConfiguredSimulationHandle } from "@perfectman/server/hotel";
 import { bodyDigest } from "../authoring/authoring-service.js";
-import { resolveRunDrama,summarizeRunDrama } from "../authoring/scenario-drama.js";
-import { sleepOn } from "../clock/clock.js";
-import type { SidecarEndReason } from "../director/index.js";
+import { resolveRunDrama, summarizeRunDrama } from "../authoring/scenario-drama.js";
+import { sleepOn, type TimerHandle } from "../clock/clock.js";
+import type { RunState, SidecarEndReason } from "../director/index.js";
+import type { WallClockPulseLoop } from "../clock/wall-clock-pulse-loop.js";
+import type { BeatPlayer } from "../director/drama/index.js";
+import type { CinematicDirector, TrackFileSink, Narrator } from "../director/cine/index.js";
+import type { BodyExecutor } from "../embodiment/body-executor.js";
+import type { DramaBody } from "../embodiment/drama-body.js";
+import type { HumanBody } from "../embodiment/human/index.js";
+import type { HotelGateway } from "../gateway/hotel-gateway.js";
+import type { BreakerDriver } from "../llm/breaker.js";
+import type { LlmChain } from "../llm/chain.js";
+import type { LlmMeter } from "../llm/meter.js";
+import type { NdjsonEventSink, ReplayManifest } from "./artifacts.js";
 import { writeRunArtifacts } from "./artifacts.js";
+import type { RunBodyLog } from "./body-log.js";
+import type { RunDramaLog } from "./drama-log.js";
+import type { FrameLogRecorder } from "./frame-log.js";
+import type { GuardLog } from "./guard-log.js";
+import type { PlayerMemory } from "./player-memory.js";
+import { MEMORY_FLUSH_BOUND_MS, SPAWN_DEFAULTS, type RunDeps, type RunStartParams, type StopOptions } from "./run-core.js";
+import type { RuntimePort } from "./runtime-port.js";
+import type { ScenarioBody } from "./scenario-body.js";
 import { scriptLikenessManifest } from "./scene-recorder.js";
+import type { SceneRecorder, SceneSpine } from "./scene-recorder.js";
+import type { SheetRuntime } from "./sheet-run.js";
+import type { SpineEscalation } from "./spine-escalation.js";
+import type { ScopedMirror } from "../space/scoped-mirror.js";
 
-import { MEMORY_FLUSH_BOUND_MS,SPAWN_DEFAULTS,type StopOptions } from "./run-core.js";
-import { RunDramaOps } from "./run-drama.js";
+type Slot<T> = {
+  get(): T;
+  set(value: T): void;
+};
 
-export abstract class RunTeardownOps extends RunDramaOps {
-  protected override async teardown(reason: SidecarEndReason, summary: string | undefined, opts: StopOptions): Promise<void> {
-    const { link, clock, hotel } = this.d;
-    const mirror = this.space;
-    this.state = "stopping";
-    this.pendingEnd = reason;
+type ActorEntry = { name: string; spawned: boolean; gone: boolean };
+
+/** Explicit state and callbacks used by teardown and its summary-counter builders. */
+export type RunTeardownDeps = {
+  runId: number;
+  params: RunStartParams;
+  runDeps: RunDeps;
+  state: Slot<RunState>;
+  pendingEnd: Slot<SidecarEndReason | undefined>;
+  drained: Slot<boolean>;
+  scriptScore: Slot<ScriptScore | undefined>;
+  body: Slot<ScenarioBody>;
+  handle(): ConfiguredSimulationHandle | undefined;
+  port(): RuntimePort | undefined;
+  gateway(): HotelGateway | undefined;
+  executor(): BodyExecutor | undefined;
+  breaker(): BreakerDriver | undefined;
+  beatPlayer(): BeatPlayer | undefined;
+  sheet(): SheetRuntime | undefined;
+  unsubscribeBudget(): (() => void) | undefined;
+  arrivalTimers: Set<TimerHandle>;
+  pendingArrivals: Set<string>;
+  arrivalChain(): Promise<void>;
+  loop(): WallClockPulseLoop | undefined;
+  cine(): CinematicDirector | undefined;
+  trackSink(): TrackFileSink | undefined;
+  guardLog(): GuardLog | undefined;
+  dramaLog(): RunDramaLog | undefined;
+  human(): HumanBody | undefined;
+  bodyLog(): RunBodyLog | undefined;
+  dramaSink: DramaBody;
+  playerMemory(): PlayerMemory | undefined;
+  meter: LlmMeter;
+  chain(): LlmChain | undefined;
+  pickNote(): { model: string; tier: string; actors: number } | undefined;
+  narrator(): Narrator | undefined;
+  spine(): SceneSpine | undefined;
+  escalation(): SpineEscalation | undefined;
+  scene(): SceneRecorder | undefined;
+  sceneStart(): number;
+  agents: ReadonlyMap<string, ActorEntry>;
+  space: ScopedMirror;
+  eventSink(): NdjsonEventSink | undefined;
+  frames: FrameLogRecorder;
+  startedAt(): number;
+  beatOutcomes: { played: number; dropped: Map<string, number> };
+  sheetFallback(): string | undefined;
+  earshot: { approaches: number; drops: number; stripped: number; dropped: Map<string, number> };
+  speechClear(): void;
+  walkOut(): Promise<void>;
+  llmManifest(chain: LlmChain): NonNullable<ReplayManifest["llm"]>;
+  guardCounters(): Record<string, number>;
+  onEnded(reason: SidecarEndReason): void;
+};
+
+/** Run teardown and its score counters behind an explicit dependency object. */
+export class RunTeardownOps {
+  constructor(private readonly deps: RunTeardownDeps) {}
+
+  async teardown(reason: SidecarEndReason, summary: string | undefined, opts: StopOptions): Promise<void> {
+    const { deps } = this;
+    const { link, clock, hotel } = deps.runDeps;
+    const mirror = deps.space;
+    deps.state.set("stopping");
+    deps.pendingEnd.set(reason);
     try {
-      this.breaker?.dispose();
-      this.beatPlayer?.stop();
-      this.sheet?.stop();
-      this.unsubscribeBudget?.();
+      deps.breaker()?.dispose();
+      deps.beatPlayer()?.stop();
+      deps.sheet()?.stop();
+      deps.unsubscribeBudget()?.();
       // Nobody walks in after a stop; one already spawning is waited for (bounded), so the walk-out below sees it.
-      for (const timer of this.arrivalTimers) timer.cancel();
-      this.arrivalTimers.clear();
-      this.pendingArrivals.clear();
-      await Promise.race([this.arrivalChain, sleepOn(clock, (this.d.timing?.spawnTimeoutMs ?? SPAWN_DEFAULTS.spawnTimeoutMs) + 500)]);
-      for (const ref of [...this.pending.keys()]) this.dropPending(ref);
-      this.drained = (await this.loop?.stop()) ?? true;
+      for (const timer of deps.arrivalTimers) timer.cancel();
+      deps.arrivalTimers.clear();
+      deps.pendingArrivals.clear();
+      await Promise.race([deps.arrivalChain(), sleepOn(clock, (deps.runDeps.timing?.spawnTimeoutMs ?? SPAWN_DEFAULTS.spawnTimeoutMs) + 500)]);
+      deps.speechClear();
+      deps.drained.set((await deps.loop()?.stop()) ?? true);
       // The film plays out its buffer only when the scenario ended itself; an admin stop closes it now.
-      if (this.cine && link.connected) await this.cine.stop(reason, reason === "completed");
-      else await this.cine?.stop(reason, false);
-      await this.trackSink?.flush();
-      await this.guardLog?.flush();
-      await this.dramaLog?.flush();
-      this.human?.dispose();
-      await this.bodyLog?.flush();
+      const cine = deps.cine();
+      if (cine && link.connected) await cine.stop(reason, reason === "completed");
+      else await cine?.stop(reason, false);
+      await deps.trackSink()?.flush();
+      await deps.guardLog()?.flush();
+      await deps.dramaLog()?.flush();
+      deps.human()?.dispose();
+      await deps.bodyLog()?.flush();
 
       // Walk-out (bounded). When the hotel ended the run it walks them out itself; a dead link cannot.
-      if (!opts.byHotel && link.connected) await this.walkOut();
-      this.gateway?.dispose();
-      this.executor?.dispose();
-      this.dramaSink.dispose();
+      if (!opts.byHotel && link.connected) await deps.walkOut();
+      deps.gateway()?.dispose();
+      deps.executor()?.dispose();
+      deps.dramaSink.dispose();
 
       let events: CommittedEvent[] = [];
       try {
-        events = (await this.port?.getEvents()) ?? [];
-        await this.port?.stop();
+        events = (await deps.port()?.getEvents()) ?? [];
+        await deps.port()?.stop();
       } catch (err) {
-        this.d.logger.warn("runtime stop failed", { run: this.id, error: err instanceof Error ? err.message : String(err) });
+        deps.runDeps.logger.warn("runtime stop failed", { run: deps.runId, error: err instanceof Error ? err.message : String(err) });
       }
       // The people's rows are saved before the run is closed (bounded: a slow hotel does not hold the stop).
-      if (this.playerMemory) {
-        await Promise.race([this.playerMemory.flush().catch(() => 0), sleepOn(clock, MEMORY_FLUSH_BOUND_MS)]);
+      const playerMemory = deps.playerMemory();
+      if (playerMemory) {
+        await Promise.race([playerMemory.flush().catch(() => 0), sleepOn(clock, MEMORY_FLUSH_BOUND_MS)]);
       }
-      const m = this.meter.snapshot();
-      this.scriptScore = this.scoreScene();
-      const sl = this.scriptScore;
-      if (this.chain) this.d.logger.info("run llm usage", { run: this.id, calls: m.calls, costUsd: m.costUsd, p50Ms: m.p50Ms, p95Ms: m.p95Ms, ...(this.pickNote ? { pickedTier: this.pickNote.tier } : {}), ...(sl ? { scriptLikeness: sl.score } : {}), chain: this.chain.snapshot() });
-      if (sl) this.d.logger.info("run script likeness", { run: this.id, ...scriptLikenessManifest(sl), ...(this.spine ? { spineStep: this.spine.step } : {}) });
+      const m = deps.meter.snapshot();
+      const sl = this.scoreScene();
+      deps.scriptScore.set(sl);
+      const chain = deps.chain();
+      const pickNote = deps.pickNote();
+      if (chain) deps.runDeps.logger.info("run llm usage", { run: deps.runId, calls: m.calls, costUsd: m.costUsd, p50Ms: m.p50Ms, p95Ms: m.p95Ms, ...(pickNote ? { pickedTier: pickNote.tier } : {}), ...(sl ? { scriptLikeness: sl.score } : {}), chain: chain.snapshot() });
+      if (sl) deps.runDeps.logger.info("run script likeness", { run: deps.runId, ...scriptLikenessManifest(sl), ...(deps.spine() ? { spineStep: deps.spine()?.step } : {}) });
       try {
-        const written = await writeRunArtifacts(hotel.dataDir, this.id, events, this.frames.log, {
-          run: this.id,
-          simulationId: this.handle?.simulationId ?? `hotel-run-${this.id}`,
-          scenarioVersion: this.params.scenarioVersion,
-          scenarioSha256: bodyDigest(this.body ? scrubConfigForArtifact(this.body.config) : null),
+        const sheet = deps.sheet();
+        const body = deps.body.get();
+        const spine = deps.spine();
+        const escalation = deps.escalation();
+        const narrator = deps.narrator();
+        const written = await writeRunArtifacts(hotel.dataDir, deps.runId, events, deps.frames.log, {
+          run: deps.runId,
+          simulationId: deps.handle()?.simulationId ?? `hotel-run-${deps.runId}`,
+          scenarioVersion: deps.params.scenarioVersion,
+          scenarioSha256: bodyDigest(body ? scrubConfigForArtifact(body.config) : null),
           finalState: opts.interrupted ? "interrupted" : reason === "failed" ? "failed" : "ended",
           stopReason: opts.interrupted ? "sidecar_shutdown" : reason,
-          startedAt: this.startedAt,
-          mode: this.params.mode,
-          home: this.params.room,
-          actors: Object.fromEntries([...this.agents.keys()].flatMap((ref) => {
+          startedAt: deps.startedAt(),
+          mode: deps.params.mode,
+          home: deps.params.room,
+          actors: Object.fromEntries([...deps.agents.keys()].flatMap((ref) => {
             const id = mirror.avatarId(ref);
             return id === undefined ? [] : [[ref, id] as const];
           })),
           endedAt: clock.now(),
-          pulse: this.port?.pulseIndex() ?? 0,
-          ...(this.chain ? { llm: this.llmManifest(this.chain) } : {}),
+          pulse: deps.port()?.pulseIndex() ?? 0,
+          ...(chain ? { llm: deps.llmManifest(chain) } : {}),
           ...(sl ? { script_likeness: scriptLikenessManifest(sl) } : {}),
-          ...(this.spine ? { scene_spine: { step: this.spine.step, advances: this.spine.advances.map((a) => ({ step: a.step, at_ms: a.atMs, via: a.via })), ...(this.escalation ? { unlocks: this.escalation.manifest(this.sceneStart) } : {}) } } : {}),
-          counters: { llm_calls: m.calls, llm_failures: m.failures, ...(this.chain?.counters() ?? {}), ...this.guardCounters(), ...this.scriptScoreCounters(), ...(this.narrator ? { narrator_calls: this.narrator.calls, narrator_fallbacks: this.narrator.fallbacks, narrator_repaired: this.narrator.repaired } : {}), undelivered_committed: this.gateway?.undeliveredCommitted ?? 0, commands_sent: this.executor?.stats.sent ?? 0, ...this.scriptCounters(), ...this.bodyCounters() },
-          drama: summarizeRunDrama(resolveRunDrama(this.body)),
-          ...(this.sheet && this.body.beat_sheet ? { beat_sheet: { ...(this.body.beat_sheet.generated_by ? { generated_by: { model: this.body.beat_sheet.generated_by.model, cost_usd: this.body.beat_sheet.generated_by.cost_usd, ms: this.body.beat_sheet.generated_by.ms, ...(this.body.beat_sheet.generated_by.mock ? { mock: true as const } : {}) } } : {}), arc: this.body.beat_sheet.arc, ...this.sheet.summary() } } : {}),
-          ...(this.drained ? {} : { dirty: true as const }),
-        }, this.eventSink);
-        await link.registerArtifacts(this.id, written);
+          ...(spine ? { scene_spine: { step: spine.step, advances: spine.advances.map((a) => ({ step: a.step, at_ms: a.atMs, via: a.via })), ...(escalation ? { unlocks: escalation.manifest(deps.sceneStart()) } : {}) } } : {}),
+          counters: { llm_calls: m.calls, llm_failures: m.failures, ...(chain?.counters() ?? {}), ...deps.guardCounters(), ...this.scriptScoreCounters(), ...(narrator ? { narrator_calls: narrator.calls, narrator_fallbacks: narrator.fallbacks, narrator_repaired: narrator.repaired } : {}), undelivered_committed: deps.gateway()?.undeliveredCommitted ?? 0, commands_sent: deps.executor()?.stats.sent ?? 0, ...this.scriptCounters(), ...this.bodyCounters() },
+          drama: summarizeRunDrama(resolveRunDrama(body)),
+          ...(sheet && body.beat_sheet ? { beat_sheet: { ...(body.beat_sheet.generated_by ? { generated_by: { model: body.beat_sheet.generated_by.model, cost_usd: body.beat_sheet.generated_by.cost_usd, ms: body.beat_sheet.generated_by.ms, ...(body.beat_sheet.generated_by.mock ? { mock: true as const } : {}) } } : {}), arc: body.beat_sheet.arc, ...sheet.summary() } } : {}),
+          ...(deps.drained.get() ? {} : { dirty: true as const }),
+        }, deps.eventSink());
+        await link.registerArtifacts(deps.runId, written);
         // The run can be shown again (D39): the admin's panel gets its Replay button.
-        link.send({ t: "ui_push", run: this.id, to: { admin: this.params.admin.id }, ui: { k: "replay_ready", run: this.id } });
+        link.send({ t: "ui_push", run: deps.runId, to: { admin: deps.params.admin.id }, ui: { k: "replay_ready", run: deps.runId } });
       } catch (err) {
-        this.d.logger.warn("artifacts not written", { run: this.id, error: err instanceof Error ? err.message : String(err) });
+        deps.runDeps.logger.warn("artifacts not written", { run: deps.runId, error: err instanceof Error ? err.message : String(err) });
       }
-      await this.handle?.close();
+      await deps.handle()?.close();
     } finally {
-      this.d.drama?.hub.detach(this.id);
-      for (const ref of this.agents.keys()) mirror.unregisterActor(ref);
-      link.untrackRun(this.id);
-      this.state = reason === "failed" ? "failed" : "ended";
+      deps.runDeps.drama?.hub.detach(deps.runId);
+      for (const ref of deps.agents.keys()) mirror.unregisterActor(ref);
+      link.untrackRun(deps.runId);
+      deps.state.set(reason === "failed" ? "failed" : "ended");
       // An interrupted run says nothing: a run_end would read as a deliberate stop. The hotel marks it `interrupted` itself
       // (grace expiry, or the next hello_ack that does not resume it; D41).
-      if (!opts.byHotel && !opts.interrupted) link.send({ t: "run_end", run: this.id, reason, ...(summary ? { summary } : {}) });
-      this.d.onEnded(this, reason);
+      if (!opts.byHotel && !opts.interrupted) link.send({ t: "run_end", run: deps.runId, reason, ...(summary ? { summary } : {}) });
+      deps.onEnded(reason);
     }
   }
 
   /** The run's script-likeness as flat counters (`script_likeness_score`, `_percentile`, one per sub-score) and how far the scene spine got. */
-  protected scriptScoreCounters(): Record<string, number> {
+  scriptScoreCounters(): Record<string, number> {
+    const { deps } = this;
     const out: Record<string, number> = {};
-    const sl = this.scriptScore;
+    const sl = deps.scriptScore.get();
     if (sl) {
       out["script_likeness_score"] = Math.round(sl.score);
       out["script_likeness_percentile"] = Math.round(sl.percentile);
       for (const [k, v] of Object.entries(sl.sub)) out[`script_likeness_${k}`] = Math.round(v);
     }
-    if (this.spine) {
-      out["scene_spine_step"] = this.spine.step;
-      out["scene_spine_released"] = this.spine.advances.filter((a) => a.via === "released").length;
+    const spine = deps.spine();
+    if (spine) {
+      out["scene_spine_step"] = spine.step;
+      out["scene_spine_released"] = spine.advances.filter((a) => a.via === "released").length;
     }
     return out;
   }
 
   /** The score of what the actors said and did this run against the norms from real plays; undefined when there was nothing to score or no norms for the language. */
-  protected scoreScene(): ScriptScore | undefined {
-    const scene = this.scene;
-    if (!scene || !this.body || scene.turns.length === 0) return undefined;
+  private scoreScene(): ScriptScore | undefined {
+    const { deps } = this;
+    const scene = deps.scene();
+    const body = deps.body.get();
+    if (!scene || !body || scene.turns.length === 0) return undefined;
     try {
-      const language = this.body.config.agents[0]?.promptProfile.language === "en" ? "en" : "pt";
+      const language = body.config.agents[0]?.promptProfile.language === "en" ? "en" : "pt";
       if (!normsFor(SCRIPT_NORMS, language)) return undefined;
-      return scene.score({ norms: SCRIPT_NORMS, language, medium: this.params.mode === "cinematic" ? "CINEMA" : "THEATRE", frames: this.frames.log.frames, startedAt: this.sceneStart });
+      return scene.score({ norms: SCRIPT_NORMS, language, medium: deps.params.mode === "cinematic" ? "CINEMA" : "THEATRE", frames: deps.frames.log.frames, startedAt: deps.sceneStart() });
     } catch (err) {
-      this.d.logger.warn("script likeness not scored", { run: this.id, error: err instanceof Error ? err.message : String(err) });
+      deps.runDeps.logger.warn("script likeness not scored", { run: deps.runId, error: err instanceof Error ? err.message : String(err) });
       return undefined;
     }
   }
@@ -141,18 +237,20 @@ export abstract class RunTeardownOps extends RunDramaOps {
    * (`beats_dropped_veto_cooldown`), and the cinematic buffer's drops by reason (`cine_dropped_stale`). The two lists are separate: a track `drop` is a buffer
    * item (a walk, a door, a hug that waited too long to be filmed; its command still went out), never an authored beat.
    */
-  protected scriptCounters(): Record<string, number> {
+  scriptCounters(): Record<string, number> {
+    const { deps } = this;
     const out: Record<string, number> = {};
     const key = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-    const dropped = [...this.beatOutcomes.dropped.values()].reduce((a, b) => a + b, 0);
-    if (this.sheet) Object.assign(out, this.sheet.counters());
-    else if (this.sheetFallback !== undefined) out["beat_sheet_fallback"] = 1;
-    if (this.beatPlayer) {
-      out["beats_played"] = this.beatOutcomes.played;
+    const dropped = [...deps.beatOutcomes.dropped.values()].reduce((a, b) => a + b, 0);
+    const sheet = deps.sheet();
+    if (sheet) Object.assign(out, sheet.counters());
+    else if (deps.sheetFallback() !== undefined) out["beat_sheet_fallback"] = 1;
+    if (deps.beatPlayer()) {
+      out["beats_played"] = deps.beatOutcomes.played;
       out["beats_dropped"] = dropped;
-      for (const [why, n] of this.beatOutcomes.dropped) out[`beats_dropped_${key(why)}`] = n;
+      for (const [why, n] of deps.beatOutcomes.dropped) out[`beats_dropped_${key(why)}`] = n;
     }
-    for (const e of this.cine?.track.entries ?? []) if (e.k === "drop") out[`cine_dropped_${key(e.why)}`] = (out[`cine_dropped_${key(e.why)}`] ?? 0) + 1;
+    for (const e of deps.cine()?.track.entries ?? []) if (e.k === "drop") out[`cine_dropped_${key(e.why)}`] = (out[`cine_dropped_${key(e.why)}`] ?? 0) + 1;
     return out;
   }
 
@@ -162,9 +260,10 @@ export abstract class RunTeardownOps extends RunDramaOps {
    * `earshot_drops_<why>`), unknown body handles stripped from a block that kept the rest (`unknown_ref_stripped`), and walks the hotel found no route for
    * (`no_route_retries` to the nearest reachable tile, `no_route_dropped` when none was).
    */
-  protected bodyCounters(): Record<string, number> {
-    const all: Record<string, number> = { ...this.dramaSink.counters(), earshot_approaches: this.earshot.approaches, earshot_drops: this.earshot.drops, unknown_ref_stripped: this.earshot.stripped, ...this.executor?.routeCounters() };
-    for (const [why, n] of this.earshot.dropped) all[`earshot_drops_${why}`] = n;
+  bodyCounters(): Record<string, number> {
+    const { deps } = this;
+    const all: Record<string, number> = { ...deps.dramaSink.counters(), earshot_approaches: deps.earshot.approaches, earshot_drops: deps.earshot.drops, unknown_ref_stripped: deps.earshot.stripped, ...deps.executor()?.routeCounters() };
+    for (const [why, n] of deps.earshot.dropped) all[`earshot_drops_${why}`] = n;
     return Object.fromEntries(Object.entries(all).filter(([, n]) => n > 0));
   }
 }
