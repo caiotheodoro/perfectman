@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseStrictJson } from "../../experiments/measurement-runtime/strict-json.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const TEMPLATE_DIR = "templates/provenance-clean-measurement";
@@ -33,7 +34,7 @@ const EVENT_TYPES = new Set([
 const LEGACY_CANONICAL_IDS = ["vasco", "dario", "tomas", "lara", "renan", "kiko", "omar", "silas", "goulart", "caio", "mariana", "bruno"];
 
 const sha256File = (path) => createHash("sha256").update(readFileSync(join(ROOT, path))).digest("hex");
-const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
+const readJson = (path) => parseStrictJson(readFileSync(join(ROOT, path), "utf8"), { label: path });
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
 async function loadBuiltModules() {

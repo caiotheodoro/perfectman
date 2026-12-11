@@ -12,6 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
+import { parseStrictJson } from "../../experiments/measurement-runtime/strict-json.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const MANIFEST_PATH = "provenance/persona-scenario-manifest.json";
@@ -62,7 +63,7 @@ function embeddedPersonaProvenance(artifactKind, text) {
   }
   if (artifactKind === "persona_json") {
     try {
-      const document = JSON.parse(text);
+      const document = parseStrictJson(text, { label: "persona JSON artifact" });
       return { provenance: document?.promptProfile?.provenance ?? document?.provenance };
     } catch (error) {
       return { error: `persona JSON does not parse: ${error instanceof Error ? error.message : String(error)}` };
@@ -179,7 +180,7 @@ function compareEmbeddedBoundary(path, entry, provenance) {
 }
 
 function main() {
-  const manifest = JSON.parse(readText(MANIFEST_PATH));
+  const manifest = parseStrictJson(readText(MANIFEST_PATH), { label: MANIFEST_PATH });
   check(manifest.schemaVersion === 1, "manifest schemaVersion must be 1");
   check(manifest.id === "persona-scenario-example-provenance-v1", "manifest id mismatch");
   check(manifest.selfDeclared === true, "manifest must declare itself self-declared metadata");

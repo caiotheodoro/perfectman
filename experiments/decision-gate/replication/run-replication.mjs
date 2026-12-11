@@ -10,13 +10,14 @@
  *     --calls calls-<model>.jsonl --cpu-budget <row-start-threshold-seconds> \
  *     --envelope envelope.json --server-instance-id <id> --journal rows-<model>.journal.jsonl \
  *     --sessions sessions-<model>.jsonl --open-row-url http://127.0.0.1:<port>/measurement/rows/open \
- *     --close-row-url http://127.0.0.1:<port>/measurement/rows/close
+ *     --close-row-url http://127.0.0.1:<port>/measurement/rows/close \
+ *     --external-freeze-proof <schema-explicit-custody-proof-input.json>
  * `--cpu-budget` is a row-start scientific threshold, not a hard host cap. The
  * hard host cap belongs to the server process wrapper; hitting either boundary
  * invalidates rather than truncates evidence.
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { appendFileSync, mkdirSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDirectExecution } from "./direct-entry.mjs";
 import { hashedSeed, holdRow } from "../hold/arms-hold.mjs";
@@ -25,25 +26,46 @@ import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 import { appendRowJournal, reconcileMeasurementJournal } from "./row-journal.mjs";
 import { closeMeasurementRow, finalizeMeasurementBinding, measurementRequestFields, measurementRowId, measurementRowIdentity, openMeasurementRow } from "../../measurement-runtime/envelope.mjs";
 import { countAcceptedCalls } from "./pilot-operational.mjs";
+import { classifyPath, readControlledUtf8 } from "./evidence-kernel.mjs";
+import { verifyExactLocalFreezeClosure } from "./check-replication.mjs";
+import { readExternalFreezeProofInput } from "./external-freeze-proof.mjs";
+import { parseStrictJson, parseStrictJsonl } from "../../measurement-runtime/strict-json.mjs";
 
 /** Exact experiment-4 live sampling values, copied as constants so importing this skeleton never executes the frozen experiment-4 runner module. */
 export const LIVE_SAMPLING = Object.freeze({ temperature: 0.7, top_p: 0.95, maxOutputTokens: 400, timeoutMs: 900_000 });
 export const MAX_CALLS_PER_ROW = 6;
 export const MAX_IN_ROW_OVERRUN_SECONDS = MAX_CALLS_PER_ROW * (LIVE_SAMPLING.timeoutMs / 1000);
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, "../../..");
 const load = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
+function readControlledUtf8Path(path, { absentAsNull = false } = {}) {
+  if (!path) return absentAsNull ? null : "";
+  const type = classifyPath(path);
+  if (type === "absent" && absentAsNull) return null;
+  if (type !== "regular-file") throw new Error(`boundary violation: controlled measurement input is ${type}: ${path}`);
+  return readControlledUtf8(dirname(path), basename(path), { rejectHardLinks: true });
+}
+
+function jsonlLines(text) {
+  const problems = [];
+  const records = parseStrictJsonl(text, "confirmatory JSONL input", problems);
+  if (problems.length > 0) throw new Error("confirmatory JSONL input is malformed or contains duplicate object keys");
+  return records;
+}
+
 
 export function armsForRep(plan, rep) {
   return plan.arms.filter((arm) => plan.replicates[arm]?.includes(rep));
 }
 
 export function modelCpuSecondsSoFar(callsLogPath) {
-  if (!callsLogPath || !existsSync(callsLogPath)) return 0;
+  const text = readControlledUtf8Path(callsLogPath, { absentAsNull: true });
+  if (text === null) return 0;
   let total = 0;
-  for (const line of readFileSync(callsLogPath, "utf8").split("\n")) {
+  for (const line of text.split("\n")) {
     if (!line.trim()) continue;
-    const call = JSON.parse(line);
+    const call = parseStrictJson(line, { label: "call log record" });
     total += Number(call.cpu_s ?? 0);
   }
   return total;
@@ -59,7 +81,7 @@ function parseArgs(argv) {
   const mode = need("--mode");
   if (mode !== "mock" && mode !== "live") throw new Error("--mode is mock or live");
   if (mode === "live") {
-    for (const key of ["--base-url", "--model", "--envelope", "--server-instance-id", "--journal", "--open-row-url", "--close-row-url", "--calls", "--sessions"]) need(key);
+    for (const key of ["--base-url", "--model", "--envelope", "--server-instance-id", "--journal", "--open-row-url", "--close-row-url", "--calls", "--sessions", "--external-freeze-proof"]) need(key);
   }
   return {
     mode,
@@ -74,17 +96,32 @@ function parseArgs(argv) {
     sessions: o["--sessions"] ? resolve(o["--sessions"]) : null,
     openRowUrl: o["--open-row-url"],
     closeRowUrl: o["--close-row-url"],
+    externalFreezeProofPath: o["--external-freeze-proof"] ? resolve(o["--external-freeze-proof"]) : null,
     scenes: o["--scenes"] ? o["--scenes"].split(",").filter(Boolean) : REGISTERED_FRAME.cells.map((c) => c.id),
   };
 }
 
 function readRows(path) {
-  if (!existsSync(path)) return [];
-  return readFileSync(path, "utf8").split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
+  const text = readControlledUtf8Path(path, { absentAsNull: true });
+  return text === null ? [] : jsonlLines(text);
 }
 
 export function plannedRowTotal(plan = REGISTERED_PLAN, frame = REGISTERED_FRAME) {
   return frame.cells.length * plan.arms.reduce((sum, arm) => sum + plan.replicates[arm].length, 0);
+}
+
+/**
+ * Explicit pre-execution boundary for live confirmatory mode. Both gates must
+ * pass before output-directory creation, dynamic runtime loading, row opening,
+ * provider construction, or row start. The proof input is schema/custody only:
+ * it is not self-asserted evidence that the external tag/comment facts exist.
+ */
+export function validateLivePreExecutionBoundary({ replicationDir = HERE, repoRoot = ROOT, externalFreezeProofPath = null } = {}) {
+  const local = verifyExactLocalFreezeClosure({ replicationDir, repoRoot, protocolFile: "PRE-REGISTRATION.md", manifestFile: "FROZEN.sha256" });
+  if (!local.ok) throw new Error(`confirmatory runner refuses live start: local final freeze closure verification failed with ${local.problems.length} structural problem(s)`);
+  if (!externalFreezeProofPath) throw new Error("confirmatory runner refuses live start without --external-freeze-proof naming a schema-explicit custody/proof input artifact");
+  readExternalFreezeProofInput(externalFreezeProofPath);
+  return true;
 }
 
 async function main() {
@@ -99,7 +136,8 @@ async function main() {
   let envelope = null;
   let experimentId = null;
   if (args.mode === "live") {
-    envelope = JSON.parse(readFileSync(args.envelopePath, "utf8"));
+    validateLivePreExecutionBoundary({ replicationDir: HERE, repoRoot: ROOT, externalFreezeProofPath: args.externalFreezeProofPath });
+    envelope = parseStrictJson(readControlledUtf8Path(args.envelopePath), { label: "measurement envelope" });
     experimentId = envelope.experimentId;
     if (typeof experimentId !== "string" || experimentId.length === 0) throw new Error("measurement envelope lacks experimentId");
     if (experimentId === "exp5-replication-prefreeze-operational-pilot-v1") throw new Error("pilot experiment identity is prohibited in the confirmatory runner");
@@ -152,7 +190,8 @@ async function main() {
         const key = `${armName}|${scenario.id}|${rep}|${modelKey}`;
         if (done.has(key)) continue;
         if (rowsSoFar.length >= planned) throw new Error("structural row cap reached; starting another row is impossible for this model design");
-        const acceptedCallCount = args.calls && existsSync(args.calls) ? readFileSync(args.calls, "utf8").split("\n").filter((line) => line.trim()).length : 0;
+        const callsText = readControlledUtf8Path(args.calls, { absentAsNull: true });
+        const acceptedCallCount = callsText === null ? 0 : callsText.split("\n").filter((line) => line.trim()).length;
         if (acceptedCallCount > planned * MAX_CALLS_PER_ROW) throw new Error("structural provider-call cap exceeded; the attempt is invalid and must stop");
         if (modelCpuSecondsSoFar(args.calls) >= args.cpuBudget) {
           console.error(`stopped before starting a new row: row-start compute threshold reached; ${done.size}/${planned} rows written`);

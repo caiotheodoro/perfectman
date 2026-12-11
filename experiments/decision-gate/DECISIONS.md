@@ -284,3 +284,39 @@ In force for the prefreeze power-planning artifact only: `results/power.json` is
 The same correction also pins the two experiment-4 analysis artifacts read by the power planner by SHA-256, so mutation of those historical inputs fails closed instead of silently regenerating a different plan.
 
 Reversal clause: reverse or amend this serialization boundary only by a later dated owner decision written before any experiment-5 outcome-producing row exists. Once any experiment-5 outcome-producing row exists, this prefreeze power-serialization decision is permanent plumbing history and cannot be retroactively revised; it still never becomes an outcome-analysis rounding rule.
+
+## 2026-12-11: experiment 5 prefreeze evidence boundary redesigned before freeze, still machinery only
+
+Written at 10:07 UTC on 2026-12-11, before the redesigned prefreeze machinery is committed and before any experiment-5 pilot row, inference, freeze manifest, `PRE-REGISTRATION.md`, outcome row, call log, analysis, report, seed spending, tag, publication, or external authorization exists. What had been seen when this entry was written: the round-91 first-principles redesign specification, the rejection evidence for earlier prefreeze correction attempts, and repository plumbing state. No experiment-5 outcome exists whose reading this entry could alter.
+
+The demonstrated defect is architectural, not a missing string check: type-blind reads, a walker that omitted links, nonclosed row schemas, non-exhaustive dependency closure, mutable copies, and overwrite-capable writers let synthetic links, FIFOs, directories, extra or missing artifacts, malformed rows, and mutually inconsistent cross-artifact bundles masquerade as coherent evidence. Those corrections are rejected as a patch line and are not carried forward as a chain.
+
+Change, in force for prefreeze machinery from this entry:
+
+- controlled evidence reads go through one type-aware filesystem kernel using `lstat`, no-follow regular-file open, post-open identity checking, recursive exact inventory classification, and hard-link custody rejection where evidence quarantine requires single custody;
+- pilot quarantine admits exactly the registered pilot inventory and a closed seven-row-per-model schema with exact arm coverage, deterministic seeds/order, timestamps, counts, journal/session/call consistency, envelope input binding, measurement binding, cross-artifact pins, and yoked-call equality; unknown or prohibited fields fail closed;
+- dry-run pilot plumbing writes nothing; pin/seal/summarize/cap/freeze writers validate before hashing, create exclusively, refuse overwrite, and do not repair a mismatched canonical output;
+- dependency closure is specification-driven, recursive, deterministic in UTF-8-byte path order, duplicate-aware, and rejective of empty dependency roots and every nonregular entry;
+- validation is mandatory in every phase and synthetic mutation tests cover the previously demonstrated filesystem, schema, cross-artifact, dependency, writer, ordering, and outcome-exposure bypasses;
+- the confirmatory live runner refuses to start while the controlled local final freeze closure is absent; even after that file exists, it remains only a local input and never substitutes for the required external tag/comment proof;
+- byte binding, pins, hashes and internally consistent synthetic fixtures are machinery controls only, never proof of sanctioned execution, truthful model provenance, owner authorization, a pushed tag, or an external freeze.
+
+Nothing in this entry permits live pilot execution, inference, seed spending, freeze finalization, tag creation, outcome production or outcome inspection. Existing experiment-4 artifacts remain frozen inputs to power arithmetic only and are not rewritten or reinterpreted. If experiment-5 machinery is later frozen, any later amendment must be dated before outcome production and must report the run as deviating if this boundary is not met.
+
+Reversal clause: reverse or amend this boundary only by a later dated owner decision written before any experiment-5 outcome-producing row exists. Once any experiment-5 outcome-producing row exists, this prefreeze boundary is permanent history and cannot be retroactively revised.
+
+## 2026-12-11: experiment 5 prefreeze redesign correction 1, still machinery only
+
+Written before the correction-1 implementation is committed and before any experiment-5 pilot row, inference, freeze manifest, final `PRE-REGISTRATION.md`, outcome row, call log, analysis, report, seed spending, tag, publication, external freeze proof, or owner authorization exists. What had been seen when this entry was written: the independent rejection report for the clean redesign commit `8686496c084a6d91fadf6725c929d8c27be89bd2`, which demonstrated duplicate-key JSON ambiguity, non-ISO timestamp acceptance, recursive-root parent-symlink admission, invalid-input canonical summary creation, and existence-only confirmatory freeze gating in synthetic throwaway fixtures. No experiment-5 outcome exists whose reading this entry could alter.
+
+Change, in force for prefreeze machinery from this entry:
+
+- evidence JSON parsing in the replication boundary must be duplicate-key strict at every nesting level, not ordinary lossy `JSON.parse` semantics;
+- row timestamps must be exactly the documented canonical UTC ISO-8601 instant shape and chronologically ordered, rather than merely accepted by host `Date.parse` permissiveness;
+- recursive dependency roots must be validated as repository-relative controlled directories through every parent component, remain inside the controlled repository root, and fail closed on symlinked parents, hard-linked or unreadable regular entries, nonregular entries, empty directories, and outside-repository admission;
+- canonical writers must complete all input validation before output creation, and validation failure must leave no canonical output or partial artifact;
+- the confirmatory live boundary requires both exact local freeze-closure verification and a distinct schema-explicit external-proof input artifact before output-directory creation or row start. That artifact is a custody/proof input binding the maintainer-controlled annotated `prereg-exp5` tag, its commit, and the issue-comment evidence required by issue #282; it is not self-asserted proof of those external facts. No such proof artifact exists now.
+
+Nothing in this entry permits live pilot execution, confirmatory execution, inference, seed spending, freeze finalization, tag creation, outcome production, or outcome inspection. Existing frozen experiment-4 evidence remains untouched historical input only. If experiment-5 machinery is later frozen, any later amendment must be dated before outcome production and must report execution as deviating if this boundary is not met.
+
+Reversal clause: reverse or amend this boundary only by a later dated owner decision written before any experiment-5 outcome-producing row exists. Once any experiment-5 outcome-producing row exists, this prefreeze boundary is permanent history and cannot be retroactively revised.

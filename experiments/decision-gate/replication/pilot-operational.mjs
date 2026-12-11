@@ -5,7 +5,10 @@
  * journal shapes deliberately persist design, cost, binding, and setup-failure
  * metadata while omitting speech text and behavioral outcome fields.
  */
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync } from "node:fs";
+import { basename, dirname } from "node:path";
+import { classifyPath, readControlledUtf8 } from "./evidence-kernel.mjs";
+import { parseStrictJson, parseStrictJsonl } from "../../measurement-runtime/strict-json.mjs";
 
 export const PILOT_EXPERIMENT_ID = "exp5-replication-prefreeze-operational-pilot-v1";
 export const PILOT_REPLICATE = 0;
@@ -60,18 +63,9 @@ export function assertPilotDesign({ arms, replicate, rowsPlanned }) {
 }
 
 export function parseJsonlOperational(path, label, problems = []) {
-  const rows = [];
-  if (!existsSync(path)) return rows;
-  const text = readFileSync(path, "utf8");
-  for (const [index, line] of text.split("\n").entries()) {
-    if (!line.trim()) continue;
-    try {
-      rows.push(JSON.parse(line));
-    } catch {
-      problems.push(`${label}:${index + 1}: malformed JSONL record`);
-    }
-  }
-  return rows;
+  if (classifyPath(path) === "absent") return [];
+  const text = readControlledUtf8(dirname(path), basename(path));
+  return parseStrictJsonl(text, label, problems);
 }
 
 export function appendPilotJournal(path, record) {
@@ -226,7 +220,7 @@ export function providerCompletionParseFailures(completions) {
   let parseFailures = 0;
   for (const completion of completions) {
     try {
-      JSON.parse(completion);
+      parseStrictJson(completion, { label: "provider completion" });
     } catch {
       parseFailures++;
     }

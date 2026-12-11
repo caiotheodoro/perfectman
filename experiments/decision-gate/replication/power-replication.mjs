@@ -4,14 +4,15 @@
  * read programmatically from committed artifacts; none is hand-typed here.
  */
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDirectExecution } from "./direct-entry.mjs";
+import { readControlledRegularFile, readControlledUtf8, writeExclusiveControlledFile } from "./evidence-kernel.mjs";
+import { parseStrictJson } from "../../measurement-runtime/strict-json.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const sha256File = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
-const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+const sha256File = (path) => createHash("sha256").update(readControlledRegularFile(dirname(path), basename(path))).digest("hex");
+const readJson = (path) => parseStrictJson(readControlledUtf8(dirname(path), basename(path)), { label: basename(path) });
 
 const EXPERIMENT4_INPUT_SHA256 = Object.freeze({
   qwen15: "14abab8f0739957d912727475f5c4c1c44c32a91777a798122c5930db3d170f3",
@@ -209,6 +210,6 @@ export function powerDocument(root = HERE) {
 if (isDirectExecution(import.meta.url)) {
   const outIndex = process.argv.indexOf("--out");
   const out = resolve(outIndex >= 0 ? process.argv[outIndex + 1] : join(HERE, "results/power.json"));
-  writeFileSync(out, serializePowerDocument(powerDocument()));
+  writeExclusiveControlledFile(dirname(out), basename(out), serializePowerDocument(powerDocument()));
   console.error("power arithmetic written; prefreeze plumbing only");
 }

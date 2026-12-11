@@ -14,6 +14,7 @@ import { isDirectExecution } from "./direct-entry.mjs";
 import { hashedSeed } from "../hold/arms-hold.mjs";
 import { REPLICATION_ARMS, replicationOrder, yokedRandom } from "./arms-replication.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
+import { registeredPilotMeasurementConfig } from "./pilot-config.mjs";
 import {
   closeMeasurementRow,
   finalizeMeasurementBinding,
@@ -32,9 +33,7 @@ import {
   PILOT_REPLICATE,
   PILOT_ROWS_PER_MODEL,
   PILOT_SCIENTIFIC_CPU_BUDGET_SECONDS,
-  PILOT_MAX_IN_ROW_OVERRUN_SECONDS,
   PILOT_PER_CALL_TIMEOUT_MS,
-  MEASUREMENT_HOST_SHAPE,
   PILOT_STRUCTURAL_CALL_CAP_PER_MODEL,
   PILOT_STRUCTURAL_ROW_CAP_PER_MODEL,
   appendPilotJournal,
@@ -91,34 +90,6 @@ function pilotPaths(scratch, modelKey) {
     preflight: join(out, "shared-host-preflight.json"),
     runtime: join(out, "runtime.txt"),
     envelope: join(out, "live-envelope.json"),
-  };
-}
-
-function measurementConfig(modelKey, scientificCpuBudget = PILOT_SCIENTIFIC_CPU_BUDGET_SECONDS, hardHostCpuCap = PILOT_HARD_HOST_CPU_CAP_SECONDS) {
-  return {
-    artifactClass: PILOT_ARTIFACT_CLASS,
-    design: {
-      experimentId: PILOT_EXPERIMENT_ID,
-      pilotCell: REGISTERED_FRAME.pilotCellExcluded,
-      arms: REGISTERED_PLAN.arms,
-      replicate: PILOT_REPLICATE,
-      rowsPerModel: PILOT_ROWS_PER_MODEL,
-      models: PILOT_MODEL_ORDER,
-      oneModelAtATime: true,
-      confirmatoryFrameExcluded: true,
-    },
-    caps: {
-      structuralRowsPerModel: PILOT_STRUCTURAL_ROW_CAP_PER_MODEL,
-      structuralAcceptedProviderCallsPerModel: PILOT_STRUCTURAL_CALL_CAP_PER_MODEL,
-      scientificCpuBudgetSecondsPerModel: scientificCpuBudget,
-      hardHostCpuCapSecondsPerModel: hardHostCpuCap,
-      perCallTimeoutMs: PILOT_PER_CALL_TIMEOUT_MS,
-      maxInRowOverrunSecondsAtOneThread: PILOT_MAX_IN_ROW_OVERRUN_SECONDS,
-    },
-    host: { ...MEASUREMENT_HOST_SHAPE },
-    modelKey,
-    outcomeDataRead: false,
-    analysis: "prohibited",
   };
 }
 
@@ -360,7 +331,7 @@ async function main() {
     hardCpuSeconds: args.hardHostCpuCap,
     measurement: {
       experimentId: PILOT_EXPERIMENT_ID,
-      config: measurementConfig(args.modelKey, args.scientificCpuBudget, args.hardHostCpuCap),
+      config: registeredPilotMeasurementConfig(args.modelKey, args.scientificCpuBudget, args.hardHostCpuCap),
       inputs: [
         { path: "experiments/decision-gate/replication/plan-replication.json", role: "pilot-design" },
         { path: "experiments/decision-gate/replication/results/frame.json", role: "pilot-frame-exclusion" },

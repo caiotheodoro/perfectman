@@ -1,76 +1,446 @@
 #!/usr/bin/env node
 /**
- * Experiment-5 replication checker. In the prefreeze state it validates only
- * deterministic plumbing, report honesty, and synthetic negative controls. It
- * does not create or require outcome artifacts.
+ * Experiment-5 replication checker and local freeze-closure writer.
+ * Machinery only: no outcome inference, no model execution, no external proof.
+ * Local hashes never prove sanctioned execution, owner authorization, a pushed
+ * tag, or the issue-comment freeze boundary.
  */
-import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hashedSeed } from "../hold/arms-hold.mjs";
 import { replicationOrder } from "./arms-replication.mjs";
 import { frameDocument } from "./select-cells.mjs";
-import { POWER_JSON_SIGNIFICANT_DIGITS, powerDocument, serializePowerDocument } from "./power-replication.mjs";
+import { powerDocument, serializePowerDocument } from "./power-replication.mjs";
 import { analyzeReplication, designComplete, parseRowsJsonl } from "./analyze-replication.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 import { validateLiveEvidence } from "../../measurement-runtime/envelope.mjs";
+import {
+  normalizeRepoRelativePath,
+  readControlledRegularFile,
+  readControlledUtf8,
+  sha256ControlledRegularFile,
+  sortUtf8,
+  validateControlledDirectoryPath,
+  walkEvidenceTree,
+  writeExclusiveControlledFile,
+} from "./evidence-kernel.mjs";
+import { validateSealedPilotQuarantine } from "./pilot-evidence-validation.mjs";
+import { parseStrictJson, parseStrictJsonl } from "../../measurement-runtime/strict-json.mjs";
+import { isDirectExecution } from "./direct-entry.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const RESULTS = join(HERE, "results");
 const REPO_ROOT = join(HERE, "../../..");
-const freezeTarget = (rel) => (rel.startsWith("experiments/") || rel.startsWith("packages/") || rel.startsWith("scripts/") || rel.startsWith("provenance/") || rel.startsWith("examples/") || ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.base.json", "eslint.config.mjs", ".nvmrc"].includes(rel) ? join(REPO_ROOT, rel) : join(HERE, rel));
 const problems = [];
 const notes = [];
 const check = (condition, message) => { if (!condition) problems.push(message); };
-const sha256File = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
 const jsonText = (value) => JSON.stringify(value, null, 1) + "\n";
+const replicationRel = (rel) => `experiments/decision-gate/replication/${rel}`;
 
-function verifyFrozen() {
-  const path = join(HERE, "FROZEN.sha256");
-  if (!existsSync(path)) {
-    notes.push("FROZEN.sha256 absent (expected prefreeze; not required)");
-    return;
+function structuralProblem(message) {
+  return Object.assign(new Error(message), { structural: true });
+}
+
+/** Split an exact line-oriented manifest without silently erasing blank records. */
+function manifestTextLines(text) {
+  if (!text.endsWith("\n")) return text.length === 0 ? [] : text.split("\n");
+  const body = text.slice(0, -1);
+  return body.length === 0 ? [""] : body.split("\n");
+}
+
+function loadClosureSpec(repoRoot = REPO_ROOT) {
+  const parsed = parseStrictJson(readControlledUtf8(repoRoot, "experiments/decision-gate/replication/freeze-closure-spec.json"), { label: "freeze closure specification" });
+  if (parsed.schemaVersion !== 1 || parsed.kind !== "perfectman-exp5-freeze-closure-specification") throw structuralProblem("freeze closure specification has the wrong schema/kind");
+  if (!Array.isArray(parsed.explicitFiles) || !Array.isArray(parsed.recursiveRoots) || !Array.isArray(parsed.excludedExactNames)) throw structuralProblem("freeze closure specification lacks exact inventories");
+  for (const rel of [...parsed.explicitFiles, ...parsed.recursiveRoots]) normalizeRepoRelativePath(rel);
+  return parsed;
+}
+
+/**
+ * Complete deterministic dependency closure over the declared surface. The
+ * sole tree walker is walkEvidenceTree; symlinks and non-regular entries are
+ * violations, never omissions. Empty directories violate because they cannot
+ * contribute hashable bytes.
+ */
+export function freezeDependencyClosure({ protocolFile = null, validate = true, repoRoot = REPO_ROOT } = {}) {
+  const spec = loadClosureSpec(repoRoot);
+  const explicit = [...spec.explicitFiles];
+  if (protocolFile) explicit.push(replicationRel(protocolFile));
+  const files = [];
+  const seen = new Set();
+  const add = (rel) => {
+    const normalized = normalizeRepoRelativePath(rel);
+    if (seen.has(normalized)) {
+      validationProblems.push(`freeze dependency closure duplicate path: ${normalized}`);
+      return;
+    }
+    seen.add(normalized);
+    files.push(normalized);
+  };
+  const validationProblems = [];
+  const explicitSeen = new Set();
+  for (const rel of explicit) {
+    const normalized = normalizeRepoRelativePath(rel);
+    if (explicitSeen.has(normalized)) validationProblems.push(`freeze dependency closure duplicate path: ${normalized}`);
+    explicitSeen.add(normalized);
   }
-  const decisions = readFileSync(join(HERE, "../DECISIONS.md"), "utf8");
-  for (const line of readFileSync(path, "utf8").split("\n").filter((l) => l.trim())) {
-    const match = /^([0-9a-f]{64})  (.+)$/.exec(line);
+  for (const rel of explicit) {
+    try {
+      readControlledRegularFile(repoRoot, rel, { rejectHardLinks: true });
+      add(rel);
+    } catch {
+      validationProblems.push(`explicit dependency absent, unreadable, hard-linked, or non-regular: ${rel}`);
+    }
+  }
+  const recursiveSeen = new Set();
+  for (const rootRel of spec.recursiveRoots) {
+    const normalizedRoot = normalizeRepoRelativePath(rootRel);
+    if (recursiveSeen.has(normalizedRoot)) validationProblems.push(`freeze dependency closure duplicate recursive root: ${normalizedRoot}`);
+    recursiveSeen.add(normalizedRoot);
+    let controlledRoot = null;
+    try {
+      controlledRoot = validateControlledDirectoryPath(repoRoot, rootRel);
+    } catch {
+      validationProblems.push(`dependency ${rootRel}: recursive root is outside the controlled root or has a non-directory/symlinked parent component`);
+      continue;
+    }
+    const inventory = walkEvidenceTree(controlledRoot, { excludeNames: spec.excludedExactNames });
+    for (const violation of inventory.violations) validationProblems.push(`dependency ${violation.path}: ${violation.type} (${violation.violationClass})`);
+    if (inventory.violations.some((v) => v.violationClass === "root-absent" || v.violationClass === "root-not-real-directory")) continue;
+    if (inventory.files.length === 0) validationProblems.push(`dependency ${rootRel}: empty directory`);
+    for (const file of inventory.files) {
+      const rel = `${rootRel}/${file}`;
+      try {
+        // Opening through the controlled path is part of closure validation:
+        // unreadable files, symlinked ancestry, hard-link custody ambiguity,
+        // and non-regular substitutions all fail closed rather than being
+        // admitted merely because the walker classified a directory entry.
+        readControlledRegularFile(repoRoot, rel, { rejectHardLinks: true });
+        add(rel);
+      } catch {
+        validationProblems.push(`dependency ${rel}: unreadable, hard-linked, non-regular, or behind symlinked ancestry`);
+      }
+    }
+    for (const dir of inventory.directories) {
+      const prefix = `${dir}/`;
+      if (!inventory.files.some((file) => file.startsWith(prefix))) validationProblems.push(`dependency ${dir}: empty directory`);
+    }
+  }
+  const sorted = sortUtf8(files);
+  if (validate && validationProblems.length > 0) throw structuralProblem(`freeze dependency closure incomplete or type-invalid: ${validationProblems.length} structural problem(s): ${validationProblems.slice(0, 5).join("; ")}`);
+  return { files: sorted, spec, problems: validationProblems };
+}
+
+function frozenLines(files) {
+  return files.map((rel) => `${sha256ControlledRegularFile(REPO_ROOT, rel)}  ${rel}`);
+}
+
+function deterministicInputsValid(repoRoot = REPO_ROOT) {
+  const errs = [];
+  const read = (rel, label) => {
+    try {
+      return readControlledUtf8(repoRoot, normalizeRepoRelativePath(rel));
+    } catch {
+      throw structuralProblem(`${label}: absent or not a controlled regular file`);
+    }
+  };
+  try {
+    if (read("experiments/decision-gate/replication/results/frame.json", "frame") !== jsonText(frameDocument())) errs.push("results/frame.json does not byte-match select-cells.mjs output");
+    if (read("experiments/decision-gate/replication/results/power.json", "power") !== serializePowerDocument(powerDocument())) errs.push("results/power.json does not byte-match power-replication.mjs output");
+  } catch (error) {
+    errs.push(error.message);
+  }
+  return errs;
+}
+
+function pilotEvidenceValid(replicationDir = HERE, repoRoot = REPO_ROOT) {
+  const validated = validateSealedPilotQuarantine(join(replicationDir, "pilot"), { repoRoot });
+  return validated.problems;
+}
+
+export function validateDraftWriterPreconditions({ replicationDir = HERE, repoRoot = REPO_ROOT } = {}) {
+  const errs = [...deterministicInputsValid(repoRoot), ...pilotEvidenceValid(replicationDir, repoRoot)];
+  let draft;
+  try {
+    draft = readControlledUtf8(replicationDir, "DRAFT-PRE-REGISTRATION.md", { rejectHardLinks: false });
+  } catch (error) {
+    errs.push(error.message);
+    return errs;
+  }
+  if (!draft.includes("DRAFT — unfrozen — not evidence — not authorization")) errs.push("DRAFT-PRE-REGISTRATION.md lacks its exact unfrozen/non-authorization banner");
+  if (draft.includes("ARTIFACT-MISSING")) errs.push("DRAFT-PRE-REGISTRATION.md still contains unresolved artifact-missing placeholders");
+  return errs;
+}
+
+export function validateFinalWriterPreconditions({ replicationDir = HERE, repoRoot = REPO_ROOT } = {}) {
+  const errs = [...deterministicInputsValid(repoRoot), ...pilotEvidenceValid(replicationDir, repoRoot)];
+  let finalText;
+  try {
+    finalText = readControlledUtf8(replicationDir, "PRE-REGISTRATION.md", { rejectHardLinks: false });
+  } catch (error) {
+    errs.push(error.message);
+    return errs;
+  }
+  if (/unfrozen|DRAFT|not authorization/i.test(finalText)) errs.push("PRE-REGISTRATION.md still carries an unfrozen/draft/non-authorization marker");
+  if (finalText.includes("ARTIFACT-MISSING")) errs.push("PRE-REGISTRATION.md still contains unresolved artifact-missing placeholders");
+  return errs;
+}
+
+function writeFreezeArtifact(kind) {
+  const isFinal = kind === "final";
+  const protocolFile = isFinal ? "PRE-REGISTRATION.md" : "DRAFT-PRE-REGISTRATION.md";
+  const output = isFinal ? "FROZEN.sha256" : "FROZEN.draft.sha256";
+  const prevalidation = isFinal ? validateFinalWriterPreconditions() : validateDraftWriterPreconditions();
+  if (prevalidation.length > 0) throw structuralErrorList("freeze writer validation failed before hashing", prevalidation);
+  const closure = freezeDependencyClosure({ protocolFile, validate: true });
+  const lines = frozenLines(closure.files);
+  writeExclusiveControlledFile(HERE, output, lines.join("\n") + "\n");
+  console.error(`${output} written with ${lines.length} dependency-closure entries; this local file is not execution provenance, a pushed tag, issue-comment proof, or external freeze proof`);
+}
+
+function structuralErrorList(prefix, errors) {
+  return structuralProblem(`${prefix}: ${errors.length} structural problem(s): ${errors.slice(0, 8).join("; ")}`);
+}
+
+function runWriterCli() {
+  if (!process.argv.includes("--dry-run-frozen") && !process.argv.includes("--write-frozen-draft") && !process.argv.includes("--write-frozen")) return false;
+  try {
+    if (process.argv.includes("--write-frozen")) writeFreezeArtifact("final");
+    else if (process.argv.includes("--write-frozen-draft")) writeFreezeArtifact("draft");
+    else {
+      // Dry-run validates the exact complete closure first. It never filters
+      // missing inputs into a convenient subset and never creates bytes.
+      const closure = freezeDependencyClosure({ protocolFile: "DRAFT-PRE-REGISTRATION.md", validate: true });
+      const lines = frozenLines(closure.files);
+      process.stdout.write(lines.join("\n") + "\n");
+      console.error(`dry-run freeze dependency closure validated ${lines.length} complete files; no artifact was written and this is not freeze proof`);
+    }
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+  process.exit(0);
+}
+
+export function verifyFreezeManifestText(text, { repoRoot = REPO_ROOT, decisionsText = "" } = {}) {
+  const out = { problems: [], notes: [] };
+  if (!text.endsWith("\n") || text.endsWith("\n\n")) out.problems.push("freeze manifest final newline format mismatch");
+  const lines = manifestTextLines(text);
+  const paths = [];
+  for (const [index, line] of lines.entries()) {
+    const match = /^([0-9a-f]{64})  ([A-Za-z0-9_.\-/]+)$/.exec(line);
     if (!match) {
-      problems.push(`malformed FROZEN.sha256 line ${JSON.stringify(line)}`);
+      out.problems.push(`malformed freeze manifest line ${index + 1}`);
       continue;
     }
     const [, pinned, rel] = match;
-    const target = freezeTarget(rel);
-    if (!existsSync(target)) {
-      problems.push(`frozen input missing: ${rel}`);
+    paths.push(rel);
+    let actual = null;
+    try {
+      actual = sha256ControlledRegularFile(repoRoot, rel);
+    } catch {
+      out.problems.push(`frozen input missing or non-regular: ${rel}`);
       continue;
     }
-    const actual = sha256File(target);
+    if (actual !== pinned && !decisionsText.includes(rel)) out.problems.push(`frozen input byte mismatch without a dated decision naming it: ${rel}`);
+    if (actual !== pinned && decisionsText.includes(rel)) out.notes.push(`frozen input deviation named in decisions: ${rel}`);
+  }
+  if (JSON.stringify(paths) !== JSON.stringify(sortUtf8(paths))) out.problems.push("freeze manifest paths are not deterministic UTF-8-byte order");
+  if (new Set(paths).size !== paths.length) out.problems.push("freeze manifest contains duplicate paths");
+  return out;
+}
+
+/**
+ * Exact pre-execution local freeze verification. Unlike the report checker,
+ * this admits no dated-deviation note: the manifest must have exact line
+ * format, exact deterministic closure membership, and exact current hashes.
+ * Passing still means only local byte closure, never external freeze proof.
+ */
+export function verifyExactLocalFreezeClosure({ replicationDir = HERE, repoRoot = REPO_ROOT, protocolFile = "PRE-REGISTRATION.md", manifestFile = "FROZEN.sha256" } = {}) {
+  const problems = [];
+  let text;
+  try {
+    text = readControlledUtf8(replicationDir, manifestFile, { rejectHardLinks: true });
+  } catch {
+    return { ok: false, problems: [`${manifestFile} is absent, unreadable, hard-linked, or not a controlled regular file`], files: [] };
+  }
+  const basic = verifyFreezeManifestText(text, { repoRoot, decisionsText: "" });
+  problems.push(...basic.problems.map((problem) => `${manifestFile}: ${problem}`));
+  const entries = [];
+  for (const line of manifestTextLines(text)) {
+    const match = /^([0-9a-f]{64})  ([A-Za-z0-9_.\-/]+)$/.exec(line);
+    if (match) entries.push({ sha256: match[1], path: match[2] });
+  }
+  let closure = null;
+  try {
+    closure = freezeDependencyClosure({ protocolFile, validate: true, repoRoot });
+  } catch (error) {
+    problems.push(`local freeze dependency closure cannot be reconstructed completely: ${error instanceof Error ? error.message : "validation failure"}`);
+  }
+  if (closure) {
+    const manifestPaths = entries.map((entry) => entry.path);
+    if (JSON.stringify(manifestPaths) !== JSON.stringify(closure.files)) {
+      problems.push(`${manifestFile}: membership differs from the exact reconstructed dependency closure`);
+    }
+    const closureSet = new Set(closure.files);
+    for (const entry of entries) {
+      if (!closureSet.has(entry.path)) continue;
+      try {
+        const actual = sha256ControlledRegularFile(repoRoot, entry.path, { rejectHardLinks: true });
+        if (actual !== entry.sha256) problems.push(`${manifestFile}: hash verification failed for ${entry.path}`);
+      } catch {
+        problems.push(`${manifestFile}: hash input unavailable or custody-invalid for ${entry.path}`);
+      }
+    }
+  }
+  return { ok: problems.length === 0, problems, files: entries.map((entry) => entry.path) };
+}
+
+function verifyFrozen() {
+  let text;
+  try {
+    text = readControlledUtf8(HERE, "FROZEN.sha256", { rejectHardLinks: false });
+  } catch {
+    notes.push("FROZEN.sha256 absent (expected prefreeze; not required)");
+    return;
+  }
+  let decisions = "";
+  try {
+    decisions = readControlledUtf8(join(HERE, ".."), "DECISIONS.md", { rejectHardLinks: false });
+  } catch {
+    problems.push("experiments/decision-gate/DECISIONS.md is unavailable for deviation checks");
+  }
+  check(text.endsWith("\n") && !text.endsWith("\n\n"), "FROZEN.sha256 final newline format mismatch");
+  const lines = manifestTextLines(text);
+  const paths = [];
+  for (const [index, line] of lines.entries()) {
+    const match = /^([0-9a-f]{64})  ([A-Za-z0-9_.\-/]+)$/.exec(line);
+    if (!match) {
+      problems.push(`malformed FROZEN.sha256 line ${index + 1}`);
+      continue;
+    }
+    const [, pinned, rel] = match;
+    paths.push(rel);
+    let actual = null;
+    try {
+      actual = sha256ControlledRegularFile(REPO_ROOT, rel);
+    } catch {
+      problems.push(`frozen input missing or non-regular: ${rel}`);
+      continue;
+    }
     if (actual !== pinned && !decisions.includes(rel)) problems.push(`frozen input byte mismatch without a dated decision naming it: ${rel}`);
     if (actual !== pinned && decisions.includes(rel)) notes.push(`frozen input deviation named in decisions: ${rel}`);
   }
+  check(JSON.stringify(paths) === JSON.stringify(sortUtf8(paths)), "FROZEN.sha256 paths are not deterministic UTF-8-byte order");
+  check(new Set(paths).size === paths.length, "FROZEN.sha256 contains duplicate paths");
+}
+
+function resultInventory() {
+  const inventory = walkEvidenceTree(RESULTS);
+  for (const violation of inventory.violations) problems.push(`results/${violation.path}: ${violation.type} (${violation.violationClass})`);
+  for (const dir of inventory.directories) problems.push(`results/${dir}: unexpected directory in exact results boundary`);
+  const deterministic = new Set(["frame.json", "power.json"]);
+  const evidenceShaped = (file) => file === "SHA256SUMS" || /^(rows|calls|sessions)-.+\.jsonl$/.test(file) || /^analysis-.+\.json$/.test(file) || /^live-envelope-.+\.json$/.test(file) || /^(server|run)-.+\.log$/.test(file) || /^runtime/.test(file);
+  for (const file of inventory.files) {
+    if (!deterministic.has(file) && !evidenceShaped(file)) problems.push(`results/${file}: unexpected regular file in exact results boundary`);
+  }
+  return inventory.files;
 }
 
 function verifySha256Sums(rowFiles) {
-  const sums = join(RESULTS, "SHA256SUMS");
   if (rowFiles.length === 0) {
     notes.push("no rows exist; results/SHA256SUMS is not required prefreeze");
     return;
   }
-  check(existsSync(sums), "rows exist but results/SHA256SUMS is absent");
-  if (!existsSync(sums)) return;
+  let text;
+  try {
+    text = readControlledUtf8(RESULTS, "SHA256SUMS", { rejectHardLinks: true });
+  } catch {
+    problems.push("rows exist but results/SHA256SUMS is absent or non-regular");
+    return;
+  }
   const entries = new Map();
-  for (const line of readFileSync(sums, "utf8").split("\n").filter((l) => l.trim())) {
-    const match = /^([0-9a-f]{64})  (.+)$/.exec(line);
+  const lines = manifestTextLines(text);
+  for (const line of lines) {
+    const match = /^([0-9a-f]{64})  ([A-Za-z0-9_.\-/]+)$/.exec(line);
     if (!match) {
-      problems.push(`malformed SHA256SUMS line ${JSON.stringify(line)}`);
+      problems.push("malformed SHA256SUMS line");
       continue;
     }
     entries.set(match[2], match[1]);
   }
   for (const file of rowFiles) {
-    const actual = sha256File(join(RESULTS, file));
+    let actual = null;
+    try {
+      actual = sha256ControlledRegularFile(RESULTS, file, { rejectHardLinks: true });
+    } catch {
+      problems.push(`evidence artifact missing or non-regular for ${file}`);
+      continue;
+    }
     check(entries.get(file) === actual, `SHA256SUMS pin mismatch or missing for ${file}`);
+  }
+}
+
+function readJsonlStrict(path, label) {
+  try {
+    const parseProblems = [];
+    const records = parseStrictJsonl(readControlledUtf8(RESULTS, path, { rejectHardLinks: true }), label, parseProblems);
+    if (parseProblems.length > 0) {
+      problems.push(`${label}: malformed or duplicate-key JSONL`);
+      return [];
+    }
+    return records;
+  } catch {
+    problems.push(`${label}: malformed or unreadable JSONL`);
+    return [];
+  }
+}
+
+/** Post-completion live-evidence validator. It emits schema/binding problem strings only, never prompts, completions, speech, or outcome values. */
+function verifyLiveEvidenceIfRowsExist(rowFiles) {
+  for (const file of rowFiles) {
+    const model = file.replace(/^rows-/, "").replace(/\.jsonl$/, "");
+    const envelopeName = `live-envelope-${model}.json`;
+    const callsName = `calls-${model}.jsonl`;
+    const sessionsName = `sessions-${model}.jsonl`;
+    let envelope = null;
+    try {
+      envelope = parseStrictJson(readControlledUtf8(RESULTS, envelopeName, { rejectHardLinks: true }), { label: envelopeName });
+    } catch {
+      problems.push(`rows-${model}.jsonl exists without a controlled exact measurement envelope artifact`);
+      continue;
+    }
+    const rows = readJsonlStrict(file, `rows-${model}.jsonl`);
+    const calls = readJsonlStrict(callsName, `calls-${model}.jsonl`);
+    const sessions = readJsonlStrict(sessionsName, `sessions-${model}.jsonl`);
+    for (const problem of validateLiveEvidence({ envelope, rows, calls, sessions })) problems.push(`${model} live evidence: ${problem}`);
+    check(rows.every((row) => row?.measurement?.kind === "perfectman-live-row-binding-v1"), `rows-${model}.jsonl is not exactly v2-measurement-bound`);
+    check(rows.every((row) => row?.experimentId !== "exp5-replication-prefreeze-operational-pilot-v1" && row?.scene !== REGISTERED_FRAME.pilotCellExcluded), `rows-${model}.jsonl contains pilot identity or the excluded pilot cell`);
+  }
+}
+
+function verifyAnalysesIfRowsExist(rowFiles) {
+  for (const file of rowFiles) {
+    const model = file.replace(/^rows-/, "").replace(/\.jsonl$/, "");
+    const analysisName = `analysis-${model}.json`;
+    let analysisText = null;
+    try {
+      analysisText = readControlledUtf8(RESULTS, analysisName, { rejectHardLinks: true });
+    } catch {
+      continue;
+    }
+    let rowText = "";
+    try {
+      rowText = readControlledUtf8(RESULTS, file, { rejectHardLinks: true });
+    } catch {
+      problems.push(`analysis-${model}.json exists without controlled rows`);
+      continue;
+    }
+    const parsed = parseRowsJsonl(rowText);
+    const regenerated = parsed.errors.length > 0
+      ? { status: "registered-live-result-unavailable", reason: "strict JSONL parsing failed", parseErrors: parsed.errors.slice(0, 30) }
+      : analyzeReplication(parsed.rows);
+    check(analysisText === jsonText(regenerated), `analysis-${model}.json does not byte-match regeneration from rows`);
   }
 }
 
@@ -131,27 +501,16 @@ function syntheticCompleteRows() {
 function negativeControls() {
   const complete = syntheticCompleteRows();
   check(designComplete(complete).conformant, "synthetic complete design control is not conformant");
-
-  const missing = complete.slice(1);
-  const missingAnalysis = analyzeReplication(missing);
+  const missingAnalysis = analyzeReplication(complete.slice(1));
   check(missingAnalysis.status === "registered-live-result-unavailable", "missing-row synthetic control did not return registered-live-result-unavailable");
   check(!("families" in missingAnalysis), "missing-row synthetic control exposed outcome families");
-
-  const duplicated = [...complete, complete[0]];
-  const duplicateAnalysis = analyzeReplication(duplicated);
+  const duplicateAnalysis = analyzeReplication([...complete, complete[0]]);
   check(duplicateAnalysis.status === "registered-live-result-unavailable", "duplicated-row synthetic control did not return registered-live-result-unavailable");
   check(!("families" in duplicateAnalysis), "duplicated-row synthetic control exposed outcome families");
-
   const yokedMismatch = complete.map((row) => {
     if (row.arm !== "yoked-random" || row.rep !== 0 || row.scene !== REGISTERED_FRAME.cells[0].id) return row;
     const speakerCalls = row.speakerCalls + 1;
-    return {
-      ...row,
-      speakerCalls,
-      calls: row.calls + 1,
-      callsByAgent: { ...row.callsByAgent, [row.speaker]: speakerCalls },
-      providerAnswers: row.providerAnswers + 1,
-    };
+    return { ...row, speakerCalls, calls: row.calls + 1, callsByAgent: { ...row.callsByAgent, [row.speaker]: speakerCalls }, providerAnswers: row.providerAnswers + 1 };
   });
   const yokedAnalysis = analyzeReplication(yokedMismatch);
   check(yokedAnalysis.status === "complete", "synthetic complete control did not analyze as complete");
@@ -159,7 +518,7 @@ function negativeControls() {
 }
 
 function runnerStaticControls() {
-  const source = readFileSync(join(HERE, "run-replication.mjs"), "utf8");
+  const source = readControlledUtf8(HERE, "run-replication.mjs", { rejectHardLinks: false });
   for (const field of ["holderSpeech", "speakerSpeech", "holdPass", "fallbacks", "providerSilence"]) {
     check(!new RegExp(`console\\.(?:error|log)\\([^\\n]*row\\.${field}`).test(source), `run-replication.mjs prints outcome field ${field}`);
   }
@@ -169,10 +528,15 @@ function runnerStaticControls() {
   check(source.includes("reconcileMeasurementJournal"), "confirmatory runner lost fail-closed row/journal reconciliation");
   check(source.includes("structural row cap") && source.includes("structural provider-call cap"), "confirmatory runner lost structural row/call caps");
   check(source.includes("row-start compute threshold") && source.includes("not a hard host cap"), "confirmatory runner lost exact scientific/hard CPU-cap semantics");
+  check(source.includes("verifyExactLocalFreezeClosure") && source.includes("readExternalFreezeProofInput") && source.includes("--external-freeze-proof") && source.includes("validateLivePreExecutionBoundary({ replicationDir: HERE"), "confirmatory runner lacks exact local closure plus distinct external-proof pre-execution gates");
+  check(source.indexOf("validateLivePreExecutionBoundary({ replicationDir: HERE") >= 0 && source.indexOf("validateLivePreExecutionBoundary({ replicationDir: HERE") < source.indexOf("mkdirSync(dirname(args.out)"), "confirmatory runner does not enforce the freeze/proof boundary before output-directory creation");
+  check(source.indexOf("validateLivePreExecutionBoundary({ replicationDir: HERE") >= 0 && source.indexOf("validateLivePreExecutionBoundary({ replicationDir: HERE") < source.indexOf('await load("packages/shared/dist/index.js")'), "confirmatory runner does not enforce the freeze/proof boundary before dynamic runtime loading");
 
-  const pilot = readFileSync(join(HERE, "run-replication-pilot.mjs"), "utf8");
-  const operational = readFileSync(join(HERE, "pilot-operational.mjs"), "utf8");
-  const summarizer = readFileSync(join(HERE, "summarize-pilot-operational.mjs"), "utf8");
+  const pilot = readControlledUtf8(HERE, "run-replication-pilot.mjs", { rejectHardLinks: false });
+  const operational = readControlledUtf8(HERE, "pilot-operational.mjs", { rejectHardLinks: false });
+  const summarizer = `${readControlledUtf8(HERE, "summarize-pilot-operational.mjs", { rejectHardLinks: false })}\n${readControlledUtf8(HERE, "pilot-operational-summary-core.mjs", { rejectHardLinks: false })}`;
+  const kernel = readControlledUtf8(HERE, "evidence-kernel.mjs", { rejectHardLinks: false });
+  const prefreeze = readControlledUtf8(HERE, "check-prefreeze.mjs", { rejectHardLinks: false });
   check(pilot.includes("PILOT_EXPERIMENT_ID") && operational.includes("exp5-replication-prefreeze-operational-pilot-v1"), "pilot runner lacks a distinct pilot experiment identity");
   check(pilot.includes("measurementRowId") && pilot.includes("openMeasurementRow") && pilot.includes("measurementRequestFields") && pilot.includes("closeMeasurementRow"), "pilot runner is not wired to exact v2 row open/request/close measurement binding");
   check(pilot.includes("models: [args.modelKey]"), "pilot runner does not invoke withServers for exactly one model at a time");
@@ -187,227 +551,30 @@ function runnerStaticControls() {
   check(summarizer.includes("prohibitedOutputsAbsent") && summarizer.includes("contentlessSpeechOperational") && summarizer.includes("costExtrapolationInputs"), "pilot operational summarizer lacks its required contentless/cost/boundary schema");
   check(operational.includes("PILOT_PROHIBITED_OUTPUT_NAMES") && summarizer.includes("prohibitedOutputsAbsent: [...PILOT_PROHIBITED_OUTPUT_NAMES]") && !/prohibitedOutputsAbsent:\s*\{/.test(summarizer), "pilot operational summary absence declarations are not the exact non-colliding value-list representation");
   check(pilot.includes("contentlessSpeechCountsFromCommittedEvents(artifact.events)") && operational.includes("contentlessSpeechCountsFromCommittedEvents") && !operational.includes("contentlessSpeechCountsFromCompletions"), "contentless-speech operational metric is not wired to engine-committed events");
+  check(kernel.includes("walkEvidenceTree") && kernel.includes("O_NOFOLLOW") && kernel.includes("rejectHardLinks") && kernel.includes("validateControlledDirectoryPath"), "typed evidence kernel lacks its no-follow/descriptor/custody/parent-directory boundary");
+  const strictJson = readControlledUtf8(join(HERE, "../../measurement-runtime"), "strict-json.mjs", { rejectHardLinks: false });
+  check(strictJson.includes("duplicate object key") && strictJson.includes("isCanonicalIsoTimestamp") && strictJson.includes("YYYY-MM-DDTHH:MM:SS.sssZ"), "strict evidence JSON utility lacks recursive duplicate-key and canonical ISO boundaries");
+  check(!/readdirSync\(.*withFileTypes:\s*true/.test(prefreeze), "check-prefreeze.mjs contains a hidden second direct walker");
 }
 
-function verifyDeterministicInputs() {
-  const expectedFrame = jsonText(frameDocument());
-  check(readFileSync(join(RESULTS, "frame.json"), "utf8") === expectedFrame, "results/frame.json does not byte-match select-cells.mjs output");
-  const censusPath = join(HERE, "pilot/mock-consults.json");
-  check(existsSync(censusPath), "pilot/mock-consults.json is missing");
-  if (existsSync(censusPath)) {
-    const census = JSON.parse(readFileSync(censusPath, "utf8"));
-    check(census.artifactStatus === "prefreeze-mock-consult-count-plumbing-non-evidence", "mock census lacks its non-evidence status");
-    check(census.consultCountsOnly === true && census.outcomeDataRead === false, "mock census is not explicitly consult-count-only plumbing");
-    check(census.cells?.length === 59, "mock census does not cover exactly 59 cells");
-    check(census.cells?.every((c) => Number.isInteger(c.holderCalls) && Number.isInteger(c.speakerCalls) && !("holderSpeech" in c) && !("holdPass" in c)), "mock census carries outcome fields or lacks integer consult counts");
+function runChecks() {
+  verifyFrozen();
+  const files = resultInventory();
+  const rowFiles = files.filter((f) => /^rows-.+\.jsonl$/.test(f));
+  const evidenceArtifacts = files.filter((f) => /^(rows|calls|sessions)-.+\.jsonl$/.test(f) || /^analysis-.+\.json$/.test(f) || /^live-envelope-.+\.json$/.test(f) || /^(server|run)-.+\.log$/.test(f) || /^runtime/.test(f));
+  verifySha256Sums(evidenceArtifacts);
+  verifyLiveEvidenceIfRowsExist(rowFiles);
+  verifyAnalysesIfRowsExist(rowFiles);
+  negativeControls();
+  runnerStaticControls();
+
+  if (problems.length > 0) {
+    console.error(`[replication-check] FAIL — ${problems.length} structural problem(s):`);
+    for (const problem of problems) console.error(`  ${problem}`);
+    process.exit(1);
   }
-  const powerPath = join(RESULTS, "power.json");
-  check(existsSync(powerPath), "results/power.json is missing");
-  if (existsSync(powerPath) && existsSync(censusPath)) {
-    check(readFileSync(powerPath, "utf8") === serializePowerDocument(powerDocument()), "results/power.json does not byte-match power-replication.mjs output");
-    const power = JSON.parse(readFileSync(powerPath, "utf8"));
-    check(power.registeredExpectations?.llama1b?.includes("not positive"), "power artifact lacks the registered not-positive Llama P5 expectation");
-    check(power.canonicalSerialization?.significantDigits === POWER_JSON_SIGNIFICANT_DIGITS && power.canonicalSerialization?.comparison === "strict-byte-equality-no-numeric-tolerance" && power.canonicalSerialization?.scope === "prefreeze-power-planning-artifact-only-never-outcome-rows-or-analyses", "power artifact lacks the governed canonical serialization declaration");
-  }
+  for (const note of notes) console.error(`[replication-check] note: ${note}`);
+  console.log("[replication-check] PASS — typed prefreeze plumbing, closure machinery, report boundary, and synthetic negative controls are intact. Machinery only; no local hash is external freeze proof.");
 }
 
-
-function readJsonlStrict(path, label) {
-  try {
-    return readFileSync(path, "utf8").split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
-  } catch {
-    problems.push(`${label}: malformed or unreadable JSONL`);
-    return [];
-  }
-}
-
-/** Post-completion live-evidence validator. It emits schema/binding problem strings only, never prompts, completions, speech, or outcome values. */
-function verifyLiveEvidenceIfRowsExist(rowFiles) {
-  for (const file of rowFiles) {
-    const model = file.replace(/^rows-/, "").replace(/\.jsonl$/, "");
-    const envelopePath = join(RESULTS, `live-envelope-${model}.json`);
-    const callsPath = join(RESULTS, `calls-${model}.jsonl`);
-    const sessionsPath = join(RESULTS, `sessions-${model}.jsonl`);
-    for (const [path, label] of [[envelopePath, "envelope"], [callsPath, "calls"], [sessionsPath, "sessions"]]) {
-      check(existsSync(path), `rows-${model}.jsonl exists without its exact measurement ${label} artifact`);
-    }
-    if (!existsSync(envelopePath) || !existsSync(callsPath) || !existsSync(sessionsPath)) continue;
-    let envelope = null;
-    try {
-      envelope = JSON.parse(readFileSync(envelopePath, "utf8"));
-    } catch {
-      problems.push(`live-envelope-${model}.json is malformed JSON`);
-      continue;
-    }
-    const rows = readJsonlStrict(join(RESULTS, file), `rows-${model}.jsonl`);
-    const calls = readJsonlStrict(callsPath, `calls-${model}.jsonl`);
-    const sessions = readJsonlStrict(sessionsPath, `sessions-${model}.jsonl`);
-    for (const problem of validateLiveEvidence({ envelope, rows, calls, sessions })) {
-      problems.push(`${model} live evidence: ${problem}`);
-    }
-    check(rows.every((row) => row?.measurement?.kind === "perfectman-live-row-binding-v1"), `rows-${model}.jsonl is not exactly v2-measurement-bound`);
-    check(rows.every((row) => row?.experimentId !== "exp5-replication-prefreeze-operational-pilot-v1" && row?.scene !== REGISTERED_FRAME.pilotCellExcluded), `rows-${model}.jsonl contains pilot identity or the excluded pilot cell`);
-  }
-}
-
-function verifyAnalysesIfRowsExist(rowFiles) {
-  for (const file of rowFiles) {
-    const model = file.replace(/^rows-/, "").replace(/\.jsonl$/, "");
-    const analysisPath = join(RESULTS, `analysis-${model}.json`);
-    if (!existsSync(analysisPath)) continue;
-    const parsed = parseRowsJsonl(readFileSync(join(RESULTS, file), "utf8"));
-    const regenerated = parsed.errors.length > 0
-      ? { status: "registered-live-result-unavailable", reason: "strict JSONL parsing failed", parseErrors: parsed.errors.slice(0, 30) }
-      : analyzeReplication(parsed.rows);
-    check(readFileSync(analysisPath, "utf8") === jsonText(regenerated), `analysis-${model}.json does not byte-match regeneration from rows`);
-  }
-}
-function walkTrackedClosure(rel) {
-  const root = join(REPO_ROOT, rel);
-  if (!existsSync(root)) return [];
-  const out = [];
-  const walk = (path, relative) => {
-    for (const entry of readdirSync(path, { withFileTypes: true })) {
-      if (["node_modules", "dist", ".git"].includes(entry.name)) continue;
-      const childRel = relative ? `${relative}/${entry.name}` : entry.name;
-      const child = join(path, entry.name);
-      if (entry.isDirectory()) walk(child, childRel);
-      else if (entry.isFile()) out.push(`${rel}/${childRel}`);
-    }
-  };
-  walk(root, "");
-  return out;
-}
-
-function replicationLocalFiles() {
-  const out = [];
-  for (const entry of readdirSync(HERE, { withFileTypes: true })) {
-    if (!entry.isFile()) continue;
-    if (/\.(mjs|json|md)$/.test(entry.name) && !["PREFREEZE.md", "RESULTS.md", "FROZEN.sha256", "FROZEN.draft.sha256"].includes(entry.name)) out.push(entry.name);
-  }
-  out.push("results/frame.json", "results/power.json", "pilot/mock-consults.json");
-  out.push("pilot/operational-summary.json");
-  return [...new Set(out.map((rel) => `experiments/decision-gate/replication/${rel}`))].sort();
-}
-
-/** Explicit dependency closure required before an honest freeze manifest. */
-export function freezeDependencyClosure({ includePreregistration = true } = {}) {
-  const files = new Set(replicationLocalFiles());
-  if (includePreregistration) files.add("experiments/decision-gate/replication/PRE-REGISTRATION.md");
-  for (const rel of [
-    "experiments/decision-gate/analyze.mjs",
-    "experiments/decision-gate/arms.mjs",
-    "experiments/decision-gate/hold/arms-hold.mjs",
-    "experiments/decision-gate/sampled/analyze-sampled.mjs",
-    "experiments/decision-gate/sampled/arms-sampled.mjs",
-    "experiments/decision-gate/sampled/registered-inputs.mjs",
-    "experiments/decision-gate/sampled/plan-live.json",
-    "experiments/decision-gate/sampled/results/selection.json",
-    "experiments/decision-gate/sampled/results/analysis-qwen15.json",
-    "experiments/decision-gate/sampled/results/analysis-llama1b.json",
-    "experiments/decision-gate/sampled/results/SHA256SUMS",
-    "experiments/decision-gate/serve_llama.py",
-    "scripts/ci/check-live-envelope.mjs",
-    "scripts/ci/check-measurement-template.mjs",
-    "scripts/ci/check-live-quickstart.mjs",
-    "scripts/ci/check-provenance-manifest.mjs",
-    "scripts/ci/experiment-evidence-boundary.mjs",
-    "experiments/measurement-runtime/envelope.mjs",
-    "experiments/measurement-runtime/envelope.schema.json",
-    "experiments/measurement-runtime/serve_llama_v2.py",
-    "experiments/measurement-runtime/requirements-build.lock",
-    "experiments/measurement-runtime/requirements-live.lock",
-    "experiments/measurement-runtime/test/live-envelope.test.mjs",
-    "experiments/measurement-runtime/fixture-server.mjs",
-    "scripts/repro/models.json",
-    "scripts/repro/fetch-models.mjs",
-    "scripts/repro/live.mjs",
-    "scripts/repro/checksums.mjs",
-    "scripts/repro/cutoff.mjs",
-    "scripts/repro/preflight-shared-host.mjs",
-    "provenance/persona-scenario-manifest.json",
-    "provenance/experiment-evidence-boundary.json",
-    "package.json",
-    "pnpm-lock.yaml",
-    "pnpm-workspace.yaml",
-    "tsconfig.base.json",
-    "eslint.config.mjs",
-    ".nvmrc",
-  ]) files.add(rel);
-  for (const rel of [
-    "experiments/measurement-runtime/fixtures",
-    "packages/shared/src",
-    "packages/eval/src",
-    "packages/server/src",
-    "packages/engine/src",
-    "packages/hotel/src",
-    "examples/simulations/live-quickstart",
-  ]) {
-    for (const file of walkTrackedClosure(rel)) files.add(file);
-  }
-  for (const rel of [
-    "packages/shared/package.json",
-    "packages/eval/package.json",
-    "packages/server/package.json",
-    "packages/engine/package.json",
-    "packages/hotel/package.json",
-    "packages/shared/tsconfig.json",
-    "packages/eval/tsconfig.json",
-    "packages/server/tsconfig.json",
-    "packages/engine/tsconfig.json",
-    "packages/hotel/tsconfig.json",
-  ]) if (existsSync(join(REPO_ROOT, rel))) files.add(rel);
-  return [...files].sort();
-}
-
-function frozenLines(files) {
-  return files.map((rel) => `${sha256File(freezeTarget(rel))}  ${rel}`);
-}
-
-function writeFrozen() {
-  const files = freezeDependencyClosure({ includePreregistration: true });
-  const missing = files.filter((rel) => !existsSync(freezeTarget(rel)));
-  if (missing.length > 0) throw new Error(`freeze dependency closure is incomplete; missing ${missing.join(", ")}`);
-  const lines = frozenLines(files);
-  writeFileSync(join(HERE, "FROZEN.sha256"), lines.join("\n") + "\n");
-  console.error(`FROZEN.sha256 written with ${lines.length} dependency-closure entries; this local file is not a tag or freeze proof by itself`);
-}
-
-if (process.argv.includes("--dry-run-frozen") || process.argv.includes("--write-frozen-draft")) {
-  const finalMode = process.argv.includes("--write-frozen");
-  const files = freezeDependencyClosure({ includePreregistration: finalMode }).filter((rel) => existsSync(freezeTarget(rel)));
-  const missingDraft = [existsSync(join(HERE, "DRAFT-PRE-REGISTRATION.md")) ? null : "DRAFT-PRE-REGISTRATION.md", existsSync(join(HERE, "pilot/operational-summary.json")) ? null : "pilot/operational-summary.json"].filter(Boolean);
-  const lines = frozenLines(files);
-  if (process.argv.includes("--dry-run-frozen")) {
-    process.stdout.write(lines.join("\n") + "\n");
-    console.error(`dry-run freeze dependency closure contains ${lines.length} existing files; no freeze artifact was created${missingDraft.length ? `; missing draft input ${missingDraft.join(", ")}` : ""}`);
-  } else {
-    writeFileSync(join(HERE, "FROZEN.draft.sha256"), lines.join("\n") + "\n");
-    console.error(`FROZEN.draft.sha256 written with ${lines.length} dependency-closure entries; this is explicitly unfrozen draft plumbing, not proof`);
-  }
-  process.exit(0);
-}
-
-if (process.argv.includes("--write-frozen")) {
-  writeFrozen();
-  process.exit(0);
-}
-
-verifyDeterministicInputs();
-verifyFrozen();
-const resultFiles = existsSync(RESULTS) ? readdirSync(RESULTS).sort() : [];
-const rowFiles = resultFiles.filter((f) => /^rows-.+\.jsonl$/.test(f));
-const evidenceArtifacts = resultFiles.filter((f) => /^(rows|calls|sessions)-.+\.jsonl$/.test(f) || /^analysis-.+\.json$/.test(f) || /^live-envelope-.+\.json$/.test(f) || /^(server|run)-.+\.log$/.test(f) || /^runtime/.test(f));
-verifySha256Sums(evidenceArtifacts);
-verifyLiveEvidenceIfRowsExist(rowFiles);
-verifyAnalysesIfRowsExist(rowFiles);
-negativeControls();
-runnerStaticControls();
-
-if (problems.length > 0) {
-  console.error(`[replication-check] FAIL — ${problems.length} problem(s):`);
-  for (const problem of problems) console.error(`  ${problem}`);
-  process.exit(1);
-}
-for (const note of notes) console.error(`[replication-check] note: ${note}`);
-console.log("[replication-check] PASS — prefreeze plumbing, report boundary, and synthetic negative controls are intact.");
+if (isDirectExecution(import.meta.url) && !runWriterCli()) runChecks();

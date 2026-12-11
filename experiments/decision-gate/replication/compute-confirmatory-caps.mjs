@@ -3,8 +3,7 @@
  * Computes confirmatory CPU-cap inputs from the operational pilot summary.
  * This is cap-planning arithmetic only; it never reads or emits outcomes.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { isDirectExecution } from "./direct-entry.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 import {
@@ -13,6 +12,9 @@ import {
   PILOT_MAX_IN_ROW_OVERRUN_SECONDS,
   PILOT_ROWS_PER_MODEL,
 } from "./pilot-operational.mjs";
+import { readControlledUtf8, writeExclusiveControlledFile } from "./evidence-kernel.mjs";
+import { parseStrictJson } from "../../measurement-runtime/strict-json.mjs";
+import { validateSealedPilotQuarantine } from "./pilot-evidence-validation.mjs";
 
 export function computeConfirmatoryCaps(summary) {
   if (summary?.artifactClass !== PILOT_ARTIFACT_CLASS || summary.outcomeDataRead !== false || summary.analysisPermitted !== false) {
@@ -80,11 +82,16 @@ function main(argv) {
     else throw new Error(`unknown argument ${argv[i]}`);
   }
   if (!input || !out) throw new Error("usage: compute-confirmatory-caps.mjs --operational-summary operational-summary.json --out confirmatory-caps.json");
-  const result = computeConfirmatoryCaps(JSON.parse(readFileSync(input, "utf8")));
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify(result, null, 1) + "\n");
-  console.error(`confirmatory cap planning written: ${result.valid ? "valid" : "invalid"}`);
-  if (!result.valid) process.exitCode = 1;
+  const sealed = validateSealedPilotQuarantine(dirname(input));
+  if (!sealed.ok) throw new Error(`sealed pilot evidence validation failed with ${sealed.problems.length} structural problem(s); refusing cap arithmetic`);
+  const result = computeConfirmatoryCaps(parseStrictJson(readControlledUtf8(dirname(input), basename(input), { rejectHardLinks: true }), { label: "operational summary input" }));
+  if (!result.valid) {
+    console.error("confirmatory cap planning not written: input validation failed; canonical output creation is forbidden");
+    process.exitCode = 1;
+    return;
+  }
+  writeExclusiveControlledFile(dirname(out), basename(out), JSON.stringify(result, null, 1) + "\n");
+  console.error("confirmatory cap planning written: valid");
 }
 
 if (isDirectExecution(import.meta.url)) {

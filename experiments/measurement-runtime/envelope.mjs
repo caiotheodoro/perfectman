@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { isCanonicalIsoTimestamp, parseStrictJson } from "./strict-json.mjs";
 
 export const LIVE_ENVELOPE_SCHEMA_VERSION = 1;
 export const LIVE_ENVELOPE_KIND = "perfectman-live-measurement-envelope";
@@ -270,7 +271,7 @@ export function readJsonLines(text, label, problems) {
   for (const [index, line] of lines.entries()) {
     if (!line.trim()) continue;
     try {
-      records.push(JSON.parse(line));
+      records.push(parseStrictJson(line, { label: `${label}:${index + 1}` }));
     } catch (err) {
       problems.push(`${label}:${index + 1}: malformed JSONL record: ${err.message}`);
     }
@@ -286,6 +287,7 @@ function validateEnvelope(envelope, problems) {
   if (envelope?.schemaVersion !== LIVE_ENVELOPE_SCHEMA_VERSION) fail(problems, "envelope schemaVersion is not 1");
   if (envelope?.kind !== LIVE_ENVELOPE_KIND) fail(problems, "envelope kind is not the live measurement envelope kind");
   if (typeof envelope?.envelopeId !== "string" || envelope.envelopeId.length < 8) fail(problems, "envelopeId is missing");
+  if (!isCanonicalIsoTimestamp(envelope?.createdAt)) fail(problems, "envelope createdAt is not the exact canonical UTC ISO-8601 instant shape");
   if (envelope?.timestampAuthority !== TIMESTAMP_AUTHORITY) fail(problems, "envelope must say timestamps are self-asserted, not external");
   if (envelope?.externalTimestamping !== false || envelope?.externalTimestampingClaim !== false) fail(problems, "envelope must not claim external timestamping");
   if (!HEX40.test(envelope?.repository?.commit ?? "")) fail(problems, "envelope repository.commit is not a full commit hash");

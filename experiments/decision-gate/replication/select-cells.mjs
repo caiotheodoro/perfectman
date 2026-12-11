@@ -8,10 +8,11 @@
  * frame before any outcome-producing run exists.
  */
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { basename, dirname } from "node:path";
 import { HOLD_RECIPES, REPLICATION_PERSONA_IDS, buildHoldScene } from "../../../packages/shared/dist/index.js";
 import { isDirectExecution } from "./direct-entry.mjs";
 import { fnv, mulberry32 } from "../hold/arms-hold.mjs";
+import { writeExclusiveControlledFile } from "./evidence-kernel.mjs";
 
 export const PILOT_SEED = "replication-pilot:v1";
 
@@ -51,6 +52,6 @@ if (isDirectExecution(import.meta.url)) {
   const out = process.argv.includes("--out") ? process.argv[process.argv.indexOf("--out") + 1] : null;
   const doc = frameDocument();
   const text = JSON.stringify(doc, null, 1) + "\n";
-  if (out) writeFileSync(out, text);
+  if (out) writeExclusiveControlledFile(dirname(out), basename(out), text);
   else process.stdout.write(text);
 }

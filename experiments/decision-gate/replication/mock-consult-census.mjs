@@ -4,13 +4,13 @@
  * the engine arm under the mock provider solely to count decision consults per
  * census cell. It deliberately drops every speech/pass/fallback outcome field.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDirectExecution } from "./direct-entry.mjs";
 import { hashedSeed, holdRow } from "../hold/arms-hold.mjs";
 import { frameDocument } from "./select-cells.mjs";
 import { REPLICATION_ARMS } from "./arms-replication.mjs";
+import { writeExclusiveControlledFile } from "./evidence-kernel.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const load = (rel) => import(pathToFileURL(join(ROOT, rel)).href);
@@ -72,7 +72,6 @@ if (isDirectExecution(import.meta.url)) {
   const outIndex = process.argv.indexOf("--out");
   const out = resolve(outIndex >= 0 ? process.argv[outIndex + 1] : join(ROOT, "experiments/decision-gate/replication/pilot/mock-consults.json"));
   const doc = await mockConsultCensus();
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify(doc, null, 1) + "\n");
+  writeExclusiveControlledFile(dirname(out), basename(out), JSON.stringify(doc, null, 1) + "\n");
   console.error(`mock consult census written for ${doc.cells.length} cells; consult-count plumbing only`);
 }

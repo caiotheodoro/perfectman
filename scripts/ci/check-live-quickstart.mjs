@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseStrictJson } from "../../experiments/measurement-runtime/strict-json.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const MANIFEST_PATH = "examples/simulations/live-quickstart/manifest.json";
@@ -20,7 +21,7 @@ const check = (condition, message) => {
   if (!condition) fail(message);
 };
 const sha256File = (path) => createHash("sha256").update(readFileSync(join(ROOT, path))).digest("hex");
-const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
+const readJson = (path) => parseStrictJson(readFileSync(join(ROOT, path), "utf8"), { label: path });
 const hex64 = (value) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
 
 function parseArgs(argv) {
