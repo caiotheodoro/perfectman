@@ -46,6 +46,15 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../../..");
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
 
+test("operational summarizer executes through a symlinked invocation path", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pilot-summarizer-link-"));
+  const link = join(dir, "summarize-pilot-operational.mjs");
+  symlinkSync(join(HERE, "summarize-pilot-operational.mjs"), link);
+  const result = spawnSync(process.execPath, [link], { encoding: "utf8" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /operational summary error class/);
+});
+
 test("pilot construction constants are exact", () => {
   assert.equal(PILOT_STRUCTURAL_ROW_CAP_PER_MODEL, 7);
   assert.equal(PILOT_STRUCTURAL_CALL_CAP_PER_MODEL, 42);
