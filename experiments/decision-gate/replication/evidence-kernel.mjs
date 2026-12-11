@@ -72,6 +72,28 @@ function safeLstat(path) {
   }
 }
 
+
+/** Validate a controlled repository-relative directory through every parent component. */
+export function validateControlledDirectoryPath(root, rel = ".") {
+  const rootAbsolute = resolve(root);
+  const rootStats = safeLstat(rootAbsolute);
+  if (!rootStats || !rootStats.isDirectory() || rootStats.isSymbolicLink()) {
+    throw Object.assign(new Error("boundary violation: controlled root is absent, non-directory, or a symlink"), { code: "EVIDENCE_BOUNDARY" });
+  }
+  if (rel === ".") return rootAbsolute;
+  const normalized = normalizeRepoRelativePath(rel);
+  let cursor = rootAbsolute;
+  const parts = normalized.split("/");
+  for (const [index, part] of parts.entries()) {
+    cursor = join(cursor, part);
+    const stats = safeLstat(cursor);
+    if (!stats || !stats.isDirectory() || stats.isSymbolicLink()) {
+      throw Object.assign(new Error(`boundary violation: directory component is not a real directory: ${parts.slice(0, index + 1).join("/")}`), { code: "EVIDENCE_BOUNDARY" });
+    }
+  }
+  return cursor;
+}
+
 /**
  * Open a controlled regular file only after exact parent/final type checks.
  * The returned object owns an already-open descriptor. Callers must close it.

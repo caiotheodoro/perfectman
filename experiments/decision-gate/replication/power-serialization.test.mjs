@@ -96,6 +96,7 @@ function copyPrefreezeInputTree() {
   cpSync(join(HERE, "../sampled/arms-sampled.mjs"), join(decisionGate, "sampled/arms-sampled.mjs"));
   cpSync(join(HERE, "../../../packages/shared/dist"), join(repoRoot, "packages/shared/dist"), { recursive: true });
   cpSync(join(HERE, "../../measurement-runtime/envelope.mjs"), join(repoRoot, "experiments/measurement-runtime/envelope.mjs"));
+  cpSync(join(HERE, "../../measurement-runtime/strict-json.mjs"), join(repoRoot, "experiments/measurement-runtime/strict-json.mjs"));
   symlinkSync(join(HERE, "../../../node_modules"), join(repoRoot, "node_modules"), { type: "dir" });
   symlinkSync(join(HERE, "../../../packages/shared/node_modules"), join(repoRoot, "packages/shared/node_modules"), { type: "dir" });
   for (const name of ["analysis-qwen15.json", "analysis-llama1b.json"]) {

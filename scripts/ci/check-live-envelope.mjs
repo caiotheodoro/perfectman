@@ -12,6 +12,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { readJsonLines, validateLiveEvidence } from "../../experiments/measurement-runtime/envelope.mjs";
+import { parseStrictJson } from "../../experiments/measurement-runtime/strict-json.mjs";
 
 function parseArgs(argv) {
   const out = {};
@@ -40,7 +41,7 @@ function main() {
   const problems = [];
   let envelope;
   try {
-    envelope = JSON.parse(readFileSync(resolve(process.cwd(), args["--envelope"]), "utf8"));
+    envelope = parseStrictJson(readFileSync(resolve(process.cwd(), args["--envelope"]), "utf8"), { label: "measurement envelope" });
   } catch (err) {
     console.error(`envelope is not parseable JSON: ${err.message}`);
     process.exit(1);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -21,7 +21,10 @@ import {
 } from "./pilot-evidence-validation.mjs";
 import { measurementRowId, sha256Canonical, sha256Text, validateLiveEvidence } from "../../measurement-runtime/envelope.mjs";
 import { readControlledRegularFile, sha256ControlledRegularFile, validateExactNamespace, writeExclusiveControlledFile } from "./evidence-kernel.mjs";
-import { freezeDependencyClosure, validateDraftWriterPreconditions, validateFinalWriterPreconditions, verifyFreezeManifestText } from "./check-replication.mjs";
+import { freezeDependencyClosure, validateDraftWriterPreconditions, validateFinalWriterPreconditions, verifyExactLocalFreezeClosure, verifyFreezeManifestText } from "./check-replication.mjs";
+import { validateLivePreExecutionBoundary } from "./run-replication.mjs";
+import { EXTERNAL_FREEZE_PROOF_OWNER_DECISION_PATH } from "./external-freeze-proof.mjs";
+import { canonicalIsoChronologyValid, isCanonicalIsoTimestamp, parseStrictJson } from "../../measurement-runtime/strict-json.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../../..");
@@ -395,6 +398,81 @@ test("row/schema mutation matrix rejects count, shape, identity, ordering, and c
   rmSync(malformed.dir, { recursive: true, force: true });
 });
 
+test("strict evidence JSON rejects duplicate keys at root and nested operational, measurement, and provenance objects", () => {
+  for (const text of [
+    "{\"a\":1,\"a\":2}",
+    "{\"operational\":{\"committedSpeechEvents\":0,\"committedSpeechEvents\":1}}",
+    "{\"measurement\":{\"rowId\":\"x\",\"rowId\":\"y\"}}",
+    "{\"provenance\":{\"blocked\":false,\"blocked\":true}}",
+    "{\"outer\":[{\"provenance\":{\"blocked\":false,\"blocked\":true}}]}",
+    "{\"\\u0061\":1,\"a\":2}",
+    "{\"__proto__\":{\"polluted\":false},\"__proto__\":{\"polluted\":true}}",
+  ]) {
+    assert.throws(() => parseStrictJson(text), /duplicate object key/, `duplicate-key parser probe passed: ${text}`);
+  }
+  assert.deepEqual(parseStrictJson("{\"outer\":[{\"a\":1}]}", { label: "control" }), { outer: [{ a: 1 }] });
+  const protoControl = parseStrictJson("{\"__proto__\":{\"polluted\":false}}", { label: "control" });
+  assert.equal(Object.hasOwn(protoControl, "__proto__"), true, "__proto__ key was not preserved as an own property");
+  assert.equal({}.polluted, undefined, "__proto__ parser control polluted the object prototype");
+
+  const mutateRawFirstRow = (pilot, mutate) => {
+    const path = rowsPath(pilot);
+    const lines = readFileSync(path, "utf8").trim().split("\n");
+    lines[0] = mutate(lines[0]);
+    writeFileSync(path, `${lines.join("\n")}\n`);
+    repin(pilot);
+  };
+  const rootDuplicate = cloneFixture();
+  mutateRawFirstRow(rootDuplicate.pilot, (line) => line.replace("{\"schemaVersion\":1,", "{\"schemaVersion\":1,\"schemaVersion\":1,"));
+  assertInvalid(rootDuplicate.pilot, "JSON1 duplicate root key");
+  rmSync(rootDuplicate.dir, { recursive: true, force: true });
+
+  const operationalDuplicate = cloneFixture();
+  const validOperational = "\"operational\":{\"committedSpeechEvents\":0,\"contentlessCommittedSpeechEvents\":0}";
+  mutateRawFirstRow(operationalDuplicate.pilot, (line) => line.replace(validOperational, `"operational":{"holderSpeech":1},${validOperational}`));
+  const operationalResult = assertInvalid(operationalDuplicate.pilot, "JSON2 losing duplicate operational object hiding prohibited key");
+  assert.ok(!operationalResult.problems.join("\n").includes("holderSpeech\":1"), "JSON2 leaked raw duplicate content");
+  rmSync(operationalDuplicate.dir, { recursive: true, force: true });
+
+  const measurementDuplicate = cloneFixture();
+  mutateRawFirstRow(measurementDuplicate.pilot, (line) => line.replace("\"measurement\":{\"schemaVersion\":1,", "\"measurement\":{\"schemaVersion\":1,\"schemaVersion\":1,"));
+  assertInvalid(measurementDuplicate.pilot, "JSON3 duplicate nested measurement key");
+  rmSync(measurementDuplicate.dir, { recursive: true, force: true });
+});
+
+test("canonical ISO timestamp boundary matrix accepts exact UTC instants and rejects host-permissive or invalid forms", () => {
+  assert.equal(isCanonicalIsoTimestamp("2027-01-01T00:00:00.000Z"), true);
+  assert.equal(isCanonicalIsoTimestamp("2028-02-29T23:59:59.999Z"), true);
+  for (const invalid of [
+    "01/01/2027 00:00:00",
+    "2027-01-01T00:00:00Z",
+    "2027-01-01T00:00:00.000+00:00",
+    "2027-02-29T00:00:00.000Z",
+    "2027-01-01 00:00:00.000Z",
+    "2027-13-01T00:00:00.000Z",
+    "2027-01-01T24:00:00.000Z",
+  ]) assert.equal(isCanonicalIsoTimestamp(invalid), false, `noncanonical timestamp accepted: ${invalid}`);
+  assert.equal(canonicalIsoChronologyValid("2027-01-01T00:00:00.000Z", "2027-01-01T00:00:00.000Z"), true);
+  assert.equal(canonicalIsoChronologyValid("2027-01-01T00:00:00.001Z", "2027-01-01T00:00:00.000Z"), false);
+
+  const timestampCases = [
+    ["TS1 host Date.parse slash form", "01/01/2027 00:00:00", "01/01/2027 00:00:01"],
+    ["TS2 missing milliseconds", "2027-01-01T00:00:00Z", "2027-01-01T00:00:01Z"],
+    ["TS3 numeric offset instead of Z", "2027-01-01T00:00:00.000+00:00", "2027-01-01T00:00:01.000+00:00"],
+    ["TS4 impossible calendar date", "2027-02-29T00:00:00.000Z", "2027-02-29T00:00:01.000Z"],
+    ["TS5 reversed canonical instants", "2027-01-01T00:00:01.000Z", "2027-01-01T00:00:00.000Z"],
+  ];
+  for (const [id, startedAt, finishedAt] of timestampCases) {
+    const fixture = cloneFixture();
+    const rows = readRows(fixture.pilot);
+    rows[0] = { ...rows[0], startedAt, finishedAt };
+    writeRows(fixture.pilot, rows);
+    repin(fixture.pilot);
+    assertInvalid(fixture.pilot, id);
+    rmSync(fixture.dir, { recursive: true, force: true });
+  }
+});
+
 test("cross-artifact mutation matrix rejects journal/session/call/binding/summary/pin inconsistency and never leaks sentinel payloads", () => {
   const mutateAndCheck = (id, mutate) => {
     const fixture = cloneFixture();
@@ -582,6 +660,32 @@ test("dependency/writer mutation matrix rejects symlink omission, missing inputs
   symlinkSync(join(symlinkDir.root, "packages/eval/src"), join(symlinkDir.root, "packages/shared/src"), "dir");
   assert.throws(() => freezeDependencyClosure({ protocolFile: "DRAFT-PRE-REGISTRATION.md", repoRoot: symlinkDir.root }), /symlink|type-invalid|root-not-real-directory/, "DW2 symlinked dependency directory passed");
 
+  const parentSymlink = makeDependencyFixture();
+  const outside = mkdtempSync(join(tmpdir(), "pm-exp5-outside-examples-"));
+  mkdirSync(join(outside, "simulations/live-quickstart"), { recursive: true });
+  writeFileSync(join(outside, "simulations/live-quickstart/outside.txt"), "outside mutable bytes\n");
+  rmSync(join(parentSymlink.root, "examples"), { recursive: true, force: true });
+  symlinkSync(outside, join(parentSymlink.root, "examples"), "dir");
+  assert.throws(() => freezeDependencyClosure({ protocolFile: "DRAFT-PRE-REGISTRATION.md", repoRoot: parentSymlink.root }), /symlinked parent|outside the controlled root|type-invalid/, "DW14 exact examples parent-symlink probe admitted outside content");
+  rmSync(parentSymlink.root, { recursive: true, force: true });
+  rmSync(outside, { recursive: true, force: true });
+
+  const hardlinked = makeDependencyFixture();
+  linkSync(join(hardlinked.root, "packages/shared/src/synthetic.txt"), join(hardlinked.root, "packages/shared/src/hardlinked.txt"));
+  assert.throws(() => freezeDependencyClosure({ protocolFile: "DRAFT-PRE-REGISTRATION.md", repoRoot: hardlinked.root }), /hard-linked|type-invalid/, "DW15 hard-linked recursive dependency passed");
+  rmSync(hardlinked.root, { recursive: true, force: true });
+
+  const unreadable = makeDependencyFixture();
+  chmodSync(join(unreadable.root, "packages/shared/src/synthetic.txt"), 0o000);
+  assert.throws(() => freezeDependencyClosure({ protocolFile: "DRAFT-PRE-REGISTRATION.md", repoRoot: unreadable.root }), /unreadable|type-invalid/, "DW16 unreadable recursive dependency passed");
+  chmodSync(join(unreadable.root, "packages/shared/src/synthetic.txt"), 0o644);
+  rmSync(unreadable.root, { recursive: true, force: true });
+
+  const fifoDependency = makeDependencyFixture();
+  mkfifo(join(fifoDependency.root, "packages/shared/src/blocking fifo"));
+  assert.throws(() => freezeDependencyClosure({ protocolFile: "DRAFT-PRE-REGISTRATION.md", repoRoot: fifoDependency.root }), /fifo|type-invalid/, "DW17 recursive dependency FIFO passed or blocked");
+  rmSync(fifoDependency.root, { recursive: true, force: true });
+
   const emptyDir = makeDependencyFixture();
   mkdirSync(join(emptyDir.root, "packages/shared/src/empty"));
   assert.throws(() => freezeDependencyClosure({ protocolFile: "DRAFT-PRE-REGISTRATION.md", repoRoot: emptyDir.root }), /empty directory/, "DW4 empty dependency directory passed");
@@ -596,6 +700,14 @@ test("dependency/writer mutation matrix rejects symlink omission, missing inputs
   duplicate.explicitFiles.push("package.json");
   writeFileSync(specFile, JSON.stringify(duplicate, null, 1) + "\n");
   assert.throws(() => freezeDependencyClosure({ protocolFile: "DRAFT-PRE-REGISTRATION.md", repoRoot: duplicateSpec.root }), /duplicate path/, "DW11 duplicate dependency path passed");
+
+  const duplicateRootSpec = makeDependencyFixture();
+  const rootSpecFile = join(duplicateRootSpec.root, "experiments/decision-gate/replication/freeze-closure-spec.json");
+  const duplicateRoot = JSON.parse(readFileSync(rootSpecFile, "utf8"));
+  duplicateRoot.recursiveRoots.push("packages/shared/src");
+  writeFileSync(rootSpecFile, JSON.stringify(duplicateRoot, null, 1) + "\n");
+  assert.throws(() => freezeDependencyClosure({ protocolFile: "DRAFT-PRE-REGISTRATION.md", repoRoot: duplicateRootSpec.root }), /duplicate recursive root|duplicate path/, "DW18 duplicate recursive dependency root passed");
+  rmSync(duplicateRootSpec.root, { recursive: true, force: true });
 
   const invalidPin = cloneFixture();
   const invalidRows = readRows(invalidPin.pilot);
@@ -617,6 +729,49 @@ test("dependency/writer mutation matrix rejects symlink omission, missing inputs
 });
 
 
+test("canonical writer validation matrix leaves no output after invalid operational inputs", () => {
+  const valid = cloneFixture();
+  const validOut = join(valid.dir, "canonical-operational-summary.json");
+  const validRun = spawnSync(process.execPath, [
+    join(HERE, "summarize-pilot-operational.mjs"),
+    "--model", `qwen15=${join(valid.pilot, "pilot-live-qwen15")}`,
+    "--out", validOut,
+  ], { encoding: "utf8" });
+  assert.equal(validRun.status, 0, validRun.stderr);
+  assert.equal(existsSync(validOut), true, "valid summarizer control did not create its output");
+  rmSync(valid.dir, { recursive: true, force: true });
+
+  const invalid = cloneFixture();
+  const rows = readRows(invalid.pilot);
+  rows[0] = { ...rows[0], unregisteredPayload: {} };
+  writeRows(invalid.pilot, rows);
+  const invalidOut = join(invalid.dir, "operational-summary.json");
+  const invalidRun = spawnSync(process.execPath, [
+    join(HERE, "summarize-pilot-operational.mjs"),
+    "--model", `qwen15=${join(invalid.pilot, "pilot-live-qwen15")}`,
+    "--out", invalidOut,
+  ], { encoding: "utf8" });
+  assert.notEqual(invalidRun.status, 0, "W1 invalid summarizer input exited zero");
+  assert.equal(existsSync(invalidOut), false, "W1 invalid summarizer left a canonical/partial output");
+  assert.match(invalidRun.stderr, /not written|validation failure/i);
+  rmSync(invalid.dir, { recursive: true, force: true });
+
+  const capsInvalid = cloneFixture();
+  const capRows = readRows(capsInvalid.pilot);
+  capRows[0] = { ...capRows[0], unregisteredPayload: {} };
+  writeRows(capsInvalid.pilot, capRows);
+  repin(capsInvalid.pilot);
+  const capsOut = join(capsInvalid.dir, "confirmatory-caps.json");
+  const capsRun = spawnSync(process.execPath, [
+    join(HERE, "compute-confirmatory-caps.mjs"),
+    "--operational-summary", join(capsInvalid.pilot, "operational-summary.json"),
+    "--out", capsOut,
+  ], { encoding: "utf8" });
+  assert.notEqual(capsRun.status, 0, "W2 invalid cap input exited zero");
+  assert.equal(existsSync(capsOut), false, "W2 invalid cap writer left a canonical/partial output");
+  rmSync(capsInvalid.dir, { recursive: true, force: true });
+});
+
 function makeWriterPreconditionFixture() {
   const fixture = cloneFixture();
   const root = mkdtempSync(join(tmpdir(), "pm-exp5-writer-root-"));
@@ -637,6 +792,151 @@ function makeWriterPreconditionFixture() {
   rmSync(fixture.dir, { recursive: true, force: true });
   return { root, repoRoot: root, replicationDir };
 }
+
+function validProofInput() {
+  return {
+    schemaVersion: 1,
+    kind: "perfectman-exp5-external-freeze-proof-input",
+    artifactClass: "custody_input_not_self_asserted_external_truth",
+    proofSubject: {
+      repository: "caiotheodoro/perfectman",
+      protocolTag: "prereg-exp5",
+      freezeCommitSha1: "a".repeat(40),
+      annotatedTagObjectSha1: "b".repeat(40),
+      issueCommentUrl: "https://github.com/caiotheodoro/perfectman/issues/282#issuecomment-1234567890",
+      issueCommentObservedAt: "2027-01-01T00:00:00.000Z",
+      issueCommentContainsFreezeCommitSha1: true,
+      ownerAuthorizationDecisionPath: EXTERNAL_FREEZE_PROOF_OWNER_DECISION_PATH,
+    },
+    custody: {
+      suppliedBy: "maintainer-controlled-out-of-band-channel",
+      localVerificationLimitation: "schema-and-custody-input-only-external-truth-not-established",
+    },
+  };
+}
+
+function makeRunnerGateFixture() {
+  const root = mkdtempSync(join(tmpdir(), "pm-exp5-runner-gate-"));
+  const repo = join(root, "repo");
+  const copyRel = (rel) => {
+    mkdirSync(dirname(join(repo, rel)), { recursive: true });
+    cpSync(join(ROOT, rel), join(repo, rel));
+  };
+  // Copy only machinery and registered-design inputs needed by module imports.
+  // In particular this fixture must not copy historical measurement-outcome
+  // artifacts merely because they live elsewhere under experiments/decision-gate.
+  const replicationSource = join(ROOT, "experiments/decision-gate/replication");
+  for (const name of readdirSync(replicationSource)) {
+    if (name.endsWith(".mjs") && !name.endsWith(".test.mjs")) copyRel(`experiments/decision-gate/replication/${name}`);
+  }
+  for (const rel of [
+    "experiments/decision-gate/replication/freeze-closure-spec.json",
+    "experiments/decision-gate/replication/plan-replication.json",
+    "experiments/decision-gate/replication/results/frame.json",
+    "experiments/decision-gate/analyze.mjs",
+    "experiments/decision-gate/arms.mjs",
+    "experiments/decision-gate/hold/arms-hold.mjs",
+    "experiments/decision-gate/sampled/analyze-sampled.mjs",
+    "experiments/decision-gate/sampled/arms-sampled.mjs",
+    "experiments/decision-gate/sampled/registered-inputs.mjs",
+    "experiments/decision-gate/sampled/plan-live.json",
+    "experiments/decision-gate/sampled/results/selection.json",
+    "experiments/measurement-runtime/envelope.mjs",
+    "experiments/measurement-runtime/strict-json.mjs",
+  ]) copyRel(rel);
+  mkdirSync(join(repo, "packages/shared"), { recursive: true });
+  cpSync(join(ROOT, "packages/shared/dist"), join(repo, "packages/shared/dist"), { recursive: true });
+  const replicationDir = join(repo, "experiments/decision-gate/replication");
+  const spec = parseStrictJson(readFileSync(join(replicationDir, "freeze-closure-spec.json"), "utf8"), { label: "runner fixture closure spec" });
+  for (const rel of spec.explicitFiles) {
+    const target = join(repo, rel);
+    if (!existsSync(target)) {
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, `synthetic closure placeholder for ${rel}\n`);
+    }
+  }
+  for (const rootRel of spec.recursiveRoots) {
+    const target = join(repo, rootRel);
+    mkdirSync(target, { recursive: true });
+    if (!existsSync(join(target, "synthetic.txt"))) writeFileSync(join(target, "synthetic.txt"), "synthetic recursive dependency bytes\n");
+  }
+  writeFileSync(join(replicationDir, "PRE-REGISTRATION.md"), "synthetic final protocol fixture — not authorization\n");
+  const closure = freezeDependencyClosure({ protocolFile: "PRE-REGISTRATION.md", repoRoot: repo, validate: true });
+  const manifest = `${closure.files.map((rel) => `${sha256ControlledRegularFile(repo, rel, { rejectHardLinks: true })}  ${rel}`).join("\n")}\n`;
+  writeFileSync(join(replicationDir, "FROZEN.sha256"), manifest);
+  const verification = verifyExactLocalFreezeClosure({ replicationDir, repoRoot: repo });
+  assert.deepEqual(verification.problems, [], "runner-gate local freeze fixture is not exactly valid");
+  const proofPath = join(root, "proof-input.json");
+  writeFileSync(proofPath, JSON.stringify(validProofInput(), null, 1) + "\n");
+  assert.equal(validateLivePreExecutionBoundary({ replicationDir, repoRoot: repo, externalFreezeProofPath: proofPath }), true, "runner-gate proof/local control did not pass");
+  return { root, repo, replicationDir, proofPath, manifest, proofText: readFileSync(proofPath, "utf8") };
+}
+
+function runnerProbe(fixture, label, { proofText = fixture.proofText } = {}) {
+  const outDir = join(fixture.root, `${label}-out`);
+  const proofPath = join(fixture.root, `${label}-proof.json`);
+  writeFileSync(proofPath, proofText);
+  const args = [
+    join(fixture.replicationDir, "run-replication.mjs"),
+    "--mode", "live",
+    "--base-url", "http://127.0.0.1:9/v1",
+    "--model", "synthetic-model",
+    "--out", join(outDir, "rows.jsonl"),
+    "--calls", join(outDir, "calls.jsonl"),
+    "--cpu-budget", "0",
+    "--envelope", join(fixture.root, "unused-envelope.json"),
+    "--server-instance-id", "synthetic-server",
+    "--journal", join(outDir, "rows.journal.jsonl"),
+    "--sessions", join(outDir, "sessions.jsonl"),
+    "--open-row-url", "http://127.0.0.1:9/measurement/rows/open",
+    "--close-row-url", "http://127.0.0.1:9/measurement/rows/close",
+    "--external-freeze-proof", proofPath,
+  ];
+  return { args, outDir, proofPath, run: () => spawnSync(process.execPath, args, { encoding: "utf8" }) };
+}
+
+test("confirmatory live pre-execution gate rejects malformed or missing freeze/proof before output-dir creation", () => {
+  const fixture = makeRunnerGateFixture();
+  const frozenPath = join(fixture.replicationDir, "FROZEN.sha256");
+  const cases = [];
+
+  for (const [label, malformed] of [
+    ["leading blank line", `\n${fixture.manifest}`],
+    ["internal blank line", fixture.manifest.replace("\n", "\n\n")],
+    ["missing final newline", fixture.manifest.replace(/\n$/, "")],
+  ]) {
+    writeFileSync(frozenPath, malformed);
+    assert.equal(verifyExactLocalFreezeClosure({ replicationDir: fixture.replicationDir, repoRoot: fixture.repo }).ok, false, `freeze manifest accepted with ${label}`);
+  }
+  writeFileSync(frozenPath, fixture.manifest);
+
+  writeFileSync(frozenPath, "dummy local bytes not a valid manifest\n");
+  const g1 = runnerProbe(fixture, "g1");
+  cases.push(["G1 malformed local freeze", { probe: g1.run(), outDir: g1.outDir }]);
+  writeFileSync(frozenPath, fixture.manifest);
+
+  rmSync(frozenPath);
+  const g2 = runnerProbe(fixture, "g2");
+  cases.push(["G2 missing local freeze", { probe: g2.run(), outDir: g2.outDir }]);
+  writeFileSync(frozenPath, fixture.manifest);
+
+  const g3 = runnerProbe(fixture, "g3", { proofText: "{\"schemaVersion\":1,\"schemaVersion\":1}\n" });
+  cases.push(["G3 malformed duplicate-key external-proof input", { probe: g3.run(), outDir: g3.outDir }]);
+
+  const g4 = runnerProbe(fixture, "g4");
+  rmSync(g4.proofPath);
+  cases.push(["G4 missing external-proof input", { probe: g4.run(), outDir: g4.outDir }]);
+
+  const g5 = runnerProbe(fixture, "g5", { proofText: JSON.stringify({ ...validProofInput(), artifactClass: "self_asserted_external_truth" }, null, 1) + "\n" });
+  cases.push(["G5 self-asserted external-truth proof input", { probe: g5.run(), outDir: g5.outDir }]);
+
+  for (const [label, { probe, outDir }] of cases) {
+    assert.notEqual(probe.status, 0, `${label} crossed the live gate`);
+    assert.equal(existsSync(outDir), false, `${label} created an output directory before validation`);
+    assert.doesNotMatch(probe.stdout + probe.stderr, /rows written/, `${label} reached row production/counting`);
+  }
+  rmSync(fixture.root, { recursive: true, force: true });
+});
 
 test("writer-ordering negative controls: deterministic mutation, incomplete dry-run, final markers, bare summary, overwrite, and post-freeze mutation", () => {
   const control = makeWriterPreconditionFixture();

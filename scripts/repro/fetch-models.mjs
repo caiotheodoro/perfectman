@@ -7,8 +7,9 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
+import { parseStrictJson } from "../../experiments/measurement-runtime/strict-json.mjs";
 
-export const MODELS = JSON.parse(readFileSync(new URL("./models.json", import.meta.url), "utf8"));
+export const MODELS = parseStrictJson(readFileSync(new URL("./models.json", import.meta.url), "utf8"), { label: "scripts/repro/models.json" });
 export const urlOf = (m) => `https://huggingface.co/${m.repo}/resolve/${m.revision}/${m.file}`;
 
 export async function sha256File(path) {

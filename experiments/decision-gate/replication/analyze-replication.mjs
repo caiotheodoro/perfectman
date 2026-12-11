@@ -13,12 +13,12 @@ import { hashedSeed } from "../hold/arms-hold.mjs";
 import { canonicalRowsSha256, parseRowsJsonl } from "../sampled/analyze-sampled.mjs";
 import { replicationOrder } from "./arms-replication.mjs";
 import { REGISTERED_FRAME, REGISTERED_INPUT_PROVENANCE, REGISTERED_PLAN } from "./registered-inputs.mjs";
+import { canonicalIsoChronologyValid } from "../../measurement-runtime/strict-json.mjs";
 
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const isPlainObject = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const nonNegativeInteger = (x) => Number.isInteger(x) && x >= 0;
 const finiteNumber = (x) => typeof x === "number" && Number.isFinite(x);
-const isoTime = (x) => typeof x === "string" && Number.isFinite(Date.parse(x));
 const countObject = (x) => isPlainObject(x) && Object.values(x).every((v) => nonNegativeInteger(v));
 const sumCounts = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 
@@ -100,7 +100,7 @@ export function replicationRowProblems(rows) {
     if (cell && (r.holder !== cell.holder || r.speaker !== cell.speaker)) problems.push(`${at} holder/speaker do not match the frame`);
     if (r.id !== r.scene) problems.push(`${at}.id does not exactly equal scene`);
     if (cell && reps.includes(r.rep) && nonNegativeInteger(r.seed) && r.seed !== hashedSeed(r.scene, r.rep)) problems.push(`${at}.seed is not the registered scene/replicate seed`);
-    if (!isoTime(r.startedAt) || !isoTime(r.finishedAt) || Date.parse(r.finishedAt) < Date.parse(r.startedAt)) problems.push(`${at} timestamps are malformed or ordered incorrectly`);
+    if (!canonicalIsoChronologyValid(r.startedAt, r.finishedAt)) problems.push(`${at} timestamps are malformed or ordered incorrectly`);
     const activeArms = REPLICATION_ANALYSIS_ARMS.filter((arm) => REGISTERED_PLAN.replicates[arm]?.includes(r.rep));
     const expectedOrder = replicationOrder(activeArms, r.scene, r.rep);
     if (JSON.stringify(r.armOrder) !== JSON.stringify(expectedOrder)) problems.push(`${at}.armOrder is not exactly the deterministic replication order`);

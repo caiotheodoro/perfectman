@@ -15,6 +15,7 @@ import { PILOT_ARTIFACT_CLASS, PILOT_EXPERIMENT_ID, PILOT_JOURNAL_KIND, PILOT_MO
 import { registeredPilotMeasurementConfig } from "./pilot-config.mjs";
 import { summarizePilotOperational } from "./pilot-operational-summary-core.mjs";
 import { sha256Canonical, validateLiveEvidence } from "../../measurement-runtime/envelope.mjs";
+import { canonicalIsoChronologyValid, parseStrictJson, parseStrictJsonl } from "../../measurement-runtime/strict-json.mjs";
 import {
   readControlledUtf8,
   sha256ControlledRegularFile,
@@ -104,28 +105,18 @@ function fail(problems, message) {
 }
 
 export function parseStrictJsonlText(text, label, problems) {
-  const records = [];
-  const lines = text.split("\n");
-  if (lines.length > 0 && lines.at(-1) === "") lines.pop();
-  for (const [index, line] of lines.entries()) {
-    if (line.length === 0 || !line.trim()) {
-      fail(problems, `${label}:${index + 1}: blank JSONL record`);
-      continue;
+  return parseStrictJsonl(text, label, problems).filter((parsed) => {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      fail(problems, `${label}: record is not a JSON object`);
+      return false;
     }
-    try {
-      const parsed = JSON.parse(line);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) fail(problems, `${label}:${index + 1}: record is not a JSON object`);
-      else records.push(parsed);
-    } catch {
-      fail(problems, `${label}:${index + 1}: malformed JSON record`);
-    }
-  }
-  return records;
+    return true;
+  });
 }
 
 function readJsonArtifact(root, rel, label, problems) {
   try {
-    const parsed = JSON.parse(readControlledUtf8(root, rel, { rejectHardLinks: true }));
+    const parsed = parseStrictJson(readControlledUtf8(root, rel, { rejectHardLinks: true }), { label });
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       fail(problems, `${label}: artifact is not a JSON object`);
       return null;
@@ -161,7 +152,7 @@ function pilotRoles() {
 
 function expectedModelId(modelKey, repoRoot, problems) {
   try {
-    const models = JSON.parse(readControlledUtf8(repoRoot, "scripts/repro/models.json"));
+    const models = parseStrictJson(readControlledUtf8(repoRoot, "scripts/repro/models.json"), { label: "models registry" });
     return models?.[modelKey]?.modelId ?? null;
   } catch {
     fail(problems, "models registry: unreadable model-id input");
@@ -198,9 +189,7 @@ export function validateClosedPilotRows(rows, modelKey, repoRoot = DEFAULT_REPO_
     if (!Number.isInteger(row.armPosition) || row.armPosition < 0 || row.armPosition > 6) fail(problems, `${label}: armPosition outside [0,6]`);
     if (!Array.isArray(row.armOrder) || JSON.stringify(row.armOrder) !== JSON.stringify(expectedOrder)) fail(problems, `${label}: deterministic armOrder mismatch`);
     else if (row.armOrder[row.armPosition] !== row.arm) fail(problems, `${label}: armPosition does not select arm`);
-    const start = Date.parse(row.startedAt ?? "");
-    const end = Date.parse(row.finishedAt ?? "");
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) fail(problems, `${label}: malformed or reversed ISO timestamps`);
+    if (!canonicalIsoChronologyValid(row.startedAt, row.finishedAt)) fail(problems, `${label}: malformed or reversed canonical ISO timestamps`);
     if (row.holder !== roles.holder || row.speaker !== roles.speaker) fail(problems, `${label}: pilot cell role mismatch`);
     for (const field of ["holderCalls", "speakerCalls", "providerWireCallCount", "acceptedProviderCallCount"]) {
       if (!Number.isInteger(row[field]) || row[field] < 0) fail(problems, `${label}: ${field} is not a nonnegative integer`);
@@ -337,7 +326,7 @@ function validateOperationalSummaryRecomputation(root, models, problems) {
   const actualText = readControlledUtf8(root, "operational-summary.json", { rejectHardLinks: true });
   const regenerated = recomputeOperationalSummary(models);
   if (actualText !== canonicalOperationalSummaryText(regenerated)) fail(problems, "operational-summary.json: byte recomputation mismatch or edited self-assertion");
-  const parsed = JSON.parse(actualText);
+  const parsed = parseStrictJson(actualText, { label: "operational-summary.json" });
   for (const modelKey of PILOT_MODEL_ORDER) {
     if (parsed.models?.[modelKey]?.valid !== true || parsed.models?.[modelKey]?.rows?.completed !== PILOT_ROWS_PER_MODEL) {
       fail(problems, `operational-summary.json: ${modelKey} is not a valid complete seven-row operational summary`);

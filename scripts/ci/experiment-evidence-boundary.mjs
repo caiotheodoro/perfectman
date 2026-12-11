@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseStrictJson } from "../../experiments/measurement-runtime/strict-json.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const BOUNDARY_PATH = "provenance/experiment-evidence-boundary.json";
@@ -55,7 +56,7 @@ function isRawCallArtifact(path) {
 
 function readBoundary() {
   try {
-    return JSON.parse(readFileSync(join(ROOT, BOUNDARY_PATH), "utf8"));
+    return parseStrictJson(readFileSync(join(ROOT, BOUNDARY_PATH), "utf8"), { label: BOUNDARY_PATH });
   } catch (error) {
     fail(`${BOUNDARY_PATH}: unreadable or invalid JSON (${error instanceof Error ? error.message : String(error)})`);
     return undefined;

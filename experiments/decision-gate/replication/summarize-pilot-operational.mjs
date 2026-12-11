@@ -9,10 +9,11 @@ import { isDirectExecution } from "./direct-entry.mjs";
 import { PILOT_ARTIFACT_CLASS } from "./pilot-operational.mjs";
 import { PILOT_MODEL_CHILD_FILES, validateClosedPilotRows } from "./pilot-evidence-validation.mjs";
 import { readControlledUtf8, validateExactNamespace, writeExclusiveControlledFile } from "./evidence-kernel.mjs";
+import { parseStrictJson, parseStrictJsonl } from "../../measurement-runtime/strict-json.mjs";
 
 function readJson(dir, problems, label, filename) {
   try {
-    return JSON.parse(readControlledUtf8(dir, filename, { rejectHardLinks: true }));
+    return parseStrictJson(readControlledUtf8(dir, filename, { rejectHardLinks: true }), { label });
   } catch {
     problems.push(`${label}: unreadable JSON artifact`);
     return null;
@@ -31,21 +32,7 @@ function readJsonlControlled(dir, filename, label, problems) {
 }
 
 function parseStrictOperationalJsonl(text, label, problems) {
-  const records = [];
-  const lines = text.split("\n");
-  if (lines.at(-1) === "") lines.pop();
-  for (const [index, line] of lines.entries()) {
-    if (!line.trim()) {
-      problems.push(`${label}:${index + 1}: blank JSONL record`);
-      continue;
-    }
-    try {
-      records.push(JSON.parse(line));
-    } catch {
-      problems.push(`${label}:${index + 1}: malformed JSONL record`);
-    }
-  }
-  return records;
+  return parseStrictJsonl(text, label, problems);
 }
 
 function parseCli(argv) {
@@ -91,10 +78,14 @@ async function main(argv) {
     analysisPermitted: false,
     models: summaries,
   };
-  writeExclusiveControlledFile(dirname(out), basename(out), JSON.stringify(document, null, 1) + "\n");
   const invalid = Object.values(summaries).filter((summary) => !summary.valid).length;
-  console.error(`operational pilot summary written: ${models.length - invalid}/${models.length} model artifact sets structurally valid`);
-  if (invalid > 0) process.exitCode = 1;
+  if (invalid > 0) {
+    console.error(`operational pilot summary not written: ${models.length - invalid}/${models.length} model artifact sets structurally valid; canonical output creation is forbidden after validation failure`);
+    process.exitCode = 1;
+    return;
+  }
+  writeExclusiveControlledFile(dirname(out), basename(out), JSON.stringify(document, null, 1) + "\n");
+  console.error(`operational pilot summary written: ${models.length}/${models.length} model artifact sets structurally valid`);
 }
 
 if (isDirectExecution(import.meta.url)) {

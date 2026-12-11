@@ -20,10 +20,12 @@ import {
   readControlledUtf8,
   sha256ControlledRegularFile,
   sortUtf8,
+  validateControlledDirectoryPath,
   walkEvidenceTree,
   writeExclusiveControlledFile,
 } from "./evidence-kernel.mjs";
 import { validateSealedPilotQuarantine } from "./pilot-evidence-validation.mjs";
+import { parseStrictJson, parseStrictJsonl } from "../../measurement-runtime/strict-json.mjs";
 import { isDirectExecution } from "./direct-entry.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -39,8 +41,15 @@ function structuralProblem(message) {
   return Object.assign(new Error(message), { structural: true });
 }
 
+/** Split an exact line-oriented manifest without silently erasing blank records. */
+function manifestTextLines(text) {
+  if (!text.endsWith("\n")) return text.length === 0 ? [] : text.split("\n");
+  const body = text.slice(0, -1);
+  return body.length === 0 ? [""] : body.split("\n");
+}
+
 function loadClosureSpec(repoRoot = REPO_ROOT) {
-  const parsed = JSON.parse(readControlledUtf8(repoRoot, "experiments/decision-gate/replication/freeze-closure-spec.json"));
+  const parsed = parseStrictJson(readControlledUtf8(repoRoot, "experiments/decision-gate/replication/freeze-closure-spec.json"), { label: "freeze closure specification" });
   if (parsed.schemaVersion !== 1 || parsed.kind !== "perfectman-exp5-freeze-closure-specification") throw structuralProblem("freeze closure specification has the wrong schema/kind");
   if (!Array.isArray(parsed.explicitFiles) || !Array.isArray(parsed.recursiveRoots) || !Array.isArray(parsed.excludedExactNames)) throw structuralProblem("freeze closure specification lacks exact inventories");
   for (const rel of [...parsed.explicitFiles, ...parsed.recursiveRoots]) normalizeRepoRelativePath(rel);
@@ -61,7 +70,10 @@ export function freezeDependencyClosure({ protocolFile = null, validate = true, 
   const seen = new Set();
   const add = (rel) => {
     const normalized = normalizeRepoRelativePath(rel);
-    if (seen.has(normalized)) return;
+    if (seen.has(normalized)) {
+      validationProblems.push(`freeze dependency closure duplicate path: ${normalized}`);
+      return;
+    }
     seen.add(normalized);
     files.push(normalized);
   };
@@ -74,18 +86,41 @@ export function freezeDependencyClosure({ protocolFile = null, validate = true, 
   }
   for (const rel of explicit) {
     try {
-      readControlledRegularFile(repoRoot, rel, { rejectHardLinks: false });
+      readControlledRegularFile(repoRoot, rel, { rejectHardLinks: true });
       add(rel);
     } catch {
-      validationProblems.push(`explicit dependency absent or non-regular: ${rel}`);
+      validationProblems.push(`explicit dependency absent, unreadable, hard-linked, or non-regular: ${rel}`);
     }
   }
+  const recursiveSeen = new Set();
   for (const rootRel of spec.recursiveRoots) {
-    const inventory = walkEvidenceTree(join(repoRoot, rootRel), { excludeNames: spec.excludedExactNames });
+    const normalizedRoot = normalizeRepoRelativePath(rootRel);
+    if (recursiveSeen.has(normalizedRoot)) validationProblems.push(`freeze dependency closure duplicate recursive root: ${normalizedRoot}`);
+    recursiveSeen.add(normalizedRoot);
+    let controlledRoot = null;
+    try {
+      controlledRoot = validateControlledDirectoryPath(repoRoot, rootRel);
+    } catch {
+      validationProblems.push(`dependency ${rootRel}: recursive root is outside the controlled root or has a non-directory/symlinked parent component`);
+      continue;
+    }
+    const inventory = walkEvidenceTree(controlledRoot, { excludeNames: spec.excludedExactNames });
     for (const violation of inventory.violations) validationProblems.push(`dependency ${violation.path}: ${violation.type} (${violation.violationClass})`);
     if (inventory.violations.some((v) => v.violationClass === "root-absent" || v.violationClass === "root-not-real-directory")) continue;
     if (inventory.files.length === 0) validationProblems.push(`dependency ${rootRel}: empty directory`);
-    for (const file of inventory.files) add(`${rootRel}/${file}`);
+    for (const file of inventory.files) {
+      const rel = `${rootRel}/${file}`;
+      try {
+        // Opening through the controlled path is part of closure validation:
+        // unreadable files, symlinked ancestry, hard-link custody ambiguity,
+        // and non-regular substitutions all fail closed rather than being
+        // admitted merely because the walker classified a directory entry.
+        readControlledRegularFile(repoRoot, rel, { rejectHardLinks: true });
+        add(rel);
+      } catch {
+        validationProblems.push(`dependency ${rel}: unreadable, hard-linked, non-regular, or behind symlinked ancestry`);
+      }
+    }
     for (const dir of inventory.directories) {
       const prefix = `${dir}/`;
       if (!inventory.files.some((file) => file.startsWith(prefix))) validationProblems.push(`dependency ${dir}: empty directory`);
@@ -190,7 +225,7 @@ function runWriterCli() {
 export function verifyFreezeManifestText(text, { repoRoot = REPO_ROOT, decisionsText = "" } = {}) {
   const out = { problems: [], notes: [] };
   if (!text.endsWith("\n") || text.endsWith("\n\n")) out.problems.push("freeze manifest final newline format mismatch");
-  const lines = text.split("\n").filter((line) => line.length > 0);
+  const lines = manifestTextLines(text);
   const paths = [];
   for (const [index, line] of lines.entries()) {
     const match = /^([0-9a-f]{64})  ([A-Za-z0-9_.\-/]+)$/.exec(line);
@@ -215,6 +250,52 @@ export function verifyFreezeManifestText(text, { repoRoot = REPO_ROOT, decisions
   return out;
 }
 
+/**
+ * Exact pre-execution local freeze verification. Unlike the report checker,
+ * this admits no dated-deviation note: the manifest must have exact line
+ * format, exact deterministic closure membership, and exact current hashes.
+ * Passing still means only local byte closure, never external freeze proof.
+ */
+export function verifyExactLocalFreezeClosure({ replicationDir = HERE, repoRoot = REPO_ROOT, protocolFile = "PRE-REGISTRATION.md", manifestFile = "FROZEN.sha256" } = {}) {
+  const problems = [];
+  let text;
+  try {
+    text = readControlledUtf8(replicationDir, manifestFile, { rejectHardLinks: true });
+  } catch {
+    return { ok: false, problems: [`${manifestFile} is absent, unreadable, hard-linked, or not a controlled regular file`], files: [] };
+  }
+  const basic = verifyFreezeManifestText(text, { repoRoot, decisionsText: "" });
+  problems.push(...basic.problems.map((problem) => `${manifestFile}: ${problem}`));
+  const entries = [];
+  for (const line of manifestTextLines(text)) {
+    const match = /^([0-9a-f]{64})  ([A-Za-z0-9_.\-/]+)$/.exec(line);
+    if (match) entries.push({ sha256: match[1], path: match[2] });
+  }
+  let closure = null;
+  try {
+    closure = freezeDependencyClosure({ protocolFile, validate: true, repoRoot });
+  } catch (error) {
+    problems.push(`local freeze dependency closure cannot be reconstructed completely: ${error instanceof Error ? error.message : "validation failure"}`);
+  }
+  if (closure) {
+    const manifestPaths = entries.map((entry) => entry.path);
+    if (JSON.stringify(manifestPaths) !== JSON.stringify(closure.files)) {
+      problems.push(`${manifestFile}: membership differs from the exact reconstructed dependency closure`);
+    }
+    const closureSet = new Set(closure.files);
+    for (const entry of entries) {
+      if (!closureSet.has(entry.path)) continue;
+      try {
+        const actual = sha256ControlledRegularFile(repoRoot, entry.path, { rejectHardLinks: true });
+        if (actual !== entry.sha256) problems.push(`${manifestFile}: hash verification failed for ${entry.path}`);
+      } catch {
+        problems.push(`${manifestFile}: hash input unavailable or custody-invalid for ${entry.path}`);
+      }
+    }
+  }
+  return { ok: problems.length === 0, problems, files: entries.map((entry) => entry.path) };
+}
+
 function verifyFrozen() {
   let text;
   try {
@@ -230,7 +311,7 @@ function verifyFrozen() {
     problems.push("experiments/decision-gate/DECISIONS.md is unavailable for deviation checks");
   }
   check(text.endsWith("\n") && !text.endsWith("\n\n"), "FROZEN.sha256 final newline format mismatch");
-  const lines = text.split("\n").filter((line) => line.length > 0);
+  const lines = manifestTextLines(text);
   const paths = [];
   for (const [index, line] of lines.entries()) {
     const match = /^([0-9a-f]{64})  ([A-Za-z0-9_.\-/]+)$/.exec(line);
@@ -279,7 +360,7 @@ function verifySha256Sums(rowFiles) {
     return;
   }
   const entries = new Map();
-  const lines = text.split("\n").filter((line) => line.length > 0);
+  const lines = manifestTextLines(text);
   for (const line of lines) {
     const match = /^([0-9a-f]{64})  ([A-Za-z0-9_.\-/]+)$/.exec(line);
     if (!match) {
@@ -302,7 +383,13 @@ function verifySha256Sums(rowFiles) {
 
 function readJsonlStrict(path, label) {
   try {
-    return readControlledUtf8(RESULTS, path, { rejectHardLinks: true }).split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
+    const parseProblems = [];
+    const records = parseStrictJsonl(readControlledUtf8(RESULTS, path, { rejectHardLinks: true }), label, parseProblems);
+    if (parseProblems.length > 0) {
+      problems.push(`${label}: malformed or duplicate-key JSONL`);
+      return [];
+    }
+    return records;
   } catch {
     problems.push(`${label}: malformed or unreadable JSONL`);
     return [];
@@ -318,7 +405,7 @@ function verifyLiveEvidenceIfRowsExist(rowFiles) {
     const sessionsName = `sessions-${model}.jsonl`;
     let envelope = null;
     try {
-      envelope = JSON.parse(readControlledUtf8(RESULTS, envelopeName, { rejectHardLinks: true }));
+      envelope = parseStrictJson(readControlledUtf8(RESULTS, envelopeName, { rejectHardLinks: true }), { label: envelopeName });
     } catch {
       problems.push(`rows-${model}.jsonl exists without a controlled exact measurement envelope artifact`);
       continue;
@@ -441,7 +528,9 @@ function runnerStaticControls() {
   check(source.includes("reconcileMeasurementJournal"), "confirmatory runner lost fail-closed row/journal reconciliation");
   check(source.includes("structural row cap") && source.includes("structural provider-call cap"), "confirmatory runner lost structural row/call caps");
   check(source.includes("row-start compute threshold") && source.includes("not a hard host cap"), "confirmatory runner lost exact scientific/hard CPU-cap semantics");
-  check(source.includes("refuses to start before a controlled local final freeze closure"), "confirmatory runner does not fail closed before the freeze boundary");
+  check(source.includes("verifyExactLocalFreezeClosure") && source.includes("readExternalFreezeProofInput") && source.includes("--external-freeze-proof") && source.includes("validateLivePreExecutionBoundary({ replicationDir: HERE"), "confirmatory runner lacks exact local closure plus distinct external-proof pre-execution gates");
+  check(source.indexOf("validateLivePreExecutionBoundary({ replicationDir: HERE") >= 0 && source.indexOf("validateLivePreExecutionBoundary({ replicationDir: HERE") < source.indexOf("mkdirSync(dirname(args.out)"), "confirmatory runner does not enforce the freeze/proof boundary before output-directory creation");
+  check(source.indexOf("validateLivePreExecutionBoundary({ replicationDir: HERE") >= 0 && source.indexOf("validateLivePreExecutionBoundary({ replicationDir: HERE") < source.indexOf('await load("packages/shared/dist/index.js")'), "confirmatory runner does not enforce the freeze/proof boundary before dynamic runtime loading");
 
   const pilot = readControlledUtf8(HERE, "run-replication-pilot.mjs", { rejectHardLinks: false });
   const operational = readControlledUtf8(HERE, "pilot-operational.mjs", { rejectHardLinks: false });
@@ -462,7 +551,9 @@ function runnerStaticControls() {
   check(summarizer.includes("prohibitedOutputsAbsent") && summarizer.includes("contentlessSpeechOperational") && summarizer.includes("costExtrapolationInputs"), "pilot operational summarizer lacks its required contentless/cost/boundary schema");
   check(operational.includes("PILOT_PROHIBITED_OUTPUT_NAMES") && summarizer.includes("prohibitedOutputsAbsent: [...PILOT_PROHIBITED_OUTPUT_NAMES]") && !/prohibitedOutputsAbsent:\s*\{/.test(summarizer), "pilot operational summary absence declarations are not the exact non-colliding value-list representation");
   check(pilot.includes("contentlessSpeechCountsFromCommittedEvents(artifact.events)") && operational.includes("contentlessSpeechCountsFromCommittedEvents") && !operational.includes("contentlessSpeechCountsFromCompletions"), "contentless-speech operational metric is not wired to engine-committed events");
-  check(kernel.includes("walkEvidenceTree") && kernel.includes("O_NOFOLLOW") && kernel.includes("rejectHardLinks"), "typed evidence kernel lacks its no-follow/descriptor/custody boundary");
+  check(kernel.includes("walkEvidenceTree") && kernel.includes("O_NOFOLLOW") && kernel.includes("rejectHardLinks") && kernel.includes("validateControlledDirectoryPath"), "typed evidence kernel lacks its no-follow/descriptor/custody/parent-directory boundary");
+  const strictJson = readControlledUtf8(join(HERE, "../../measurement-runtime"), "strict-json.mjs", { rejectHardLinks: false });
+  check(strictJson.includes("duplicate object key") && strictJson.includes("isCanonicalIsoTimestamp") && strictJson.includes("YYYY-MM-DDTHH:MM:SS.sssZ"), "strict evidence JSON utility lacks recursive duplicate-key and canonical ISO boundaries");
   check(!/readdirSync\(.*withFileTypes:\s*true/.test(prefreeze), "check-prefreeze.mjs contains a hidden second direct walker");
 }
 

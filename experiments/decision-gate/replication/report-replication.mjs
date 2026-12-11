@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDirectExecution } from "./direct-entry.mjs";
 import { classifyPath, compareUtf8Bytes, readControlledUtf8, walkEvidenceTree } from "./evidence-kernel.mjs";
+import { parseStrictJson } from "../../measurement-runtime/strict-json.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const RESULTS = join(HERE, "results");
@@ -18,7 +19,7 @@ const controlledFileExists = (root, rel) => {
 
 const readJsonIf = (root, rel) => {
   if (!controlledFileExists(root, rel)) return null;
-  return JSON.parse(readControlledUtf8(root, rel, { rejectHardLinks: true }));
+  return parseStrictJson(readControlledUtf8(root, rel, { rejectHardLinks: true }), { label: rel });
 };
 
 function controlledInventoryFiles(root) {

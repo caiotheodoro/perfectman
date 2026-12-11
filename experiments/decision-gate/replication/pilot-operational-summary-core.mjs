@@ -3,6 +3,7 @@
  * artifacts. Machinery only: count/cost/binding metadata, no outcome exposure.
  */
 import { validateLiveEvidence } from "../../measurement-runtime/envelope.mjs";
+import { canonicalIsoChronologyValid } from "../../measurement-runtime/strict-json.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 import {
   PILOT_ARTIFACT_CLASS,
@@ -59,9 +60,7 @@ export function summarizePilotOperational({ modelKey, envelope, rows, calls, ses
     arm.harnessCpuSeconds += Number.isFinite(row.harnessCpuSeconds) ? row.harnessCpuSeconds : 0;
     arm.committedSpeechEvents += Number.isInteger(row?.operational?.committedSpeechEvents) ? row.operational.committedSpeechEvents : 0;
     arm.contentlessCommittedSpeechEvents += Number.isInteger(row?.operational?.contentlessCommittedSpeechEvents) ? row.operational.contentlessCommittedSpeechEvents : 0;
-    const start = Date.parse(row.startedAt ?? "");
-    const end = Date.parse(row.finishedAt ?? "");
-    if (Number.isFinite(start) && Number.isFinite(end) && end >= start) arm.wallSeconds += (end - start) / 1000;
+    if (canonicalIsoChronologyValid(row.startedAt, row.finishedAt)) arm.wallSeconds += (Date.parse(row.finishedAt) - Date.parse(row.startedAt)) / 1000;
   }
   if (malformedRows > 0) problems.push(`${malformedRows} row(s) have an unknown arm`);
 

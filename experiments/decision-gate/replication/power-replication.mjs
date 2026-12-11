@@ -8,10 +8,11 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDirectExecution } from "./direct-entry.mjs";
 import { readControlledRegularFile, readControlledUtf8, writeExclusiveControlledFile } from "./evidence-kernel.mjs";
+import { parseStrictJson } from "../../measurement-runtime/strict-json.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const sha256File = (path) => createHash("sha256").update(readControlledRegularFile(dirname(path), basename(path))).digest("hex");
-const readJson = (path) => JSON.parse(readControlledUtf8(dirname(path), basename(path)));
+const readJson = (path) => parseStrictJson(readControlledUtf8(dirname(path), basename(path)), { label: basename(path) });
 
 const EXPERIMENT4_INPUT_SHA256 = Object.freeze({
   qwen15: "14abab8f0739957d912727475f5c4c1c44c32a91777a798122c5930db3d170f3",

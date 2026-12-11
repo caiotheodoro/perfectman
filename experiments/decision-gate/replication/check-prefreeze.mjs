@@ -11,6 +11,7 @@ import { frameDocument } from "./select-cells.mjs";
 import { POWER_JSON_SIGNIFICANT_DIGITS, powerDocument, serializePowerDocument } from "./power-replication.mjs";
 import { readControlledUtf8, sortUtf8, validateExactNamespace } from "./evidence-kernel.mjs";
 import { PILOT_MODEL_DIRS, PILOT_SEALED_FILES, validateSealedPilotQuarantine } from "./pilot-evidence-validation.mjs";
+import { parseStrictJson } from "../../measurement-runtime/strict-json.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const problems = [];
@@ -59,7 +60,7 @@ function validateDeterministicInputs() {
   if (powerText !== null) {
     check(powerText === serializePowerDocument(powerDocument()), "results/power.json does not byte-match power-replication.mjs output");
     try {
-      const power = JSON.parse(powerText);
+      const power = parseStrictJson(powerText, { label: "results/power.json" });
       check(power.artifactStatus === "prefreeze-power-plumbing-non-evidence" && power.outcomeDataRead === false, "power artifact is not marked prefreeze non-evidence");
       check(power.canonicalSerialization?.significantDigits === POWER_JSON_SIGNIFICANT_DIGITS && power.canonicalSerialization?.comparison === "strict-byte-equality-no-numeric-tolerance" && power.canonicalSerialization?.scope === "prefreeze-power-planning-artifact-only-never-outcome-rows-or-analyses", "power artifact lacks the governed canonical serialization declaration");
     } catch {
@@ -69,7 +70,7 @@ function validateDeterministicInputs() {
   const censusText = readRequired("pilot/mock-consults.json", "pilot/mock-consults.json");
   if (censusText !== null) {
     try {
-      const census = JSON.parse(censusText);
+      const census = parseStrictJson(censusText, { label: "pilot/mock-consults.json" });
       check(census.artifactStatus === "prefreeze-mock-consult-count-plumbing-non-evidence", "mock census is not marked prefreeze non-evidence");
       check(census.consultCountsOnly === true && census.outcomeDataRead === false, "mock census must be explicitly consult-count-only plumbing");
       check(census.cells?.length === 59, "mock census does not cover the 59-cell census");
@@ -83,7 +84,7 @@ function validateDeterministicInputs() {
 function validatePlanAndMachinery() {
   const planText = readRequired("plan-replication.json", "plan-replication.json");
   if (planText !== null) {
-    const plan = JSON.parse(planText);
+    const plan = parseStrictJson(planText, { label: "plan-replication.json" });
     const requiredArms = ["engine", "yoked-random", "always-act", "always-act-blind", "always-act-state-blind", "coin-act", "never-act"];
     check(JSON.stringify(plan.arms) === JSON.stringify(requiredArms), "plan arms differ from the registered prefreeze arm list");
     for (const arm of requiredArms) check(Array.isArray(plan.replicates?.[arm]), `plan replicates missing for ${arm}`);
@@ -95,6 +96,7 @@ function validatePlanAndMachinery() {
   }
   const machineryFiles = [
     "evidence-kernel.mjs",
+    "external-freeze-proof.mjs",
     "pilot-evidence-validation.mjs",
     "pilot-config.mjs",
     "seal-pilot-artifacts.mjs",

@@ -15,6 +15,7 @@ import { powerDocument } from "./power-replication.mjs";
 import { computeConfirmatoryCaps } from "./compute-confirmatory-caps.mjs";
 import { CONFIRMATORY_SCIENTIFIC_BUDGET_MULTIPLIER, MEASUREMENT_HOST_SHAPE, PILOT_ARTIFACT_CLASS, PILOT_MAX_CALLS_PER_ROW, PILOT_MAX_IN_ROW_OVERRUN_SECONDS, PILOT_MODEL_ORDER, PILOT_PER_CALL_TIMEOUT_MS, PILOT_ROWS_PER_MODEL, PILOT_STRUCTURAL_CALL_CAP_PER_MODEL } from "./pilot-operational.mjs";
 import { readControlledRegularFile, readControlledUtf8, writeExclusiveControlledFile } from "./evidence-kernel.mjs";
+import { parseStrictJson } from "../../measurement-runtime/strict-json.mjs";
 import { validateSealedPilotQuarantine } from "./pilot-evidence-validation.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -24,7 +25,7 @@ const pin = (rel) => ({ path: rel, sha256: sha256File(join(ROOT, rel)) });
 
 function readOperationalSummary(path) {
   if (!path) return null;
-  const summary = JSON.parse(readControlledUtf8(dirname(path), basename(path), { rejectHardLinks: true }));
+  const summary = parseStrictJson(readControlledUtf8(dirname(path), basename(path), { rejectHardLinks: true }), { label: "operational summary input" });
   if (summary.artifactClass !== PILOT_ARTIFACT_CLASS || summary.outcomeDataRead !== false || summary.analysisPermitted !== false) {
     throw new Error("operational summary is missing its exact nonconfirmatory/no-analysis markers");
   }

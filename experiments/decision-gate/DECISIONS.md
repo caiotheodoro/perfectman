@@ -304,3 +304,19 @@ Change, in force for prefreeze machinery from this entry:
 Nothing in this entry permits live pilot execution, inference, seed spending, freeze finalization, tag creation, outcome production or outcome inspection. Existing experiment-4 artifacts remain frozen inputs to power arithmetic only and are not rewritten or reinterpreted. If experiment-5 machinery is later frozen, any later amendment must be dated before outcome production and must report the run as deviating if this boundary is not met.
 
 Reversal clause: reverse or amend this boundary only by a later dated owner decision written before any experiment-5 outcome-producing row exists. Once any experiment-5 outcome-producing row exists, this prefreeze boundary is permanent history and cannot be retroactively revised.
+
+## 2026-12-11: experiment 5 prefreeze redesign correction 1, still machinery only
+
+Written before the correction-1 implementation is committed and before any experiment-5 pilot row, inference, freeze manifest, final `PRE-REGISTRATION.md`, outcome row, call log, analysis, report, seed spending, tag, publication, external freeze proof, or owner authorization exists. What had been seen when this entry was written: the independent rejection report for the clean redesign commit `8686496c084a6d91fadf6725c929d8c27be89bd2`, which demonstrated duplicate-key JSON ambiguity, non-ISO timestamp acceptance, recursive-root parent-symlink admission, invalid-input canonical summary creation, and existence-only confirmatory freeze gating in synthetic throwaway fixtures. No experiment-5 outcome exists whose reading this entry could alter.
+
+Change, in force for prefreeze machinery from this entry:
+
+- evidence JSON parsing in the replication boundary must be duplicate-key strict at every nesting level, not ordinary lossy `JSON.parse` semantics;
+- row timestamps must be exactly the documented canonical UTC ISO-8601 instant shape and chronologically ordered, rather than merely accepted by host `Date.parse` permissiveness;
+- recursive dependency roots must be validated as repository-relative controlled directories through every parent component, remain inside the controlled repository root, and fail closed on symlinked parents, hard-linked or unreadable regular entries, nonregular entries, empty directories, and outside-repository admission;
+- canonical writers must complete all input validation before output creation, and validation failure must leave no canonical output or partial artifact;
+- the confirmatory live boundary requires both exact local freeze-closure verification and a distinct schema-explicit external-proof input artifact before output-directory creation or row start. That artifact is a custody/proof input binding the maintainer-controlled annotated `prereg-exp5` tag, its commit, and the issue-comment evidence required by issue #282; it is not self-asserted proof of those external facts. No such proof artifact exists now.
+
+Nothing in this entry permits live pilot execution, confirmatory execution, inference, seed spending, freeze finalization, tag creation, outcome production, or outcome inspection. Existing frozen experiment-4 evidence remains untouched historical input only. If experiment-5 machinery is later frozen, any later amendment must be dated before outcome production and must report execution as deviating if this boundary is not met.
+
+Reversal clause: reverse or amend this boundary only by a later dated owner decision written before any experiment-5 outcome-producing row exists. Once any experiment-5 outcome-producing row exists, this prefreeze boundary is permanent history and cannot be retroactively revised.

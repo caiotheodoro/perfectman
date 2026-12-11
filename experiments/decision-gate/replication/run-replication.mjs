@@ -10,7 +10,8 @@
  *     --calls calls-<model>.jsonl --cpu-budget <row-start-threshold-seconds> \
  *     --envelope envelope.json --server-instance-id <id> --journal rows-<model>.journal.jsonl \
  *     --sessions sessions-<model>.jsonl --open-row-url http://127.0.0.1:<port>/measurement/rows/open \
- *     --close-row-url http://127.0.0.1:<port>/measurement/rows/close
+ *     --close-row-url http://127.0.0.1:<port>/measurement/rows/close \
+ *     --external-freeze-proof <schema-explicit-custody-proof-input.json>
  * `--cpu-budget` is a row-start scientific threshold, not a hard host cap. The
  * hard host cap belongs to the server process wrapper; hitting either boundary
  * invalidates rather than truncates evidence.
@@ -26,6 +27,9 @@ import { appendRowJournal, reconcileMeasurementJournal } from "./row-journal.mjs
 import { closeMeasurementRow, finalizeMeasurementBinding, measurementRequestFields, measurementRowId, measurementRowIdentity, openMeasurementRow } from "../../measurement-runtime/envelope.mjs";
 import { countAcceptedCalls } from "./pilot-operational.mjs";
 import { classifyPath, readControlledUtf8 } from "./evidence-kernel.mjs";
+import { verifyExactLocalFreezeClosure } from "./check-replication.mjs";
+import { readExternalFreezeProofInput } from "./external-freeze-proof.mjs";
+import { parseStrictJson, parseStrictJsonl } from "../../measurement-runtime/strict-json.mjs";
 
 /** Exact experiment-4 live sampling values, copied as constants so importing this skeleton never executes the frozen experiment-4 runner module. */
 export const LIVE_SAMPLING = Object.freeze({ temperature: 0.7, top_p: 0.95, maxOutputTokens: 400, timeoutMs: 900_000 });
@@ -44,7 +48,10 @@ function readControlledUtf8Path(path, { absentAsNull = false } = {}) {
 }
 
 function jsonlLines(text) {
-  return text.split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
+  const problems = [];
+  const records = parseStrictJsonl(text, "confirmatory JSONL input", problems);
+  if (problems.length > 0) throw new Error("confirmatory JSONL input is malformed or contains duplicate object keys");
+  return records;
 }
 
 
@@ -58,7 +65,7 @@ export function modelCpuSecondsSoFar(callsLogPath) {
   let total = 0;
   for (const line of text.split("\n")) {
     if (!line.trim()) continue;
-    const call = JSON.parse(line);
+    const call = parseStrictJson(line, { label: "call log record" });
     total += Number(call.cpu_s ?? 0);
   }
   return total;
@@ -74,7 +81,7 @@ function parseArgs(argv) {
   const mode = need("--mode");
   if (mode !== "mock" && mode !== "live") throw new Error("--mode is mock or live");
   if (mode === "live") {
-    for (const key of ["--base-url", "--model", "--envelope", "--server-instance-id", "--journal", "--open-row-url", "--close-row-url", "--calls", "--sessions"]) need(key);
+    for (const key of ["--base-url", "--model", "--envelope", "--server-instance-id", "--journal", "--open-row-url", "--close-row-url", "--calls", "--sessions", "--external-freeze-proof"]) need(key);
   }
   return {
     mode,
@@ -89,6 +96,7 @@ function parseArgs(argv) {
     sessions: o["--sessions"] ? resolve(o["--sessions"]) : null,
     openRowUrl: o["--open-row-url"],
     closeRowUrl: o["--close-row-url"],
+    externalFreezeProofPath: o["--external-freeze-proof"] ? resolve(o["--external-freeze-proof"]) : null,
     scenes: o["--scenes"] ? o["--scenes"].split(",").filter(Boolean) : REGISTERED_FRAME.cells.map((c) => c.id),
   };
 }
@@ -100,6 +108,20 @@ function readRows(path) {
 
 export function plannedRowTotal(plan = REGISTERED_PLAN, frame = REGISTERED_FRAME) {
   return frame.cells.length * plan.arms.reduce((sum, arm) => sum + plan.replicates[arm].length, 0);
+}
+
+/**
+ * Explicit pre-execution boundary for live confirmatory mode. Both gates must
+ * pass before output-directory creation, dynamic runtime loading, row opening,
+ * provider construction, or row start. The proof input is schema/custody only:
+ * it is not self-asserted evidence that the external tag/comment facts exist.
+ */
+export function validateLivePreExecutionBoundary({ replicationDir = HERE, repoRoot = ROOT, externalFreezeProofPath = null } = {}) {
+  const local = verifyExactLocalFreezeClosure({ replicationDir, repoRoot, protocolFile: "PRE-REGISTRATION.md", manifestFile: "FROZEN.sha256" });
+  if (!local.ok) throw new Error(`confirmatory runner refuses live start: local final freeze closure verification failed with ${local.problems.length} structural problem(s)`);
+  if (!externalFreezeProofPath) throw new Error("confirmatory runner refuses live start without --external-freeze-proof naming a schema-explicit custody/proof input artifact");
+  readExternalFreezeProofInput(externalFreezeProofPath);
+  return true;
 }
 
 async function main() {
@@ -114,12 +136,8 @@ async function main() {
   let envelope = null;
   let experimentId = null;
   if (args.mode === "live") {
-    try {
-      readControlledUtf8(HERE, "FROZEN.sha256", { rejectHardLinks: false });
-    } catch {
-      throw new Error("confirmatory runner refuses to start before a controlled local final freeze closure exists; external tag/comment proof is still separately required");
-    }
-    envelope = JSON.parse(readControlledUtf8Path(args.envelopePath));
+    validateLivePreExecutionBoundary({ replicationDir: HERE, repoRoot: ROOT, externalFreezeProofPath: args.externalFreezeProofPath });
+    envelope = parseStrictJson(readControlledUtf8Path(args.envelopePath), { label: "measurement envelope" });
     experimentId = envelope.experimentId;
     if (typeof experimentId !== "string" || experimentId.length === 0) throw new Error("measurement envelope lacks experimentId");
     if (experimentId === "exp5-replication-prefreeze-operational-pilot-v1") throw new Error("pilot experiment identity is prohibited in the confirmatory runner");

@@ -1,6 +1,7 @@
 import { appendFileSync, mkdirSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import { classifyPath, readControlledUtf8 } from "./evidence-kernel.mjs";
+import { parseStrictJsonl } from "../../measurement-runtime/strict-json.mjs";
 
 /** Exact machine-checkable live row journal. No model content or outcome content belongs here. */
 export function appendRowJournal(path, entry) {
@@ -8,15 +9,20 @@ export function appendRowJournal(path, entry) {
   appendFileSync(path, JSON.stringify({ schemaVersion: 1, ...entry }) + "\n");
 }
 
-export function readRowJournal(path) {
+function readJsonlFailClosed(path, label) {
   if (classifyPath(path) === "absent") return [];
-  return readControlledUtf8(dirname(path), basename(path)).split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
+  const problems = [];
+  const records = parseStrictJsonl(readControlledUtf8(dirname(path), basename(path)), label, problems);
+  if (problems.length > 0) throw new Error(`${label}: malformed or duplicate-key JSONL`);
+  return records;
+}
+
+export function readRowJournal(path) {
+  return readJsonlFailClosed(path, "row journal");
 }
 
 export function reconcileMeasurementJournal({ journalPath, rowsPath, callsPath, sessionsPath, rowIdField = "rowId" }) {
-  const readJsonl = (path) => classifyPath(path) === "absent"
-    ? []
-    : readControlledUtf8(dirname(path), basename(path)).split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
+  const readJsonl = (path) => readJsonlFailClosed(path, "measurement evidence JSONL");
   const entries = readRowJournal(journalPath);
   const rows = readJsonl(rowsPath);
   const calls = readJsonl(callsPath);
