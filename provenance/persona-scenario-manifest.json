@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "persona-scenario-example-provenance-v1",
   "createdAt": "2026-12-09T00:00:00.000Z",
-  "updatedAt": "2026-12-10T00:00:00.000Z",
+  "updatedAt": "2026-12-11T00:00:00.000Z",
   "decisionRefs": [
     "2026-12-09-round78-provenance-manifest-and-clean-room-drafting-examples"
   ],
@@ -2062,6 +2062,30 @@
         "providerEgress": false
       },
       "notes": "Registered clean-room local-research quickstart artifact. Publication, human deployment, and provider egress remain closed."
+    },
+    {
+      "path": "examples/simulations/live-quickstart/smoke-evidence.json",
+      "artifactKind": "simulation_config",
+      "sha256": "e1a2fed91e676f28f94958ba9ea2ade290ecad64c9104a4da8e6e984509c195a",
+      "provenanceClass": "supporting_metadata",
+      "provenance": {
+        "originKind": "not_applicable",
+        "status": "not_applicable",
+        "cleanRoom": false,
+        "basis": "metadata-only hash/count/boolean summary of one authorized non-measurement quickstart plumbing invocation; contains no transcript or model text and is not model input",
+        "sourceKinds": [
+          "program_generated"
+        ],
+        "independentlyVerified": false
+      },
+      "useBoundary": {
+        "localMock": false,
+        "researchLocal": false,
+        "publication": false,
+        "humanDeployment": false,
+        "providerEgress": false
+      },
+      "notes": "Non-measurement plumbing evidence metadata only. It is never persona/scenario/config model input, measurement evidence, behavioral evidence, deployment clearance, or a scientific outcome."
     },
     {
       "path": "examples/simulations/mock.inline-personas.example.json",
