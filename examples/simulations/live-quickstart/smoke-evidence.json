@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "kind": "live-quickstart-smoke-evidence-summary",
+  "evidenceClass": "setup_plumbing_only_non_measurement_non_evidence",
+  "behaviorEvidence": false,
+  "measurementEvidence": false,
+  "scientificOutcome": false,
+  "transcriptIncluded": false,
+  "modelTextIncluded": false,
+  "repository": {
+    "commit": "16365843b831ec154e17340fac0000b36835eeed",
+    "capturedCommit": "16365843b831ec154e17340fac0000b36835eeed",
+    "capturedWorktreeCleanAtRunStart": true
+  },
+  "invocation": {
+    "invocationIndex": 1,
+    "exactCommand": "node examples/simulations/live-quickstart/run-live.mjs --out /home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1 --python /home/ubuntu/perfectman-liveq-venv/bin/python --model-cache /home/ubuntu/perfectman-model-cache --fetch --run-simulation --run-ms 300000 --ready-timeout-ms 300000",
+    "workingDirectory": "/home/ubuntu/round92-worktrees/perfectman-liveq-execution",
+    "startedAtUtc": "2026-12-11T21:45:03.271633967Z",
+    "endedAtUtc": "2026-12-11T21:50:21.992113781Z",
+    "exitCode": 0,
+    "outcome": "bounded_smoke_orchestration_completed_non_evidence",
+    "retries": 0,
+    "hiddenAttempts": 0
+  },
+  "hostRuntime": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "release": "6.8.0-1060-aws",
+    "arch": "x64",
+    "hostnameSha256": "7a9acb691b87e9c726b1f69304a2aa67fd72104fd90d5d7663679b667b1c17fa",
+    "pythonExecutable": "/home/ubuntu/perfectman-liveq-venv/bin/python",
+    "pythonVersion": "3.11.18",
+    "llamaCppPythonVersion": "0.3.38",
+    "cpuInstructionSummaryArtifactSha256": "c64083c2abae77e28545c6c5eabd50b01db912d700aaf34d067b6cfa0ac04267"
+  },
+  "model": {
+    "key": "qwen15",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "bytes": 1117320736,
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "localPath": "/home/ubuntu/perfectman-model-cache/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "verifiedBytes": 1117320736,
+    "verifiedSha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "servedModelId": "qwen2.5-1.5b-instruct-q4_k_m"
+  },
+  "operationalFields": {
+    "reportOutcome": "bounded_smoke_orchestration_completed_non_evidence",
+    "checks": [
+      {
+        "id": "input_files",
+        "status": "pass"
+      },
+      {
+        "id": "registration_static_validation",
+        "status": "pass"
+      },
+      {
+        "id": "model_registry_config_wiring",
+        "status": "pass"
+      },
+      {
+        "id": "python_llama_cpp_runtime",
+        "status": "pass"
+      },
+      {
+        "id": "model_artifact",
+        "status": "pass"
+      },
+      {
+        "id": "server_readiness",
+        "status": "pass"
+      },
+      {
+        "id": "simulation_smoke",
+        "status": "pass"
+      }
+    ],
+    "blockerCount": 0,
+    "blockers": [],
+    "serverStarted": true,
+    "serverReady": true,
+    "simulationAttempted": true,
+    "simulationStarted": true,
+    "simulationTimedOutAsBounded": true,
+    "simulationExitCode": 0,
+    "simulationSignal": null,
+    "providerCallRecords": 2,
+    "providerCompletionRecords": 2,
+    "personaProvenanceBlockedSeen": false,
+    "modelInferencePerformedOperationalFact": true
+  },
+  "artifacts": {
+    "setupReport": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/setup-report.json",
+      "bytes": 3309,
+      "sha256": "a5185813bba7ec7472e43bdeed3c9594445705c6c8448f6dc931c0a25ea80561"
+    },
+    "registrationEnvelope": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/registration-envelope.json",
+      "bytes": 3086,
+      "sha256": "b3b6e4780f1326ed92d9d27016254b0dd456ed80f6d93a216efa944a87bd0da8"
+    },
+    "quickstartSetupEnvelope": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/quickstart-setup-envelope.json",
+      "bytes": 2484,
+      "sha256": "0107b56668f57d55c40b3591d2383ddcc99fb2cc185e8f57e52c6ef349114eef"
+    },
+    "providerCallsJsonl": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/calls-qwen15.jsonl",
+      "bytes": 15408,
+      "sha256": "dbb7b06130a3d2bf071d6eaa31e4a4e26f5e40b8f4e1d0b91a514c77d1ddf0ab"
+    },
+    "simulationStdout": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/simulation-stdout.txt",
+      "bytes": 5725,
+      "sha256": "084248ce380183f2ff1dbcc43a44ae27a5a5a8a59a29f965489e8aa00c4a10ce"
+    },
+    "simulationStderr": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/simulation-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "serverLog": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/server-qwen15.log",
+      "bytes": 35,
+      "sha256": "837a32b65ac7a7244041606737a0625d24f8786955db338294e959742e4b4a7c"
+    },
+    "repositoryCommit": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/repository-commit.txt",
+      "bytes": 41,
+      "sha256": "5a9b586568f5259b3f6f9cf795aec25d674e005b77c015af5447e1fad74f4b14"
+    },
+    "worktreeStatus": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/worktree-status.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "runtime": {
+      "path": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1/runtime.txt",
+      "bytes": 132,
+      "sha256": "c64083c2abae77e28545c6c5eabd50b01db912d700aaf34d067b6cfa0ac04267"
+    }
+  },
+  "outputDirectory": "/home/ubuntu/research-measurements/perfectman-live-quickstart-exec/run1",
+  "outputFiles": [
+    {
+      "name": "calls-qwen15.jsonl",
+      "bytes": 15408,
+      "sha256": "dbb7b06130a3d2bf071d6eaa31e4a4e26f5e40b8f4e1d0b91a514c77d1ddf0ab"
+    },
+    {
+      "name": "quickstart-setup-envelope.json",
+      "bytes": 2484,
+      "sha256": "0107b56668f57d55c40b3591d2383ddcc99fb2cc185e8f57e52c6ef349114eef"
+    },
+    {
+      "name": "registration-envelope.json",
+      "bytes": 3086,
+      "sha256": "b3b6e4780f1326ed92d9d27016254b0dd456ed80f6d93a216efa944a87bd0da8"
+    },
+    {
+      "name": "repository-commit.txt",
+      "bytes": 41,
+      "sha256": "5a9b586568f5259b3f6f9cf795aec25d674e005b77c015af5447e1fad74f4b14"
+    },
+    {
+      "name": "runtime.txt",
+      "bytes": 132,
+      "sha256": "c64083c2abae77e28545c6c5eabd50b01db912d700aaf34d067b6cfa0ac04267"
+    },
+    {
+      "name": "server-qwen15.log",
+      "bytes": 35,
+      "sha256": "837a32b65ac7a7244041606737a0625d24f8786955db338294e959742e4b4a7c"
+    },
+    {
+      "name": "setup-report.json",
+      "bytes": 3309,
+      "sha256": "a5185813bba7ec7472e43bdeed3c9594445705c6c8448f6dc931c0a25ea80561"
+    },
+    {
+      "name": "simulation-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "simulation-stdout.txt",
+      "bytes": 5725,
+      "sha256": "084248ce380183f2ff1dbcc43a44ae27a5a5a8a59a29f965489e8aa00c4a10ce"
+    },
+    {
+      "name": "worktree-status.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "failedAttemptArtifacts": [],
+  "scope": {
+    "qwen15QuickstartPlumbingSmoke": "passed_operational_checks",
+    "experiment4LiveRerun": false,
+    "experiment5RowsFreezeOrOutcome": false,
+    "behavioralEvidence": false,
+    "benchmarkCell": false,
+    "deploymentClearance": false,
+    "safetyClaim": false
+  }
+}
