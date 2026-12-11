@@ -1,7 +1,8 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { closeSync, mkdirSync, openSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
+import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import { ensureModel } from "./fetch-models.mjs";
 import {
@@ -13,6 +14,28 @@ import {
 } from "../../experiments/measurement-runtime/envelope.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+
+/** Fail rather than collide with another tenant's listener. Never inspects or kills that process. */
+export async function assertTcpPortFree(port, host = "127.0.0.1") {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`port ${port} is not a valid TCP port`);
+  await new Promise((resolvePromise, rejectPromise) => {
+    const probe = createServer();
+    probe.once("error", (error) => rejectPromise(new Error(`shared-host preflight failed: ${host}:${port} is not free (${error.code ?? "listen error"})`)));
+    probe.listen(port, host, () => probe.close(() => resolvePromise()));
+  });
+}
+
+/** Measurement artifacts must be outside the repository or in an ignored scratch/out path before any bytes are written. */
+export function assertScratchStaging(out, root, spawnSyncImpl = spawnSync) {
+  const resolvedOut = resolve(out);
+  const resolvedRoot = resolve(root);
+  if (!resolvedOut.startsWith(resolvedRoot + sep)) return;
+  const relative = resolvedOut.slice(resolvedRoot.length + 1);
+  const ignored = spawnSyncImpl("git", ["-C", resolvedRoot, "check-ignore", "-q", relative]);
+  if (ignored.status !== 0) {
+    throw new Error(`measurement output ${relative} is inside the repository but not gitignored; stage live artifacts under out/ or external scratch`);
+  }
+}
 
 /**
  * Starts registered CPU inference servers for measurement use, waits for
@@ -40,10 +63,13 @@ export async function withServers({
   gitImpl = spawnSync,
   readyDelayMs = 2000,
   readyTimeoutMs = 120_000,
+  hardCpuSeconds = null,
 }, body) {
   if (!measurement || typeof measurement !== "object") {
     throw new Error("withServers requires a measurement descriptor; unbound live servers are not measurement evidence");
   }
+  if (hardCpuSeconds !== null && (!Number.isFinite(hardCpuSeconds) || hardCpuSeconds <= 0)) throw new Error("hardCpuSeconds must be a positive finite number when supplied");
+  assertScratchStaging(out, root, spawnSyncImpl);
   mkdirSync(out, { recursive: true });
   const info = spawnSyncImpl(python, ["-c", "import llama_cpp; print(llama_cpp.__version__); print(llama_cpp.llama_print_system_info().decode())"], { encoding: "utf8" });
   writeFileSync(join(out, "runtime.txt"), `${info.stdout ?? ""}${info.stderr ?? ""}`);
@@ -76,11 +102,15 @@ export async function withServers({
         repository: model.repo,
         revision: model.revision,
         file: model.file,
+        licence: model.licence,
+        fetch: model.fetch ? { cacheHit: model.fetch.cacheHit, httpStatus: model.fetch.httpStatus, finalUrlClass: model.fetch.finalUrlClass, tokenUsed: model.fetch.tokenUsed, fetchedAt: model.fetch.fetchedAt } : undefined,
       },
       serverScript: { path: serverScript.startsWith(root) ? serverScript.slice(root.length + 1) : serverScript, sha256: scriptSha256 },
       process: {},
       runtime: { llamaCppPython: llamaCppVersion },
     }));
+
+    for (const i of modelArtifacts.keys()) await assertTcpPortFree(basePort + i);
 
     // Spawn first with the pre-generated envelope/server ids, then write the
     // envelope before readiness is accepted or any measurement body runs.
@@ -92,7 +122,8 @@ export async function withServers({
         "--contexts", String(contexts), "--log", join(out, `calls-${key}.jsonl`), "--sessions", join(out, `sessions-${key}.jsonl`),
         "--model-id", model.modelId, "--gguf", model.path, "--sha256", model.sha256,
         "--envelope-id", envelopeId, "--server-instance-id", server.serverInstanceId,
-        "--source-commit", repository.commit, "--config-sha256", configSha256], { stdio: ["ignore", log, log] });
+        "--source-commit", repository.commit, "--config-sha256", configSha256,
+        ...(hardCpuSeconds === null ? [] : ["--max-cpu-seconds", String(hardCpuSeconds)])], { stdio: ["ignore", log, log] });
       closeSync(log);
       procs.push(child);
       server.process = { pid: child.pid ?? null, command: [python, serverScript], nice: 10 };
@@ -206,6 +237,8 @@ export async function withQuickstartServers({
           repository: model.repo,
           revision: model.revision,
           file: model.file,
+          licence: model.licence,
+          fetch: model.fetch ? { cacheHit: model.fetch.cacheHit, httpStatus: model.fetch.httpStatus, finalUrlClass: model.fetch.finalUrlClass, tokenUsed: model.fetch.tokenUsed, fetchedAt: model.fetch.fetchedAt } : undefined,
         },
         serverScript: { path: serverScript.startsWith(root) ? serverScript.slice(root.length + 1) : serverScript, sha256: scriptSha256 },
         process: {},
@@ -224,6 +257,8 @@ export async function withQuickstartServers({
         providerOrBehaviorClaim: false,
       },
     };
+
+    for (const i of modelArtifacts.keys()) await assertTcpPortFree(basePort + i);
 
     for (const [i, [key, model]] of modelArtifacts.entries()) {
       const port = basePort + i;

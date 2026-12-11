@@ -23,9 +23,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import math
 import json
 import os
 import re
+import resource
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -90,7 +92,15 @@ def main() -> None:
     parser.add_argument("--server-instance-id", required=True)
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--config-sha256", required=True)
+    parser.add_argument("--max-cpu-seconds", type=float, default=None,
+                        help="optional hard host-protection RLIMIT_CPU cap; reaching it kills the server and invalidates the measurement attempt")
     args = parser.parse_args()
+
+    if args.max_cpu_seconds is not None:
+        if args.max_cpu_seconds <= 0:
+            raise SystemExit("--max-cpu-seconds must be positive when supplied")
+        hard = math.ceil(args.max_cpu_seconds)
+        resource.setrlimit(resource.RLIMIT_CPU, (hard, hard))
 
     if not HEX40.fullmatch(args.source_commit):
         raise SystemExit("--source-commit must be a full lowercase commit hash")

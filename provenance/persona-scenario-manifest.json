@@ -1967,7 +1967,7 @@
     {
       "path": "examples/simulations/live-quickstart/manifest.json",
       "artifactKind": "registration_manifest",
-      "sha256": "6d489e5e24d71f5d4bfb2b2a7975cfcf5783e20ca606b72b167e15e45ab472b8",
+      "sha256": "f5aa8af07103f6c9f6953cb234b796fa2d0c2105e036156934cf160cdb95a98e",
       "provenanceClass": "provenance_registration",
       "provenance": {
         "originKind": "not_applicable",

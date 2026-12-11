@@ -64,14 +64,15 @@ Do this only if you intentionally want local setup plumbing or a local smoke run
 
    ```bash
    python3.11 -m venv /tmp/pm-liveq-venv
-   /tmp/pm-liveq-venv/bin/pip install -r experiments/decision-gate/requirements-live.txt
+   /tmp/pm-liveq-venv/bin/pip install --require-hashes -r experiments/measurement-runtime/requirements-build.lock
+   /tmp/pm-liveq-venv/bin/pip install --require-hashes --no-build-isolation -r experiments/measurement-runtime/requirements-live.lock
    node examples/simulations/live-quickstart/run-live.mjs \
      --out out/live-quickstart \
      --python /tmp/pm-liveq-venv/bin/python \
      --fetch
    ```
 
-   The runner checks byte count and sha256 before any server can start. If a Hugging Face repository becomes gated, the fetch error must remain a credential/setup blocker; never commit or print a token.
+   The hash-locked measurement-runtime lock files are the forward runtime construction. The historical `experiments/decision-gate/requirements-live.txt` is not adequate for new confirmatory or replication runtime evidence because it is not hash-locked. The runner checks byte count and sha256 before any server can start. If a Hugging Face repository becomes gated, the fetch error must remain a credential/setup blocker; never commit or print a token.
 
 4. To prove server wiring without inference, start only the hash-checked loopback server and wait for `GET /v1/models`. This still sends no chat completion:
 

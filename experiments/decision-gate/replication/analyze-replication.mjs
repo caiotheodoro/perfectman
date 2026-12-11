@@ -6,7 +6,7 @@
  * outcome interpretation.
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { isDirectExecution } from "./direct-entry.mjs";
 import { bootstrapCI, holm, signFlipP } from "../analyze.mjs";
 import { hashedSeed } from "../hold/arms-hold.mjs";
 import { canonicalRowsSha256, parseRowsJsonl } from "../sampled/analyze-sampled.mjs";
@@ -227,6 +227,13 @@ export function analyzeReplication(allRows) {
   if (!Array.isArray(allRows)) {
     return { status: "registered-live-result-unavailable", reason: "raw rows are not an array", registeredInput };
   }
+  if (allRows.some((row) => row?.experimentId === "exp5-replication-prefreeze-operational-pilot-v1" || row?.scene === REGISTERED_FRAME.pilotCellExcluded || row?.id === REGISTERED_FRAME.pilotCellExcluded)) {
+    return {
+      status: "registered-live-result-unavailable",
+      reason: "pilot-cell or pilot-identity rows are prohibited in confirmatory analysis",
+      registeredInput,
+    };
+  }
   const gate = designComplete(allRows);
   if (!gate.conformant) {
     return {
@@ -279,7 +286,7 @@ export function analyzeReplication(allRows) {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isDirectExecution(import.meta.url)) {
   const rowsIndex = process.argv.indexOf("--rows");
   const outIndex = process.argv.indexOf("--out");
   if (rowsIndex < 0 || outIndex < 0 || !process.argv[rowsIndex + 1] || !process.argv[outIndex + 1]) {
