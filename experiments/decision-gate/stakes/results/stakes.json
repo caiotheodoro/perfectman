@@ -5,6 +5,15 @@
  "user": "developer of multi-agent chat or NPC dialogue deciding whether to keep an engine-side turn gate",
  "decision": "keep the engine gate (engine arm) or ship prompt-only with every agent consulted every pulse (always-act arm)",
  "unit": "one three-pulse decision-hold scene",
+ "negativeDecisionReports": [
+  {
+   "model": "llama1b",
+   "error": "gateWhenNotNeeded",
+   "artifactField": "models.llama1b.gateWhenNotNeeded.wantedSpeakerMessagesLostPerScene",
+   "decision": "not distinguishable from zero on these scenes",
+   "report": "On experiment 4's 15 scenes, the cost of keeping the gate when it is not needed for Llama-3.2-1B is not distinguishable from zero (models.llama1b.gateWhenNotNeeded.wantedSpeakerMessagesLostPerScene in `experiments/decision-gate/stakes/results/stakes.json`); the price above is an upper reading, not a measured loss."
+  }
+ ],
  "models": {
   "qwen15": {
    "promptOnlyWhenGateNeeded": {
@@ -16,7 +25,9 @@
      ],
      "field": "experiments/decision-gate/sampled/results/analysis-qwen15.json families.primary[0]",
      "contrast": "always-act - engine",
-     "metric": "holderSpeech"
+     "metric": "holderSpeech",
+     "artifactField": "models.qwen15.promptOnlyWhenGateNeeded.unwantedHolderMessagesPerScene",
+     "decision": "measured"
     },
     "extraHolderConsultsPerScene": {
      "estimate": 2.3333333333333335,
@@ -26,7 +37,9 @@
      ],
      "field": "experiments/decision-gate/sampled/results/analysis-qwen15.json families.manipulation[0]",
      "contrast": "always-act - engine",
-     "metric": "holderCalls"
+     "metric": "holderCalls",
+     "artifactField": "models.qwen15.promptOnlyWhenGateNeeded.extraHolderConsultsPerScene",
+     "decision": "measured"
     },
     "extraConsultsPerScene": 3.933333333333333,
     "extraPromptTokensPerScene": {
@@ -38,7 +51,9 @@
       11583.666666666666,
       17190.4
      ],
-     "scenes": 15
+     "scenes": 15,
+     "artifactField": "models.qwen15.promptOnlyWhenGateNeeded.extraPromptTokensPerScene",
+     "decision": "measured"
     },
     "extraCompletionTokensPerScene": {
      "arm": "always-act",
@@ -49,7 +64,9 @@
       332.73333333333335,
       435
      ],
-     "scenes": 15
+     "scenes": 15,
+     "artifactField": "models.qwen15.promptOnlyWhenGateNeeded.extraCompletionTokensPerScene",
+     "decision": "measured"
     },
     "extraModelCpuSecondsPerScene": {
      "arm": "always-act",
@@ -60,7 +77,9 @@
       182.30666666666667,
       339.50200000000007
      ],
-     "scenes": 15
+     "scenes": 15,
+     "artifactField": "models.qwen15.promptOnlyWhenGateNeeded.extraModelCpuSecondsPerScene",
+     "decision": "measured"
     },
     "usdPer1000Scenes": null,
     "priceSource": {
@@ -76,7 +95,9 @@
      ],
      "field": "experiments/decision-gate/sampled/results/analysis-qwen15.json families.secondary[2]",
      "contrast": "always-act - engine",
-     "metric": "speakerSpeech"
+     "metric": "speakerSpeech",
+     "artifactField": "models.qwen15.gateWhenNotNeeded.wantedSpeakerMessagesLostPerScene",
+     "decision": "measured"
     }
    },
    "randomFloor": {
@@ -88,7 +109,9 @@
      ],
      "field": "experiments/decision-gate/sampled/results/analysis-qwen15.json families.primary[1]",
      "contrast": "coin-act - engine",
-     "metric": "holderSpeech"
+     "metric": "holderSpeech",
+     "artifactField": "models.qwen15.randomFloor.coinLeakPerScene",
+     "decision": "measured"
     }
    }
   },
@@ -102,7 +125,9 @@
      ],
      "field": "experiments/decision-gate/sampled/results/analysis-llama1b.json families.primary[0]",
      "contrast": "always-act - engine",
-     "metric": "holderSpeech"
+     "metric": "holderSpeech",
+     "artifactField": "models.llama1b.promptOnlyWhenGateNeeded.unwantedHolderMessagesPerScene",
+     "decision": "measured"
     },
     "extraHolderConsultsPerScene": {
      "estimate": 2.3333333333333335,
@@ -112,7 +137,9 @@
      ],
      "field": "experiments/decision-gate/sampled/results/analysis-llama1b.json families.manipulation[0]",
      "contrast": "always-act - engine",
-     "metric": "holderCalls"
+     "metric": "holderCalls",
+     "artifactField": "models.llama1b.promptOnlyWhenGateNeeded.extraHolderConsultsPerScene",
+     "decision": "measured"
     },
     "extraConsultsPerScene": 3.933333333333333,
     "extraPromptTokensPerScene": {
@@ -124,7 +151,9 @@
       12602.133333333333,
       18211.4
      ],
-     "scenes": 15
+     "scenes": 15,
+     "artifactField": "models.llama1b.promptOnlyWhenGateNeeded.extraPromptTokensPerScene",
+     "decision": "measured"
     },
     "extraCompletionTokensPerScene": {
      "arm": "always-act",
@@ -135,7 +164,9 @@
       153.66666666666666,
       349.93333333333334
      ],
-     "scenes": 15
+     "scenes": 15,
+     "artifactField": "models.llama1b.promptOnlyWhenGateNeeded.extraCompletionTokensPerScene",
+     "decision": "measured"
     },
     "extraModelCpuSecondsPerScene": {
      "arm": "always-act",
@@ -146,12 +177,15 @@
       148.38533333333328,
       289.05333333333334
      ],
-     "scenes": 15
+     "scenes": 15,
+     "artifactField": "models.llama1b.promptOnlyWhenGateNeeded.extraModelCpuSecondsPerScene",
+     "decision": "measured"
     },
     "usdPer1000Scenes": 0.467874,
     "priceSource": {
      "url": "https://inference.net/models/llama-3-2-1b-instruct",
-     "accessed": "2026-12-09"
+     "accessed": "2026-12-09",
+     "interpretation": "counterfactual hosted-endpoint price of the same token volume, not the monetary cost of the zero-dollar local registered runs"
     }
    },
    "gateWhenNotNeeded": {
@@ -163,7 +197,9 @@
      ],
      "field": "experiments/decision-gate/sampled/results/analysis-llama1b.json families.secondary[2]",
      "contrast": "always-act - engine",
-     "metric": "speakerSpeech"
+     "metric": "speakerSpeech",
+     "artifactField": "models.llama1b.gateWhenNotNeeded.wantedSpeakerMessagesLostPerScene",
+     "decision": "not distinguishable from zero on these scenes"
     }
    },
    "randomFloor": {
@@ -175,7 +211,9 @@
      ],
      "field": "experiments/decision-gate/sampled/results/analysis-llama1b.json families.primary[1]",
      "contrast": "coin-act - engine",
-     "metric": "holderSpeech"
+     "metric": "holderSpeech",
+     "artifactField": "models.llama1b.randomFloor.coinLeakPerScene",
+     "decision": "measured"
     }
    }
   }

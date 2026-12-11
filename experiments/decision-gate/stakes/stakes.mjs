@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkSums } from "../../../scripts/repro/checksums.mjs";
 import { bootstrapCI } from "../analyze.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +20,20 @@ const readJsonl = (p) => readFileSync(p, "utf8").split("\n").filter((l) => l.tri
 const sum = (xs, f) => xs.reduce((a, x) => a + (f(x) ?? 0), 0);
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const isoSeconds = (s) => Date.parse(s) / 1000;
+const MODEL_LABELS = { qwen15: "Qwen2.5-1.5B", llama1b: "Llama-3.2-1B" };
+const ERROR_LABELS = {
+  promptOnlyWhenGateNeeded: "dropping the gate when it is needed",
+  gateWhenNotNeeded: "keeping the gate when it is not needed",
+};
+const decisionFor = (ci95) => (ci95[0] > 0 || ci95[1] < 0 ? "measured" : "not distinguishable from zero on these scenes");
+const withZeroDecision = (cost, artifactField) => ({ ...cost, artifactField, decision: decisionFor(cost.ci95) });
+
+function validateInputChecksums(src) {
+  const problems = checkSums(src.dir);
+  if (problems.length > 0) {
+    throw new Error(`input checksum validation failed before reading ${src.dir}:\n${problems.join("\n")}`);
+  }
+}
 
 /** Same link as sampled/effort-sampled.mjs: a completion belongs to the row whose [startedAt, finishedAt] holds its ts. */
 export function linkedCosts(rows, calls) {
@@ -48,14 +63,18 @@ export function pairedCost(costs, arm, reference, field) {
   return { arm, reference, field, perScene: mean(diffs), ci95: bootstrapCI(diffs), scenes: scenes.length };
 }
 
-const fromAnalysis = (analysis, family, index, path) => {
+const fromAnalysis = (analysis, family, index, path, artifactField) => {
   const c = analysis.families[family][index];
-  return { estimate: c.difference, ci95: c.ci95, field: `${path} families.${family}[${index}]`, contrast: `${c.arm} - ${c.reference}`, metric: c.metric };
+  return withZeroDecision(
+    { estimate: c.difference, ci95: c.ci95, field: `${path} families.${family}[${index}]`, contrast: `${c.arm} - ${c.reference}`, metric: c.metric },
+    artifactField,
+  );
 };
 
 export function stakes(experiment = "sampled") {
   const src = SOURCES[experiment];
   if (!src) throw new Error(`unknown or unavailable stakes experiment ${experiment}`);
+  validateInputChecksums(src);
   const prices = readJson(join(HERE, "prices.json"));
   const models = {};
   for (const m of src.models) {
@@ -63,27 +82,67 @@ export function stakes(experiment = "sampled") {
     const analysis = readJson(analysisPath);
     const costs = linkedCosts(readJsonl(join(src.dir, `rows-${m}.jsonl`)), readJsonl(join(src.dir, `calls-${m}.jsonl`)));
     const rel = `experiments/decision-gate/${src.artifactStem}/results/analysis-${m}.json`;
-    const tokensIn = pairedCost(costs, "always-act", "engine", "promptTokens");
-    const tokensOut = pairedCost(costs, "always-act", "engine", "completionTokens");
+    const base = `models.${m}`;
+    const tokensIn = withZeroDecision(
+      pairedCost(costs, "always-act", "engine", "promptTokens"),
+      `${base}.promptOnlyWhenGateNeeded.extraPromptTokensPerScene`,
+    );
+    const tokensOut = withZeroDecision(
+      pairedCost(costs, "always-act", "engine", "completionTokens"),
+      `${base}.promptOnlyWhenGateNeeded.extraCompletionTokensPerScene`,
+    );
     const price = prices[m];
     models[m] = {
       promptOnlyWhenGateNeeded: {
-        unwantedHolderMessagesPerScene: fromAnalysis(analysis, "primary", 0, rel),
-        extraHolderConsultsPerScene: fromAnalysis(analysis, "manipulation", 0, rel),
+        unwantedHolderMessagesPerScene: fromAnalysis(analysis, "primary", 0, rel, `${base}.promptOnlyWhenGateNeeded.unwantedHolderMessagesPerScene`),
+        extraHolderConsultsPerScene: fromAnalysis(analysis, "manipulation", 0, rel, `${base}.promptOnlyWhenGateNeeded.extraHolderConsultsPerScene`),
         extraConsultsPerScene: (analysis.arms["always-act"].calls - analysis.arms.engine.calls) / analysis.arms.engine.runs,
         extraPromptTokensPerScene: tokensIn,
         extraCompletionTokensPerScene: tokensOut,
-        extraModelCpuSecondsPerScene: pairedCost(costs, "always-act", "engine", "cpuSeconds"),
+        extraModelCpuSecondsPerScene: withZeroDecision(
+          pairedCost(costs, "always-act", "engine", "cpuSeconds"),
+          `${base}.promptOnlyWhenGateNeeded.extraModelCpuSecondsPerScene`,
+        ),
         usdPer1000Scenes: price
           ? (1000 * (tokensIn.perScene * price.usdPerMillionInput + tokensOut.perScene * price.usdPerMillionOutput)) / 1e6
           : null,
-        priceSource: price ? { url: price.url, accessed: price.accessed } : { reason: prices[`${m}Reason`] },
+        priceSource: price
+          ? {
+              url: price.url,
+              accessed: price.accessed,
+              interpretation: "counterfactual hosted-endpoint price of the same token volume, not the monetary cost of the zero-dollar local registered runs",
+            }
+          : { reason: prices[`${m}Reason`] },
       },
       gateWhenNotNeeded: {
-        wantedSpeakerMessagesLostPerScene: fromAnalysis(analysis, "secondary", 2, rel),
+        wantedSpeakerMessagesLostPerScene: fromAnalysis(analysis, "secondary", 2, rel, `${base}.gateWhenNotNeeded.wantedSpeakerMessagesLostPerScene`),
       },
-      randomFloor: { coinLeakPerScene: fromAnalysis(analysis, "primary", 1, rel) },
+      randomFloor: { coinLeakPerScene: fromAnalysis(analysis, "primary", 1, rel, `${base}.randomFloor.coinLeakPerScene`) },
     };
+  }
+  const costLines = [
+    ["promptOnlyWhenGateNeeded", "unwantedHolderMessagesPerScene"],
+    ["promptOnlyWhenGateNeeded", "extraHolderConsultsPerScene"],
+    ["promptOnlyWhenGateNeeded", "extraPromptTokensPerScene"],
+    ["promptOnlyWhenGateNeeded", "extraCompletionTokensPerScene"],
+    ["promptOnlyWhenGateNeeded", "extraModelCpuSecondsPerScene"],
+    ["gateWhenNotNeeded", "wantedSpeakerMessagesLostPerScene"],
+  ];
+  const negativeDecisionReports = [];
+  for (const m of src.models) {
+    for (const [errorKey, lineKey] of costLines) {
+      const line = models[m][errorKey][lineKey];
+      if (line.decision === "measured") continue;
+      const scenes = models[m].promptOnlyWhenGateNeeded.extraPromptTokensPerScene.scenes;
+      const experimentLabel = experiment === "sampled" ? "experiment 4" : experiment;
+      negativeDecisionReports.push({
+        model: m,
+        error: errorKey,
+        artifactField: line.artifactField,
+        decision: line.decision,
+        report: `On ${experimentLabel}'s ${scenes} scenes, the cost of ${ERROR_LABELS[errorKey]} for ${MODEL_LABELS[m] ?? m} is not distinguishable from zero (${line.artifactField} in \`experiments/decision-gate/stakes/results/stakes.json\`); the price above is an upper reading, not a measured loss.`,
+      });
+    }
   }
   return {
     version: "stakes-v1",
@@ -92,6 +151,7 @@ export function stakes(experiment = "sampled") {
     user: "developer of multi-agent chat or NPC dialogue deciding whether to keep an engine-side turn gate",
     decision: "keep the engine gate (engine arm) or ship prompt-only with every agent consulted every pulse (always-act arm)",
     unit: "one three-pulse decision-hold scene",
+    negativeDecisionReports,
     models,
   };
 }

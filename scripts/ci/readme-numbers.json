@@ -118,6 +118,16 @@
     },
     {
       "file": "README.md",
+      "near": "15 scenes, the cost of keeping the gate when it is not needed for Llama-3.2-1B is not distinguishable from zero",
+      "values": [
+        {
+          "source": "experiments/decision-gate/stakes/results/stakes.json",
+          "path": "models.llama1b.promptOnlyWhenGateNeeded.extraPromptTokensPerScene.scenes"
+        }
+      ]
+    },
+    {
+      "file": "README.md",
       "near": "post hoc prices of registered contrasts on 15 scenes",
       "values": [
         {
