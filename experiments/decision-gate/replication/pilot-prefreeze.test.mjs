@@ -54,6 +54,11 @@ test("replication CLI entrypoints execute through symlinked invocation paths", (
     const result = spawnSync(process.execPath, [link], { encoding: "utf8" });
     assert.notEqual(result.status, 0, `${name} silently skipped main through a symlink`);
   }
+  const frameLink = join(dir, "select-cells.mjs");
+  symlinkSync(join(HERE, "select-cells.mjs"), frameLink);
+  const frame = spawnSync(process.execPath, [frameLink], { encoding: "utf8" });
+  assert.equal(frame.status, 0, frame.stderr);
+  assert.match(frame.stdout, /"frameCells": 59/);
 });
 
 test("pilot construction constants are exact", () => {

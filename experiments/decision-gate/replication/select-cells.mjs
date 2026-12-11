@@ -10,6 +10,7 @@
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { HOLD_RECIPES, REPLICATION_PERSONA_IDS, buildHoldScene } from "../../../packages/shared/dist/index.js";
+import { isDirectExecution } from "./direct-entry.mjs";
 import { fnv, mulberry32 } from "../hold/arms-hold.mjs";
 
 export const PILOT_SEED = "replication-pilot:v1";
@@ -46,7 +47,7 @@ export function frameDocument(personas = REPLICATION_PERSONA_IDS) {
   };
 }
 
-if (import.meta.url.endsWith(process.argv[1]?.replaceAll("\\", "/") ?? "")) {
+if (isDirectExecution(import.meta.url)) {
   const out = process.argv.includes("--out") ? process.argv[process.argv.indexOf("--out") + 1] : null;
   const doc = frameDocument();
   const text = JSON.stringify(doc, null, 1) + "\n";
