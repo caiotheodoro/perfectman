@@ -25,7 +25,7 @@ interface RegisteredModel {
 interface FetchModelsModule {
   MODELS: { qwen15: RegisteredModel; llama1b: RegisteredModel } & Record<string, RegisteredModel>;
   ensureModel: (key: string, cache?: string, fetchImpl?: typeof fetch) => Promise<{ path: string }>;
-  modelRegistryProblems: (models: Record<string, unknown>) => string[];
+  modelRegistryProblems: (models: Record<string, unknown>, expectedKeys?: readonly string[]) => string[];
 }
 interface NodeVersionModule {
   assertNode22: (version?: string) => void;
@@ -33,7 +33,8 @@ interface NodeVersionModule {
 interface HeadlineModule {
   fromRows: (id: string, experiment: {
     models: string[];
-    analyze: (model: string, out: string) => string[];
+    inputs?: (model: string) => Record<string, string>;
+    analyze: (model: string, out: string, inputs: Record<string, string>) => string[];
     committed: (model: string) => string;
     report: string[];
   }) => { problems: string[]; table: unknown[] };
@@ -120,11 +121,49 @@ describe("portable reproduction path", () => {
     expect(checkSums(linkedParent.dir).join("\n")).toContain("nested/linked.json");
   });
 
-  it("toEpochSeconds matches Date.parse and rejects zoneless or invalid input", () => {
+
+  it("checksum manifests use standard pin-list semantics for unpinned neighbors", () => {
+    const { dir } = checksumDir({ "pinned.json": "pinned\n" });
+    writeFileSync(join(dir, "stale-unpinned.json"), "attacker controlled but outside the manifest\n");
+    expect(checkSums(dir)).toEqual([]);
+  });
+
+  it("checkSums rejects a symlinked checksum-root alias", () => {
+    const { dir } = checksumDir({ "pinned.json": "pinned\n" });
+    const alias = join(tmpdir(), `pm-sums-alias-${process.pid}-${Date.now()}`);
+    symlinkSync(dir, alias, "dir");
+    expect(checkSums(alias).join("\n")).toContain("checksum root is not a controlled regular directory");
+  });
+
+  it("toEpochSeconds strictly accepts valid explicit-zone ISO instants", () => {
     expect(toEpochSeconds("2026-12-07T00:00:00Z")).toBe(Date.parse("2026-12-07T00:00:00Z") / 1000);
     expect(toEpochSeconds("2026-12-07T01:00:00+01:00")).toBe(Date.parse("2026-12-07T01:00:00+01:00") / 1000);
-    expect(() => toEpochSeconds("2026-12-07T00:00:00")).toThrow(/no explicit zone/);
-    expect(() => toEpochSeconds("not-a-timeZ")).toThrow(/not a valid instant/);
+    expect(toEpochSeconds("2024-02-29T23:59:59.999Z")).toBe(Math.floor(Date.parse("2024-02-29T23:59:59.999Z") / 1000));
+    expect(toEpochSeconds("2024-02-29T23:59:59.123456789Z")).toBe(Date.parse("2024-02-29T23:59:59Z") / 1000);
+  });
+
+  it("toEpochSeconds rejects impossible dates, parser-lenient forms, and malformed components", () => {
+    for (const invalid of [
+      "2026-02-30T00:00:00Z",
+      "2023-02-29T00:00:00Z",
+      "2026-04-31T00:00:00Z",
+      "March 1 2026 Z",
+      "Sun, 01 Mar 2026 00:00:00 GMT",
+      "2026-12-07T00:00:00",
+      "2026-12-07T00:00Z",
+      "2026-12-07T00:00:00+0100",
+      "2026-12-07T24:00:00Z",
+      "2026-12-07T00:60:00Z",
+      "2026-12-07T00:00:60Z",
+      "2026-12-07T00:00:00+24:00",
+      "2026-12-07T00:00:00+01:60",
+      "2026-12-07T00:00:00.Z",
+      "2026-12-07T00:00:00.xZ",
+      "2026-13-01T00:00:00Z/2026-12-02T00:00:00Z",
+      "not-a-timeZ",
+    ]) {
+      expect(() => toEpochSeconds(invalid), invalid).toThrow(/not a valid instant|no explicit zone/);
+    }
   });
 
   it("the Node runtime guard accepts only the pinned major line", () => {
@@ -154,6 +193,50 @@ describe("portable reproduction path", () => {
     expect(modelRegistryProblems({ bad: { ...valid, revision: "main" } }).join("\n")).toContain("revision");
     expect(modelRegistryProblems({ bad: { ...valid, sha256: "0" } }).join("\n")).toContain("sha256");
     expect(modelRegistryProblems({ bad: { ...valid, unexpected: true } }).join("\n")).toContain("exactly the registered metadata fields");
+  });
+
+  it("model registry validation rejects traversal-like, encoded, control, missing, and extra shapes", () => {
+    const valid = MODELS.qwen15;
+    for (const repo of ["../evil", "%2e%2e/evil", "evil\n/x", ".hidden/x", "a//b", "a/b/c"]) {
+      expect(modelRegistryProblems({ bad: { ...valid, repo } }).join("\n"), repo).toContain("invalid repository");
+    }
+    for (const file of ["..\nweights.gguf", "%2e%2e.gguf", "evil\n.gguf", "a/b.gguf", "a\\b.gguf", "..", "."]) {
+      expect(modelRegistryProblems({ bad: { ...valid, file } }).join("\n"), JSON.stringify(file)).toContain("cache-safe");
+    }
+    expect(modelRegistryProblems(MODELS, ["qwen15", "llama1b"])).toEqual([]);
+    expect(modelRegistryProblems({ qwen15: valid }, ["qwen15", "llama1b"]).join("\n")).toContain("exactly match");
+    expect(modelRegistryProblems({ ...MODELS, extra: valid }, ["qwen15", "llama1b"]).join("\n")).toContain("exactly match");
+  });
+
+
+  it("model fetch refuses a preexisting .part symlink before writing and preserves its victim", async () => {
+    const cache = mkdtempSync(join(tmpdir(), "pm-model-cache-"));
+    const victim = join(cache, "victim.txt");
+    writeFileSync(victim, "original");
+    symlinkSync(victim, join(cache, `${MODELS.qwen15.file}.part`));
+    const fakeFetch = (() => Promise.resolve(new Response("attacker bytes", { status: 200 }))) as typeof fetch;
+    await expect(ensureModel("qwen15", cache, fakeFetch)).rejects.toThrow(/preexisting temporary path refused/);
+    expect(readFileSync(victim, "utf8")).toBe("original");
+  });
+
+  it("model fetch refuses symlinked and non-regular cache destinations and symlinked cache roots", async () => {
+    const cache = mkdtempSync(join(tmpdir(), "pm-model-cache-"));
+    const victim = join(cache, "victim.txt");
+    writeFileSync(victim, "original");
+    const dest = join(cache, MODELS.qwen15.file);
+    symlinkSync(victim, dest);
+    const impossibleFetch = (() => Promise.reject(new Error("fetch must not be reached"))) as typeof fetch;
+    await expect(ensureModel("qwen15", cache, impossibleFetch)).rejects.toThrow(/symbolic link refused/);
+    expect(readFileSync(victim, "utf8")).toBe("original");
+
+    const directoryCache = mkdtempSync(join(tmpdir(), "pm-model-cache-"));
+    mkdirSync(join(directoryCache, MODELS.qwen15.file));
+    await expect(ensureModel("qwen15", directoryCache, impossibleFetch)).rejects.toThrow(/not a regular file/);
+
+    const realCache = mkdtempSync(join(tmpdir(), "pm-model-cache-real-"));
+    const alias = join(tmpdir(), `pm-model-cache-alias-${process.pid}-${Date.now()}`);
+    symlinkSync(realCache, alias);
+    await expect(ensureModel("qwen15", alias, impossibleFetch)).rejects.toThrow(/cache root .*symbolic link refused/);
   });
 
   it("an absent model with a failed fetch fails closed and leaves no servable artifact", async () => {
@@ -200,6 +283,59 @@ describe("portable reproduction path", () => {
     expect(fromRows("synthetic", shape(analyzeWritesNothing, reportOk)).problems.join("\n")).toContain("wrote no output");
     expect(fromRows("synthetic", shape(analyzeWritesSame, reportBad)).problems.join("\n")).toContain("report --check");
     expect(fromRows("synthetic", shape(analyzeWritesSame, reportOk)).problems).toEqual([]);
+  });
+
+
+  it("from-rows copies inputs, detects scratch input mutation, and refuses output symlink laundering", () => {
+    const fixture = mkdtempSync(join(tmpdir(), "pm-headline-inputs-"));
+    const input = join(fixture, "rows.jsonl");
+    writeFileSync(input, '{"row":1}\n');
+    const committed = join(fixture, "committed-analysis.json");
+    const committedText = `${JSON.stringify({ families: { primary: [] } })}\n`;
+    writeFileSync(committed, committedText);
+    const reportOk = join(fixture, "report-ok.mjs");
+    writeFileSync(reportOk, "process.exit(0);\n");
+    const analyzeUsesCopy = join(fixture, "analyze-use-copy.mjs");
+    writeFileSync(analyzeUsesCopy, `import { writeFileSync } from "node:fs"; writeFileSync(process.argv[3], ${JSON.stringify(committedText)});\n`);
+    const analyzeMutatesCopy = join(fixture, "analyze-mutates-copy.mjs");
+    writeFileSync(analyzeMutatesCopy, `import { appendFileSync, writeFileSync } from "node:fs"; appendFileSync(process.argv[2], "mutation\\n"); writeFileSync(process.argv[3], ${JSON.stringify(committedText)});\n`);
+    const analyzeSymlinksOutput = join(fixture, "analyze-symlinks-output.mjs");
+    writeFileSync(analyzeSymlinksOutput, 'import { symlinkSync } from "node:fs"; symlinkSync(process.argv[2], process.argv[3]);\n');
+    const inputRel = relative(ROOT, input);
+    const committedRel = relative(ROOT, committed);
+    const shape = (analyze: string, copyMode: "use" | "mutate" | "symlink") => ({
+      models: ["synthetic"],
+      inputs: () => ({ rows: inputRel }),
+      analyze: (_model: string, out: string, inputs: Record<string, string>) => copyMode === "symlink" ? [analyze, committed, out] : [analyze, inputs.rows!, out],
+      committed: () => committedRel,
+      report: [reportOk],
+    });
+
+    expect(fromRows("synthetic", shape(analyzeUsesCopy, "use")).problems).toEqual([]);
+    expect(fromRows("synthetic", shape(analyzeMutatesCopy, "mutate")).problems.join("\n")).toContain("scratch copy sha256 changed after analysis");
+    expect(fromRows("synthetic", shape(analyzeSymlinksOutput, "symlink")).problems.join("\n")).toContain("analysis output is a symbolic link");
+    expect(readFileSync(input, "utf8")).toBe('{"row":1}\n');
+  });
+
+  it("from-rows refuses symlinked analysis inputs", () => {
+    const fixture = mkdtempSync(join(tmpdir(), "pm-headline-input-link-"));
+    const victim = join(fixture, "victim.jsonl");
+    writeFileSync(victim, "{}\n");
+    const input = join(fixture, "rows.jsonl");
+    symlinkSync(victim, input);
+    const committed = join(fixture, "committed-analysis.json");
+    writeFileSync(committed, `${JSON.stringify({ families: { primary: [] } })}\n`);
+    const reportOk = join(fixture, "report-ok.mjs");
+    writeFileSync(reportOk, "process.exit(0);\n");
+    const analyze = join(fixture, "analyze.mjs");
+    writeFileSync(analyze, "process.exit(0);\n");
+    expect(fromRows("synthetic", {
+      models: ["synthetic"],
+      inputs: () => ({ rows: relative(ROOT, input) }),
+      analyze: (_model: string, out: string, inputs: Record<string, string>) => [analyze, inputs.rows!, out],
+      committed: () => relative(ROOT, committed),
+      report: [reportOk],
+    }).problems.join("\n")).toContain("symbolic link refused");
   });
 
   it("the live mode refuses experiment 4", () => {

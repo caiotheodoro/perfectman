@@ -48,6 +48,12 @@ function controlledRegularFileProblems(dir, file) {
 
 export function checkSums(dir) {
   const problems = [];
+  try {
+    const st = lstatSync(dir);
+    if (st.isSymbolicLink() || !st.isDirectory()) return [`${dir}: checksum root is not a controlled regular directory`];
+  } catch (error) {
+    return [`${dir}: checksum root unreadable (${error instanceof Error ? error.message : String(error)})`];
+  }
   const manifest = join(dir, "SHA256SUMS");
   let text;
   try {
