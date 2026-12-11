@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -15,30 +15,66 @@ interface ChecksumsModule {
 interface CutoffModule {
   toEpochSeconds: (iso: string) => number;
 }
+interface RegisteredModel {
+  revision: string;
+  file: string;
+  bytes: number;
+  sha256: string;
+  modelId: string;
+}
 interface FetchModelsModule {
-  MODELS: Record<string, { revision: string; file: string; bytes: number; sha256: string; modelId: string }>;
+  MODELS: { qwen15: RegisteredModel; llama1b: RegisteredModel } & Record<string, RegisteredModel>;
+  ensureModel: (key: string, cache?: string, fetchImpl?: typeof fetch) => Promise<{ path: string }>;
+  modelRegistryProblems: (models: Record<string, unknown>) => string[];
+}
+interface NodeVersionModule {
+  assertNode22: (version?: string) => void;
+}
+interface HeadlineModule {
+  fromRows: (id: string, experiment: {
+    models: string[];
+    analyze: (model: string, out: string) => string[];
+    committed: (model: string) => string;
+    report: string[];
+  }) => { problems: string[]; table: unknown[] };
 }
 
 const { checkSums } = await load<ChecksumsModule>("scripts/repro/checksums.mjs");
 const { toEpochSeconds } = await load<CutoffModule>("scripts/repro/cutoff.mjs");
-const { MODELS } = await load<FetchModelsModule>("scripts/repro/fetch-models.mjs");
+const { MODELS, ensureModel, modelRegistryProblems } = await load<FetchModelsModule>("scripts/repro/fetch-models.mjs");
+const { assertNode22 } = await load<NodeVersionModule>("scripts/repro/node-version.mjs");
+const { fromRows } = await load<HeadlineModule>("scripts/repro/headline.mjs");
+
+const hashText = (text: string) => createHash("sha256").update(text).digest("hex");
+function checksumDir(entries: Record<string, string>, extraPinned: string[] = []) {
+  const dir = mkdtempSync(join(tmpdir(), "pm-sums-"));
+  const lines = [];
+  for (const [name, text] of Object.entries(entries)) {
+    const target = join(dir, name);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, text);
+    lines.push(`${hashText(text)}  ${name}`);
+  }
+  lines.push(...extraPinned);
+  writeFileSync(join(dir, "SHA256SUMS"), `${lines.join("\n")}\n`);
+  return { dir, entries };
+}
 
 describe("portable reproduction path", () => {
-  it("checkSums accepts every committed results folder", () => {
+  it("checkSums accepts every committed results folder with a checksum manifest", () => {
     for (const dir of [
       "experiments/decision-gate/results",
       "experiments/decision-gate/hold/results",
       "experiments/decision-gate/sampled/results",
+      "experiments/decision-gate/sampled/pilot",
+      "experiments/decision-gate/stakes/results",
     ]) {
       expect(checkSums(join(ROOT, dir))).toEqual([]);
     }
   });
 
   it("checkSums reports a changed byte", () => {
-    const dir = mkdtempSync(join(tmpdir(), "pm-sums-"));
-    writeFileSync(join(dir, "effort.json"), "{\"x\":1}\n");
-    const originalHash = createHash("sha256").update(readFileSync(join(dir, "effort.json"))).digest("hex");
-    writeFileSync(join(dir, "SHA256SUMS"), `${originalHash}  effort.json\n`);
+    const { dir } = checksumDir({ "effort.json": "{\"x\":1}\n" });
     writeFileSync(join(dir, "effort.json"), "{\"x\":2}\n");
     expect(checkSums(dir)).toHaveLength(1);
     expect(checkSums(dir)[0]).toContain("effort.json");
@@ -46,21 +82,62 @@ describe("portable reproduction path", () => {
 
   it("checkSums reports a malformed line instead of crashing", () => {
     const dir = mkdtempSync(join(tmpdir(), "pm-sums-bad-"));
-    mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "SHA256SUMS"), "not-a-sum\n");
     expect(checkSums(dir)[0]).toContain("malformed SHA256SUMS line");
   });
 
-  it("toEpochSeconds matches Date.parse and rejects zoneless input", () => {
+  it("checkSums reports a missing pinned file", () => {
+    const dir = mkdtempSync(join(tmpdir(), "pm-sums-missing-"));
+    writeFileSync(join(dir, "SHA256SUMS"), `${hashText("x")}  absent.json\n`);
+    expect(checkSums(dir).join("\n")).toContain("absent.json");
+  });
+
+  it("checkSums rejects path traversal, absolute paths, duplicates, and self-pins", () => {
+    for (const [pinned, expected] of [
+      [`${hashText("x")}  ../escape.json`, "traversing"],
+      [`${hashText("x")}  /tmp/escape.json`, "absolute"],
+      [`${hashText("x")}  C:escape.json`, "absolute"],
+      [`${hashText("x")}  nested/../../escape.json`, "traversing"],
+      [`${hashText("x")}  SHA256SUMS`, "cannot pin itself"],
+    ] as const) {
+      const { dir } = checksumDir({ "ok.json": "ok\n" }, [pinned]);
+      expect(checkSums(dir).join("\n"), pinned).toContain(expected);
+    }
+    const duplicated = checksumDir({ "ok.json": "ok\n" }, [`${hashText("ok\n")}  ok.json`]);
+    expect(checkSums(duplicated.dir).join("\n")).toContain("duplicate pinned path");
+  });
+
+  it("checkSums rejects symlinked pinned files and symlinked parent directories", () => {
+    const outside = mkdtempSync(join(tmpdir(), "pm-sums-outside-"));
+    writeFileSync(join(outside, "secret.json"), "outside\n");
+    writeFileSync(join(outside, "linked.json"), "outside\n");
+    const linkedFile = checksumDir({ "ok.json": "ok\n" }, [`${hashText("outside\n")}  linked.json`]);
+    symlinkSync(join(outside, "secret.json"), join(linkedFile.dir, "linked.json"));
+    expect(checkSums(linkedFile.dir).join("\n")).toContain("linked.json");
+
+    const linkedParent = checksumDir({ "ok.json": "ok\n" }, [`${hashText("outside\n")}  nested/linked.json`]);
+    symlinkSync(outside, join(linkedParent.dir, "nested"));
+    expect(checkSums(linkedParent.dir).join("\n")).toContain("nested/linked.json");
+  });
+
+  it("toEpochSeconds matches Date.parse and rejects zoneless or invalid input", () => {
     expect(toEpochSeconds("2026-12-07T00:00:00Z")).toBe(Date.parse("2026-12-07T00:00:00Z") / 1000);
     expect(toEpochSeconds("2026-12-07T01:00:00+01:00")).toBe(Date.parse("2026-12-07T01:00:00+01:00") / 1000);
     expect(() => toEpochSeconds("2026-12-07T00:00:00")).toThrow(/no explicit zone/);
+    expect(() => toEpochSeconds("not-a-timeZ")).toThrow(/not a valid instant/);
+  });
+
+  it("the Node runtime guard accepts only the pinned major line", () => {
+    expect(() => assertNode22("v22.23.5")).not.toThrow();
+    expect(() => assertNode22("v24.0.0")).toThrow(/Node 22\.x/);
+    expect(() => assertNode22("v26.0.0")).toThrow(/Node 22\.x/);
   });
 
   it("models.json matches the pre-registration and frozen live runner", () => {
     const prereq = readFileSync(join(ROOT, "experiments/decision-gate/sampled/PRE-REGISTRATION.md"), "utf8");
     const runner = readFileSync(join(ROOT, "experiments/decision-gate/sampled/run-live.sh"), "utf8");
     for (const model of Object.values(MODELS)) {
+      expect(model.file).not.toMatch(/[\\/]|\.\./);
       expect(prereq).toContain(model.revision);
       expect(prereq).toContain(model.file);
       expect(prereq.replaceAll(",", "")).toContain(String(model.bytes));
@@ -70,9 +147,78 @@ describe("portable reproduction path", () => {
     }
   });
 
+  it("model registry validation rejects cache-escaping or malformed metadata", () => {
+    const valid = MODELS.qwen15;
+    expect(modelRegistryProblems({ valid })).toEqual([]);
+    expect(modelRegistryProblems({ bad: { ...valid, file: "../weights.gguf" } }).join("\n")).toContain("cache-safe");
+    expect(modelRegistryProblems({ bad: { ...valid, revision: "main" } }).join("\n")).toContain("revision");
+    expect(modelRegistryProblems({ bad: { ...valid, sha256: "0" } }).join("\n")).toContain("sha256");
+    expect(modelRegistryProblems({ bad: { ...valid, unexpected: true } }).join("\n")).toContain("exactly the registered metadata fields");
+  });
+
+  it("an absent model with a failed fetch fails closed and leaves no servable artifact", async () => {
+    const cache = mkdtempSync(join(tmpdir(), "pm-model-cache-"));
+    const failingFetch = (() => Promise.resolve(new Response("forbidden", { status: 403 }))) as typeof fetch;
+    await expect(ensureModel("qwen15", cache, failingFetch)).rejects.toThrow(/HTTP 403/);
+    expect(readdirSync(cache)).toEqual([]);
+  });
+
+  it("a corrupt cached model is quarantined rather than served", async () => {
+    const cache = mkdtempSync(join(tmpdir(), "pm-model-cache-"));
+    const dest = join(cache, MODELS.qwen15.file);
+    writeFileSync(dest, "not a model");
+    const impossibleFetch = (() => Promise.reject(new Error("fetch must not be reached for an existing file"))) as typeof fetch;
+    await expect(ensureModel("qwen15", cache, impossibleFetch)).rejects.toThrow(/mismatch quarantined/);
+    expect(existsSync(dest)).toBe(false);
+    expect(readdirSync(cache).some((name) => name.startsWith(`${MODELS.qwen15.file}.quarantined-`))).toBe(true);
+  });
+
+  it("from-rows regeneration mismatch, missing output, and report drift fail closed in synthetic fixtures", () => {
+    const fixture = mkdtempSync(join(tmpdir(), "pm-headline-fixture-"));
+    const committed = join(fixture, "committed-analysis.json");
+    const committedText = `${JSON.stringify({ families: { primary: [] } })}\n`;
+    writeFileSync(committed, committedText);
+    const analyzeWritesDifferent = join(fixture, "analyze-different.mjs");
+    writeFileSync(analyzeWritesDifferent, 'import { writeFileSync } from "node:fs"; writeFileSync(process.argv[2], "different\\n");\n');
+    const analyzeWritesSame = join(fixture, "analyze-same.mjs");
+    writeFileSync(analyzeWritesSame, `import { writeFileSync } from "node:fs"; writeFileSync(process.argv[2], ${JSON.stringify(committedText)});\n`);
+    const analyzeWritesNothing = join(fixture, "analyze-nothing.mjs");
+    writeFileSync(analyzeWritesNothing, 'process.exit(0);\n');
+    const reportOk = join(fixture, "report-ok.mjs");
+    writeFileSync(reportOk, 'process.exit(0);\n');
+    const reportBad = join(fixture, "report-bad.mjs");
+    writeFileSync(reportBad, 'console.error("report drift"); process.exit(1);\n');
+    const committedRel = relative(ROOT, committed);
+    const shape = (analyze: string, report: string) => ({
+      models: ["synthetic"],
+      analyze: (_model: string, out: string) => [analyze, out],
+      committed: () => committedRel,
+      report: [report],
+    });
+
+    expect(fromRows("synthetic", shape(analyzeWritesDifferent, reportOk)).problems.join("\n")).toContain("regenerated analysis differs");
+    expect(fromRows("synthetic", shape(analyzeWritesNothing, reportOk)).problems.join("\n")).toContain("wrote no output");
+    expect(fromRows("synthetic", shape(analyzeWritesSame, reportBad)).problems.join("\n")).toContain("report --check");
+    expect(fromRows("synthetic", shape(analyzeWritesSame, reportOk)).problems).toEqual([]);
+  });
+
   it("the live mode refuses experiment 4", () => {
     const r = spawnSync(process.execPath, [join(ROOT, "scripts/repro/headline.mjs"), "--live", "--experiment", "sampled"], { encoding: "utf8", cwd: ROOT });
     expect(r.status).toBe(2);
     expect(r.stderr).toMatch(/provenance/i);
+  });
+
+  it("the live mode refuses replication before a complete registered freeze and outcome", () => {
+    const r = spawnSync(process.execPath, [join(ROOT, "scripts/repro/headline.mjs"), "--live", "--experiment", "replication"], { encoding: "utf8", cwd: ROOT });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/no publicly frozen pre-registration or committed rows/i);
+  });
+
+  it("headline reproduction rejects unknown and contradictory arguments", () => {
+    for (const argv of [["--bogus"], ["--live", "--from-rows"], ["--experiment"], ["--live", "--experiment", "unknown"]]) {
+      const r = spawnSync(process.execPath, [join(ROOT, "scripts/repro/headline.mjs"), ...argv], { encoding: "utf8", cwd: ROOT });
+      expect(r.status, argv.join(" ")).toBe(2);
+      expect(r.stderr, argv.join(" ")).toMatch(/REFUSED/);
+    }
   });
 });

@@ -1,17 +1,22 @@
 #!/usr/bin/env node
-/** pnpm repro:headline [--live --experiment <id>]  (default: from committed rows) */
+/** pnpm repro:headline [--from-rows] or [--live --experiment <id>] (default: from committed rows) */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkSums } from "./checksums.mjs";
+import { assertNode22 } from "./node-version.mjs";
+
+assertNode22();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const RESULT_CHECKSUM_DIRS = [
   "experiments/decision-gate/results",
   "experiments/decision-gate/hold/results",
   "experiments/decision-gate/sampled/results",
+  "experiments/decision-gate/sampled/pilot",
+  "experiments/decision-gate/stakes/results",
 ];
 
 const EXPERIMENTS = {
@@ -37,22 +42,50 @@ function verdictRows(id, model, a) {
   return a.families.primary.map((c) => ({ id, model, contrast: `${c.arm} - ${c.reference}`, metric: c.metric, difference: c.difference, ci95: c.ci95, pHolm: c.pHolm, separated: c.separated }));
 }
 
-function fromRows(id, e) {
+function processProblems(prefix, r) {
+  if (r.error) return `${prefix}: process failed to start: ${r.error.message}`;
+  if (r.status !== 0) return `${prefix}: exited ${r.status ?? "without a status"}: ${(r.stderr || r.stdout || "").trim()}`;
+  return null;
+}
+
+export function fromRows(id, e) {
   const problems = [];
   const scratch = mkdtempSync(join(tmpdir(), `repro-${id}-`));
   const table = [];
   for (const m of e.models) {
     const out = join(scratch, `analysis-${m}.json`);
     const r = runNode(e.analyze(m, out));
-    if (r.status !== 0) {
-      problems.push(`${id}/${m}: analysis exited ${r.status}: ${r.stderr.trim()}`);
+    const processProblem = processProblems(`${id}/${m}: analysis`, r);
+    if (processProblem) {
+      problems.push(processProblem);
       continue;
     }
-    if (readFileSync(out, "utf8") !== readFileSync(join(ROOT, e.committed(m)), "utf8")) problems.push(`${id}/${m}: regenerated analysis differs from ${e.committed(m)}`);
-    table.push(...verdictRows(id, m, JSON.parse(readFileSync(join(ROOT, e.committed(m)), "utf8"))));
+    if (!existsSync(out)) {
+      problems.push(`${id}/${m}: analysis exited zero but wrote no output`);
+      continue;
+    }
+    let regenerated;
+    let committedText;
+    try {
+      regenerated = readFileSync(out, "utf8");
+      committedText = readFileSync(join(ROOT, e.committed(m)), "utf8");
+    } catch (error) {
+      problems.push(`${id}/${m}: analysis comparison unreadable (${error instanceof Error ? error.message : String(error)})`);
+      continue;
+    }
+    if (regenerated !== committedText) {
+      problems.push(`${id}/${m}: regenerated analysis differs from ${e.committed(m)}`);
+      continue;
+    }
+    try {
+      table.push(...verdictRows(id, m, JSON.parse(committedText)));
+    } catch (error) {
+      problems.push(`${id}/${m}: committed analysis verdict table is unreadable (${error instanceof Error ? error.message : String(error)})`);
+    }
   }
   const rep = runNode(e.report);
-  if (rep.status !== 0) problems.push(`${id}: ${rep.stderr.trim() || rep.stdout.trim()}`);
+  const reportProblem = processProblems(`${id}: report --check`, rep);
+  if (reportProblem) problems.push(reportProblem);
   return { problems, table };
 }
 
@@ -61,29 +94,66 @@ function printTable(rows) {
   for (const r of rows) console.log(`${r.id}\t${r.model}\t${r.contrast}\t${r.metric}\t${r.difference}\t[${r.ci95.join(", ")}]\t${r.pHolm}\t${r.separated ? "SEPARATED" : "not separated"}`);
 }
 
-const args = process.argv.slice(2);
-const live = args.includes("--live");
-const expIndex = args.indexOf("--experiment");
-const experiment = expIndex >= 0 ? args[expIndex + 1] : "sampled";
-
-if (live) {
-  const e = EXPERIMENTS[experiment];
-  const reason = e?.live?.refused ?? `unknown experiment ${experiment}`;
-  console.error(`REFUSED: ${reason}. This is a provenance/freeze boundary, not a missing convenience.`);
-  process.exit(2);
+function parseArgs(argv) {
+  const parsed = { live: false, fromRows: false, experiment: null };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--live") {
+      if (parsed.live) throw new Error("duplicate --live");
+      parsed.live = true;
+    } else if (arg === "--from-rows") {
+      if (parsed.fromRows) throw new Error("duplicate --from-rows");
+      parsed.fromRows = true;
+    } else if (arg === "--experiment") {
+      if (parsed.experiment !== null) throw new Error("duplicate --experiment");
+      const value = argv[++i];
+      if (!value || value.startsWith("--")) throw new Error("--experiment requires a value");
+      parsed.experiment = value;
+    } else {
+      throw new Error(`unknown argument ${arg}`);
+    }
+  }
+  if (parsed.live && parsed.fromRows) throw new Error("--live and --from-rows are mutually exclusive");
+  if (!parsed.live && parsed.experiment !== null) throw new Error("--experiment is meaningful only with --live; from-rows reproduction covers every committed registered analysis");
+  return parsed;
 }
 
-const problems = RESULT_CHECKSUM_DIRS.flatMap((d) => checkSums(join(ROOT, d)));
-const rows = [];
-for (const [id, e] of Object.entries(EXPERIMENTS)) {
-  if (!e.models) continue;
-  const r = fromRows(id, e);
-  problems.push(...r.problems);
-  rows.push(...r.table);
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  let args;
+  try {
+    args = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    console.error(`REFUSED: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(2);
+  }
+
+  if (args.live) {
+    const experiment = args.experiment ?? "sampled";
+    const e = EXPERIMENTS[experiment];
+    const reason = e?.live?.refused ?? `unknown experiment ${experiment}`;
+    console.error(`REFUSED: ${reason}. This is a provenance/freeze boundary, not a missing convenience.`);
+    process.exit(2);
+  }
+
+  const checksumProblems = RESULT_CHECKSUM_DIRS.flatMap((d) => checkSums(join(ROOT, d)));
+  if (checksumProblems.length > 0) {
+    for (const p of checksumProblems) console.error(p);
+    console.error("reproduction failed closed: committed result checksum verification failed before any analysis was run");
+    process.exit(1);
+  }
+  const problems = [];
+  const rows = [];
+  for (const [id, e] of Object.entries(EXPERIMENTS)) {
+    if (!e.models) continue;
+    const r = fromRows(id, e);
+    problems.push(...r.problems);
+    rows.push(...r.table);
+  }
+  if (problems.length > 0) {
+    for (const p of problems) console.error(p);
+    console.error("reproduction failed closed: no verdict table is printed because at least one input, regeneration, or report check failed");
+    process.exit(1);
+  }
+  printTable(rows);
+  console.log("reproduced from committed rows: analyses are byte-identical and report checks passed");
 }
-printTable(rows);
-if (problems.length > 0) {
-  for (const p of problems) console.error(p);
-  process.exit(1);
-}
-console.log("reproduced from committed rows: analyses are byte-identical and report checks passed");

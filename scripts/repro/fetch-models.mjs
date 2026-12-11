@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Fetches registered GGUF files into a cache folder and verifies them. Usage: fetch-models.mjs [--cache dir] [model...] */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -9,7 +9,33 @@ import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { parseStrictJson } from "../../experiments/measurement-runtime/strict-json.mjs";
 
+function assertNode22(version = process.version) {
+  const match = /^v(\d+)\./.exec(version);
+  if (!match || Number(match[1]) !== 22) throw new Error(`perfectman reproduction requires Node 22.x (see .nvmrc); current runtime is ${version}`);
+}
+assertNode22();
+
 export const MODELS = parseStrictJson(readFileSync(new URL("./models.json", import.meta.url), "utf8"), { label: "scripts/repro/models.json" });
+
+export function modelRegistryProblems(models) {
+  const problems = [];
+  for (const [key, m] of Object.entries(models)) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(key)) problems.push(`${key}: invalid registry key`);
+    const expectedKeys = ["repo", "revision", "file", "bytes", "sha256", "modelId", "licence"];
+    if (!m || typeof m !== "object" || Array.isArray(m) || JSON.stringify(Object.keys(m).sort()) !== JSON.stringify([...expectedKeys].sort())) problems.push(`${key}: entry does not have exactly the registered metadata fields`);
+    if (typeof m?.repo !== "string" || !/^[^/\s]+\/[^/\s]+$/.test(m.repo)) problems.push(`${key}: invalid repository`);
+    if (typeof m?.revision !== "string" || !/^[0-9a-f]{40}$/.test(m.revision)) problems.push(`${key}: revision is not a full lowercase commit hash`);
+    if (typeof m?.file !== "string" || m.file.length === 0 || m.file.includes("/") || m.file.includes("\\") || m.file.split("/").some((part) => part === ".." || part === ".")) problems.push(`${key}: file is not a cache-safe plain file name`);
+    if (!Number.isSafeInteger(m?.bytes) || m.bytes <= 0) problems.push(`${key}: bytes is not a positive safe integer`);
+    if (typeof m?.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(m.sha256)) problems.push(`${key}: sha256 is not lowercase hex`);
+    if (typeof m?.modelId !== "string" || m.modelId.length === 0 || /[\s/\\]/.test(m.modelId)) problems.push(`${key}: modelId is not a safe non-empty token`);
+    if (typeof m?.licence !== "string" || m.licence.length === 0) problems.push(`${key}: licence is absent`);
+  }
+  return problems;
+}
+
+const registryProblems = modelRegistryProblems(MODELS);
+if (registryProblems.length > 0) throw new Error(`registered model metadata invalid: ${registryProblems.join("; ")}`);
 export const urlOf = (m) => `https://huggingface.co/${m.repo}/resolve/${m.revision}/${m.file}`;
 
 export async function sha256File(path) {
@@ -19,7 +45,7 @@ export async function sha256File(path) {
 }
 
 function quarantineMismatch(path) {
-  const quarantined = `${path}.quarantined-${Date.now()}`;
+  const quarantined = `${path}.quarantined-${randomUUID()}`;
   renameSync(path, quarantined);
   return quarantined;
 }
