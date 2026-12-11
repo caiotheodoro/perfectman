@@ -18,6 +18,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDirectExecution } from "./direct-entry.mjs";
 import { hashedSeed, holdRow } from "../hold/arms-hold.mjs";
 import { REPLICATION_ARMS, replicationOrder, yokedRandom } from "./arms-replication.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
@@ -237,7 +238,7 @@ async function main() {
   console.error(`${done.size}/${planned} rows written`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isDirectExecution(import.meta.url)) {
   main().catch((err) => {
     // Output blindness applies to failures too: transport/provider error text can
     // contain request or completion material. The class is sufficient to stop.

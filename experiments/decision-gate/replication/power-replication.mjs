@@ -6,7 +6,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { isDirectExecution } from "./direct-entry.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const sha256File = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
@@ -205,7 +206,7 @@ export function powerDocument(root = HERE) {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isDirectExecution(import.meta.url)) {
   const outIndex = process.argv.indexOf("--out");
   const out = resolve(outIndex >= 0 ? process.argv[outIndex + 1] : join(HERE, "results/power.json"));
   writeFileSync(out, serializePowerDocument(powerDocument()));

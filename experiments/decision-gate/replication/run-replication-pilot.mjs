@@ -10,6 +10,7 @@
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDirectExecution } from "./direct-entry.mjs";
 import { hashedSeed } from "../hold/arms-hold.mjs";
 import { REPLICATION_ARMS, replicationOrder, yokedRandom } from "./arms-replication.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
@@ -370,7 +371,7 @@ async function main() {
   console.error(`pilot ${result.complete ? "complete" : "incomplete"}: ${result.rowsCommitted}/${PILOT_ROWS_PER_MODEL} rows committed`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isDirectExecution(import.meta.url)) {
   let args;
   try {
     args = process.argv.slice(2);

@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { isDirectExecution } from "./direct-entry.mjs";
 
 export const PILOT_PINNED_ARTIFACTS = Object.freeze([
   "operational-summary.json",
@@ -31,7 +31,7 @@ export function pinPilotArtifacts(pilotDir) {
   return lines.length;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isDirectExecution(import.meta.url)) {
   try {
     const index = process.argv.indexOf("--pilot-dir");
     if (index < 0 || !process.argv[index + 1]) throw new Error("usage: pin-pilot-artifacts.mjs --pilot-dir experiments/decision-gate/replication/pilot");

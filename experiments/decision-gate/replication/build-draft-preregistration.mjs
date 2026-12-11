@@ -8,7 +8,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { isDirectExecution } from "./direct-entry.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 import { powerDocument } from "./power-replication.mjs";
 import { computeConfirmatoryCaps } from "./compute-confirmatory-caps.mjs";
@@ -150,7 +151,7 @@ function main(argv) {
   console.error("draft pre-registration written; it is unfrozen and not evidence");
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isDirectExecution(import.meta.url)) {
   try {
     main(process.argv.slice(2));
   } catch (error) {

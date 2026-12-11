@@ -5,7 +5,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { isDirectExecution } from "./direct-entry.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 import {
   CONFIRMATORY_SCIENTIFIC_BUDGET_MULTIPLIER,
@@ -87,7 +87,7 @@ function main(argv) {
   if (!result.valid) process.exitCode = 1;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isDirectExecution(import.meta.url)) {
   try {
     main(process.argv.slice(2));
   } catch (error) {

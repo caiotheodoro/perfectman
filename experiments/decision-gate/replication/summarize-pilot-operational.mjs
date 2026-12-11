@@ -4,9 +4,9 @@
  * It emits operational metadata only and never emits prompts, completions,
  * speech text, motives, event-type distributions, outcomes, or contrasts.
  */
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { isDirectExecution } from "./direct-entry.mjs";
 import { validateLiveEvidence } from "../../measurement-runtime/envelope.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 import {
@@ -219,7 +219,7 @@ async function main(argv) {
   if (invalid > 0) process.exitCode = 1;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isDirectExecution(import.meta.url)) {
   main(process.argv.slice(2)).catch((error) => {
     console.error(`operational summary error class: ${error instanceof Error ? error.constructor.name : "UnknownError"}`);
     process.exit(2);

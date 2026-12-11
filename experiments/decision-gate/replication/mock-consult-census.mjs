@@ -7,6 +7,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDirectExecution } from "./direct-entry.mjs";
 import { hashedSeed, holdRow } from "../hold/arms-hold.mjs";
 import { frameDocument } from "./select-cells.mjs";
 import { REPLICATION_ARMS } from "./arms-replication.mjs";
@@ -67,7 +68,7 @@ export async function mockConsultCensus(frame = frameDocument()) {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isDirectExecution(import.meta.url)) {
   const outIndex = process.argv.indexOf("--out");
   const out = resolve(outIndex >= 0 ? process.argv[outIndex + 1] : join(ROOT, "experiments/decision-gate/replication/pilot/mock-consults.json"));
   const doc = await mockConsultCensus();
