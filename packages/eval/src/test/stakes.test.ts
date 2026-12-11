@@ -42,7 +42,7 @@ function setupStakesTemp() {
   const sourceResults = join(ROOT, "experiments/decision-gate/sampled/results");
   cpSync(join(sourceResults, "SHA256SUMS"), join(sampledResults, "SHA256SUMS"));
   for (const file of readdirSync(sourceResults)) {
-    if (file !== "SHA256SUMS") symlinkSync(join(sourceResults, file), join(sampledResults, file));
+    if (file !== "SHA256SUMS") cpSync(join(sourceResults, file), join(sampledResults, file));
   }
   const expAlias = join(tmp, "exp-alias");
   symlinkSync(exp, expAlias, "junction");

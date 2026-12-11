@@ -29,8 +29,10 @@ The server refuses to open its port when the file's sha256 differs from the one 
 
 ```bash
 pnpm install --frozen-lockfile && pnpm -r build
-(cd experiments/decision-gate/results && sha256sum -c --quiet SHA256SUMS)
-(cd experiments/decision-gate/hold/results && sha256sum -c --quiet SHA256SUMS)
+node scripts/repro/checksums.mjs \
+  experiments/decision-gate/results experiments/decision-gate/hold/results \
+  experiments/decision-gate/sampled/results experiments/decision-gate/sampled/pilot \
+  experiments/decision-gate/stakes/results
 node experiments/decision-gate/report.mjs && git diff --exit-code experiments/decision-gate/RESULTS.md
 node experiments/decision-gate/hold/report-hold.mjs --check
 pnpm bench:decision                                   # the decision gate, about 4 CPU-seconds

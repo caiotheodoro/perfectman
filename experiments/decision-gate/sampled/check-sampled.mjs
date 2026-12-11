@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /** Focused validation of experiment 4's deterministic artifacts and state-blind wrapper. */
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -12,6 +11,7 @@ import { analyzeSampled, parseRowsJsonl, rawRowProblems, registrationGate, REGIS
 import { render, validateAnalysisArtifact, validityStatuses } from "./report-sampled.mjs";
 import { REGISTERED_INPUT_PROVENANCE, REGISTERED_SCENE_IDS } from "./registered-inputs.mjs";
 import { selectionDocument } from "./sample-scenes.mjs";
+import { checkSums } from "../../../scripts/repro/checksums.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const R = join(HERE, "results");
@@ -66,12 +66,9 @@ for (const row of mockRows.filter((r) => ["always-act", "always-act-blind", "alw
   assert.equal(row.speakerCalls, 3, `${row.arm} speaker consult count`);
 }
 
-// Committed artifact checksums: every file results/SHA256SUMS pins must hash as pinned.
-for (const line of readFileSync(join(R, "SHA256SUMS"), "utf8").split("\n").filter((l) => l.trim())) {
-  const [hash, name] = line.trim().split(/\s+/);
-  const actual = createHash("sha256").update(readFileSync(join(R, name))).digest("hex");
-  assert.equal(actual, hash, `checksum mismatch on results/${name}`);
-}
+// Committed artifact checksums: every file results/SHA256SUMS pins must hash as pinned,
+// with the same portable fail-closed verifier used by the reproduction command.
+assert.deepEqual(checkSums(R), [], "committed sampled result checksums verify");
 
 // Byte-reproducible mock analysis: the committed mock-analysis.json is what the gated analysis
 // produces from the committed mock rows. The mock rows are exactly the registered 15 scenes x
