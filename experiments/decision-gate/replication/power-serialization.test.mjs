@@ -89,10 +89,13 @@ function copyPrefreezeInputTree() {
   mkdirSync(join(decisionGate, "sampled/results"), { recursive: true });
   mkdirSync(join(decisionGate, "hold"), { recursive: true });
   mkdirSync(join(repoRoot, "packages/shared"), { recursive: true });
+  mkdirSync(join(repoRoot, "experiments/measurement-runtime"), { recursive: true });
   cpSync(HERE, join(decisionGate, "replication"), { recursive: true });
   cpSync(join(HERE, "../arms.mjs"), join(decisionGate, "arms.mjs"));
   cpSync(join(HERE, "../hold/arms-hold.mjs"), join(decisionGate, "hold/arms-hold.mjs"));
+  cpSync(join(HERE, "../sampled/arms-sampled.mjs"), join(decisionGate, "sampled/arms-sampled.mjs"));
   cpSync(join(HERE, "../../../packages/shared/dist"), join(repoRoot, "packages/shared/dist"), { recursive: true });
+  cpSync(join(HERE, "../../measurement-runtime/envelope.mjs"), join(repoRoot, "experiments/measurement-runtime/envelope.mjs"));
   symlinkSync(join(HERE, "../../../node_modules"), join(repoRoot, "node_modules"), { type: "dir" });
   symlinkSync(join(HERE, "../../../packages/shared/node_modules"), join(repoRoot, "packages/shared/node_modules"), { type: "dir" });
   for (const name of ["analysis-qwen15.json", "analysis-llama1b.json"]) {
@@ -129,7 +132,7 @@ test("a small copied power-artifact mutation fails the exact byte checker", () =
 test("prefreeze power byte gate remains exact and carries no tolerance escape hatch", () => {
   for (const name of ["check-prefreeze.mjs", "check-replication.mjs"]) {
     const source = readFileSync(join(HERE, name), "utf8");
-    assert.ok(source.includes('readFileSync(powerPath, "utf8") === serializePowerDocument(powerDocument())'), `${name} lost exact power byte comparison`);
+    assert.ok(source.includes("serializePowerDocument(powerDocument())"), `${name} lost exact power byte comparison`);
     assert.doesNotMatch(source, /epsilon|Number\.EPSILON|Math\.abs\([^)]*power/i, `${name} contains a hidden numeric-tolerance comparison`);
   }
 });

@@ -1,14 +1,40 @@
 #!/usr/bin/env node
 /** Generated experiment-5 report. Prefreeze form: unavailable is a first-class honest result state. */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDirectExecution } from "./direct-entry.mjs";
+import { classifyPath, compareUtf8Bytes, readControlledUtf8, walkEvidenceTree } from "./evidence-kernel.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const RESULTS = join(HERE, "results");
 const OUT = join(HERE, "RESULTS.md");
-const readJsonIf = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null);
+const controlledFileExists = (root, rel) => {
+  const type = classifyPath(join(root, rel));
+  if (type === "absent") return false;
+  if (type !== "regular-file") throw new Error(`boundary violation: expected regular file is ${type}: ${rel}`);
+  return true;
+};
+
+const readJsonIf = (root, rel) => {
+  if (!controlledFileExists(root, rel)) return null;
+  return JSON.parse(readControlledUtf8(root, rel, { rejectHardLinks: true }));
+};
+
+function controlledInventoryFiles(root) {
+  const type = classifyPath(root);
+  if (type === "absent") return [];
+  if (type !== "directory") throw new Error(`boundary violation: results root is ${type}`);
+  const inventory = walkEvidenceTree(root);
+  if (inventory.violations.length > 0) {
+    const first = inventory.violations[0];
+    throw new Error(`boundary violation: results inventory contains ${first.type} at ${first.path}`);
+  }
+  if (inventory.directories.length > 0) throw new Error(`boundary violation: results inventory contains unexpected directory ${inventory.directories[0]}`);
+  const files = inventory.files.sort(compareUtf8Bytes);
+  if (files.some((rel) => rel.includes("/"))) throw new Error("boundary violation: results inventory contains nested evidence");
+  return files;
+}
 
 function fmt(value) {
   if (typeof value !== "number" || !Number.isFinite(value)) return "unavailable";
@@ -49,11 +75,11 @@ function completeAnalysisSections(file, analysis) {
 }
 
 export function renderReplicationReport(io = { resultsDir: RESULTS }) {
-  const files = existsSync(io.resultsDir) ? readdirSync(io.resultsDir).sort() : [];
+  const files = controlledInventoryFiles(io.resultsDir);
   const rowFiles = files.filter((f) => /^rows-.+\.jsonl$/.test(f));
   const analysisFiles = files.filter((f) => /^analysis-.+\.json$/.test(f));
-  const frozenExists = existsSync(join(HERE, "FROZEN.sha256"));
-  const analyses = analysisFiles.map((file) => [file, readJsonIf(join(io.resultsDir, file))]);
+  const frozenExists = controlledFileExists(HERE, "FROZEN.sha256");
+  const analyses = analysisFiles.map((file) => [file, readJsonIf(io.resultsDir, file)]);
   const completeAnalyses = analyses.filter(([, analysis]) => analysis?.status === "complete");
   const hasCompleteAnalysis = completeAnalyses.length > 0;
   const lines = [
@@ -88,11 +114,11 @@ export function renderReplicationReport(io = { resultsDir: RESULTS }) {
   if (analysisFiles.length > 0) {
     lines.push("", "## Analysis file statuses", "");
     for (const file of analysisFiles) {
-      const analysis = readJsonIf(join(io.resultsDir, file));
+      const analysis = readJsonIf(io.resultsDir, file);
       lines.push(`- \`${file}\`: ${analysis?.status ?? "malformed or unavailable"}`);
     }
     for (const file of analysisFiles) {
-      const analysis = readJsonIf(join(io.resultsDir, file));
+      const analysis = readJsonIf(io.resultsDir, file);
       if (analysis?.status === "complete") lines.push(...completeAnalysisSections(file, analysis));
     }
   }
@@ -103,7 +129,7 @@ export function renderReplicationReport(io = { resultsDir: RESULTS }) {
 if (isDirectExecution(import.meta.url)) {
   const text = renderReplicationReport();
   if (process.argv.includes("--check")) {
-    const current = existsSync(OUT) ? readFileSync(OUT, "utf8") : null;
+    const current = controlledFileExists(HERE, "RESULTS.md") ? readControlledUtf8(HERE, "RESULTS.md") : null;
     if (current !== text) {
       console.error("experiments/decision-gate/replication/RESULTS.md is stale or missing; run report-replication.mjs");
       process.exit(1);

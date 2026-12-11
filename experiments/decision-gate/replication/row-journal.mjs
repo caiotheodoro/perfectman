@@ -1,5 +1,6 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { appendFileSync, mkdirSync } from "node:fs";
+import { basename, dirname } from "node:path";
+import { classifyPath, readControlledUtf8 } from "./evidence-kernel.mjs";
 
 /** Exact machine-checkable live row journal. No model content or outcome content belongs here. */
 export function appendRowJournal(path, entry) {
@@ -8,14 +9,14 @@ export function appendRowJournal(path, entry) {
 }
 
 export function readRowJournal(path) {
-  if (!existsSync(path)) return [];
-  return readFileSync(path, "utf8").split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
+  if (classifyPath(path) === "absent") return [];
+  return readControlledUtf8(dirname(path), basename(path)).split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
 }
 
 export function reconcileMeasurementJournal({ journalPath, rowsPath, callsPath, sessionsPath, rowIdField = "rowId" }) {
-  const readJsonl = (path) => existsSync(path)
-    ? readFileSync(path, "utf8").split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line))
-    : [];
+  const readJsonl = (path) => classifyPath(path) === "absent"
+    ? []
+    : readControlledUtf8(dirname(path), basename(path)).split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
   const entries = readRowJournal(journalPath);
   const rows = readJsonl(rowsPath);
   const calls = readJsonl(callsPath);

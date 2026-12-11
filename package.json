@@ -39,7 +39,7 @@
     "check:replication-prefreeze": "node experiments/decision-gate/replication/check-prefreeze.mjs",
     "check:replication": "node experiments/decision-gate/replication/check-replication.mjs && node experiments/decision-gate/replication/report-replication.mjs --check",
     "test:replication-power-serialization": "node --test experiments/decision-gate/replication/power-serialization.test.mjs",
-    "test:replication-prefreeze-machinery": "node --test experiments/decision-gate/replication/pilot-prefreeze.test.mjs"
+    "test:replication-prefreeze-machinery": "node --test experiments/decision-gate/replication/pilot-prefreeze.test.mjs && node --test experiments/decision-gate/replication/prefreeze-mutation-matrix.test.mjs"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^2.0.0",

@@ -6,23 +6,25 @@
  * artifact-missing placeholder.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDirectExecution } from "./direct-entry.mjs";
 import { REGISTERED_FRAME, REGISTERED_PLAN } from "./registered-inputs.mjs";
 import { powerDocument } from "./power-replication.mjs";
 import { computeConfirmatoryCaps } from "./compute-confirmatory-caps.mjs";
 import { CONFIRMATORY_SCIENTIFIC_BUDGET_MULTIPLIER, MEASUREMENT_HOST_SHAPE, PILOT_ARTIFACT_CLASS, PILOT_MAX_CALLS_PER_ROW, PILOT_MAX_IN_ROW_OVERRUN_SECONDS, PILOT_MODEL_ORDER, PILOT_PER_CALL_TIMEOUT_MS, PILOT_ROWS_PER_MODEL, PILOT_STRUCTURAL_CALL_CAP_PER_MODEL } from "./pilot-operational.mjs";
+import { readControlledRegularFile, readControlledUtf8, writeExclusiveControlledFile } from "./evidence-kernel.mjs";
+import { validateSealedPilotQuarantine } from "./pilot-evidence-validation.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../../..");
-const sha256File = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+const sha256File = (path) => createHash("sha256").update(readControlledRegularFile(dirname(path), basename(path))).digest("hex");
 const pin = (rel) => ({ path: rel, sha256: sha256File(join(ROOT, rel)) });
 
 function readOperationalSummary(path) {
-  if (!path || !existsSync(path)) return null;
-  const summary = JSON.parse(readFileSync(path, "utf8"));
+  if (!path) return null;
+  const summary = JSON.parse(readControlledUtf8(dirname(path), basename(path), { rejectHardLinks: true }));
   if (summary.artifactClass !== PILOT_ARTIFACT_CLASS || summary.outcomeDataRead !== false || summary.analysisPermitted !== false) {
     throw new Error("operational summary is missing its exact nonconfirmatory/no-analysis markers");
   }
@@ -55,7 +57,7 @@ export function draftPreregistration({ operationalSummary = null, operationalSum
   const buildLockPin = pin("experiments/measurement-runtime/requirements-build.lock");
   const liveLockPin = pin("experiments/measurement-runtime/requirements-live.lock");
   const power = powerDocument();
-  const operationalSummarySha256 = operationalSummaryPath && existsSync(operationalSummaryPath) ? sha256File(operationalSummaryPath) : null;
+  const operationalSummarySha256 = operationalSummaryPath ? sha256File(operationalSummaryPath) : null;
   const capPlan = confirmatoryCapPlan(operationalSummary);
   const summaryState = operationalSummary ? "present-validated-operational-schema" : "ARTIFACT-MISSING";
   const budgetLines = PILOT_MODEL_ORDER.map((model) => `- \`${model}\`: scientific budget placeholder \`${scientificBudgetEstimate(capPlan, model)}\` CPU-seconds, derived only from \`${operationalSummaryPath ?? "operational-summary.json"}\` when present; otherwise unresolved.`);
@@ -142,12 +144,13 @@ function main(argv) {
     else if (argv[i] === "--operational-summary") summary = resolve(argv[++i]);
     else throw new Error(`unknown argument ${argv[i]}`);
   }
-  if (!out) throw new Error("usage: build-draft-preregistration.mjs --out DRAFT-PRE-REGISTRATION.md [--operational-summary operational-summary.json]");
+  if (!out || !summary) throw new Error("usage: build-draft-preregistration.mjs --out DRAFT-PRE-REGISTRATION.md --operational-summary operational-summary.json");
   if (out.endsWith("PRE-REGISTRATION.md") && !out.endsWith("DRAFT-PRE-REGISTRATION.md")) throw new Error("refusing to write the frozen filename; output must be DRAFT-PRE-REGISTRATION.md or another clearly unfrozen draft path");
+  const sealed = validateSealedPilotQuarantine(dirname(summary), { repoRoot: ROOT });
+  if (!sealed.ok) throw new Error(`sealed pilot evidence validation failed with ${sealed.problems.length} structural problem(s); refusing draft generation`);
   const parsed = readOperationalSummary(summary);
   const text = draftPreregistration({ operationalSummary: parsed, operationalSummaryPath: summary, generatedAt: new Date().toISOString() });
-  mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, text);
+  writeExclusiveControlledFile(dirname(out), basename(out), text);
   console.error("draft pre-registration written; it is unfrozen and not evidence");
 }
 

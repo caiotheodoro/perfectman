@@ -5,8 +5,9 @@
  * produce counts and `registered-live-result-unavailable`, never contrasts or
  * outcome interpretation.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname } from "node:path";
 import { isDirectExecution } from "./direct-entry.mjs";
+import { readControlledUtf8, writeExclusiveControlledFile } from "./evidence-kernel.mjs";
 import { bootstrapCI, holm, signFlipP } from "../analyze.mjs";
 import { hashedSeed } from "../hold/arms-hold.mjs";
 import { canonicalRowsSha256, parseRowsJsonl } from "../sampled/analyze-sampled.mjs";
@@ -293,10 +294,12 @@ if (isDirectExecution(import.meta.url)) {
     console.error("usage: analyze-replication.mjs --rows rows.jsonl --out analysis.json");
     process.exit(2);
   }
-  const parsed = parseRowsJsonl(readFileSync(process.argv[rowsIndex + 1], "utf8"));
+  const rowsPath = process.argv[rowsIndex + 1];
+  const parsed = parseRowsJsonl(readControlledUtf8(dirname(rowsPath), basename(rowsPath), { rejectHardLinks: true }));
   const analysis = parsed.errors.length > 0
     ? { status: "registered-live-result-unavailable", reason: "strict JSONL parsing failed", parseErrors: parsed.errors.slice(0, 30), registeredInput: REGISTERED_INPUT_PROVENANCE }
     : analyzeReplication(parsed.rows);
-  writeFileSync(process.argv[outIndex + 1], JSON.stringify(analysis, null, 1) + "\n");
+  const outPath = process.argv[outIndex + 1];
+  writeExclusiveControlledFile(dirname(outPath), basename(outPath), JSON.stringify(analysis, null, 1) + "\n");
   console.error(`analysis status: ${analysis.status}`);
 }

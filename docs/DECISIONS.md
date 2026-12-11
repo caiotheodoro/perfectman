@@ -68,6 +68,7 @@ This page is the stranger's index to what was decided, when, and what remains op
 | 2026-12-10 | experiment 5 prefreeze plumbing phase 2, still not evidence | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-10 | experiment 5 prefreeze power JSON uses canonical output precision | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-10 | experiment 5 uses a new clean-room persona population | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
+| 2026-12-11 | experiment 5 prefreeze evidence boundary redesigned before freeze, still machinery only | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 <!-- generated:end -->
 
 ## Open owner decisions
