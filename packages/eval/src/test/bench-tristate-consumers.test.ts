@@ -22,9 +22,13 @@ type Row = {
   probePasses: number;
   probeIndeterminate?: number;
   probeTotal: number;
+  probeStates: Array<{ probe: string; verdict: "pass" | "fail" | "indeterminate" }>;
 };
 
-const row = (id: string, probePasses: number, probeIndeterminate: number, failsSignal = false): Row => ({
+const defaultProbeStates = (passes: number, indeterminate: number): Row["probeStates"] =>
+  Array.from({ length: 8 }, (_, i) => ({ probe: `probe-${i}`, verdict: i < passes ? "pass" as const : i < passes + indeterminate ? "indeterminate" as const : "fail" as const }));
+
+const row = (id: string, probePasses: number, probeIndeterminate: number, failsSignal = false, probeStates = defaultProbeStates(probePasses, probeIndeterminate)): Row => ({
   id,
   mode: "mock",
   name: id.split("__")[0]!,
@@ -36,6 +40,7 @@ const row = (id: string, probePasses: number, probeIndeterminate: number, failsS
   probePasses,
   ...(probeIndeterminate > 0 ? { probeIndeterminate } : {}),
   probeTotal: 8,
+  probeStates,
 });
 
 const report = (perScenario: Row[], extra: Record<string, number | string | string[]> = {}) => {
@@ -117,6 +122,31 @@ describe("tri-state probe propagation in generated bench consumers", () => {
       },
     });
     expect(stdout).toContain("probe states engine pass/indeterminate/ordinary-non-pass 16/0/0 of 16   off 15/1/0 of 16; rows changed: 1");
+  });
+
+  it("check-bench-mechanism detects a same-count probe identity/state swap", () => {
+    const dir = mkdtempSync(join(tmpdir(), "bench-probe-identity-"));
+    const state = (indeterminateProbe: string): Row["probeStates"] => [
+      { probe: "act-rate", verdict: indeterminateProbe === "act-rate" ? "indeterminate" : "pass" },
+      { probe: "dead-speech", verdict: indeterminateProbe === "dead-speech" ? "indeterminate" : "pass" },
+      ...Array.from({ length: 6 }, (_, i) => ({ probe: `probe-${i}`, verdict: "pass" as const })),
+    ];
+    const rows = [row("a__v0", 7, 1, false, state("act-rate"))];
+    const swapped = [row("a__v0", 7, 1, false, state("dead-speech"))];
+    const out = join(dir, "mechanism.json");
+    execFileSync("node", [
+      MECHANISM,
+      "--blind-spots",
+      tmpFile(dir, "spots.json", { insensitiveToMechanismOff: [{ mechanism: "inhibitions", reason: "test fixture isolates probe comparison" }] }),
+      "--registry",
+      tmpFile(dir, "registry.json", registryForRows(rows)),
+      "--json",
+      out,
+      tmpFile(dir, "engine.json", report(rows)),
+      tmpFile(dir, "off.json", report(swapped, { mechanismOff: ["inhibitions"] })),
+    ], { encoding: "utf8" });
+    const summary = JSON.parse(readFileSync(out, "utf8")) as { probeOutcomeRowsChanged: string[]; runsChanged: number };
+    expect(summary).toMatchObject({ probeOutcomeRowsChanged: ["a__v0"], runsChanged: 1 });
   });
 
   it("bench-summary carries top-level and per-probe indeterminate evidence instead of only a depressed pass rate", () => {

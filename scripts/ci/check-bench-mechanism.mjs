@@ -89,7 +89,14 @@ export function probeTriStateTally(report) {
   };
 }
 
-const probeOutcomeKey = (run) => [run.probePasses ?? 0, run.probeIndeterminate ?? 0, run.probeTotal ?? 0].join("/");
+const probeOutcomeKey = (run) =>
+  [
+    run.probePasses ?? 0,
+    run.probeIndeterminate ?? 0,
+    run.probeTotal ?? 0,
+    // Counts alone cannot see a same-count permutation of probe identities or pass/indeterminate states.
+    JSON.stringify(run.probeStates ?? null),
+  ].join("/");
 
 export function checkMechanism(engine, off, knownInsensitive = new Map(), registry = null) {
   const problems = [];

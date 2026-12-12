@@ -1,6 +1,7 @@
 import type { HotelMsg, SidecarMsg } from "./generated.js";
 
 export * from "./generated.js";
+export * from "./verb-table.js";
 
 /**
  * Every frame on the sidecar socket carries `seq` (u64, from 1 per connection

@@ -62,6 +62,8 @@ export type BehaviorReport = {
     probePasses: number;
     probeIndeterminate?: number;
     probeTotal: number;
+    /** Stable per-probe identities and tri-state outcomes, so count-equal identity swaps are visible to comparison gates. */
+    probeStates: Array<{ probe: string; verdict: "pass" | "fail" | "indeterminate" }>;
     failed?: string;
   }>;
 };
@@ -207,6 +209,7 @@ export async function runBehavior(opts: {
         probePasses,
         ...(probeIndeterminate > 0 ? { probeIndeterminate } : {}),
         probeTotal: artifact.probeResults.length,
+        probeStates: artifact.probeResults.map((p) => ({ probe: p.probe, verdict: verdictOf(p) })).sort((a, b) => a.probe.localeCompare(b.probe) || a.verdict.localeCompare(b.verdict)),
       });
     } catch (err) {
       report.scenariosFailed++;
@@ -220,6 +223,7 @@ export async function runBehavior(opts: {
         signalsTotal: 0,
         probePasses: 0,
         probeTotal: 0,
+        probeStates: [],
         failed: err instanceof Error ? err.message : String(err),
       });
     }

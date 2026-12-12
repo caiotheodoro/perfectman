@@ -459,7 +459,7 @@
     },
     {
       "file": "docs/bench/behavior-floor.md",
-      "near": "| Runs that differ in some recorded field | | 56 of 132 |",
+      "near": "| Runs that differ in some recorded field | | 66 of 132 |",
       "values": [
         {
           "source": "docs/bench/summary.json",
@@ -490,7 +490,7 @@
     },
     {
       "file": "docs/bench/behavior-floor.md",
-      "near": "56 runs change and the probe pass rate moves",
+      "near": "66 runs change and the probe pass rate moves",
       "values": [
         {
           "source": "docs/bench/summary.json",
