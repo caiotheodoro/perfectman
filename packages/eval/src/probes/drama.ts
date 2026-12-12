@@ -12,6 +12,7 @@
  * inferred from the verb or the target; a probe prefers the hotel's own `at` and falls back to the
  * frame log's stamp, and says which in its evidence.
  */
+import { ACT_TARGET_MODE, type ActTargetMode } from "@perfectman/shared";
 import { rungIndex, type ActStartedEvent, type DramaEvent, type DramaFailureId } from "../drama/index.js";
 import { runContractProbes } from "./drama-contract.js";
 import {
@@ -133,28 +134,43 @@ export type ActRateReading = {
 /** Longest an owed reaction's `act_started` may sit beside its `act_reaction` row (the planner logs both in the same tick). */
 const REACTION_ACT_WINDOW_MS = 500;
 
+/** True only when the verb table says the act is solo (`target: "none"`) and the start row carries no forbidden target. */
+const TARGET_MODE_BY_VERB: Readonly<Partial<Record<string, ActTargetMode>>> = ACT_TARGET_MODE;
+
+function isSoloReactionAct(act: ActStartedEvent): boolean {
+  return TARGET_MODE_BY_VERB[act.verb] === "none" && act.with === undefined;
+}
+
 /**
  * Acts that are a reaction the contract proves it owes. A `cmd:act` reaction exempts exactly one nearby act only when the
  * referenced triggering act's contact beat lists this reactor as an owed target/witness, the reaction is inside that role's
- * contractual deadline, the candidate act did not start before that contact, the debt has not already been paid by any earlier reaction,
- * the actor is not the original actor, and every row agrees on the scene. Missing or ambiguous contract data exempts nothing: an owed reaction is mandatory (D1), but an
- * unproven heuristic reaction must not erase repetition (D6).
+ * contractual deadline, the candidate act did not start before that contact, the debt has not already been paid by an earlier
+ * contractually plausible reaction, the actor is not the original actor, every row agrees on the scene, and exactly one nearby
+ * candidate is a targetless solo-table verb, and the reaction row is exactly the planner-sourced `cmd:act` frame REA-3
+ * describes. A malformed look-alike (`cmd:act:...`, a table/missing source, a duplicated act id, or a targeted/unknown/non-solo
+ * candidate) never becomes eligible: when the actual solo act is absent the stream is incomplete for this exemption and nothing is erased.
+ * Missing or ambiguous contract data exempts nothing: an owed reaction is mandatory (D1), but an unproven heuristic
+ * reaction must not erase repetition (D6).
  */
 function reactionActIds(acts: readonly ActStartedEvent[], events: readonly DramaEvent[]): { excluded: Set<string>; rejected: ActRateReading["rejectedReactionExclusions"] } {
   const ledgers = ledgerOf(events);
   const ordered = orderedEvents(events);
   const orderedIndex = new Map(ordered.map((event, index) => [event, index]));
-  const reactions = ordered.filter((e): e is Extract<DramaEvent, { kind: "act_reaction" }> => e.kind === "act_reaction" && e.reaction.startsWith("cmd:act"));
+  const reactions = ordered.filter((e): e is Extract<DramaEvent, { kind: "act_reaction" }> => e.kind === "act_reaction" && e.reaction === "cmd:act");
+  const actIdCounts = new Map<string, number>();
+  for (const e of events) if (e.kind === "act_started") actIdCounts.set(e.actId, (actIdCounts.get(e.actId) ?? 0) + 1);
   const excluded = new Set<string>();
   const rejected: ActRateReading["rejectedReactionExclusions"] = [];
   const paidDebts = new Set<string>();
+  const deadlineOf = (role: "target" | "witness"): number => (role === "target" ? TARGET_DEADLINE_MS : WITNESS_DEADLINE_MS);
   for (const r of reactions) {
-    const candidates = acts.filter(
-      (a) => a.actor === r.who && a.actId !== r.actId && sceneOf(a) === sceneOf(r) && Math.abs(gapMs(r, a).ms) <= REACTION_ACT_WINDOW_MS,
-    );
-    const reject = (reason: string): void => {
-      for (const a of candidates) rejected.push({ actId: a.actId, triggeringActId: r.actId, who: r.who, reason });
+    // Keep the timing/actor candidate set independent of scene so a wrong-scene exemption attempt is auditable instead of
+    // disappearing before rejection reporting. Scene agreement is still enforced below before anything can be exempted.
+    const nearby = acts.filter((a) => a.actor === r.who && a.actId !== r.actId && Math.abs(gapMs(r, a).ms) <= REACTION_ACT_WINDOW_MS);
+    const rejectMany = (reason: string, pool: readonly ActStartedEvent[]): void => {
+      for (const a of pool) rejected.push({ actId: a.actId, triggeringActId: r.actId, who: r.who, reason });
     };
+    const reject = (reason: string): void => rejectMany(reason, nearby);
     const ledger = ledgers.get(r.actId);
     const trigger = ledger?.started;
     const beat = ledger?.beat;
@@ -177,32 +193,51 @@ function reactionActIds(acts: readonly ActStartedEvent[], events: readonly Drama
     }
     const debtKey = `${r.actId}\0${r.who}\0${r.role}`;
     const rIndex = orderedIndex.get(r) ?? 0;
+    const plausiblePayment = (x: DramaEvent): boolean => {
+      if (x.kind !== "act_reaction") return false;
+      const xGap = gapMs(beat, x).ms;
+      return xGap >= 0 && xGap <= deadlineOf(x.role) && sceneOf(x) === sceneOf(beat);
+    };
     const alreadyPaidInStream = ordered.some(
-      (x, index) => x.kind === "act_reaction" && x !== r && x.actId === r.actId && x.who === r.who && x.role === r.role && (x.atMs < r.atMs || (x.atMs === r.atMs && index < rIndex)),
+      (x, index) => x.kind === "act_reaction" && x !== r && x.actId === r.actId && x.who === r.who && x.role === r.role && (x.atMs < r.atMs || (x.atMs === r.atMs && index < rIndex)) && plausiblePayment(x),
     );
     if (paidDebts.has(debtKey) || alreadyPaidInStream) {
       reject("debt_already_paid");
       continue;
     }
     const gap = gapMs(beat, r).ms;
-    const deadline = r.role === "target" ? TARGET_DEADLINE_MS : WITNESS_DEADLINE_MS;
-    if (gap < 0 || gap > deadline) {
+    if (gap < 0 || gap > deadlineOf(r.role)) {
       reject("outside_reaction_deadline");
+      continue;
+    }
+    if (r.source !== "planner") {
+      reject("reaction_not_planner_source");
       continue;
     }
     // The reaction itself consumes the one owed response even when the stream does not let us pair it with exactly one act.
     // Otherwise an attacker could make the first pairing ambiguous and replay the same debt for a later exemption.
     paidDebts.add(debtKey);
-    const afterContact = candidates.filter((a) => gapMs(beat, a).ms >= 0);
+    const wrongScene = nearby.filter((a) => sceneOf(a) !== sceneOf(r));
+    rejectMany("scene_mismatch", wrongScene);
+    const sameScene = nearby.filter((a) => sceneOf(a) === sceneOf(r));
+    const solo = sameScene.filter(isSoloReactionAct);
+    rejectMany("candidate_not_solo_act", sameScene.filter((a) => !isSoloReactionAct(a)));
+    if (solo.length === 0) continue;
+    const afterContact = solo.filter((a) => gapMs(beat, a).ms >= 0);
     if (afterContact.length === 0) {
-      if (candidates.length > 0) reject("candidate_before_contact");
+      rejectMany("candidate_before_contact", solo);
       continue;
     }
     if (afterContact.length !== 1) {
-      for (const a of afterContact) rejected.push({ actId: a.actId, triggeringActId: r.actId, who: r.who, reason: "ambiguous_command_act" });
+      rejectMany("ambiguous_command_act", afterContact);
       continue;
     }
-    excluded.add(afterContact[0]!.actId);
+    const only = afterContact[0]!;
+    if ((actIdCounts.get(only.actId) ?? 0) !== 1) {
+      rejectMany("duplicate_act_id", [only]);
+      continue;
+    }
+    excluded.add(only.actId);
   }
   return { excluded, rejected };
 }
@@ -212,11 +247,13 @@ function orderedEvents(events: readonly DramaEvent[]): DramaEvent[] {
 }
 
 /**
- * Every interval a scene id was open. Explicit cuts open their scene; a cut conservatively closes every other open scene,
+ * Every interval a scene id was open. Explicit cuts open their scene; a cut conservatively closes every open scene,
  * whether it names `prev` or not, because the act contract is serial and a parallel/misnamed opening must not inflate a
- * denominator. When cuts exist and acts precede the first cut in a different scene, that first scene is implicitly open
- * from run start (the contract's initial-scene shape). With no cuts at all, legacy scene/room keys share the whole observed
- * span, as before. Reused scene ids accumulate every opening instead of collapsing to the first one.
+ * denominator. The first cut's `prev` is direct evidence of the quiet initial scene even when no act occurred before the
+ * cut. Without `prev`, acts before the first cut can still establish that initial scene; when act and `prev` evidence
+ * conflict, `prev` wins and the act is left outside its openings rather than inventing a parallel window. With no cuts at
+ * all, legacy scene/room keys share the whole observed span, as before. Reused scene ids accumulate every opening instead
+ * of collapsing to the first one (a measurement fallback only: SCENE-1 makes reuse outside the current valid contract).
  */
 function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): Map<string, SceneOpening[]> {
   const events = orderedEvents(input.events);
@@ -235,17 +272,18 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): Map<s
     openings.set(scene, [...(openings.get(scene) ?? []), { fromMs: open.fromMs, toMs: Math.max(atMs, open.fromMs), openedBy: open.openedBy, closedBy }]);
     active.delete(scene);
   };
-  const closeOthers = (except: string, atMs: number): void => {
-    for (const scene of [...active.keys()]) if (scene !== except) close(scene, atMs, "scene-cut");
+  const closeAll = (atMs: number): void => {
+    for (const scene of [...active.keys()]) close(scene, atMs, "scene-cut");
   };
 
   const firstCut = cuts[0]!;
-  const firstPreCutAct = orderedEvents(input.events).find((e): e is ActStartedEvent => e.kind === "act_started" && e.atMs < firstCut.atMs);
-  if (firstPreCutAct !== undefined && sceneOf(firstPreCutAct) !== firstCut.scene) active.set(sceneOf(firstPreCutAct), { fromMs: 0, openedBy: "implicit-run-start" });
+  const firstPreCutAct = events.find((e): e is ActStartedEvent => e.kind === "act_started" && e.atMs < firstCut.atMs);
+  const initialScene = firstCut.prev ?? (firstPreCutAct !== undefined && sceneOf(firstPreCutAct) !== firstCut.scene ? sceneOf(firstPreCutAct) : undefined);
+  if (initialScene !== undefined) active.set(initialScene, { fromMs: 0, openedBy: "implicit-run-start" });
 
   for (const cut of cuts) {
-    closeOthers(cut.scene, cut.atMs);
-    if (!active.has(cut.scene)) active.set(cut.scene, { fromMs: cut.atMs, openedBy: "explicit-cut" });
+    closeAll(cut.atMs);
+    active.set(cut.scene, { fromMs: cut.atMs, openedBy: "explicit-cut" });
   }
   for (const scene of [...active.keys()]) close(scene, runEnd, "run-end");
   return openings;
@@ -290,12 +328,11 @@ export function actRate(input: DramaProbeInput): ActRateReading {
     const minutes = windowMs / MINUTE_MS;
     const judged = windowMs >= MIN_SCENE_MS;
     const perActorWork = new Map<string, { total: number; verbs: Map<string, number> }>();
-    const outside: string[] = [];
+    // Outside-opening identity is independent of reaction exclusion: both are reasons an act is not counted, and composing
+    // them must not make the malformed scene/time alignment disappear from evidence.
+    const outside = sceneActs.filter((a) => !insideOpenings(a.atMs, openings, runEnd)).map((a) => a.actId);
     for (const a of sceneActs) {
-      if (reactions.excluded.has(a.actId) || !insideOpenings(a.atMs, openings, runEnd)) {
-        if (!reactions.excluded.has(a.actId)) outside.push(a.actId);
-        continue;
-      }
+      if (reactions.excluded.has(a.actId) || !insideOpenings(a.atMs, openings, runEnd)) continue;
       const work = perActorWork.get(a.actor) ?? { total: 0, verbs: new Map<string, number>() };
       work.total += 1;
       work.verbs.set(a.verb, (work.verbs.get(a.verb) ?? 0) + 1);

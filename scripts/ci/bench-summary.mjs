@@ -31,6 +31,10 @@ function variantlessTally(report) {
   const signalsTotal = runs.reduce((a, r) => a + r.signalsTotal, 0);
   const substantivePassed = signalsPassed - invariantPassed;
   const substantiveTotal = signalsTotal - invariantTotal;
+  const probeTotal = runs.reduce((a, r) => a + (r.probeTotal ?? 0), 0);
+  const probePassed = runs.reduce((a, r) => a + (r.probePasses ?? 0), 0);
+  const probeIndeterminate = report.probesIndeterminate ?? runs.reduce((a, r) => a + (r.probeIndeterminate ?? 0), 0);
+  const probeOrdinaryNonPasses = Math.max(probeTotal - probePassed - probeIndeterminate, 0);
   return {
     scenes: perScene.length,
     runs: runs.length,
@@ -49,7 +53,20 @@ function variantlessTally(report) {
       signalPassRate: substantivePassed / substantiveTotal,
     },
     probes: {
+      // `passRate` keeps the behavior-report denominator for backwards compatibility. The explicit counts/rates
+      // below prevent an indeterminate row from becoming indistinguishable from an ordinary boolean non-pass.
       passRate: report.probePassRate,
+      passRateCountsIndeterminateAsNonPass: true,
+      total: probeTotal,
+      passed: probePassed,
+      indeterminate: probeIndeterminate,
+      indeterminatePct: probeTotal > 0 ? probeIndeterminate / probeTotal : 0,
+      ordinaryNonPasses: probeOrdinaryNonPasses,
+      ordinaryNonPassPct: probeTotal > 0 ? probeOrdinaryNonPasses / probeTotal : 0,
+      byProbe: Object.fromEntries(Object.entries(report.probeAverages ?? {}).map(([probe, x]) => [probe, {
+        passedPct: x.passedPct,
+        indeterminatePct: x.indeterminatePct ?? 0,
+      }])),
     },
     perScene,
   };
@@ -107,6 +124,8 @@ export function summary(dir = "out") {
       runsChanged: mechanismCheck.summary.runsChanged,
       signalSetsChanged: mechanismCheck.summary.signalSetsChanged.length,
       scenesFailingMoreInEveryVariant: mechanismCheck.summary.scenesFailingMore.length,
+      probeOutcomeRowsChanged: mechanismCheck.summary.probeOutcomeRowsChanged.length,
+      probeTriState: mechanismCheck.summary.probeTriState,
     },
     knownFailures: {
       entries: known.length,

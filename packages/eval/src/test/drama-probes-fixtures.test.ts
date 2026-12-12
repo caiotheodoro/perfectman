@@ -223,7 +223,7 @@ describe("act-rate (D6) does not count the reactions the contract owes", () => {
       trigger,
       contact("ambtrig", 1100, [["sofia", "witness"]]),
       started("amb1", "sofia", "cry", 1500),
-      started("amb2", "sofia", "glare", 1500),
+      started("amb2", "sofia", "faint", 1500),
       reaction("ambtrig", "sofia", 1500, "cmd:act"),
     ]);
     expect(r.evidence).toMatchObject({ reactionActs: 0, perScene: { "3.1": { acts: 3 } } });

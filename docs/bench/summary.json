@@ -163,7 +163,80 @@
    "signalPassRate": 0.935672514619883
   },
   "probes": {
-   "passRate": 0.9356060606060606
+   "passRate": 0.9356060606060606,
+   "passRateCountsIndeterminateAsNonPass": true,
+   "total": 2112,
+   "passed": 1976,
+   "indeterminate": 0,
+   "indeterminatePct": 0,
+   "ordinaryNonPasses": 136,
+   "ordinaryNonPassPct": 0.06439393939393939,
+   "byProbe": {
+    "latency-mean": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "latency-p95": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "lurking": {
+     "passedPct": 0.9696969696969697,
+     "indeterminatePct": 0
+    },
+    "interruption": {
+     "passedPct": 0.9772727272727273,
+     "indeterminatePct": 0
+    },
+    "silence-misreading": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "alliance": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "private-channel-density": {
+     "passedPct": 0.9696969696969697,
+     "indeterminatePct": 0
+    },
+    "noop-meaningfulness": {
+     "passedPct": 0.9772727272727273,
+     "indeterminatePct": 0
+    },
+    "ai-leak": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "emoji-reaction": {
+     "passedPct": 0.8409090909090909,
+     "indeterminatePct": 0
+    },
+    "memory-write": {
+     "passedPct": 0.7121212121212122,
+     "indeterminatePct": 0
+    },
+    "content-repetition": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "cross-agent-echo": {
+     "passedPct": 0.9318181818181818,
+     "indeterminatePct": 0
+    },
+    "fallback-rate": {
+     "passedPct": 0.9621212121212122,
+     "indeterminatePct": 0
+    },
+    "refusal-free": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "act-share-max": {
+     "passedPct": 0.6287878787878788,
+     "indeterminatePct": 0
+    }
+   }
   },
   "perScene": [
    {
@@ -444,7 +517,80 @@
    "signalPassRate": 0.14035087719298245
   },
   "probes": {
-   "passRate": 0.834280303030303
+   "passRate": 0.834280303030303,
+   "passRateCountsIndeterminateAsNonPass": true,
+   "total": 2112,
+   "passed": 1762,
+   "indeterminate": 0,
+   "indeterminatePct": 0,
+   "ordinaryNonPasses": 350,
+   "ordinaryNonPassPct": 0.16571969696969696,
+   "byProbe": {
+    "latency-mean": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "latency-p95": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "lurking": {
+     "passedPct": 0,
+     "indeterminatePct": 0
+    },
+    "interruption": {
+     "passedPct": 0.9772727272727273,
+     "indeterminatePct": 0
+    },
+    "silence-misreading": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "alliance": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "private-channel-density": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "noop-meaningfulness": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "ai-leak": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "emoji-reaction": {
+     "passedPct": 0.06818181818181818,
+     "indeterminatePct": 0
+    },
+    "memory-write": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "content-repetition": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "cross-agent-echo": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "fallback-rate": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "refusal-free": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "act-share-max": {
+     "passedPct": 0.30303030303030304,
+     "indeterminatePct": 0
+    }
+   }
   },
   "perScene": [
    {
@@ -725,7 +871,80 @@
    "signalPassRate": 0.935672514619883
   },
   "probes": {
-   "passRate": 0.9171401515151515
+   "passRate": 0.9171401515151515,
+   "passRateCountsIndeterminateAsNonPass": true,
+   "total": 2112,
+   "passed": 1937,
+   "indeterminate": 0,
+   "indeterminatePct": 0,
+   "ordinaryNonPasses": 175,
+   "ordinaryNonPassPct": 0.08285984848484848,
+   "byProbe": {
+    "latency-mean": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "latency-p95": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "lurking": {
+     "passedPct": 0.8484848484848485,
+     "indeterminatePct": 0
+    },
+    "interruption": {
+     "passedPct": 0.9772727272727273,
+     "indeterminatePct": 0
+    },
+    "silence-misreading": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "alliance": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "private-channel-density": {
+     "passedPct": 0.9545454545454546,
+     "indeterminatePct": 0
+    },
+    "noop-meaningfulness": {
+     "passedPct": 0.946969696969697,
+     "indeterminatePct": 0
+    },
+    "ai-leak": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "emoji-reaction": {
+     "passedPct": 0.8409090909090909,
+     "indeterminatePct": 0
+    },
+    "memory-write": {
+     "passedPct": 0.44696969696969696,
+     "indeterminatePct": 0
+    },
+    "content-repetition": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "cross-agent-echo": {
+     "passedPct": 0.9318181818181818,
+     "indeterminatePct": 0
+    },
+    "fallback-rate": {
+     "passedPct": 0.9772727272727273,
+     "indeterminatePct": 0
+    },
+    "refusal-free": {
+     "passedPct": 1,
+     "indeterminatePct": 0
+    },
+    "act-share-max": {
+     "passedPct": 0.75,
+     "indeterminatePct": 0
+    }
+   }
   },
   "perScene": [
    {
@@ -995,7 +1214,30 @@
   "runs": 132,
   "runsChanged": 56,
   "signalSetsChanged": 0,
-  "scenesFailingMoreInEveryVariant": 0
+  "scenesFailingMoreInEveryVariant": 0,
+  "probeOutcomeRowsChanged": 56,
+  "probeTriState": {
+   "engine": {
+    "total": 2112,
+    "passed": 1976,
+    "indeterminate": 0,
+    "indeterminatePct": 0,
+    "ordinaryNonPasses": 136,
+    "ordinaryNonPassPct": 0.06439393939393939,
+    "passRate": 0.9356060606060606,
+    "passRateCountsIndeterminateAsNonPass": true
+   },
+   "mechanismOff": {
+    "total": 2112,
+    "passed": 1937,
+    "indeterminate": 0,
+    "indeterminatePct": 0,
+    "ordinaryNonPasses": 175,
+    "ordinaryNonPassPct": 0.08285984848484848,
+    "passRate": 0.9171401515151515,
+    "passRateCountsIndeterminateAsNonPass": true
+   }
+  }
  },
  "knownFailures": {
   "entries": 3,
