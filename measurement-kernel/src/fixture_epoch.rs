@@ -109,6 +109,16 @@ enum Operation {
     InjectRawFrame {
         raw_json: String,
     },
+    DynamicFrame {
+        row_index: usize,
+        witness_kind: String,
+        payload_json: String,
+        stream_seq_override: Option<u64>,
+        client_request_id_override: Option<String>,
+        capability_id_override: Option<String>,
+        world_id_override: Option<String>,
+        stream_kind_override: Option<String>,
+    },
     ReplayLastFrame,
     CorruptLastFrameAuth,
     CpuRegress,
@@ -249,6 +259,12 @@ pub fn run_fixture_epoch(config: &FixtureEpochConfig) -> KernelResult<FixtureEpo
     )?;
     let script = parse_fixture_script(parse_strict_json(&script_bytes)?)?;
     validate_fixture_markers(&script.document)?;
+    // Validate exact required input roles before exclusive output custody is
+    // created. Late input-contract failures must not leave a partial unsealed
+    // output root behind.
+    let workload_image = required_inventory_role(&inventory, "workload-image")?;
+    let inference_image = required_inventory_role(&inventory, "inference-image")?;
+    let fixture_input = required_inventory_role(&inventory, "fixture-input")?;
 
     let epoch_material = obj([
         ("domain", s("perfectman-fixture-epoch-id-v1")),
@@ -275,9 +291,6 @@ pub fn run_fixture_epoch(config: &FixtureEpochConfig) -> KernelResult<FixtureEpo
         )
     })?;
     custody.write_exclusive_json("control/capability-report.json", &capability_report)?;
-    let workload_image = required_inventory_role(&inventory, "workload-image")?;
-    let inference_image = required_inventory_role(&inventory, "inference-image")?;
-    let fixture_input = required_inventory_role(&inventory, "fixture-input")?;
 
     let genesis_doc = obj([
         ("domain", s("perfectman-host-witness-genesis-v1")),
@@ -440,6 +453,50 @@ fn load_schema_bundle(schema_dir: &Path) -> KernelResult<Json> {
             InvalidationReason::SchemaViolation,
             "schema-file-missing",
         )?;
+        let embedded = match *name {
+            "artifact-inventory.schema.json" => {
+                include_str!("../schema/v1/artifact-inventory.schema.json")
+            }
+            "capability-report.schema.json" => {
+                include_str!("../schema/v1/capability-report.schema.json")
+            }
+            "common.schema.json" => include_str!("../schema/v1/common.schema.json"),
+            "epoch-seal.schema.json" => include_str!("../schema/v1/epoch-seal.schema.json"),
+            "fixture-epoch-report.schema.json" => {
+                include_str!("../schema/v1/fixture-epoch-report.schema.json")
+            }
+            "fixture-epoch-script.schema.json" => {
+                include_str!("../schema/v1/fixture-epoch-script.schema.json")
+            }
+            "host-witness-record.schema.json" => {
+                include_str!("../schema/v1/host-witness-record.schema.json")
+            }
+            "invalidation.schema.json" => include_str!("../schema/v1/invalidation.schema.json"),
+            "model-call-request.schema.json" => {
+                include_str!("../schema/v1/model-call-request.schema.json")
+            }
+            "model-call-response.schema.json" => {
+                include_str!("../schema/v1/model-call-response.schema.json")
+            }
+            "row-capability.schema.json" => include_str!("../schema/v1/row-capability.schema.json"),
+            "row-key.schema.json" => include_str!("../schema/v1/row-key.schema.json"),
+            "row-operational-result.schema.json" => {
+                include_str!("../schema/v1/row-operational-result.schema.json")
+            }
+            "witness-frame.schema.json" => include_str!("../schema/v1/witness-frame.schema.json"),
+            "world-event.schema.json" => include_str!("../schema/v1/world-event.schema.json"),
+            "world-spec.schema.json" => include_str!("../schema/v1/world-spec.schema.json"),
+            _ => unreachable!("required schema file outside fixed namespace"),
+        };
+        if bytes != embedded.as_bytes() {
+            return Err(KernelError::new(
+                InvalidationReason::SchemaViolation,
+                "schema-bundle-not-authoritative-contract",
+                format!(
+                    "schema file {name} differs byte-for-byte from the kernel embedded contract"
+                ),
+            ));
+        }
         let parsed = parse_strict_json(&bytes)?;
         if parsed.get("schemaVersion").and_then(Json::as_i64) != Some(1) {
             return Err(KernelError::new(
@@ -746,6 +803,45 @@ fn parse_operation(value: &Json) -> KernelResult<Operation> {
                     .to_owned(),
             })
         }
+        "dynamic-frame" => {
+            exact_keys(
+                object,
+                &[
+                    "op",
+                    "rowIndex",
+                    "witnessKind",
+                    "payloadJson",
+                    "streamSeqOverride",
+                    "clientRequestIdOverride",
+                    "capabilityIdOverride",
+                    "worldIdOverride",
+                    "streamKindOverride",
+                ],
+                "dynamic-frame-operation",
+            )?;
+            let witness_kind = required_string(object, "witnessKind", "dynamic-frame-operation")?;
+            if crate::witness::WitnessKind::parse(witness_kind).is_none() {
+                return Err(KernelError::new(
+                    InvalidationReason::SchemaViolation,
+                    "dynamic-frame-witness-kind",
+                    "dynamic frame witnessKind is outside the closed enum",
+                ));
+            }
+            Ok(Operation::DynamicFrame {
+                row_index: row_index(object)?,
+                witness_kind: witness_kind.to_owned(),
+                payload_json: required_string(object, "payloadJson", "dynamic-frame-operation")?
+                    .to_owned(),
+                stream_seq_override: optional_stream_override(object)?,
+                client_request_id_override: nullable_string_field(
+                    object,
+                    "clientRequestIdOverride",
+                )?,
+                capability_id_override: nullable_string_field(object, "capabilityIdOverride")?,
+                world_id_override: nullable_string_field(object, "worldIdOverride")?,
+                stream_kind_override: nullable_string_field(object, "streamKindOverride")?,
+            })
+        }
         "replay-last-frame" => {
             exact_keys(object, &["op"], "replay-last-frame-operation")?;
             Ok(Operation::ReplayLastFrame)
@@ -770,6 +866,21 @@ fn parse_operation(value: &Json) -> KernelResult<Operation> {
             InvalidationReason::SchemaViolation,
             "fixture-operation-enum",
             "operation is outside the closed fixture enum",
+        )),
+    }
+}
+
+fn nullable_string_field(
+    object: &std::collections::BTreeMap<String, Json>,
+    key: &str,
+) -> KernelResult<Option<String>> {
+    match object.get(key) {
+        Some(Json::Null) => Ok(None),
+        Some(Json::String(value)) => Ok(Some(value.clone())),
+        _ => Err(KernelError::new(
+            InvalidationReason::TypeMismatch,
+            key,
+            "expected explicit string or null override",
         )),
     }
 }
@@ -890,6 +1001,28 @@ impl Runner {
                     payload,
                     *stream_seq_override,
                     false,
+                )?;
+                self.ingest_wire(&wire).map(|_| ())
+            }
+            Operation::DynamicFrame {
+                row_index,
+                witness_kind,
+                payload_json,
+                stream_seq_override,
+                client_request_id_override,
+                capability_id_override,
+                world_id_override,
+                stream_kind_override,
+            } => {
+                self.ensure_row_index(*row_index)?;
+                let wire = self.build_dynamic_row_wire(
+                    witness_kind,
+                    payload_json,
+                    *stream_seq_override,
+                    client_request_id_override.as_deref(),
+                    capability_id_override.as_deref(),
+                    world_id_override.as_deref(),
+                    stream_kind_override.as_deref(),
                 )?;
                 self.ingest_wire(&wire).map(|_| ())
             }
@@ -1122,6 +1255,66 @@ impl Runner {
         self.ingest_wire(&wire).map(|_| ())
     }
 
+    #[allow(clippy::too_many_arguments)] // the dynamic-frame fixture harness makes every override explicit
+    fn build_dynamic_row_wire(
+        &mut self,
+        witness_kind_name: &str,
+        payload_json: &str,
+        stream_seq_override: Option<u64>,
+        client_request_id_override: Option<&str>,
+        capability_id_override: Option<&str>,
+        world_id_override: Option<&str>,
+        stream_kind_override: Option<&str>,
+    ) -> KernelResult<Vec<u8>> {
+        let witness_kind = WitnessKind::parse(witness_kind_name).ok_or_else(|| {
+            KernelError::new(
+                InvalidationReason::SchemaViolation,
+                "dynamic-frame-witness-kind",
+                "dynamic frame witnessKind is outside the closed enum",
+            )
+        })?;
+        let payload = parse_strict_json(payload_json.as_bytes())?;
+        let row = self.active_row.as_mut().ok_or_else(|| {
+            KernelError::new(
+                InvalidationReason::CapabilityUnavailable,
+                "no-active-row",
+                "cannot construct dynamic row witness without active row",
+            )
+        })?;
+        let seq = stream_seq_override.unwrap_or(row.next_stream_seq);
+        row.next_stream_seq = row.next_stream_seq.saturating_add(1);
+        let default_world_id = row.workload_world.world_id.clone();
+        let world_id = world_id_override.unwrap_or(&default_world_id);
+        let default_client_id = format!("fixture-client-{seq}-dynamic");
+        let client_request_id = client_request_id_override.unwrap_or(&default_client_id);
+        let default_capability_id = row.capability.capability_id.clone();
+        let capability_id = capability_id_override.unwrap_or(&default_capability_id);
+        let stream_kind = stream_kind_override.unwrap_or("workload-events");
+        let stream_id = if stream_kind == "workload-events" && world_id_override.is_none() {
+            format!("{}:workload-events", row.workload_world.world_id)
+        } else {
+            format!("{world_id}:{stream_kind}")
+        };
+        let frame = obj([
+            ("schemaVersion", i(1)),
+            ("kind", s(crate::witness::WITNESS_FRAME_KIND)),
+            ("epochId", s(&self.epoch_id)),
+            ("worldId", s(world_id)),
+            ("streamId", s(stream_id)),
+            ("streamKind", s(stream_kind)),
+            ("rowId", s(&row.row_id)),
+            ("capabilityId", s(capability_id)),
+            ("streamSeq", i(seq as i64)),
+            ("witnessKind", s(witness_kind.as_str())),
+            ("clientRequestId", s(client_request_id)),
+            ("payload", payload),
+        ]);
+        let tag = compute_auth_tag(&row.capability.secret, &frame);
+        let mut object = crate::json::require_object(&frame, "witness-frame")?.clone();
+        object.insert("authTag".to_owned(), s(tag));
+        Ok(encode_length_prefixed_frame(&Json::Object(object)))
+    }
+
     fn build_row_wire(
         &mut self,
         kind: WitnessKind,
@@ -1177,11 +1370,24 @@ impl Runner {
             .append_bytes("transcript/frames.rawlen", wire)?;
         let raw_hash = sha256_hex(wire);
         let decoded = decode_length_prefixed_frame(wire, MAX_FRAME_BYTES);
-        let parsed = decoded.and_then(|body| parse_strict_json(&body));
-        let frame_result = parsed.and_then(validate_witness_frame);
+        let frame_result = decoded.and_then(|body| {
+            let document = parse_strict_json(&body)?;
+            // Incoming wire JSON must be canonical before semantic validation.
+            // Canonical parsed equality is therefore never allowed to launder
+            // whitespace/key-order/noncanonical-number byte mutations into an
+            // exact-byte replay classification.
+            if canonical_json(&document).as_bytes() != body.as_slice() {
+                return Err(KernelError::new(
+                    InvalidationReason::SchemaViolation,
+                    "witness-wire-noncanonical-json",
+                    "witness wire bytes are not the canonical JSON encoding of their object",
+                ));
+            }
+            validate_witness_frame(document)
+        });
         match frame_result {
             Ok(frame) => {
-                let validation = self.validate_frame_semantics(&frame);
+                let validation = self.validate_frame_semantics(&frame, &raw_hash);
                 let valid = validation.is_ok();
                 self.append_host_record(
                     &raw_hash,
@@ -1259,7 +1465,11 @@ impl Runner {
         Ok(())
     }
 
-    fn validate_frame_semantics(&mut self, frame: &WitnessFrame) -> KernelResult<()> {
+    fn validate_frame_semantics(
+        &mut self,
+        frame: &WitnessFrame,
+        raw_hash: &str,
+    ) -> KernelResult<()> {
         let mut row = match self.active_row.take() {
             Some(row) => row,
             None => {
@@ -1283,7 +1493,7 @@ impl Runner {
                 ));
             }
         };
-        let result = self.validate_frame_with_row(frame, &mut row);
+        let result = self.validate_frame_with_row(frame, raw_hash, &mut row);
         if result.is_ok() && row.closed {
             self.closed_row_scopes.insert((
                 row.row_id.clone(),
@@ -1302,6 +1512,7 @@ impl Runner {
     fn validate_frame_with_row(
         &mut self,
         frame: &WitnessFrame,
+        raw_hash: &str,
         row: &mut RowRuntime,
     ) -> KernelResult<()> {
         if row.closed || row.capability.revoked {
@@ -1334,13 +1545,14 @@ impl Runner {
         let stream_key = (frame.world_id.clone(), frame.stream_id.clone());
         let expected = self.stream_last.get(&stream_key).copied().unwrap_or(0) + 1;
         if frame.stream_seq < expected {
-            let frame_hash = sha256_hex(canonical_json(&frame.document).as_bytes());
             let prior_hash = self.stream_frames.get(&(
                 frame.world_id.clone(),
                 frame.stream_id.clone(),
                 frame.stream_seq,
             ));
-            let reason = if prior_hash.is_some_and(|prior| prior == &frame_hash) {
+            // Exact replay identity is raw wire-byte identity, not merely
+            // equality after canonical JSON parsing/re-encoding.
+            let reason = if prior_hash.is_some_and(|prior| prior == raw_hash) {
                 InvalidationReason::WitnessReplay
             } else {
                 InvalidationReason::WitnessOutOfOrder
@@ -1364,7 +1576,7 @@ impl Runner {
                 frame.stream_id.clone(),
                 frame.stream_seq,
             ),
-            sha256_hex(canonical_json(&frame.document).as_bytes()),
+            raw_hash.to_owned(),
         );
         self.stream_last.insert(stream_key, frame.stream_seq);
         if let Some(request_id) = &frame.client_request_id {
@@ -1557,6 +1769,12 @@ impl Runner {
                         ("meterOrigin", s("fixture-synthetic")),
                         ("unit", s("microseconds")),
                         ("valueMicros", i(self.cpu.workload_micros() as i64)),
+                    ]),
+                    obj([
+                        ("semanticClass", s("host-protection-cap")),
+                        ("meterOrigin", s("fixture-synthetic")),
+                        ("unit", s("microseconds")),
+                        ("valueMicros", i(self.cpu.host_protection_micros() as i64)),
                     ]),
                 ]),
             ),

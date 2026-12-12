@@ -63,13 +63,34 @@
     },
     "attemptIndex": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 9007199254740991
     },
     "allowedWitnessKinds": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "enum": [
+          "row-open-ack",
+          "model-call-request",
+          "scenario-event",
+          "scenario-complete",
+          "row-close-request",
+          "world-error",
+          "fixture-note"
+        ]
+      }
     },
     "expirationConditions": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "enum": [
+          "row-close",
+          "invalidation",
+          "world-stop",
+          "backend-restart",
+          "epoch-end"
+        ]
+      }
     },
     "fixtureEntropySecurity": {
       "type": "string"

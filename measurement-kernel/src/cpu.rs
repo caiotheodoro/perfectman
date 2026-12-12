@@ -46,6 +46,7 @@ pub struct CpuLedger {
     workload_counter: Option<u64>,
     accepted_inference_micros: u64,
     workload_micros: u64,
+    host_protection_micros: u64,
     scientific_budget_micros: Option<u64>,
     host_protection_cap_micros: Option<u64>,
     unavailable: bool,
@@ -62,6 +63,7 @@ impl CpuLedger {
             workload_counter: Some(0),
             accepted_inference_micros: 0,
             workload_micros: 0,
+            host_protection_micros: 0,
             scientific_budget_micros,
             host_protection_cap_micros,
             unavailable: false,
@@ -107,6 +109,30 @@ impl CpuLedger {
         Ok(delta)
     }
 
+    fn charge_host_protection_event(&mut self, resource_delta: u64) -> KernelResult<()> {
+        // Host protection is a separate operational safety account, not the
+        // scientific inference quantity under another name. In the fixture cost
+        // model every host-mediated observation/event carries one microsecond
+        // of synthetic mediation overhead in addition to the observed resource
+        // delta. Equality is terminal; there is no wall-clock substitute.
+        const FIXTURE_HOST_MEDIATION_OVERHEAD_MICROS: u64 = 1;
+        self.host_protection_micros = self
+            .host_protection_micros
+            .checked_add(resource_delta)
+            .and_then(|value| value.checked_add(FIXTURE_HOST_MEDIATION_OVERHEAD_MICROS))
+            .ok_or_else(Self::overflow_error)?;
+        if let Some(cap) = self.host_protection_cap_micros {
+            if self.host_protection_micros >= cap {
+                return Err(KernelError::new(
+                    InvalidationReason::HostProtectionCpuCapReached,
+                    "hard-cap-exceeded",
+                    "independent host-protection CPU cap reached; row/epoch is invalid",
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// Feed an externally observed fixture inference counter. Attack scripts
     /// use this path to present genuinely lower readings; the ledger never
     /// "corrects" or clamps them.
@@ -116,15 +142,7 @@ impl CpuLedger {
             .accepted_inference_micros
             .checked_add(delta)
             .ok_or_else(Self::overflow_error)?;
-        if let Some(cap) = self.host_protection_cap_micros {
-            if self.accepted_inference_micros >= cap {
-                return Err(KernelError::new(
-                    InvalidationReason::HostProtectionCpuCapReached,
-                    "hard-cap-exceeded",
-                    "independent host-protection CPU cap reached; row/epoch is invalid",
-                ));
-            }
-        }
+        self.charge_host_protection_event(delta)?;
         Ok(delta)
     }
 
@@ -136,6 +154,7 @@ impl CpuLedger {
             .workload_micros
             .checked_add(delta)
             .ok_or_else(Self::overflow_error)?;
+        self.charge_host_protection_event(delta)?;
         Ok(delta)
     }
 
@@ -193,6 +212,10 @@ impl CpuLedger {
 
     pub fn workload_micros(&self) -> u64 {
         self.workload_micros
+    }
+
+    pub fn host_protection_micros(&self) -> u64 {
+        self.host_protection_micros
     }
 
     pub fn meter_origin(&self) -> CpuMeterOrigin {

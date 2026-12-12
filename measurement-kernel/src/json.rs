@@ -494,11 +494,20 @@ pub fn required_string<'a>(
         .ok_or_else(|| KernelError::new(InvalidationReason::TypeMismatch, what, "expected string"))
 }
 
+pub const MAX_EXACT_CROSS_LANGUAGE_INTEGER: i64 = 9_007_199_254_740_991;
+
 pub fn required_i64(object: &BTreeMap<String, Json>, key: &str, what: &str) -> KernelResult<i64> {
-    object
-        .get(key)
-        .and_then(Json::as_i64)
-        .ok_or_else(|| KernelError::new(InvalidationReason::TypeMismatch, what, "expected integer"))
+    let value = object.get(key).and_then(Json::as_i64).ok_or_else(|| {
+        KernelError::new(InvalidationReason::TypeMismatch, what, "expected integer")
+    })?;
+    if value > MAX_EXACT_CROSS_LANGUAGE_INTEGER {
+        return Err(KernelError::new(
+            InvalidationReason::TypeMismatch,
+            format!("{what}-{key}-cross-language-integer-range"),
+            "integer exceeds the exact JavaScript safe-integer contract boundary",
+        ));
+    }
+    Ok(value)
 }
 
 pub fn required_bool(object: &BTreeMap<String, Json>, key: &str, what: &str) -> KernelResult<bool> {

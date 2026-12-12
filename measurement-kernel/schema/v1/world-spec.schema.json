@@ -56,16 +56,64 @@
       "type": "string"
     },
     "image": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
     },
     "resourceLimits": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vcpus",
+        "memoryMiB",
+        "hardCpuCapMicroseconds",
+        "maxInFlightCalls"
+      ],
+      "properties": {
+        "vcpus": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "memoryMiB": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "hardCpuCapMicroseconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxInFlightCalls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
     },
     "controlChannel": {
       "type": "string"
     },
     "inputBundleDigests": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
     },
     "hardwareIsolation": {
       "type": "boolean"
@@ -74,7 +122,11 @@
       "type": "string"
     },
     "scientificAdmissibility": {
-      "type": "string"
+      "enum": [
+        "machinery-only-never-measurement",
+        "not-established",
+        "unavailable-not-scientifically-admissible"
+      ]
     }
   }
 }

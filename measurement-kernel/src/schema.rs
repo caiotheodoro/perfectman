@@ -85,7 +85,9 @@ fn validate_node(schema: &Json, instance: &Json, path: &str) -> KernelResult<()>
                     }
                 }
             }
-            if object.get("additionalProperties").and_then(Json::as_bool) == Some(false) {
+            if object.get("additionalProperties").and_then(Json::as_bool) == Some(false)
+                && !object.contains_key("x-discriminatedObject")
+            {
                 for key in instance_object.keys() {
                     if properties.is_none_or(|props| !props.contains_key(key)) {
                         return Err(schema_error(path, "foreign-field"));
@@ -140,6 +142,54 @@ fn validate_node(schema: &Json, instance: &Json, path: &str) -> KernelResult<()>
             }
         }
         Json::Bool(_) | Json::Null => {}
+    }
+    // Versioned kernel extension for exact discriminated contracts. The
+    // generic object validation above first closes the carrier object; these
+    // rules then select the exact contract named by a machine-readable enum
+    // discriminator. Unknown or missing discriminators fail closed rather
+    // than falling back to a coarse payload/object type.
+    if let Json::Object(instance_object) = instance {
+        if let Some(spec) = object
+            .get("x-discriminatedObject")
+            .and_then(Json::as_object)
+        {
+            let discriminator = spec
+                .get("discriminator")
+                .and_then(Json::as_str)
+                .unwrap_or("op");
+            let contracts = spec.get("contracts").and_then(Json::as_object);
+            let selected = instance_object
+                .get(discriminator)
+                .and_then(Json::as_str)
+                .and_then(|kind| contracts?.get(kind));
+            let contract =
+                selected.ok_or_else(|| schema_error(path, "discriminator-contract-missing"))?;
+            validate_node(contract, instance, path)?;
+        }
+        if let Some(spec) = object
+            .get("x-discriminatedPayload")
+            .and_then(Json::as_object)
+        {
+            let discriminator = spec
+                .get("discriminator")
+                .and_then(Json::as_str)
+                .unwrap_or("kind");
+            let payload_property = spec
+                .get("payloadProperty")
+                .and_then(Json::as_str)
+                .unwrap_or("payload");
+            let contracts = spec.get("contracts").and_then(Json::as_object);
+            let selected = instance_object
+                .get(discriminator)
+                .and_then(Json::as_str)
+                .and_then(|kind| contracts?.get(kind));
+            let contract = selected
+                .ok_or_else(|| schema_error(path, "payload-discriminator-contract-missing"))?;
+            let payload = instance_object
+                .get(payload_property)
+                .ok_or_else(|| schema_error(path, "discriminated-payload-missing"))?;
+            validate_node(contract, payload, &format!("{path}.{payload_property}"))?;
+        }
     }
     Ok(())
 }

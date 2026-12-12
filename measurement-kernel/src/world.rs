@@ -71,7 +71,20 @@ impl WorldState {
                 | (Destroyed, QuarantinedForSeal)
                 | (FailedTerminal, QuarantinedForSeal)
                 | (QuarantinedForSeal, Sealed)
-        ) || (next == FailedTerminal && self != Sealed)
+        ) || (next == FailedTerminal
+            && matches!(
+                self,
+                Declared
+                    | InventoryVerified
+                    | Created
+                    | Booted
+                    | Ready
+                    | RowOpen
+                    | RowClosing
+                    | RowClosed
+                    | Stopping
+                    | Destroyed
+            ))
     }
 }
 

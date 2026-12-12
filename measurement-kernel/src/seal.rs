@@ -113,17 +113,125 @@ pub fn seal_epoch(
 }
 
 fn validate_fixture_seal_markers(seal: &Json) -> KernelResult<()> {
-    if seal.get("hardwareIsolation").and_then(Json::as_bool) != Some(false)
+    // Generation in this lane is fixture-only. Verification uses the broader
+    // backend-context cross-check below; this generation-time invariant is the
+    // corresponding fixture specialization and is intentionally identical in
+    // substance, not a stringly isolated special case.
+    validate_seal_against_backend_context(
+        seal,
+        false,
+        "none-synthetic-fixture",
+        "machinery-only-never-measurement",
+    )
+}
+
+fn validate_seal_against_backend_context(
+    seal: &Json,
+    hardware_isolation: bool,
+    isolation_class: &str,
+    scientific_admissibility: &str,
+) -> KernelResult<()> {
+    if seal.get("hardwareIsolation").and_then(Json::as_bool) != Some(hardware_isolation)
         || seal.get("scientificAdmissibility").and_then(Json::as_str)
-            != Some("machinery-only-never-measurement")
+            != Some(scientific_admissibility)
     {
         return Err(KernelError::new(
             InvalidationReason::FixtureMisrepresentedAsIsolation,
-            "fixture-seal-marker-missing",
-            "fixture seal omitted non-isolation or machinery-only markers",
+            "seal-backend-context-mismatch",
+            "seal isolation/admissibility markers contradict the sealed backend capability context",
         ));
     }
+    let seal_type = seal.get("sealType").and_then(Json::as_str).unwrap_or("");
+    let fixture_backend = isolation_class == "none-synthetic-fixture"
+        || scientific_admissibility == "machinery-only-never-measurement";
+    let fixture_type = matches!(seal_type, "fixture-pass" | "fixture-attack-rejected");
+    if fixture_backend != fixture_type {
+        return Err(KernelError::new(
+            InvalidationReason::SealMismatch,
+            "seal-type-backend-class-mismatch",
+            "seal type is outside the machine-readable backend capability class",
+        ));
+    }
+    let invalidation_is_object = seal
+        .get("invalidation")
+        .is_some_and(|value| matches!(value, Json::Object(_)));
+    match seal_type {
+        "fixture-pass" | "valid-complete" if invalidation_is_object => {
+            return Err(KernelError::new(
+                InvalidationReason::SealMismatch,
+                "seal-pass-carries-invalidation",
+                "complete pass seal cannot carry a terminal invalidation object",
+            ));
+        }
+        "fixture-attack-rejected" | "invalid-terminal" | "incomplete-no-analysis"
+            if !invalidation_is_object =>
+        {
+            return Err(KernelError::new(
+                InvalidationReason::SealMismatch,
+                "seal-terminal-invalidation-missing",
+                "terminal/rejected seal must carry its typed invalidation object",
+            ));
+        }
+        _ => {}
+    }
     Ok(())
+}
+
+fn sealed_backend_context(capability_report: &Json) -> KernelResult<(bool, String, String)> {
+    crate::schema::validate_embedded_schema(
+        include_str!("../schema/v1/capability-report.schema.json"),
+        capability_report,
+    )
+    .map_err(|error| {
+        KernelError::new(
+            InvalidationReason::SealMismatch,
+            format!("capability-report-schema-{}", error.detail_class),
+            "sealed capability report failed its closed schema contract",
+        )
+    })?;
+    let backends = capability_report
+        .get("backends")
+        .and_then(Json::as_array)
+        .ok_or_else(|| {
+            KernelError::new(
+                InvalidationReason::SealMismatch,
+                "capability-backends-missing",
+                "capability report has no backend list",
+            )
+        })?;
+    let usable = backends
+        .iter()
+        .filter(|backend| backend.get("usable").and_then(Json::as_bool) == Some(true))
+        .collect::<Vec<_>>();
+    if usable.len() != 1 {
+        return Err(KernelError::new(
+            InvalidationReason::SealMismatch,
+            "capability-usable-backend-ambiguous",
+            "sealed capability report must identify exactly one usable backend context",
+        ));
+    }
+    let backend = usable[0];
+    let isolation = backend
+        .get("hardwareIsolation")
+        .and_then(Json::as_bool)
+        .ok_or_else(|| {
+            KernelError::new(
+                InvalidationReason::SealMismatch,
+                "capability-isolation-missing",
+                "usable backend lacks machine-readable isolation capability",
+            )
+        })?;
+    let isolation_class = backend
+        .get("isolationClass")
+        .and_then(Json::as_str)
+        .unwrap_or("")
+        .to_owned();
+    let admissibility = backend
+        .get("scientificAdmissibility")
+        .and_then(Json::as_str)
+        .unwrap_or("")
+        .to_owned();
+    Ok((isolation, isolation_class, admissibility))
 }
 
 pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
@@ -265,6 +373,14 @@ pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
             "seal input inventory or capability digest does not recompute",
         ));
     }
+    let (backend_isolation, backend_isolation_class, backend_admissibility) =
+        sealed_backend_context(&capability_report)?;
+    validate_seal_against_backend_context(
+        &seal,
+        backend_isolation,
+        &backend_isolation_class,
+        &backend_admissibility,
+    )?;
     let schema_bundle_bytes =
         crate::custody::read_controlled_output_bytes(&root.join("control/schema-bundle.json"))?;
     let schema_bundle = parse_strict_json(&schema_bundle_bytes)?;
@@ -358,6 +474,8 @@ fn classify_output_mismatch(
         })?;
         let expected_bytes = object.get("bytes").and_then(Json::as_i64).unwrap_or(-1);
         let expected_sha = object.get("sha256").and_then(Json::as_str).unwrap_or("");
+        let expected_mode = object.get("mode").and_then(Json::as_i64).unwrap_or(-1);
+        let expected_type = object.get("entryType").and_then(Json::as_str).unwrap_or("");
         match actual.get(path) {
             None => {
                 return Err(KernelError::new(
@@ -367,6 +485,20 @@ fn classify_output_mismatch(
                 ))
             }
             Some(actual_artifact) => {
+                if actual_artifact.entry_type != expected_type {
+                    return Err(KernelError::new(
+                        InvalidationReason::OutputCustodyViolation,
+                        "sealed-artifact-entry-type-mismatch",
+                        format!("{path} entry type does not match seal"),
+                    ));
+                }
+                if expected_mode < 0 || actual_artifact.mode != expected_mode as u64 {
+                    return Err(KernelError::new(
+                        InvalidationReason::OutputCustodyViolation,
+                        "sealed-artifact-mode-mismatch",
+                        format!("{path} mode does not match seal"),
+                    ));
+                }
                 if actual_artifact.bytes < expected_bytes as u64 {
                     return Err(KernelError::new(
                         InvalidationReason::OutputTruncated,

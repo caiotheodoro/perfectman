@@ -62,7 +62,8 @@
           },
           "bytes": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "sha256": {
             "type": "string",
@@ -76,7 +77,8 @@
           },
           "mode": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         }
       }
@@ -98,7 +100,8 @@
         },
         "bytes": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "sha256": {
           "type": "string",
@@ -106,7 +109,8 @@
         },
         "recordCount": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "tipSha256": {
           "type": "string",
@@ -171,14 +175,19 @@
         },
         "firstObservingHostSeq": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "detailClass": {
           "type": "string",
           "minLength": 1
         },
         "artifactRefs": {
-          "type": "array"
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "scientificAdmissibility": {
           "enum": [
@@ -209,7 +218,10 @@
       "type": "boolean"
     },
     "scientificAdmissibility": {
-      "type": "string"
+      "enum": [
+        "machinery-only-never-measurement",
+        "not-established"
+      ]
     }
   },
   "x-circularity-rule": "the seal does not include or authenticate itself; exact artifact inventory excludes seal/epoch-seal.json"

@@ -43,6 +43,19 @@ pub fn validate_controlled_relative_path(path: &str) -> KernelResult<()> {
     {
         return Err(path_error("forbidden-path-character"));
     }
+    // Reject lexical aliases before platform component normalization. Rust
+    // `Path::components()` silently collapses repeated separators and interior
+    // `.` components, so exact controlled-path identity must be established
+    // from the original lexical string first.
+    if path.starts_with("./")
+        || path.ends_with('/')
+        || path.contains("//")
+        || path
+            .split('/')
+            .any(|part| part.is_empty() || part == "." || part == "..")
+    {
+        return Err(path_error("lexical-normalization-alias"));
+    }
     let mut first = true;
     for component in Path::new(path).components() {
         match component {

@@ -37,7 +37,8 @@
     },
     "streamSeq": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "witnessKind": {
       "enum": [
@@ -87,5 +88,141 @@
       "type": "object"
     }
   },
-  "x-wire-rules": "length-prefixed UTF-8 JSON, maximum 65536 frame bytes in v1 fixture; HMAC-SHA256 covers canonical frame without authTag; raw bytes are preserved before semantic validation; v1 fixture deliberately carries model-call requests on workload-events as a simplification rather than claiming a separate mediation stream"
+  "x-wire-rules": "length-prefixed UTF-8 JSON, maximum 65536 frame bytes in v1 fixture; HMAC-SHA256 covers canonical frame without authTag; raw bytes are preserved before semantic validation; v1 fixture deliberately carries model-call requests on workload-events as a simplification rather than claiming a separate mediation stream",
+  "x-discriminatedPayload": {
+    "discriminator": "witnessKind",
+    "payloadProperty": "payload",
+    "contracts": {
+      "row-open-ack": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+      },
+      "model-call-request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "servedModelId",
+          "inputDigest",
+          "maxOutputTokens",
+          "sampling"
+        ],
+        "properties": {
+          "servedModelId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "inputDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "maxOutputTokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "sampling": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "temperatureMilli",
+              "topPMilli"
+            ],
+            "properties": {
+              "temperatureMilli": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "topPMilli": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            }
+          }
+        }
+      },
+      "scenario-event": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eventOrdinal"
+        ],
+        "properties": {
+          "eventOrdinal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "scenario-complete": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "acceptedModelCalls"
+        ],
+        "properties": {
+          "acceptedModelCalls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "row-close-request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenarioComplete",
+          "acceptedModelCalls"
+        ],
+        "properties": {
+          "scenarioComplete": {
+            "const": true
+          },
+          "acceptedModelCalls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "world-error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "errorClass"
+        ],
+        "properties": {
+          "errorClass": {
+            "enum": [
+              "boot-failure",
+              "unexpected-exit",
+              "agent-version-mismatch",
+              "output-write-attempt",
+              "network-route-attempt"
+            ]
+          }
+        }
+      },
+      "fixture-note": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "noteClass"
+        ],
+        "properties": {
+          "noteClass": {
+            "enum": [
+              "machinery-control",
+              "synthetic-marker"
+            ]
+          }
+        }
+      }
+    }
+  }
 }

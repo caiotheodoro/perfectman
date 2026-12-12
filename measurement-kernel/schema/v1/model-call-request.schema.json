@@ -22,7 +22,8 @@
     },
     "maxOutputTokens": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "sampling": {
       "type": "object",

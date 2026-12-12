@@ -346,9 +346,12 @@ fn witness_over_six_calls_is_invalid_before_inference() {
 #[test]
 fn schema_version_missing_foreign_and_duplicate_key_injected_frames_fail() {
     let inject = |raw: &str| {
+        let canonical_wire = parse_strict_json(raw.as_bytes())
+            .map(|value| canonical_json(&value))
+            .unwrap_or_else(|_| raw.to_owned());
         format!(
             r#"{{"op":"open-row","rowIndex":0}},{{"op":"inject-raw-frame","rawJson":{}}}"#,
-            canonical_json(&Json::String(raw.to_owned()))
+            canonical_json(&Json::String(canonical_wire))
         )
     };
     run_attack(
@@ -504,6 +507,10 @@ fn fixture_requires_exactly_one_inventory_entry_for_each_world_image_role() {
     fs::write(&config.inventory_path, without_inference).unwrap();
     let error = run_fixture_epoch(&config).unwrap_err();
     assert_eq!(error.reason, InvalidationReason::InventoryMismatch);
+    assert!(
+        !config.output_root.exists(),
+        "late input-role validation must not leave partial unsealed output custody"
+    );
 }
 
 #[test]
@@ -583,15 +590,18 @@ fn scientific_cpu_is_cumulative_row_start_threshold_and_host_cap_is_independent(
     assert!(summary.expectation_met);
 
     // The hard host-protection cap is independent operational safety accounting:
-    // with scientific budget still available, cumulative inference cost crossing
-    // the hard cap invalidates as host-protection, not scientific exhaustion.
+    // with scientific budget still available, the separate host-protection cost
+    // account (resource delta plus one synthetic mediation microsecond per
+    // observation) reaching its cap invalidates as host-protection, not
+    // scientific exhaustion. Two 1001-microsecond calls each cost 1002 in that
+    // account, so exact equality is 2004.
     let cap_ops = format!(
         "{},{}",
         single_row_ops(0),
         r#"{"op":"open-row","rowIndex":1},
 {"op":"model-call","rowIndex":1,"inputOrdinal":1,"streamSeqOverride":null,"authTagMutation":false}"#
     );
-    let cap_script = script_text_with_rows(2, &cap_ops, 1_000_000, 1002);
+    let cap_script = script_text_with_rows(2, &cap_ops, 1_000_000, 2004);
     let (_root, mut config) = write_case_text("cpu-host-cap", cap_script);
     config.expect = Expectation::Attack(InvalidationReason::HostProtectionCpuCapReached);
     let summary = run_fixture_epoch(&config).expect("host-cap fixture should seal invalidation");
@@ -770,12 +780,9 @@ fn output_chmod_only_evasion_is_detected() {
     let mut permissions = fs::metadata(&report).unwrap().permissions();
     permissions.set_mode(0o644);
     fs::set_permissions(&report, permissions).unwrap();
-    assert!(matches!(
-        verify_epoch_output(&summary.output_root)
-            .unwrap_err()
-            .reason,
-        InvalidationReason::OutputReplaced | InvalidationReason::SealMismatch
-    ));
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(error.reason, InvalidationReason::OutputCustodyViolation);
+    assert_eq!(error.detail_class, "sealed-artifact-mode-mismatch");
 }
 
 #[test]
@@ -831,4 +838,479 @@ fn schema_contracts_have_no_required_but_undeclared_closed_fields_recursively() 
         let schema = parse_strict_json(&fs::read(&path).unwrap()).unwrap();
         audit(&schema, "$", path.file_name().unwrap().to_str().unwrap());
     }
+}
+
+fn write_json_artifact(path: &std::path::Path, value: &Json) {
+    fs::write(path, format!("{}\n", canonical_json(value))).unwrap();
+}
+
+fn verify_with_seal_mutation(
+    label: &str,
+    mutate: impl Fn(&mut std::collections::BTreeMap<String, Json>),
+) -> perfectman_measurement_kernel::error::KernelError {
+    let (_root, summary) = run_ops(label, VALID_OPS, Expectation::Pass);
+    let seal_path = summary.output_root.join("seal/epoch-seal.json");
+    let mut seal = parse_strict_json(&fs::read(&seal_path).unwrap()).unwrap();
+    match &mut seal {
+        Json::Object(object) => mutate(object),
+        _ => panic!("seal must be object"),
+    }
+    write_json_artifact(&seal_path, &seal);
+    verify_epoch_output(&summary.output_root).unwrap_err()
+}
+
+#[test]
+fn verifier_rejects_fixture_seal_isolation_scientific_and_type_overclaims() {
+    let error = verify_with_seal_mutation("seal-isolation-overclaim", |object| {
+        object.insert("hardwareIsolation".to_owned(), Json::Bool(true));
+    });
+    assert_eq!(
+        error.reason,
+        InvalidationReason::FixtureMisrepresentedAsIsolation
+    );
+    assert_eq!(error.detail_class, "seal-backend-context-mismatch");
+
+    let error = verify_with_seal_mutation("seal-scientific-overclaim", |object| {
+        object.insert(
+            "scientificAdmissibility".to_owned(),
+            s("scientifically-admissible"),
+        );
+    });
+    assert_eq!(error.reason, InvalidationReason::SealMismatch);
+
+    let error = verify_with_seal_mutation("seal-real-world-type-laundering", |object| {
+        object.insert("sealType".to_owned(), s("valid-complete"));
+    });
+    assert_eq!(error.reason, InvalidationReason::SealMismatch);
+    assert_eq!(error.detail_class, "seal-type-backend-class-mismatch");
+}
+
+#[test]
+fn recursive_schema_and_rust_validation_agree_on_nested_foreign_keys() {
+    let (_root, config) = write_case("schema-nested-foreign", VALID_OPS);
+    let inventory = parse_strict_json(&fs::read(&config.inventory_path).unwrap()).unwrap();
+    let mut object = inventory.as_object().unwrap().clone();
+    let entries = match object.get_mut("entries").unwrap() {
+        Json::Array(entries) => entries,
+        _ => panic!("entries must be array"),
+    };
+    let entry = match &mut entries[0] {
+        Json::Object(entry) => entry,
+        _ => panic!("entry must be object"),
+    };
+    entry.insert(
+        "build".to_owned(),
+        obj([
+            ("recipeSha256", s("0".repeat(64))),
+            ("builderVersion", s("fixture-builder")),
+            (
+                "doubleBuildEqual",
+                perfectman_measurement_kernel::json::b(true),
+            ),
+        ]),
+    );
+    let build = match entry.get_mut("build").unwrap() {
+        Json::Object(build) => build,
+        _ => panic!("build must be object"),
+    };
+    build.insert("foreignNested".to_owned(), Json::Bool(true));
+    let inventory = Json::Object(object);
+    assert!(validate_embedded_schema(
+        include_str!("../schema/v1/artifact-inventory.schema.json"),
+        &inventory
+    )
+    .is_err());
+    assert!(parse_inventory(inventory).is_err());
+
+    let valid = obj([
+        ("schemaVersion", perfectman_measurement_kernel::json::i(1)),
+        ("kind", s("perfectman-witness-frame-v1")),
+        ("epochId", s("epoch-test")),
+        ("worldId", s("world-test")),
+        ("streamId", s("world-test:workload-events")),
+        ("streamKind", s("workload-events")),
+        ("rowId", s("row-75130cbf970c4ecb9e2c8620cf501975")),
+        ("capabilityId", s("0".repeat(64))),
+        ("streamSeq", perfectman_measurement_kernel::json::i(1)),
+        ("witnessKind", s("fixture-note")),
+        ("clientRequestId", s("client-1")),
+        ("payload", obj([("noteClass", s("machinery-control"))])),
+        ("authTag", s("0".repeat(64))),
+    ]);
+    validate_embedded_schema(
+        include_str!("../schema/v1/witness-frame.schema.json"),
+        &valid,
+    )
+    .unwrap();
+    validate_witness_frame(valid.clone()).unwrap();
+    let mut attacked = valid.as_object().unwrap().clone();
+    match attacked.get_mut("payload").unwrap() {
+        Json::Object(payload) => {
+            payload.insert("foreignNested".to_owned(), Json::Bool(true));
+        }
+        _ => panic!("payload must be object"),
+    }
+    let attacked = Json::Object(attacked);
+    assert!(validate_embedded_schema(
+        include_str!("../schema/v1/witness-frame.schema.json"),
+        &attacked
+    )
+    .is_err());
+    assert!(validate_witness_frame(attacked).is_err());
+}
+
+#[test]
+fn inventory_rejects_lexical_normalization_aliases_before_path_components() {
+    for path in ["a//alias.bin", "a/./alias.bin", "./alias.bin", "a/", "."] {
+        let error = validate_controlled_relative_path(path).unwrap_err();
+        assert_eq!(error.reason, InvalidationReason::InventoryPathAttack);
+        assert_eq!(error.detail_class, "lexical-normalization-alias");
+    }
+}
+
+#[test]
+fn terminal_world_lifecycle_cannot_regress_or_repeat() {
+    let mut backend = perfectman_measurement_kernel::world::FixtureBackend::default();
+    let mut make_world = || {
+        backend
+            .create_world(
+                "epoch-test",
+                WorldRole::Workload,
+                1,
+                "image",
+                &"0".repeat(64),
+            )
+            .unwrap()
+    };
+    let mut world = make_world();
+    world.state = WorldState::FailedTerminal;
+    assert!(world.transition(WorldState::FailedTerminal).is_err());
+    assert!(world.transition(WorldState::QuarantinedForSeal).is_ok());
+    assert!(world.transition(WorldState::FailedTerminal).is_err());
+    assert!(world.transition(WorldState::Sealed).is_ok());
+    assert!(world.transition(WorldState::FailedTerminal).is_err());
+
+    let mut valid = make_world();
+    valid.state = WorldState::Destroyed;
+    assert!(valid.transition(WorldState::QuarantinedForSeal).is_ok());
+    assert!(valid.transition(WorldState::Sealed).is_ok());
+}
+
+fn canonical_fixture_note_wire() -> String {
+    let frame = obj([
+        ("schemaVersion", perfectman_measurement_kernel::json::i(1)),
+        ("kind", s("perfectman-witness-frame-v1")),
+        ("epochId", s("e")),
+        ("worldId", s("w")),
+        ("streamId", s("s")),
+        ("streamKind", s("workload-events")),
+        ("rowId", Json::Null),
+        ("capabilityId", Json::Null),
+        ("streamSeq", perfectman_measurement_kernel::json::i(1)),
+        ("witnessKind", s("fixture-note")),
+        ("clientRequestId", Json::Null),
+        ("payload", obj([("noteClass", s("machinery-control"))])),
+        ("authTag", s("0".repeat(64))),
+    ]);
+    canonical_json(&frame)
+}
+
+fn inject_raw_attack(
+    label: &str,
+    raw: String,
+) -> perfectman_measurement_kernel::fixture_epoch::FixtureEpochSummary {
+    let ops = format!(
+        r#"{{"op":"open-row","rowIndex":0}},{{"op":"inject-raw-frame","rawJson":{}}}"#,
+        canonical_json(&Json::String(raw))
+    );
+    let (_root, summary) = run_ops(
+        label,
+        &ops,
+        Expectation::Attack(InvalidationReason::SchemaViolation),
+    );
+    summary
+}
+
+#[test]
+fn noncanonical_witness_wire_bytes_are_rejected_before_replay_classification() {
+    let canonical = canonical_fixture_note_wire();
+    let whitespace = canonical.replacen('{', "{ ", 1);
+    for (label, raw) in [
+        ("wire-whitespace", whitespace),
+        (
+            "wire-key-order",
+            canonical.chars().rev().collect::<String>(),
+        ),
+    ] {
+        if label == "wire-key-order" {
+            // A pure key-order mutation: use the semantically complete frame in the legacy
+            // nonsorted ordering, with no whitespace or numeric spelling change.
+            let legacy_order = r#"{"schemaVersion":1,"kind":"perfectman-witness-frame-v1","epochId":"e","worldId":"w","streamId":"s","streamKind":"workload-events","rowId":null,"capabilityId":null,"streamSeq":1,"witnessKind":"fixture-note","clientRequestId":null,"payload":{"noteClass":"machinery-control"},"authTag":"0000000000000000000000000000000000000000000000000000000000000000"}"#;
+            let summary = inject_raw_attack(label, legacy_order.to_owned());
+            assert_eq!(
+                summary.observed_invalidation,
+                Some(InvalidationReason::SchemaViolation)
+            );
+            continue;
+        }
+        let summary = inject_raw_attack(label, raw);
+        assert_eq!(
+            summary.observed_invalidation,
+            Some(InvalidationReason::SchemaViolation)
+        );
+    }
+}
+
+#[test]
+fn cross_language_safe_integer_boundaries_are_enforced_in_schema_and_rust() {
+    let frame = obj([
+        ("schemaVersion", perfectman_measurement_kernel::json::i(1)),
+        ("kind", s("perfectman-witness-frame-v1")),
+        ("epochId", s("epoch-test")),
+        ("worldId", s("world-test")),
+        ("streamId", s("world-test:workload-events")),
+        ("streamKind", s("workload-events")),
+        ("rowId", s("row-75130cbf970c4ecb9e2c8620cf501975")),
+        ("capabilityId", s("0".repeat(64))),
+        (
+            "streamSeq",
+            perfectman_measurement_kernel::json::i(9_007_199_254_740_992),
+        ),
+        ("witnessKind", s("row-open-ack")),
+        ("clientRequestId", s("client-1")),
+        ("payload", Json::Object(Default::default())),
+        ("authTag", s("0".repeat(64))),
+    ]);
+    assert!(validate_embedded_schema(
+        include_str!("../schema/v1/witness-frame.schema.json"),
+        &frame
+    )
+    .is_err());
+    assert!(validate_witness_frame(frame).is_err());
+}
+
+#[test]
+fn schema_objects_and_arrays_are_recursively_exact_or_discriminated() {
+    fn audit(value: &Json, path: &str, file: &str) {
+        if let Some(object) = value.as_object() {
+            let type_is_object = object.get("type").and_then(Json::as_str) == Some("object")
+                || object
+                    .get("type")
+                    .and_then(Json::as_array)
+                    .is_some_and(|types| types.iter().any(|v| v.as_str() == Some("object")));
+            if type_is_object {
+                let discriminated_payload_position = path.ends_with("/properties/payload");
+                assert!(
+                    object.get("additionalProperties").and_then(Json::as_bool) == Some(false)
+                        || discriminated_payload_position,
+                    "{file}:{path} is a coarse object outside the discriminated payload contract"
+                );
+            }
+            if object.get("type").and_then(Json::as_str) == Some("array") {
+                assert!(
+                    object.contains_key("items"),
+                    "{file}:{path} array lacks exact items"
+                );
+            }
+            for (key, child) in object {
+                audit(child, &format!("{path}/{key}"), file);
+            }
+        } else if let Some(items) = value.as_array() {
+            for (index, child) in items.iter().enumerate() {
+                audit(child, &format!("{path}/{index}"), file);
+            }
+        }
+    }
+    let schema_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("schema/v1");
+    for entry in fs::read_dir(schema_dir).unwrap() {
+        let path = entry.unwrap().path();
+        let schema = parse_strict_json(&fs::read(&path).unwrap()).unwrap();
+        audit(&schema, "$", path.file_name().unwrap().to_str().unwrap());
+    }
+}
+
+#[test]
+fn host_protection_cap_uses_separate_fixture_cost_account() {
+    // Fixture cost model: each host-mediated counter observation charges the
+    // observed resource delta plus one microsecond of synthetic host mediation
+    // overhead to the independent host-protection account. Equality of that
+    // independent account is terminal.
+    let mut ledger = CpuLedger::fixture(None, Some(202));
+    ledger.observe_fixture_inference_counter(100).unwrap();
+    assert_eq!(ledger.accepted_inference_micros(), 100);
+    assert_eq!(ledger.host_protection_micros(), 101);
+    let error = ledger.observe_fixture_inference_counter(200).unwrap_err();
+    assert_eq!(
+        error.reason,
+        InvalidationReason::HostProtectionCpuCapReached
+    );
+    assert_eq!(ledger.host_protection_micros(), 202);
+    assert_eq!(ledger.accepted_inference_micros(), 200);
+
+    // Workload observations are operational cost but still consume the
+    // independent host-protection safety account; they never enter scientific
+    // inference accounting.
+    let mut ledger = CpuLedger::fixture(None, Some(3));
+    ledger.observe_fixture_workload_counter(1).unwrap();
+    assert_eq!(ledger.accepted_inference_micros(), 0);
+    assert_eq!(ledger.host_protection_micros(), 2);
+    assert_eq!(
+        ledger
+            .observe_fixture_workload_counter(2)
+            .unwrap_err()
+            .reason,
+        InvalidationReason::HostProtectionCpuCapReached
+    );
+}
+
+fn dynamic_frame_op(
+    row_index: usize,
+    witness_kind: &str,
+    payload: &str,
+    client_request_id_override: &Json,
+    capability_id_override: &Json,
+) -> String {
+    format!(
+        r#"{{"op":"dynamic-frame","rowIndex":{row_index},"witnessKind":"{witness_kind}","payloadJson":{},"streamSeqOverride":null,"clientRequestIdOverride":{},"capabilityIdOverride":{},"worldIdOverride":null,"streamKindOverride":null}}"#,
+        canonical_json(&Json::String(payload.to_owned())),
+        canonical_json(client_request_id_override),
+        canonical_json(capability_id_override)
+    )
+}
+
+#[test]
+fn dynamic_fixture_frame_harness_validly_resigns_semantic_attacks() {
+    let count_lie = dynamic_frame_op(
+        0,
+        "scenario-complete",
+        r#"{"acceptedModelCalls":1}"#,
+        &Json::Null,
+        &Json::Null,
+    );
+    run_attack(
+        "dynamic-count-lie",
+        format!(r#"{{"op":"open-row","rowIndex":0}},{count_lie}"#),
+        InvalidationReason::WitnessCountMismatch,
+    );
+
+    let first = dynamic_frame_op(
+        0,
+        "scenario-event",
+        r#"{"eventOrdinal":1}"#,
+        &s("shared-client-id"),
+        &Json::Null,
+    );
+    let second = dynamic_frame_op(
+        0,
+        "scenario-event",
+        r#"{"eventOrdinal":2}"#,
+        &s("shared-client-id"),
+        &Json::Null,
+    );
+    run_attack(
+        "dynamic-client-id-replay",
+        format!(r#"{{"op":"open-row","rowIndex":0}},{first},{second}"#),
+        InvalidationReason::WitnessReplay,
+    );
+
+    let scope_attack = dynamic_frame_op(
+        0,
+        "scenario-event",
+        r#"{"eventOrdinal":1}"#,
+        &Json::Null,
+        &s("1".repeat(64)),
+    );
+    run_attack(
+        "dynamic-capability-scope-substitution",
+        format!(r#"{{"op":"open-row","rowIndex":0}},{scope_attack}"#),
+        InvalidationReason::CapabilityScopeViolation,
+    );
+}
+
+fn insert_nested_foreign(document: &mut Json, nested_key: &str) {
+    let object = match document {
+        Json::Object(object) => object,
+        _ => panic!("document must be object"),
+    };
+    let nested = match object.get_mut(nested_key).unwrap() {
+        Json::Object(nested) => nested,
+        _ => panic!("nested value must be object"),
+    };
+    nested.insert("foreignNested".to_owned(), Json::Bool(true));
+}
+
+#[test]
+fn generated_nested_contracts_reject_foreign_keys_recursively() {
+    let (_root, summary) = run_ops("nested-generated-foreign", VALID_OPS, Expectation::Pass);
+
+    let capability_path = summary.output_root.join("control/capability-report.json");
+    let mut capability = parse_strict_json(&fs::read(&capability_path).unwrap()).unwrap();
+    validate_embedded_schema(
+        include_str!("../schema/v1/capability-report.schema.json"),
+        &capability,
+    )
+    .unwrap();
+    insert_nested_foreign(&mut capability, "host");
+    assert!(validate_embedded_schema(
+        include_str!("../schema/v1/capability-report.schema.json"),
+        &capability
+    )
+    .is_err());
+
+    let transcript_path = summary.output_root.join("transcript/host-witness.jsonl");
+    let first_line = fs::read_to_string(&transcript_path)
+        .unwrap()
+        .lines()
+        .next()
+        .unwrap()
+        .to_owned();
+    let mut host_record = parse_strict_json(first_line.as_bytes()).unwrap();
+    validate_embedded_schema(
+        include_str!("../schema/v1/host-witness-record.schema.json"),
+        &host_record,
+    )
+    .unwrap();
+    insert_nested_foreign(&mut host_record, "frame");
+    // A foreign key directly on the frame is closed too. Payload kind-dependent
+    // foreign keys are covered by the dedicated witness schema agreement test.
+    assert!(validate_embedded_schema(
+        include_str!("../schema/v1/host-witness-record.schema.json"),
+        &host_record
+    )
+    .is_err());
+
+    let row_path = summary.output_root.join("rows/row-operational.jsonl");
+    let first_line = fs::read_to_string(&row_path)
+        .unwrap()
+        .lines()
+        .next()
+        .unwrap()
+        .to_owned();
+    let mut row = parse_strict_json(first_line.as_bytes()).unwrap();
+    validate_embedded_schema(
+        include_str!("../schema/v1/row-operational-result.schema.json"),
+        &row,
+    )
+    .unwrap();
+    insert_nested_foreign(&mut row, "rowKey");
+    assert!(validate_embedded_schema(
+        include_str!("../schema/v1/row-operational-result.schema.json"),
+        &row
+    )
+    .is_err());
+
+    let world_path = summary.output_root.join("control/world-specs.jsonl");
+    let first_line = fs::read_to_string(&world_path)
+        .unwrap()
+        .lines()
+        .next()
+        .unwrap()
+        .to_owned();
+    let mut world = parse_strict_json(first_line.as_bytes()).unwrap();
+    validate_embedded_schema(include_str!("../schema/v1/world-spec.schema.json"), &world).unwrap();
+    insert_nested_foreign(&mut world, "image");
+    assert!(
+        validate_embedded_schema(include_str!("../schema/v1/world-spec.schema.json"), &world)
+            .is_err()
+    );
 }
