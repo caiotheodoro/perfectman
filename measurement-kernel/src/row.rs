@@ -223,6 +223,11 @@ impl RowCapability {
                 s("non-security-fixture-machinery-only"),
             ),
             ("hardwareIsolation", b(false)),
+            ("isolationClass", s("none-synthetic-fixture")),
+            (
+                "scientificAdmissibility",
+                s("machinery-only-never-measurement"),
+            ),
         ])
     }
 

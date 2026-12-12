@@ -3,7 +3,9 @@ use crate::custody::{
     verify_transcript_chain_detailed, OutputCustody,
 };
 use crate::error::{InvalidationReason, KernelError, KernelResult};
-use crate::json::{arr, b, canonical_json, i, is_sha256_hex, obj, parse_strict_json, s, Json};
+use crate::json::{
+    arr, b, canonical_json, i, is_sha256_hex, obj, parse_strict_json, parse_strict_jsonl, s, Json,
+};
 use crate::sha256::sha256_hex;
 use std::fs;
 use std::path::Path;
@@ -91,6 +93,7 @@ pub fn build_epoch_seal(
         ("limitations", arr(limitations)),
         ("final", b(true)),
         ("hardwareIsolation", b(false)),
+        ("isolationClass", s("none-synthetic-fixture")),
         (
             "scientificAdmissibility",
             if fixture_backend {
@@ -597,6 +600,1150 @@ fn verify_output_root_anchor(
     Ok(())
 }
 
+/// The exact fixed v1 output artifact namespace in byte-sorted order for a
+/// `fixture-pass` terminal state. The v1 output custody contract creates every
+/// controlled file at epoch start, so this set is exact rather than a minimum:
+/// nothing may be missing and nothing may be added. `fixture-attack-rejected`
+/// adds exactly `invalidation/invalidation.json` (sorted after the
+/// `invalidation` directory entry).
+pub const REQUIRED_OUTPUT_ARTIFACTS_PASS: &[&str] = &[
+    "control",
+    "control/artifact-inventory.json",
+    "control/capability-report.json",
+    "control/fixture-epoch-report.json",
+    "control/schema-bundle.json",
+    "control/world-specs.jsonl",
+    "invalidation",
+    "lifecycle",
+    "lifecycle/world-events.jsonl",
+    "mediation",
+    "mediation/model-calls.jsonl",
+    "rows",
+    "rows/capabilities.jsonl",
+    "rows/row-operational.jsonl",
+    "seal",
+    "transcript",
+    "transcript/frames.rawlen",
+    "transcript/host-witness.jsonl",
+];
+
+pub const ATTACK_INVALIDATION_ARTIFACT: &str = "invalidation/invalidation.json";
+
+pub fn required_output_artifacts(seal_type: &str) -> Vec<&'static str> {
+    let mut paths: Vec<&'static str> = REQUIRED_OUTPUT_ARTIFACTS_PASS.to_vec();
+    if seal_type == "fixture-attack-rejected" {
+        paths.push(ATTACK_INVALIDATION_ARTIFACT);
+        paths.sort_by(|left, right| left.as_bytes().cmp(right.as_bytes()));
+    }
+    paths
+}
+
+fn contract_error(detail_class: impl Into<String>, message: impl Into<String>) -> KernelError {
+    KernelError::new(InvalidationReason::SealMismatch, detail_class, message)
+}
+
+/// Validate the sealed schema bundle against the authoritative embedded v1
+/// schema bytes compiled into the verifier. The bundle is never trusted as an
+/// opaque self-assertion: shape, exact fixed 16-entry namespace, byte-sorted
+/// ordering, per-entry byte counts and hashes, entry bytes, and the recomputed
+/// bundle digest must all match the authoritative contract exactly. Returns
+/// the recomputed authoritative digest, which is the only value genesis
+/// anchoring may use.
+pub fn verify_schema_bundle_authoritative(schema_bundle: &Json) -> KernelResult<String> {
+    let object = crate::json::require_object(schema_bundle, "schema-bundle")?;
+    if object.get("schemaVersion").and_then(Json::as_i64) != Some(1)
+        || object.get("kind").and_then(Json::as_str) != Some("perfectman-schema-bundle-v1")
+    {
+        return Err(contract_error(
+            "schema-bundle-header-mismatch",
+            "schema bundle schemaVersion/kind is outside the closed v1 contract",
+        ));
+    }
+    let mut sorted_keys: Vec<&String> = object.keys().collect();
+    sorted_keys.sort();
+    if sorted_keys != ["entries", "kind", "schemaBundleDigest", "schemaVersion"] {
+        return Err(contract_error(
+            "schema-bundle-shape-mismatch",
+            "schema bundle must contain exactly entries/kind/schemaBundleDigest/schemaVersion",
+        ));
+    }
+    let entries = object
+        .get("entries")
+        .and_then(Json::as_array)
+        .ok_or_else(|| {
+            contract_error(
+                "schema-bundle-entries-missing",
+                "schema bundle has no entry list",
+            )
+        })?;
+    if entries.len() != crate::schema::REQUIRED_SCHEMA_FILES.len() {
+        return Err(contract_error(
+            "schema-bundle-entry-count-mismatch",
+            "schema bundle does not contain exactly the fixed 16-entry v1 namespace",
+        ));
+    }
+    for (index, expected_name) in crate::schema::REQUIRED_SCHEMA_FILES.iter().enumerate() {
+        let entry = crate::json::require_object(&entries[index], "schema-bundle-entry")?;
+        let path = entry.get("path").and_then(Json::as_str).unwrap_or("");
+        if path != *expected_name {
+            return Err(contract_error(
+                "schema-bundle-entry-order-or-name-mismatch",
+                format!(
+                    "schema bundle entry {index} is not {expected_name} in exact byte-sorted order"
+                ),
+            ));
+        }
+        let authoritative = crate::schema::embedded_schema_bytes(expected_name)
+            .expect("fixed namespace entry")
+            .as_bytes();
+        let entry_bytes = entry.get("bytes").and_then(Json::as_i64).unwrap_or(-1);
+        let entry_sha = entry.get("sha256").and_then(Json::as_str).unwrap_or("");
+        if entry_bytes != authoritative.len() as i64
+            || entry_sha != sha256_hex(authoritative)
+            || !is_sha256_hex(entry_sha)
+        {
+            return Err(contract_error(
+                "schema-bundle-entry-not-authoritative",
+                format!("schema bundle entry {expected_name} byte count or hash does not match the authoritative embedded schema"),
+            ));
+        }
+        let mut sorted_entry_keys: Vec<&String> = entry.keys().collect();
+        sorted_entry_keys.sort();
+        if sorted_entry_keys != ["bytes", "path", "sha256"] {
+            return Err(contract_error(
+                "schema-bundle-entry-shape-mismatch",
+                "schema bundle entries must contain exactly bytes/path/sha256",
+            ));
+        }
+    }
+    let recomputed = sha256_hex(canonical_json(&Json::Array(entries.to_vec())).as_bytes());
+    let advertised = object
+        .get("schemaBundleDigest")
+        .and_then(Json::as_str)
+        .unwrap_or("");
+    if advertised != recomputed || !is_sha256_hex(advertised) {
+        return Err(contract_error(
+            "schema-bundle-digest-mismatch",
+            "schemaBundleDigest does not recompute from the authoritative entry list",
+        ));
+    }
+    Ok(recomputed)
+}
+
+fn enforce_required_namespace(
+    seal_type: &str,
+    actual_artifacts: &[crate::custody::OutputArtifact],
+) -> KernelResult<()> {
+    let required = required_output_artifacts(seal_type);
+    let actual: Vec<&str> = actual_artifacts
+        .iter()
+        .map(|artifact| artifact.path.as_str())
+        .collect();
+    if actual != required {
+        return Err(KernelError::new(
+            InvalidationReason::OutputCustodyViolation,
+            "output-artifact-namespace-mismatch",
+            "output artifacts do not exactly equal the fixed required v1 namespace for the seal type",
+        ));
+    }
+    Ok(())
+}
+
+fn read_artifact_json(root: &Path, relative: &str) -> KernelResult<Json> {
+    let bytes = crate::custody::read_controlled_output_bytes(&root.join(relative))?;
+    parse_strict_json(&bytes).map_err(|mut error| {
+        error.detail_class = format!("artifact-not-json:{relative}");
+        error
+    })
+}
+
+fn read_artifact_jsonl(root: &Path, relative: &str) -> KernelResult<Vec<Json>> {
+    let bytes = crate::custody::read_controlled_output_bytes(&root.join(relative))?;
+    parse_strict_jsonl(&bytes).map_err(|mut error| {
+        error.detail_class = format!("artifact-not-jsonl:{relative}");
+        error
+    })
+}
+
+fn validate_artifact_schema(
+    schema_name: &str,
+    instance: &Json,
+    artifact: &str,
+) -> KernelResult<()> {
+    crate::schema::validate_embedded_schema(
+        crate::schema::embedded_schema_bytes(schema_name).expect("fixed schema namespace"),
+        instance,
+    )
+    .map_err(|error| {
+        KernelError::new(
+            InvalidationReason::SchemaViolation,
+            format!("artifact-schema-{}:{artifact}", error.detail_class),
+            format!("sealed artifact {artifact} failed its authoritative embedded schema"),
+        )
+    })
+}
+
+fn json_string_field<'a>(value: &'a Json, key: &str) -> Option<&'a str> {
+    value.get(key).and_then(Json::as_str)
+}
+
+/// Parse and schema-validate every sealed contract artifact and enforce the
+/// objective local cross-file coherence rules of the v1 contract. This is
+/// local contract coherence only: it proves nothing about physical host truth.
+fn validate_contract_artifact_contents(
+    root: &Path,
+    seal_object: &std::collections::BTreeMap<String, Json>,
+    seal_type: &str,
+    inventory: &crate::inventory::ArtifactInventory,
+) -> KernelResult<()> {
+    let seal_epoch = json_string_field(&Json::Object(seal_object.clone()), "epochId")
+        .unwrap_or("")
+        .to_owned();
+
+    fn required_inventory_role<'a>(
+        inventory: &'a crate::inventory::ArtifactInventory,
+        role: &str,
+    ) -> KernelResult<&'a crate::inventory::InventoryEntry> {
+        let matches = inventory
+            .entries
+            .iter()
+            .filter(|entry| entry.role == role)
+            .collect::<Vec<_>>();
+        if matches.len() != 1 || !matches[0].required {
+            return Err(contract_error(
+                "cross-file-inventory-role-mismatch",
+                format!("sealed fixture inventory must contain exactly one required {role} entry"),
+            ));
+        }
+        Ok(matches[0])
+    }
+    let workload_image = required_inventory_role(inventory, "workload-image")?;
+    let inference_image = required_inventory_role(inventory, "inference-image")?;
+    let fixture_input = required_inventory_role(inventory, "fixture-input")?;
+
+    // control/fixture-epoch-report.json
+    let report = read_artifact_json(root, "control/fixture-epoch-report.json")?;
+    validate_artifact_schema(
+        "fixture-epoch-report.schema.json",
+        &report,
+        "control/fixture-epoch-report.json",
+    )?;
+    if json_string_field(&report, "epochId") != Some(&seal_epoch) {
+        return Err(contract_error(
+            "cross-file-epoch-identity-mismatch",
+            "fixture epoch report epochId does not match the seal epoch",
+        ));
+    }
+    let outcome = json_string_field(&report, "outcome").unwrap_or("");
+    let observed_invalidation = report.get("observedInvalidation");
+    let expected = json_string_field(&report, "expected").unwrap_or("");
+    let recomputed_expectation_met = match (expected, observed_invalidation) {
+        ("pass", Some(Json::Null)) => outcome == "valid-complete-fixture-only",
+        (_, Some(Json::String(observed))) if expected == format!("attack:{observed}") => {
+            outcome == "invalid-terminal"
+        }
+        _ => false,
+    };
+    if report.get("expectationMet").and_then(Json::as_bool) != Some(recomputed_expectation_met) {
+        return Err(contract_error(
+            "cross-file-expectation-incoherent",
+            "fixture epoch report expectationMet does not recompute from expected/outcome/observedInvalidation",
+        ));
+    }
+    let terminal_state_coherent = match seal_type {
+        "fixture-pass" => {
+            outcome == "valid-complete-fixture-only"
+                && matches!(observed_invalidation, Some(Json::Null))
+        }
+        "fixture-attack-rejected" => {
+            outcome == "invalid-terminal" && matches!(observed_invalidation, Some(Json::String(_)))
+        }
+        _ => true,
+    };
+    if !terminal_state_coherent {
+        return Err(contract_error(
+            "cross-file-terminal-state-incoherent",
+            "seal type contradicts the fixture epoch report outcome state",
+        ));
+    }
+
+    // invalidation/invalidation.json conditional coherence
+    let seal_invalidation = seal_object
+        .get("invalidation")
+        .cloned()
+        .unwrap_or(Json::Null);
+    let invalidation_path = root.join(ATTACK_INVALIDATION_ARTIFACT);
+    let mut invalidation_document: Option<Json> = None;
+    if seal_type == "fixture-attack-rejected" {
+        let invalidation = read_artifact_json(root, ATTACK_INVALIDATION_ARTIFACT)?;
+        validate_artifact_schema(
+            "invalidation.schema.json",
+            &invalidation,
+            ATTACK_INVALIDATION_ARTIFACT,
+        )?;
+        if canonical_json(&invalidation) != canonical_json(&seal_invalidation) {
+            return Err(contract_error(
+                "cross-file-invalidation-mismatch",
+                "sealed invalidation object does not equal the invalidation artifact content",
+            ));
+        }
+        if let Some(Json::String(reason)) = observed_invalidation {
+            if json_string_field(&invalidation, "reason") != Some(reason.as_str()) {
+                return Err(contract_error(
+                    "cross-file-invalidation-reason-mismatch",
+                    "invalidation reason does not match the epoch report observed invalidation",
+                ));
+            }
+        }
+        invalidation_document = Some(invalidation);
+    } else if invalidation_path.exists() {
+        return Err(contract_error(
+            "cross-file-invalidation-unexpected",
+            "fixture-pass output must not contain a terminal invalidation artifact",
+        ));
+    }
+
+    // control/world-specs.jsonl. The closed v1 fixture architecture has one
+    // workload world and one inference world per opened row. Their image and
+    // input digest facts must match the sealed controlled input inventory.
+    let world_specs = read_artifact_jsonl(root, "control/world-specs.jsonl")?;
+    let mut world_roles: std::collections::HashMap<String, String> =
+        std::collections::HashMap::new();
+    let mut workload_spec_count = 0usize;
+    let mut inference_spec_count = 0usize;
+    for spec in &world_specs {
+        validate_artifact_schema("world-spec.schema.json", spec, "control/world-specs.jsonl")?;
+        if json_string_field(spec, "epochId") != Some(&seal_epoch) {
+            return Err(contract_error(
+                "cross-file-epoch-identity-mismatch",
+                "world spec epochId does not match the seal epoch",
+            ));
+        }
+        let world_id = json_string_field(spec, "worldId").unwrap_or("").to_owned();
+        let role = json_string_field(spec, "role").unwrap_or("").to_owned();
+        if world_roles.insert(world_id.clone(), role.clone()).is_some() {
+            return Err(contract_error(
+                "cross-file-world-identity-duplicate",
+                "duplicate world identity across world specs",
+            ));
+        }
+        let image = spec.get("image").and_then(Json::as_object);
+        let image_path = image
+            .and_then(|image| image.get("path"))
+            .and_then(Json::as_str)
+            .unwrap_or("");
+        let image_sha = image
+            .and_then(|image| image.get("sha256"))
+            .and_then(Json::as_str)
+            .unwrap_or("");
+        let bundle_digests = spec
+            .get("inputBundleDigests")
+            .and_then(Json::as_array)
+            .unwrap_or(&[]);
+        match role.as_str() {
+            "workload" => {
+                workload_spec_count += 1;
+                if image_path != workload_image.path
+                    || image_sha != workload_image.sha256
+                    || bundle_digests.len() != 1
+                    || bundle_digests[0].as_str() != Some(fixture_input.sha256.as_str())
+                {
+                    return Err(contract_error(
+                        "cross-file-world-inventory-mismatch",
+                        "workload world spec does not match the sealed workload image and fixture input inventory",
+                    ));
+                }
+            }
+            "inference" => {
+                inference_spec_count += 1;
+                if image_path != inference_image.path
+                    || image_sha != inference_image.sha256
+                    || !bundle_digests.is_empty()
+                {
+                    return Err(contract_error(
+                        "cross-file-world-inventory-mismatch",
+                        "inference world spec does not match the sealed inference image inventory",
+                    ));
+                }
+            }
+            _ => {
+                return Err(contract_error(
+                    "cross-file-world-role-outside-v1-fixture",
+                    "v1 fixture output admits only workload and inference world specifications",
+                ))
+            }
+        }
+    }
+
+    // rows/capabilities.jsonl
+    let capabilities = read_artifact_jsonl(root, "rows/capabilities.jsonl")?;
+    if workload_spec_count != capabilities.len()
+        || inference_spec_count != capabilities.len()
+        || world_specs.len() != capabilities.len() * 2
+    {
+        return Err(contract_error(
+            "cross-file-world-capability-count-mismatch",
+            "world specifications do not form exactly one workload/inference pair per row capability",
+        ));
+    }
+    let mut capability_rows: std::collections::HashMap<String, RowArtifactContext> =
+        std::collections::HashMap::new();
+    for capability in &capabilities {
+        validate_artifact_schema(
+            "row-capability.schema.json",
+            capability,
+            "rows/capabilities.jsonl",
+        )?;
+        if json_string_field(capability, "epochId") != Some(&seal_epoch) {
+            return Err(contract_error(
+                "cross-file-epoch-identity-mismatch",
+                "row capability epochId does not match the seal epoch",
+            ));
+        }
+        let row_id = json_string_field(capability, "rowId")
+            .unwrap_or("")
+            .to_owned();
+        let context = RowArtifactContext {
+            capability_id: json_string_field(capability, "capabilityId")
+                .unwrap_or("")
+                .to_owned(),
+            workload_world_id: json_string_field(capability, "workloadWorldId")
+                .unwrap_or("")
+                .to_owned(),
+            inference_world_id: json_string_field(capability, "inferenceWorldId")
+                .unwrap_or("")
+                .to_owned(),
+            max_model_calls: capability
+                .get("maxModelCalls")
+                .and_then(Json::as_i64)
+                .unwrap_or(0),
+        };
+        if world_roles
+            .get(&context.workload_world_id)
+            .map(String::as_str)
+            != Some("workload")
+            || world_roles
+                .get(&context.inference_world_id)
+                .map(String::as_str)
+                != Some("inference")
+            || context.workload_world_id == context.inference_world_id
+        {
+            return Err(contract_error(
+                "cross-file-world-identity-unknown",
+                "row capability does not reference its matching workload/inference world pair",
+            ));
+        }
+        if capability_rows.insert(row_id.clone(), context).is_some() {
+            return Err(contract_error(
+                "cross-file-row-identity-duplicate",
+                "duplicate row identity across capabilities",
+            ));
+        }
+    }
+
+    // rows/row-operational.jsonl
+    let operational = read_artifact_jsonl(root, "rows/row-operational.jsonl")?;
+    if seal_type == "fixture-pass" && operational.len() != capabilities.len() {
+        return Err(contract_error(
+            "cross-file-row-count-mismatch",
+            "fixture-pass must contain exactly one operational row result per row capability",
+        ));
+    }
+    if capabilities.is_empty() && seal_type == "fixture-pass" {
+        return Err(contract_error(
+            "cross-file-row-count-mismatch",
+            "fixture-pass cannot have an empty row namespace",
+        ));
+    }
+    let mut operational_rows = std::collections::HashSet::new();
+    let mut operational_accepted_calls: std::collections::HashMap<String, i64> =
+        std::collections::HashMap::new();
+    for row in &operational {
+        validate_artifact_schema(
+            "row-operational-result.schema.json",
+            row,
+            "rows/row-operational.jsonl",
+        )?;
+        let row_id = json_string_field(row, "rowId").unwrap_or("");
+        let capability_id = json_string_field(row, "capabilityId").unwrap_or("");
+        match capability_rows.get(row_id) {
+            Some(expected) if expected.capability_id == capability_id => {}
+            _ => {
+                return Err(contract_error(
+                    "cross-file-row-capability-mismatch",
+                    "operational row references an unknown or mismatched capability",
+                ))
+            }
+        }
+        if !operational_rows.insert(row_id.to_owned()) {
+            return Err(contract_error(
+                "cross-file-row-identity-duplicate",
+                "duplicate operational row identity",
+            ));
+        }
+        operational_accepted_calls.insert(
+            row_id.to_owned(),
+            row.get("hostAcceptedModelCalls")
+                .and_then(Json::as_i64)
+                .unwrap_or(-1),
+        );
+    }
+
+    // mediation/model-calls.jsonl: per-row ordinals are contiguous, bounded by
+    // the capability, and reconcile exactly with every emitted operational row.
+    let model_calls = read_artifact_jsonl(root, "mediation/model-calls.jsonl")?;
+    let mut next_model_ordinal: std::collections::HashMap<String, i64> =
+        std::collections::HashMap::new();
+    let mut model_call_counts: std::collections::HashMap<String, i64> =
+        std::collections::HashMap::new();
+    for call in &model_calls {
+        validate_artifact_schema(
+            "model-call-response.schema.json",
+            call,
+            "mediation/model-calls.jsonl",
+        )?;
+        if json_string_field(call, "epochId") != Some(&seal_epoch) {
+            return Err(contract_error(
+                "cross-file-epoch-identity-mismatch",
+                "model call epochId does not match the seal epoch",
+            ));
+        }
+        let row_id = json_string_field(call, "rowId").unwrap_or("");
+        let capability_id = json_string_field(call, "capabilityId").unwrap_or("");
+        let Some(context) = capability_rows.get(row_id) else {
+            return Err(contract_error(
+                "cross-file-row-capability-mismatch",
+                "model call references an unknown row capability",
+            ));
+        };
+        if context.capability_id != capability_id {
+            return Err(contract_error(
+                "cross-file-row-capability-mismatch",
+                "model call references a mismatched row capability",
+            ));
+        }
+        let expected_ordinal = next_model_ordinal.get(row_id).copied().unwrap_or(1);
+        let ordinal = call
+            .get("modelCallOrdinal")
+            .and_then(Json::as_i64)
+            .unwrap_or(-1);
+        if ordinal != expected_ordinal || ordinal > context.max_model_calls {
+            return Err(contract_error(
+                "cross-file-model-call-ordinal-mismatch",
+                "model response ordinals are not contiguous from one within the capability bound",
+            ));
+        }
+        next_model_ordinal.insert(row_id.to_owned(), ordinal + 1);
+        *model_call_counts.entry(row_id.to_owned()).or_insert(0) += 1;
+    }
+    for (row_id, accepted) in &operational_accepted_calls {
+        if model_call_counts.get(row_id).copied().unwrap_or(0) != *accepted {
+            return Err(contract_error(
+                "cross-file-model-call-count-mismatch",
+                "operational hostAcceptedModelCalls does not equal the mediated response count",
+            ));
+        }
+    }
+
+    // lifecycle/world-events.jsonl: replay the closed lifecycle machine for
+    // every declared world. This is local transcript coherence, not host truth.
+    let events = read_artifact_jsonl(root, "lifecycle/world-events.jsonl")?;
+    let mut lifecycle_states: std::collections::HashMap<String, String> = world_roles
+        .keys()
+        .map(|world_id| (world_id.clone(), "declared".to_owned()))
+        .collect();
+    for (expected_seq, event) in (1i64..).zip(events.iter()) {
+        validate_artifact_schema(
+            "world-event.schema.json",
+            event,
+            "lifecycle/world-events.jsonl",
+        )?;
+        if json_string_field(event, "epochId") != Some(&seal_epoch) {
+            return Err(contract_error(
+                "cross-file-epoch-identity-mismatch",
+                "world event epochId does not match the seal epoch",
+            ));
+        }
+        if event.get("eventSeq").and_then(Json::as_i64) != Some(expected_seq) {
+            return Err(contract_error(
+                "cross-file-event-sequence-gap",
+                "world event sequence is not contiguous from 1",
+            ));
+        }
+        let world_id = json_string_field(event, "worldId").unwrap_or("");
+        let Some(expected_role) = world_roles.get(world_id) else {
+            return Err(contract_error(
+                "cross-file-world-identity-unknown",
+                "world event references a world identity absent from world specs",
+            ));
+        };
+        if json_string_field(event, "role") != Some(expected_role.as_str())
+            || json_string_field(event, "backend") != Some("fixture")
+        {
+            return Err(contract_error(
+                "cross-file-world-context-mismatch",
+                "world event role/backend contradicts the world specification",
+            ));
+        }
+        let from_state = json_string_field(event, "fromState").unwrap_or("");
+        let to_state = json_string_field(event, "toState").unwrap_or("");
+        let current = lifecycle_states
+            .get(world_id)
+            .map(String::as_str)
+            .unwrap_or("missing");
+        if current != from_state || !lifecycle_transition_legal(from_state, to_state) {
+            return Err(contract_error(
+                "cross-file-lifecycle-transition-illegal",
+                "world event contradicts the closed lifecycle transition machine",
+            ));
+        }
+        lifecycle_states.insert(world_id.to_owned(), to_state.to_owned());
+    }
+    for (world_id, state) in &lifecycle_states {
+        if state != "sealed" {
+            return Err(contract_error(
+                "cross-file-lifecycle-not-terminal-sealed",
+                format!(
+                    "world {world_id} does not reach the sealed custody state before final sealing"
+                ),
+            ));
+        }
+    }
+
+    verify_raw_witness_binding(
+        root,
+        &seal_epoch,
+        &capability_rows,
+        &model_calls,
+        seal_type,
+        invalidation_document.as_ref(),
+    )?;
+    Ok(())
+}
+
+struct RowArtifactContext {
+    capability_id: String,
+    workload_world_id: String,
+    inference_world_id: String,
+    max_model_calls: i64,
+}
+
+fn lifecycle_transition_legal(from: &str, to: &str) -> bool {
+    matches!(
+        (from, to),
+        ("declared", "inventory-verified")
+            | ("inventory-verified", "created")
+            | ("created", "booted")
+            | ("booted", "ready")
+            | ("ready", "row-open")
+            | ("row-open", "row-closing")
+            | ("row-closing", "row-closed")
+            | ("row-closed", "stopping")
+            | ("ready", "stopping")
+            | ("stopping", "destroyed")
+            | ("destroyed", "quarantined-for-seal")
+            | ("failed-terminal", "quarantined-for-seal")
+            | ("quarantined-for-seal", "sealed")
+    ) || (to == "failed-terminal"
+        && matches!(
+            from,
+            "declared"
+                | "inventory-verified"
+                | "created"
+                | "booted"
+                | "ready"
+                | "row-open"
+                | "row-closing"
+                | "row-closed"
+                | "stopping"
+                | "destroyed"
+        ))
+}
+
+/// Decode `transcript/frames.rawlen` as the exact concatenated length-prefixed
+/// wire sequence and bind it frame-for-frame, in exact count and order, to the
+/// host witness transcript records.
+fn verify_raw_witness_binding(
+    root: &Path,
+    seal_epoch: &str,
+    capability_rows: &std::collections::HashMap<String, RowArtifactContext>,
+    model_calls: &[Json],
+    seal_type: &str,
+    invalidation_document: Option<&Json>,
+) -> KernelResult<()> {
+    let raw = crate::custody::read_controlled_output_bytes(&root.join("transcript/frames.rawlen"))?;
+    let mut frames: Vec<&[u8]> = Vec::new();
+    let mut pos = 0usize;
+    while pos < raw.len() {
+        if raw.len() - pos < 4 {
+            return Err(KernelError::new(
+                InvalidationReason::OutputReplaced,
+                "witness-output-binding-dangling-bytes",
+                "frames.rawlen ends with dangling bytes too short for a length prefix",
+            ));
+        }
+        let len = u32::from_be_bytes([raw[pos], raw[pos + 1], raw[pos + 2], raw[pos + 3]]) as usize;
+        if len > crate::fixture_epoch::MAX_FRAME_BYTES {
+            return Err(KernelError::new(
+                InvalidationReason::OutputReplaced,
+                "witness-output-binding-oversized-frame",
+                "frames.rawlen frame length exceeds the v1 maximum frame size",
+            ));
+        }
+        if len == 0 {
+            return Err(KernelError::new(
+                InvalidationReason::OutputReplaced,
+                "witness-output-binding-empty-frame",
+                "frames.rawlen contains a zero-length frame",
+            ));
+        }
+        if raw.len() - pos - 4 < len {
+            return Err(KernelError::new(
+                InvalidationReason::OutputTruncated,
+                "witness-output-binding-truncated-frame",
+                "frames.rawlen frame length overruns the sealed bytes",
+            ));
+        }
+        frames.push(&raw[pos..pos + 4 + len]);
+        pos += 4 + len;
+    }
+    let transcript_bytes =
+        crate::custody::read_controlled_output_bytes(&root.join("transcript/host-witness.jsonl"))?;
+    let records = parse_strict_jsonl(&transcript_bytes)?;
+    if frames.len() != records.len() {
+        return Err(KernelError::new(
+            InvalidationReason::OutputReplaced,
+            "witness-output-binding-count-mismatch",
+            "raw frame count does not exactly equal the host witness record count",
+        ));
+    }
+
+    #[derive(Default)]
+    struct RowWitnessState {
+        acked: bool,
+        scenario_complete: bool,
+        closed: bool,
+        accepted_calls: i64,
+        last_event_ordinal: Option<i64>,
+        client_request_ids: std::collections::HashSet<String>,
+    }
+
+    fn payload_i64(frame: &Json, key: &str) -> i64 {
+        frame
+            .get("payload")
+            .and_then(|payload| payload.get(key))
+            .and_then(Json::as_i64)
+            .unwrap_or(-1)
+    }
+
+    let mut row_states: std::collections::HashMap<String, RowWitnessState> =
+        std::collections::HashMap::new();
+    let mut stream_last: std::collections::HashMap<(String, String), i64> =
+        std::collections::HashMap::new();
+    let mut terminal_record_index: Option<usize> = None;
+
+    for (index, (wire, record)) in frames.iter().zip(records.iter()).enumerate() {
+        let object = crate::json::require_object(record, "host-witness-record")?;
+        if terminal_record_index.is_some() {
+            return Err(contract_error(
+                "witness-output-binding-record-after-terminal",
+                "host witness transcript contains a record after the typed terminal witness record",
+            ));
+        }
+        let recorded_raw = object
+            .get("rawFrameSha256")
+            .and_then(Json::as_str)
+            .unwrap_or("");
+        if sha256_hex(wire) != recorded_raw {
+            return Err(KernelError::new(
+                InvalidationReason::OutputReplaced,
+                "witness-output-binding-raw-hash-mismatch",
+                format!("raw frame {index} bytes do not recompute to the recorded rawFrameSha256"),
+            ));
+        }
+
+        let body = &wire[4..];
+        let parsed_body = parse_strict_json(body).ok();
+        let strict_canonical_wire = parsed_body
+            .as_ref()
+            .is_some_and(|parsed| canonical_json(parsed).as_bytes() == body);
+        let parse_status = object
+            .get("parseStatus")
+            .and_then(Json::as_str)
+            .unwrap_or("");
+        let validation_status = object
+            .get("validationStatus")
+            .and_then(Json::as_str)
+            .unwrap_or("");
+        let frame = object.get("frame").cloned().unwrap_or(Json::Null);
+
+        match (parse_status, &frame) {
+            ("strict-json-parsed", Json::Object(_)) => {
+                if !strict_canonical_wire {
+                    return Err(contract_error(
+                        "witness-output-binding-parse-status-lie",
+                        "record claims strict parse but the exact wire body is not strict canonical JSON",
+                    ));
+                }
+                let parsed = parsed_body.expect("strict canonical wire parsed");
+                if canonical_json(&parsed) != canonical_json(&frame) {
+                    return Err(contract_error(
+                        "witness-output-binding-frame-mismatch",
+                        "wire frame body does not equal the embedded host record frame",
+                    ));
+                }
+                let canonical_hash = object
+                    .get("canonicalFrameSha256")
+                    .and_then(Json::as_str)
+                    .unwrap_or("");
+                if sha256_hex(body) != canonical_hash {
+                    return Err(contract_error(
+                        "witness-output-binding-canonical-hash-mismatch",
+                        "canonicalFrameSha256 does not recompute from the exact wire body",
+                    ));
+                }
+            }
+            ("strict-parse-failed", Json::Null) => {
+                if strict_canonical_wire {
+                    return Err(contract_error(
+                        "witness-output-binding-parse-status-lie",
+                        "record claims parse failure although the exact wire body is strict canonical JSON",
+                    ));
+                }
+                if !matches!(object.get("canonicalFrameSha256"), Some(Json::Null)) {
+                    return Err(contract_error(
+                        "witness-output-binding-frame-hash-incoherent",
+                        "unparsed frame record carries a canonical frame hash",
+                    ));
+                }
+            }
+            _ => {
+                return Err(contract_error(
+                    "witness-output-binding-frame-parse-incoherent",
+                    "frame null/object state does not cohere with parse status",
+                ))
+            }
+        }
+
+        if validation_status == "invalid-terminal" {
+            terminal_record_index = Some(index);
+        }
+
+        if let Json::Object(_) = frame {
+            let frame_schema_valid = crate::schema::validate_embedded_schema(
+                crate::schema::embedded_schema_bytes("witness-frame.schema.json")
+                    .expect("fixed schema namespace"),
+                &frame,
+            )
+            .is_ok();
+            let reason = object
+                .get("invalidationReason")
+                .and_then(Json::as_str)
+                .unwrap_or("");
+            let structural_invalidation = matches!(
+                reason,
+                "schema-violation"
+                    | "duplicate-json-key"
+                    | "version-mismatch"
+                    | "foreign-field"
+                    | "missing-field"
+                    | "type-mismatch"
+            );
+            match validation_status {
+                "valid" => {
+                    if !frame_schema_valid {
+                        return Err(contract_error(
+                            "witness-output-binding-validation-status-lie",
+                            "record marks a schema-invalid frame valid",
+                        ));
+                    }
+                }
+                "invalid-terminal" => {
+                    if frame_schema_valid && structural_invalidation {
+                        return Err(contract_error(
+                            "witness-output-binding-invalidation-reason-lie",
+                            "record blames structural schema failure for a schema-valid embedded frame",
+                        ));
+                    }
+                    if !frame_schema_valid && !structural_invalidation {
+                        return Err(contract_error(
+                            "witness-output-binding-invalidation-reason-lie",
+                            "record uses a semantic runtime invalidation for a frame that never passed schema validation",
+                        ));
+                    }
+                }
+                _ => {
+                    return Err(contract_error(
+                        "witness-output-binding-validation-status-unknown",
+                        "validation status is outside the closed v1 enum",
+                    ))
+                }
+            }
+        }
+
+        if validation_status == "valid" {
+            let Json::Object(_) = frame else {
+                return Err(contract_error(
+                    "witness-output-binding-validation-status-lie",
+                    "valid record lacks its embedded parsed frame",
+                ));
+            };
+            if json_string_field(&frame, "epochId") != Some(seal_epoch) {
+                return Err(contract_error(
+                    "cross-file-epoch-identity-mismatch",
+                    "valid witness frame epochId does not match the seal epoch",
+                ));
+            }
+            let row_id = json_string_field(&frame, "rowId").unwrap_or("").to_owned();
+            let capability_id = json_string_field(&frame, "capabilityId").unwrap_or("");
+            let Some(context) = capability_rows.get(&row_id) else {
+                return Err(contract_error(
+                    "cross-file-row-capability-mismatch",
+                    "valid witness frame references an unknown row capability",
+                ));
+            };
+            if context.capability_id != capability_id {
+                return Err(contract_error(
+                    "cross-file-row-capability-mismatch",
+                    "valid witness frame references a mismatched row capability",
+                ));
+            }
+            let world_id = json_string_field(&frame, "worldId").unwrap_or("");
+            let stream_kind = json_string_field(&frame, "streamKind").unwrap_or("");
+            let stream_id = json_string_field(&frame, "streamId").unwrap_or("");
+            let expected_stream_id = format!("{}:workload-events", context.workload_world_id);
+            if world_id != context.workload_world_id
+                || stream_kind != "workload-events"
+                || stream_id != expected_stream_id
+            {
+                return Err(contract_error(
+                    "cross-file-witness-stream-scope-mismatch",
+                    "valid witness frame escapes the owning v1 workload-events stream scope",
+                ));
+            }
+            let stream_key = (world_id.to_owned(), stream_id.to_owned());
+            let expected_seq = stream_last.get(&stream_key).copied().unwrap_or(0) + 1;
+            let stream_seq = frame.get("streamSeq").and_then(Json::as_i64).unwrap_or(-1);
+            if stream_seq != expected_seq {
+                return Err(contract_error(
+                    "cross-file-witness-stream-order-mismatch",
+                    "valid witness stream sequence is not contiguous in host transcription order",
+                ));
+            }
+            stream_last.insert(stream_key, stream_seq);
+
+            let state = row_states.entry(row_id.clone()).or_default();
+            if state.closed {
+                return Err(contract_error(
+                    "cross-file-witness-after-row-close",
+                    "valid witness frame appears after its row capability was closed",
+                ));
+            }
+            let witness_kind = json_string_field(&frame, "witnessKind").unwrap_or("");
+            match witness_kind {
+                "row-open-ack" => {
+                    if state.acked {
+                        return Err(contract_error(
+                            "cross-file-witness-order-mismatch",
+                            "duplicate valid row-open acknowledgement",
+                        ));
+                    }
+                    state.acked = true;
+                }
+                "scenario-event" => {
+                    let ordinal = payload_i64(&frame, "eventOrdinal");
+                    if !state.acked
+                        || state.scenario_complete
+                        || state
+                            .last_event_ordinal
+                            .is_some_and(|prior| ordinal <= prior)
+                    {
+                        return Err(contract_error(
+                            "cross-file-witness-order-mismatch",
+                            "valid scenario event violates row phase or ordinal ordering",
+                        ));
+                    }
+                    state.last_event_ordinal = Some(ordinal);
+                }
+                "model-call-request" => {
+                    if !state.acked
+                        || state.scenario_complete
+                        || state.accepted_calls >= context.max_model_calls
+                    {
+                        return Err(contract_error(
+                            "cross-file-witness-order-mismatch",
+                            "valid model call violates row phase or capability maximum",
+                        ));
+                    }
+                    state.accepted_calls += 1;
+                }
+                "scenario-complete" => {
+                    if state.scenario_complete
+                        || payload_i64(&frame, "acceptedModelCalls") != state.accepted_calls
+                    {
+                        return Err(contract_error(
+                            "cross-file-witness-count-mismatch",
+                            "valid scenario completion duplicates or miscounts accepted model calls",
+                        ));
+                    }
+                    state.scenario_complete = true;
+                }
+                "row-close-request" => {
+                    if !state.scenario_complete
+                        || payload_i64(&frame, "acceptedModelCalls") != state.accepted_calls
+                    {
+                        return Err(contract_error(
+                            "cross-file-witness-count-mismatch",
+                            "valid row close is premature or miscounts accepted model calls",
+                        ));
+                    }
+                    state.closed = true;
+                }
+                "world-error" => {
+                    return Err(contract_error(
+                        "cross-file-witness-validation-status-lie",
+                        "world-error is terminal in the v1 runtime and cannot be a valid record",
+                    ))
+                }
+                "fixture-note" => {}
+                _ => {
+                    return Err(contract_error(
+                        "cross-file-witness-kind-unknown",
+                        "valid witness kind is outside the closed v1 enum",
+                    ))
+                }
+            }
+            if let Some(client_id) = frame.get("clientRequestId").and_then(Json::as_str) {
+                if !state.client_request_ids.insert(client_id.to_owned()) {
+                    return Err(contract_error(
+                        "cross-file-client-request-replay",
+                        "valid witness transcript replays a client request id within a row",
+                    ));
+                }
+            }
+        }
+    }
+
+    // Mediation rows must be host-response projections of actual valid
+    // model-call witness records, not independent self-assertions.
+    for call in model_calls {
+        let host_seq = call
+            .get("hostRequestSeq")
+            .and_then(Json::as_i64)
+            .unwrap_or(-1);
+        if host_seq < 1 || host_seq as usize > records.len() {
+            return Err(contract_error(
+                "cross-file-model-call-hostseq-missing",
+                "model response references a host witness sequence absent from the transcript",
+            ));
+        }
+        let record =
+            crate::json::require_object(&records[host_seq as usize - 1], "host-witness-record")?;
+        if record.get("hostSeq").and_then(Json::as_i64) != Some(host_seq)
+            || record.get("validationStatus").and_then(Json::as_str) != Some("valid")
+        {
+            return Err(contract_error(
+                "cross-file-model-call-hostseq-mismatch",
+                "model response does not reference the corresponding valid host witness record",
+            ));
+        }
+        let frame = record.get("frame").cloned().unwrap_or(Json::Null);
+        if json_string_field(&frame, "witnessKind") != Some("model-call-request")
+            || json_string_field(&frame, "rowId") != json_string_field(call, "rowId")
+            || json_string_field(&frame, "capabilityId") != json_string_field(call, "capabilityId")
+        {
+            return Err(contract_error(
+                "cross-file-model-call-frame-mismatch",
+                "model response references the wrong witness frame or row capability",
+            ));
+        }
+        if json_string_field(call, "completionDigest")
+            != record.get("canonicalFrameSha256").and_then(Json::as_str)
+        {
+            return Err(contract_error(
+                "cross-file-model-call-digest-mismatch",
+                "model completionDigest does not equal the canonical witness frame digest",
+            ));
+        }
+    }
+
+    // Terminal invalidation coherence. A pass transcript has no invalid
+    // witness record. In a terminal output a witness-invalid record, when one
+    // exists, must be final and must be the exact typed reason/host sequence
+    // carried by the invalidation artifact. Errors first observed outside the
+    // witness ingest path coherently use the current transcript length instead.
+    let invalid_positions = records
+        .iter()
+        .enumerate()
+        .filter_map(|(index, record)| {
+            (record.get("validationStatus").and_then(Json::as_str) == Some("invalid-terminal"))
+                .then_some(index)
+        })
+        .collect::<Vec<_>>();
+    match seal_type {
+        "fixture-pass" => {
+            if !invalid_positions.is_empty() {
+                return Err(contract_error(
+                    "cross-file-terminal-state-incoherent",
+                    "fixture-pass transcript contains a terminal invalid witness record",
+                ));
+            }
+            for row_id in capability_rows.keys() {
+                if !row_states.get(row_id).is_some_and(|state| state.closed) {
+                    return Err(contract_error(
+                        "cross-file-row-not-closed",
+                        format!("fixture-pass row {row_id} lacks a valid close request in the witness transcript"),
+                    ));
+                }
+            }
+        }
+        "fixture-attack-rejected" => {
+            let invalidation = invalidation_document.ok_or_else(|| {
+                contract_error(
+                    "cross-file-terminal-invalidation-missing",
+                    "attack-rejected output lacks its invalidation document",
+                )
+            })?;
+            let reason = json_string_field(invalidation, "reason").unwrap_or("");
+            let first_seq = invalidation
+                .get("firstObservingHostSeq")
+                .and_then(Json::as_i64)
+                .unwrap_or(-1);
+            if invalid_positions.len() > 1 {
+                return Err(contract_error(
+                    "cross-file-terminal-state-incoherent",
+                    "attack transcript contains more than one terminal invalid witness record",
+                ));
+            }
+            if let Some(position) = invalid_positions.first().copied() {
+                if position + 1 != records.len() {
+                    return Err(contract_error(
+                        "cross-file-terminal-state-incoherent",
+                        "terminal invalid witness record is not the final transcript record",
+                    ));
+                }
+                let record =
+                    crate::json::require_object(&records[position], "host-witness-record")?;
+                if record.get("hostSeq").and_then(Json::as_i64) != Some(first_seq)
+                    || record.get("invalidationReason").and_then(Json::as_str) != Some(reason)
+                {
+                    return Err(contract_error(
+                        "cross-file-invalidation-hostseq-mismatch",
+                        "typed invalidation does not match the terminal witness record reason and host sequence",
+                    ));
+                }
+            } else if first_seq != records.len() as i64 {
+                return Err(contract_error(
+                    "cross-file-invalidation-hostseq-mismatch",
+                    "non-witness terminal invalidation does not reference the exact current transcript length",
+                ));
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
     let seal_path = root.join(SEAL_PATH);
     let seal_bytes = crate::controlled_fs::read_file_no_follow(
@@ -769,6 +1916,11 @@ pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
     let schema_bundle_bytes =
         crate::custody::read_controlled_output_bytes(&root.join("control/schema-bundle.json"))?;
     let schema_bundle = parse_strict_json(&schema_bundle_bytes)?;
+    // The schema bundle is authoritative verification input, not opaque
+    // self-assertion: entries, ordering, byte counts, hashes, and the bundle
+    // digest must recompute exactly against the embedded contract before the
+    // digest is allowed anywhere near the genesis preimage.
+    let authoritative_bundle_digest = verify_schema_bundle_authoritative(&schema_bundle)?;
     let genesis_document = obj([
         ("domain", s("perfectman-host-witness-genesis-v1")),
         (
@@ -777,13 +1929,7 @@ pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
         ),
         ("inventoryDigest", s(&inventory.digest)),
         ("capabilityReportDigest", s(&capability_digest)),
-        (
-            "schemaBundleDigest",
-            schema_bundle
-                .get("schemaBundleDigest")
-                .cloned()
-                .unwrap_or(Json::Null),
-        ),
+        ("schemaBundleDigest", s(&authoritative_bundle_digest)),
     ]);
     if sha256_hex(canonical_json(&genesis_document).as_bytes()) != expected_genesis {
         return Err(KernelError::new(
@@ -839,6 +1985,17 @@ pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
     }
     // The artifact list in the seal must cover exactly the bytes now present.
     // This is detection, not proof against privileged rewrite before external custody.
+    // Beyond the self-asserted list, the fixed v1 contract requires an exact
+    // artifact namespace per terminal seal type: deleting both an artifact and
+    // its seal entry cannot launder a missing required artifact, and no
+    // foreign artifact may join the namespace.
+    let seal_type = object.get("sealType").and_then(Json::as_str).unwrap_or("");
+    enforce_required_namespace(seal_type, &actual_artifacts)?;
+    // Every JSON/JSONL contract artifact is parsed and revalidated against the
+    // authoritative embedded schemas, raw witness bytes are decoded and bound
+    // to the host transcript, and objective cross-file identity coherence is
+    // enforced. This is local contract coherence, not physical host truth.
+    validate_contract_artifact_contents(root, object, seal_type, &inventory)?;
     Ok(())
 }
 

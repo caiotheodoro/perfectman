@@ -187,6 +187,12 @@ impl World {
             ("observedAt", s(at)),
             ("timestampAuthority", s("self_asserted_not_external")),
             ("orderingAuthority", s("host-local-event-sequence")),
+            ("hardwareIsolation", b(false)),
+            ("isolationClass", s("none-synthetic-fixture")),
+            (
+                "scientificAdmissibility",
+                s("machinery-only-never-measurement"),
+            ),
         ])
     }
 }

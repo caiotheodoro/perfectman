@@ -17,7 +17,10 @@
     "toState",
     "observedAt",
     "timestampAuthority",
-    "orderingAuthority"
+    "orderingAuthority",
+    "hardwareIsolation",
+    "isolationClass",
+    "scientificAdmissibility"
   ],
   "properties": {
     "schemaVersion": {
@@ -34,30 +37,72 @@
     },
     "eventSeq": {
       "type": "integer",
-      "minimum": 0,
+      "minimum": 1,
       "maximum": 9007199254740991
     },
     "epochId": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^epoch-[0-9a-f]{24}$"
     },
     "worldId": {
       "type": "string"
     },
     "role": {
-      "type": "string"
+      "enum": [
+        "workload",
+        "inference",
+        "fixture"
+      ]
     },
     "backend": {
-      "type": "string"
+      "const": "fixture"
     },
     "fromState": {
-      "type": "string"
+      "enum": [
+        "declared",
+        "inventory-verified",
+        "created",
+        "booted",
+        "ready",
+        "row-open",
+        "row-closing",
+        "row-closed",
+        "stopping",
+        "destroyed",
+        "quarantined-for-seal",
+        "sealed",
+        "failed-terminal"
+      ]
     },
     "toState": {
-      "type": "string"
+      "enum": [
+        "declared",
+        "inventory-verified",
+        "created",
+        "booted",
+        "ready",
+        "row-open",
+        "row-closing",
+        "row-closed",
+        "stopping",
+        "destroyed",
+        "quarantined-for-seal",
+        "sealed",
+        "failed-terminal"
+      ]
     },
     "observedAt": {
       "type": "string",
       "pattern": "^(?:(?!0000)[0-9]{4}-(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12][0-9]|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[13579][26]|[2468][048])|(?:0[48]|[13579][26]|[2468][048])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$"
+    },
+    "hardwareIsolation": {
+      "const": false
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
+    },
+    "scientificAdmissibility": {
+      "const": "machinery-only-never-measurement"
     }
   }
 }

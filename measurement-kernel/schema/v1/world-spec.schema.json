@@ -50,10 +50,11 @@
       "type": "string"
     },
     "epochId": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^epoch-[0-9a-f]{24}$"
     },
     "backend": {
-      "type": "string"
+      "const": "fixture"
     },
     "image": {
       "type": "object",
@@ -106,7 +107,7 @@
       }
     },
     "controlChannel": {
-      "type": "string"
+      "const": "fixture-channel"
     },
     "inputBundleDigests": {
       "type": "array",
@@ -116,17 +117,13 @@
       }
     },
     "hardwareIsolation": {
-      "type": "boolean"
+      "const": false
     },
     "isolationClass": {
-      "type": "string"
+      "const": "none-synthetic-fixture"
     },
     "scientificAdmissibility": {
-      "enum": [
-        "machinery-only-never-measurement",
-        "not-established",
-        "unavailable-not-scientifically-admissible"
-      ]
+      "const": "machinery-only-never-measurement"
     }
   }
 }

@@ -60,8 +60,23 @@
             "minLength": 1
           },
           "role": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "kernel-binary",
+              "schema-bundle",
+              "firecracker-binary",
+              "guest-kernel",
+              "guest-initrd",
+              "workload-image",
+              "inference-image",
+              "workload-closure",
+              "model-gguf",
+              "persona-bundle",
+              "scenario-frame",
+              "row-manifest",
+              "runtime-lock",
+              "config",
+              "fixture-input"
+            ]
           },
           "sha256": {
             "type": "string",
@@ -75,18 +90,27 @@
           "mode": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 4095
           },
           "entryType": {
             "const": "regular-file"
           },
           "custodyClass": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "immutable-git-object",
+              "controlled-local-file",
+              "cache-verified-file",
+              "fixture-generated",
+              "unverified-local-file"
+            ]
           },
           "provenanceClass": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "build-recipe-output",
+              "revision-pinned-download",
+              "self-declared-input",
+              "synthetic-fixture"
+            ]
           },
           "build": {
             "type": [

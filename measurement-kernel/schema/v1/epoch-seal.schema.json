@@ -19,7 +19,8 @@
     "limitations",
     "final",
     "hardwareIsolation",
-    "scientificAdmissibility"
+    "scientificAdmissibility",
+    "isolationClass"
   ],
   "properties": {
     "schemaVersion": {
@@ -39,7 +40,7 @@
     },
     "epochId": {
       "type": "string",
-      "minLength": 1
+      "pattern": "^epoch-[0-9a-f]{24}$"
     },
     "artifacts": {
       "type": "array",
@@ -76,10 +77,248 @@
           "mode": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 4095
           }
         }
-      }
+      },
+      "minItems": 18,
+      "maxItems": 19,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/artifact-inventory.json"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/capability-report.json"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/fixture-epoch-report.json"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/schema-bundle.json"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/world-specs.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "invalidation"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "lifecycle"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "lifecycle/world-events.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "mediation"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "mediation/model-calls.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "rows"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "rows/capabilities.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "rows/row-operational.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "seal"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "transcript"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "transcript/frames.rawlen"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "transcript/host-witness.jsonl"
+              }
+            }
+          }
+        }
+      ]
     },
     "transcript": {
       "type": "object",
@@ -161,15 +400,52 @@
           "minLength": 1
         },
         "scope": {
-          "type": "string",
-          "minLength": 1
+          "const": "epoch"
         },
         "terminality": {
           "const": "terminal-no-silent-rerun"
         },
         "reason": {
-          "type": "string",
-          "minLength": 1
+          "enum": [
+            "schema-violation",
+            "duplicate-json-key",
+            "version-mismatch",
+            "foreign-field",
+            "missing-field",
+            "type-mismatch",
+            "inventory-mismatch",
+            "inventory-path-attack",
+            "inventory-nonregular-entry",
+            "inventory-hardlink-custody",
+            "image-mutation",
+            "capability-unavailable",
+            "capability-replay",
+            "capability-scope-violation",
+            "capability-after-close",
+            "witness-replay",
+            "witness-gap",
+            "witness-out-of-order",
+            "witness-auth-failure",
+            "witness-over-max-calls",
+            "witness-count-mismatch",
+            "output-custody-violation",
+            "output-write-error",
+            "output-replaced",
+            "output-truncated",
+            "output-after-seal",
+            "cpu-counter-unavailable",
+            "cpu-counter-regressed",
+            "scientific-cpu-cap-exhausted-incomplete",
+            "host-protection-cpu-cap-reached",
+            "world-boot-failure",
+            "world-exit-unexpected",
+            "world-reuse-attempt",
+            "backend-isolation-unavailable",
+            "fixture-misrepresented-as-isolation",
+            "seal-mismatch",
+            "seal-premature",
+            "operator-abort"
+          ]
         },
         "firstObservingHostSeq": {
           "type": "integer",
@@ -234,6 +510,83 @@
           "const": 448
         }
       }
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "sealType": {
+            "const": "fixture-pass"
+          }
+        },
+        "required": [
+          "sealType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "artifacts": {
+            "minItems": 18,
+            "maxItems": 18,
+            "not": {
+              "contains": {
+                "type": "object",
+                "required": [
+                  "path"
+                ],
+                "properties": {
+                  "path": {
+                    "const": "invalidation/invalidation.json"
+                  }
+                }
+              }
+            }
+          },
+          "invalidation": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sealType": {
+            "const": "fixture-attack-rejected"
+          }
+        },
+        "required": [
+          "sealType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "artifacts": {
+            "minItems": 19,
+            "maxItems": 19,
+            "contains": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "const": "invalidation/invalidation.json"
+                }
+              }
+            }
+          },
+          "invalidation": {
+            "not": {
+              "const": null
+            }
+          }
+        }
+      }
+    }
+  ]
 }

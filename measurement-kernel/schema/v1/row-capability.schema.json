@@ -21,7 +21,9 @@
     "nonceCustody",
     "secretCustody",
     "fixtureEntropySecurity",
-    "hardwareIsolation"
+    "hardwareIsolation",
+    "isolationClass",
+    "scientificAdmissibility"
   ],
   "properties": {
     "schemaVersion": {
@@ -50,7 +52,8 @@
       "const": "control-channel-only-never-serialized"
     },
     "epochId": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^epoch-[0-9a-f]{24}$"
     },
     "workloadWorldId": {
       "type": "string"
@@ -59,7 +62,7 @@
       "type": "string"
     },
     "backendInstanceId": {
-      "type": "string"
+      "const": "fixture-backend-instance-0"
     },
     "attemptIndex": {
       "type": "integer",
@@ -93,10 +96,16 @@
       }
     },
     "fixtureEntropySecurity": {
-      "type": "string"
+      "const": "non-security-fixture-machinery-only"
     },
     "hardwareIsolation": {
-      "type": "boolean"
+      "const": false
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
+    },
+    "scientificAdmissibility": {
+      "const": "machinery-only-never-measurement"
     }
   }
 }

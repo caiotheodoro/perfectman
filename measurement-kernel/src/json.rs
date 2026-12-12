@@ -532,6 +532,10 @@ pub fn is_row_id(value: &str) -> bool {
     value.len() == 36 && value.starts_with("row-") && is_hex(&value[4..], 32)
 }
 
+pub fn is_epoch_id(value: &str) -> bool {
+    value.len() == 30 && value.starts_with("epoch-") && is_hex(&value[6..], 24)
+}
+
 pub fn is_canonical_timestamp(value: &str) -> bool {
     // Exact shape YYYY-MM-DDTHH:MM:SS.sssZ plus Gregorian calendar/range validation. Leap-second notation is outside the v1 canonical transport profile.
     let bytes = value.as_bytes();

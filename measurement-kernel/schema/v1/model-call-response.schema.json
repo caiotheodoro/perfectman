@@ -17,7 +17,8 @@
     "completionDigest",
     "retryCount",
     "hardwareIsolation",
-    "scientificAdmissibility"
+    "scientificAdmissibility",
+    "isolationClass"
   ],
   "properties": {
     "schemaVersion": {
@@ -35,30 +36,37 @@
       "const": 0
     },
     "epochId": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^epoch-[0-9a-f]{24}$"
     },
     "rowId": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^row-[0-9a-f]{32}$"
     },
     "capabilityId": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "hostRequestSeq": {
       "type": "integer",
-      "minimum": 0,
+      "minimum": 1,
       "maximum": 9007199254740991
     },
     "responseClass": {
-      "type": "string"
+      "const": "fixture-synthetic-completion"
     },
     "completionDigest": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "hardwareIsolation": {
-      "type": "boolean"
+      "const": false
     },
     "scientificAdmissibility": {
-      "type": "string"
+      "const": "machinery-only-never-measurement"
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
     }
   }
 }

@@ -1,5 +1,70 @@
 use crate::error::{InvalidationReason, KernelError, KernelResult};
-use crate::json::{is_canonical_timestamp, is_row_id, is_sha256_hex, parse_strict_json, Json};
+use crate::json::{
+    is_canonical_timestamp, is_epoch_id, is_row_id, is_sha256_hex, parse_strict_json, Json,
+};
+
+/// The exact fixed v1 schema namespace. Ordering is byte-sorted and part of
+/// the versioned contract: the schema bundle entries appear in exactly this
+/// order and the bundle digest commits to it.
+pub const REQUIRED_SCHEMA_FILES: &[&str] = &[
+    "artifact-inventory.schema.json",
+    "capability-report.schema.json",
+    "common.schema.json",
+    "epoch-seal.schema.json",
+    "fixture-epoch-report.schema.json",
+    "fixture-epoch-script.schema.json",
+    "host-witness-record.schema.json",
+    "invalidation.schema.json",
+    "model-call-request.schema.json",
+    "model-call-response.schema.json",
+    "row-capability.schema.json",
+    "row-key.schema.json",
+    "row-operational-result.schema.json",
+    "witness-frame.schema.json",
+    "world-event.schema.json",
+    "world-spec.schema.json",
+];
+
+/// The authoritative schema bytes compiled into the kernel. Generation and
+/// verification both bind the schema bundle byte-for-byte/hash-for-hash
+/// against these bytes; the bundle is never an opaque self-assertion.
+pub fn embedded_schema_bytes(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "artifact-inventory.schema.json" => {
+            include_str!("../schema/v1/artifact-inventory.schema.json")
+        }
+        "capability-report.schema.json" => {
+            include_str!("../schema/v1/capability-report.schema.json")
+        }
+        "common.schema.json" => include_str!("../schema/v1/common.schema.json"),
+        "epoch-seal.schema.json" => include_str!("../schema/v1/epoch-seal.schema.json"),
+        "fixture-epoch-report.schema.json" => {
+            include_str!("../schema/v1/fixture-epoch-report.schema.json")
+        }
+        "fixture-epoch-script.schema.json" => {
+            include_str!("../schema/v1/fixture-epoch-script.schema.json")
+        }
+        "host-witness-record.schema.json" => {
+            include_str!("../schema/v1/host-witness-record.schema.json")
+        }
+        "invalidation.schema.json" => include_str!("../schema/v1/invalidation.schema.json"),
+        "model-call-request.schema.json" => {
+            include_str!("../schema/v1/model-call-request.schema.json")
+        }
+        "model-call-response.schema.json" => {
+            include_str!("../schema/v1/model-call-response.schema.json")
+        }
+        "row-capability.schema.json" => include_str!("../schema/v1/row-capability.schema.json"),
+        "row-key.schema.json" => include_str!("../schema/v1/row-key.schema.json"),
+        "row-operational-result.schema.json" => {
+            include_str!("../schema/v1/row-operational-result.schema.json")
+        }
+        "witness-frame.schema.json" => include_str!("../schema/v1/witness-frame.schema.json"),
+        "world-event.schema.json" => include_str!("../schema/v1/world-event.schema.json"),
+        "world-spec.schema.json" => include_str!("../schema/v1/world-spec.schema.json"),
+        _ => return None,
+    })
+}
 
 pub fn validate_embedded_schema(schema_text: &str, instance: &Json) -> KernelResult<()> {
     let schema = parse_strict_json(schema_text.as_bytes())?;
@@ -253,6 +318,7 @@ fn pattern_matches(pattern: &str, text: &str) -> bool {
     match pattern {
         "^[0-9a-f]{64}$" => is_sha256_hex(text),
         "^row-[0-9a-f]{32}$" => is_row_id(text),
+        "^epoch-[0-9a-f]{24}$" => is_epoch_id(text),
         CANONICAL_TIMESTAMP_PATTERN => is_canonical_timestamp(text),
         // The v1 contracts use no other patterns. Unknown patterns fail closed.
         _ => false,

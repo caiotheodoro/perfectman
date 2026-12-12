@@ -31,24 +31,7 @@ pub const MODEL_RESPONSE_KIND: &str = "perfectman-model-call-response-v1";
 pub const ROW_OPERATIONAL_KIND: &str = "perfectman-row-operational-result-v1";
 pub const MAX_FRAME_BYTES: usize = 64 * 1024;
 
-const REQUIRED_SCHEMA_FILES: &[&str] = &[
-    "artifact-inventory.schema.json",
-    "capability-report.schema.json",
-    "common.schema.json",
-    "epoch-seal.schema.json",
-    "fixture-epoch-report.schema.json",
-    "fixture-epoch-script.schema.json",
-    "host-witness-record.schema.json",
-    "invalidation.schema.json",
-    "model-call-request.schema.json",
-    "model-call-response.schema.json",
-    "row-capability.schema.json",
-    "row-key.schema.json",
-    "row-operational-result.schema.json",
-    "witness-frame.schema.json",
-    "world-event.schema.json",
-    "world-spec.schema.json",
-];
+use crate::schema::REQUIRED_SCHEMA_FILES;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Expectation {
@@ -455,41 +438,8 @@ fn load_schema_bundle(schema_dir: &Path) -> KernelResult<Json> {
             InvalidationReason::SchemaViolation,
             "schema-file-missing",
         )?;
-        let embedded = match *name {
-            "artifact-inventory.schema.json" => {
-                include_str!("../schema/v1/artifact-inventory.schema.json")
-            }
-            "capability-report.schema.json" => {
-                include_str!("../schema/v1/capability-report.schema.json")
-            }
-            "common.schema.json" => include_str!("../schema/v1/common.schema.json"),
-            "epoch-seal.schema.json" => include_str!("../schema/v1/epoch-seal.schema.json"),
-            "fixture-epoch-report.schema.json" => {
-                include_str!("../schema/v1/fixture-epoch-report.schema.json")
-            }
-            "fixture-epoch-script.schema.json" => {
-                include_str!("../schema/v1/fixture-epoch-script.schema.json")
-            }
-            "host-witness-record.schema.json" => {
-                include_str!("../schema/v1/host-witness-record.schema.json")
-            }
-            "invalidation.schema.json" => include_str!("../schema/v1/invalidation.schema.json"),
-            "model-call-request.schema.json" => {
-                include_str!("../schema/v1/model-call-request.schema.json")
-            }
-            "model-call-response.schema.json" => {
-                include_str!("../schema/v1/model-call-response.schema.json")
-            }
-            "row-capability.schema.json" => include_str!("../schema/v1/row-capability.schema.json"),
-            "row-key.schema.json" => include_str!("../schema/v1/row-key.schema.json"),
-            "row-operational-result.schema.json" => {
-                include_str!("../schema/v1/row-operational-result.schema.json")
-            }
-            "witness-frame.schema.json" => include_str!("../schema/v1/witness-frame.schema.json"),
-            "world-event.schema.json" => include_str!("../schema/v1/world-event.schema.json"),
-            "world-spec.schema.json" => include_str!("../schema/v1/world-spec.schema.json"),
-            _ => unreachable!("required schema file outside fixed namespace"),
-        };
+        let embedded = crate::schema::embedded_schema_bytes(name)
+            .expect("required schema file is inside the fixed namespace");
         if bytes != embedded.as_bytes() {
             return Err(KernelError::new(
                 InvalidationReason::SchemaViolation,
@@ -1372,7 +1322,7 @@ impl Runner {
             .append_bytes("transcript/frames.rawlen", wire)?;
         let raw_hash = sha256_hex(wire);
         let decoded = decode_length_prefixed_frame(wire, MAX_FRAME_BYTES);
-        let frame_result = decoded.and_then(|body| {
+        let parsed_wire = decoded.and_then(|body| {
             let document = parse_strict_json(&body)?;
             // Incoming wire JSON must be canonical before semantic validation.
             // Canonical parsed equality is therefore never allowed to launder
@@ -1385,21 +1335,33 @@ impl Runner {
                     "witness wire bytes are not the canonical JSON encoding of their object",
                 ));
             }
-            validate_witness_frame(document)
+            Ok(document)
         });
-        match frame_result {
-            Ok(frame) => {
-                let validation = self.validate_frame_semantics(&frame, &raw_hash);
-                let valid = validation.is_ok();
-                self.append_host_record(
-                    &raw_hash,
-                    Some(&frame.document),
-                    valid,
-                    validation.as_ref().err(),
-                )?;
-                validation?;
-                self.last_wire = Some(wire.to_vec());
-                Ok(frame)
+        match parsed_wire {
+            Ok(document) => {
+                // Strict/canonical JSON parsing and schema validation are
+                // distinct transcript facts. A schema-invalid but parseable
+                // frame remains embedded as attacker-controlled evidence;
+                // only wire parse/canonical failures use frame:null.
+                match validate_witness_frame(document.clone()) {
+                    Ok(frame) => {
+                        let validation = self.validate_frame_semantics(&frame, &raw_hash);
+                        let valid = validation.is_ok();
+                        self.append_host_record(
+                            &raw_hash,
+                            Some(&frame.document),
+                            valid,
+                            validation.as_ref().err(),
+                        )?;
+                        validation?;
+                        self.last_wire = Some(wire.to_vec());
+                        Ok(frame)
+                    }
+                    Err(error) => {
+                        self.append_host_record(&raw_hash, Some(&document), false, Some(&error))?;
+                        Err(error)
+                    }
+                }
             }
             Err(error) => {
                 self.append_host_record(&raw_hash, None, false, Some(&error))?;
@@ -1657,6 +1619,7 @@ impl Runner {
                     ),
                     ("retryCount", i(0)),
                     ("hardwareIsolation", b(false)),
+                    ("isolationClass", s("none-synthetic-fixture")),
                     (
                         "scientificAdmissibility",
                         s("machinery-only-never-measurement"),
@@ -1784,6 +1747,7 @@ impl Runner {
             ("outcomeFieldsPersisted", b(false)),
             ("analysisPermitted", b(false)),
             ("hardwareIsolation", b(false)),
+            ("isolationClass", s("none-synthetic-fixture")),
             (
                 "scientificAdmissibility",
                 s("machinery-only-never-measurement"),
