@@ -1200,6 +1200,8 @@ fn validate_contract_artifact_contents(
     let mut operational_rows = std::collections::HashSet::new();
     let mut operational_accepted_calls: std::collections::HashMap<String, i64> =
         std::collections::HashMap::new();
+    let mut operational_cpu_accounts: std::collections::HashMap<String, CpuAccountValues> =
+        std::collections::HashMap::new();
     for row in &operational {
         validate_artifact_schema(
             "row-operational-result.schema.json",
@@ -1253,12 +1255,14 @@ fn validate_contract_artifact_contents(
                 "journalStateDigest does not recompute as SHA-256 over the exact rowId string bytes",
             ));
         }
+        let cpu_accounts = extract_operational_cpu_accounts(row)?;
         if !operational_rows.insert(row_id.to_owned()) {
             return Err(contract_error(
                 "cross-file-row-identity-duplicate",
                 "duplicate operational row identity",
             ));
         }
+        operational_cpu_accounts.insert(row_id.to_owned(), cpu_accounts);
         operational_accepted_calls.insert(
             row_id.to_owned(),
             row.get("hostAcceptedModelCalls")
@@ -1409,7 +1413,7 @@ fn validate_contract_artifact_contents(
         }
     }
 
-    let row_witness_states = verify_raw_witness_binding(
+    let witness_binding = verify_raw_witness_binding(
         root,
         &seal_epoch,
         &capability_rows,
@@ -1417,6 +1421,12 @@ fn validate_contract_artifact_contents(
         &operational_accepted_calls,
         seal_type,
         invalidation_document.as_ref(),
+    )?;
+    let row_witness_states = witness_binding.row_coherence;
+    verify_operational_cpu_coherence(
+        &operational,
+        &operational_cpu_accounts,
+        &witness_binding.row_close_cpu_order,
     )?;
 
     // Cross-file terminal ontology closure. The lifecycle machine remains
@@ -1512,6 +1522,200 @@ struct RowWitnessCoherence {
     closed: bool,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct CpuAccountValues {
+    scientific: u64,
+    workload: u64,
+    host_protection: u64,
+}
+
+struct WitnessBindingVerification {
+    row_coherence: std::collections::HashMap<String, RowWitnessCoherence>,
+    row_close_cpu_order: Vec<(String, CpuAccountValues)>,
+}
+
+impl CpuAccountValues {
+    fn checked_add(total: &mut u64, delta: u64, account: &str) -> KernelResult<()> {
+        *total = total.checked_add(delta).ok_or_else(|| {
+            contract_error(
+                "cross-file-cpu-account-overflow",
+                format!(
+                    "replayed v1 fixture {account} CPU account overflows exact integer arithmetic"
+                ),
+            )
+        })?;
+        Ok(())
+    }
+
+    fn charge_scenario_event(&mut self) -> KernelResult<()> {
+        Self::checked_add(
+            &mut self.workload,
+            crate::cpu::FIXTURE_SCENARIO_EVENT_WORKLOAD_COST_MICROS,
+            "workload",
+        )?;
+        Self::checked_add(
+            &mut self.host_protection,
+            crate::cpu::FIXTURE_SCENARIO_EVENT_WORKLOAD_COST_MICROS
+                + crate::cpu::FIXTURE_HOST_MEDIATION_OVERHEAD_MICROS,
+            "host-protection",
+        )
+    }
+
+    fn charge_model_call(&mut self, accepted_call_ordinal: i64) -> KernelResult<()> {
+        let ordinal = u64::try_from(accepted_call_ordinal).map_err(|_| {
+            contract_error(
+                "cross-file-cpu-account-overflow",
+                "negative accepted model-call ordinal cannot be priced in the v1 fixture cost model",
+            )
+        })?;
+        let cost = crate::cpu::FIXTURE_MODEL_CALL_BASE_COST_MICROS
+            .checked_add(ordinal)
+            .ok_or_else(|| {
+                contract_error(
+                    "cross-file-cpu-account-overflow",
+                    "accepted model-call ordinal overflows the v1 fixture cost model",
+                )
+            })?;
+        Self::checked_add(&mut self.scientific, cost, "scientific-inference")?;
+        Self::checked_add(
+            &mut self.host_protection,
+            cost + crate::cpu::FIXTURE_HOST_MEDIATION_OVERHEAD_MICROS,
+            "host-protection",
+        )
+    }
+}
+
+/// Extract the three semantic CPU accounts by class rather than array position.
+/// The schema already constrains the closed shape; this verifier-level exact
+/// extraction keeps final semantic comparison independent of display ordering
+/// while still rejecting duplicate/missing accounts if a future schema bug
+/// admitted them.
+fn extract_operational_cpu_accounts(row: &Json) -> KernelResult<CpuAccountValues> {
+    let entries = row.get("cpu").and_then(Json::as_array).ok_or_else(|| {
+        contract_error(
+            "cross-file-cpu-account-shape-mismatch",
+            "operational row lacks its exact three-entry CPU account array",
+        )
+    })?;
+    if entries.len() != 3 {
+        return Err(contract_error(
+            "cross-file-cpu-account-shape-mismatch",
+            "operational row CPU account array does not contain exactly three entries",
+        ));
+    }
+    let mut scientific = None;
+    let mut workload = None;
+    let mut host_protection = None;
+    for entry in entries {
+        let class = entry
+            .get("semanticClass")
+            .and_then(Json::as_str)
+            .unwrap_or("");
+        let value = entry
+            .get("valueMicros")
+            .and_then(Json::as_i64)
+            .unwrap_or(-1);
+        if value < 0 {
+            return Err(contract_error(
+                "cross-file-cpu-account-shape-mismatch",
+                "operational CPU value is missing or negative",
+            ));
+        }
+        let slot = match class {
+            "scientific-row-start-inference-budget" => &mut scientific,
+            "operational-workload-cost" => &mut workload,
+            "host-protection-cap" => &mut host_protection,
+            _ => {
+                return Err(contract_error(
+                    "cross-file-cpu-account-shape-mismatch",
+                    "operational CPU semantic class is outside the closed v1 account ontology",
+                ))
+            }
+        };
+        if slot.replace(value as u64).is_some() {
+            return Err(contract_error(
+                "cross-file-cpu-account-shape-mismatch",
+                "operational row duplicates a semantic CPU account",
+            ));
+        }
+    }
+    match (scientific, workload, host_protection) {
+        (Some(scientific), Some(workload), Some(host_protection)) => Ok(CpuAccountValues {
+            scientific,
+            workload,
+            host_protection,
+        }),
+        _ => Err(contract_error(
+            "cross-file-cpu-account-shape-mismatch",
+            "operational row does not carry exactly one of each v1 semantic CPU account",
+        )),
+    }
+}
+
+/// Final artifact CPU coherence is deliberately stronger than schema shape:
+/// operational rows must appear in exact witness row-close order and each CPU
+/// value must equal the deterministic cumulative v1 fixture ledger replayed
+/// from valid cost-bearing witness evidence. Nonregression is checked as its
+/// own cumulative invariant before exact equality so a regression cannot be
+/// hidden inside a broader mismatch classification. This final-artifact check
+/// does not reprobe or reenforce runtime caps; runtime row-start/cap behavior
+/// remains a separate enforcement layer.
+fn verify_operational_cpu_coherence(
+    operational: &[Json],
+    operational_cpu: &std::collections::HashMap<String, CpuAccountValues>,
+    close_order_cpu: &[(String, CpuAccountValues)],
+) -> KernelResult<()> {
+    if operational.len() != close_order_cpu.len() {
+        return Err(contract_error(
+            "cross-file-row-close-order-mismatch",
+            "operational row count does not equal the exact valid witness row-close count",
+        ));
+    }
+    let mut previous: Option<CpuAccountValues> = None;
+    for (row, (close_row_id, expected)) in operational.iter().zip(close_order_cpu.iter()) {
+        let row_id = json_string_field(row, "rowId").unwrap_or("");
+        if row_id != close_row_id {
+            return Err(contract_error(
+                "cross-file-row-close-order-mismatch",
+                "operational row order is not the exact valid witness row-close order",
+            ));
+        }
+        let actual = operational_cpu.get(row_id).copied().ok_or_else(|| {
+            contract_error(
+                "cross-file-cpu-account-missing",
+                "operational row lacks extractable CPU accounts",
+            )
+        })?;
+        if let Some(prior) = previous {
+            if actual.scientific < prior.scientific
+                || actual.workload < prior.workload
+                || actual.host_protection < prior.host_protection
+            {
+                return Err(contract_error(
+                    "cross-file-cpu-cumulative-regression",
+                    "cumulative operational CPU accounts regress in valid witness row-close order",
+                ));
+            }
+        }
+        if actual != *expected {
+            return Err(contract_error(
+                "cross-file-cpu-account-mismatch",
+                format!(
+                    "operational CPU values do not equal the deterministic cumulative v1 fixture cost replay for row {row_id}: expected scientific={} workload={} host-protection={}, actual scientific={} workload={} host-protection={}",
+                    expected.scientific,
+                    expected.workload,
+                    expected.host_protection,
+                    actual.scientific,
+                    actual.workload,
+                    actual.host_protection
+                ),
+            ));
+        }
+        previous = Some(actual);
+    }
+    Ok(())
+}
+
 fn lifecycle_transition_legal(from: &str, to: &str) -> bool {
     matches!(
         (from, to),
@@ -1555,7 +1759,7 @@ fn verify_raw_witness_binding(
     operational_accepted_calls: &std::collections::HashMap<String, i64>,
     seal_type: &str,
     invalidation_document: Option<&Json>,
-) -> KernelResult<std::collections::HashMap<String, RowWitnessCoherence>> {
+) -> KernelResult<WitnessBindingVerification> {
     let raw = crate::custody::read_controlled_output_bytes(&root.join("transcript/frames.rawlen"))?;
     let mut frames: Vec<&[u8]> = Vec::new();
     let mut pos = 0usize;
@@ -1628,6 +1832,9 @@ fn verify_raw_witness_binding(
     let mut stream_last: std::collections::HashMap<(String, String), i64> =
         std::collections::HashMap::new();
     let mut terminal_record_index: Option<usize> = None;
+    let mut active_row_id: Option<String> = None;
+    let mut cumulative_cpu = CpuAccountValues::default();
+    let mut row_close_cpu_order: Vec<(String, CpuAccountValues)> = Vec::new();
 
     for (index, (wire, record)) in frames.iter().zip(records.iter()).enumerate() {
         let object = crate::json::require_object(record, "host-witness-record")?;
@@ -1827,6 +2034,25 @@ fn verify_raw_witness_binding(
                 ));
             }
             let witness_kind = json_string_field(&frame, "witnessKind").unwrap_or("");
+            // v1 opens at most one measurement row at a time. The first valid
+            // frame for a row is therefore its open acknowledgement; every
+            // subsequent valid frame must belong to that active row until its
+            // close. This ordering follows from the runtime state machine and
+            // is enforced on the final transcript because row-open/close
+            // custody would otherwise be only schema-shaped in sealed output.
+            if let Some(active) = &active_row_id {
+                if active != &row_id {
+                    return Err(contract_error(
+                        "cross-file-witness-active-row-overlap",
+                        "valid witness frame overlaps another active measurement row",
+                    ));
+                }
+            } else if witness_kind == "fixture-note" {
+                return Err(contract_error(
+                    "cross-file-witness-row-activation-mismatch",
+                    "fixture-note appears before its row open acknowledgement",
+                ));
+            }
             match witness_kind {
                 "row-open-ack" => {
                     if state.acked {
@@ -1836,6 +2062,7 @@ fn verify_raw_witness_binding(
                         ));
                     }
                     state.acked = true;
+                    active_row_id = Some(row_id.clone());
                 }
                 "scenario-event" => {
                     let ordinal = payload_i64(&frame, "eventOrdinal");
@@ -1851,6 +2078,7 @@ fn verify_raw_witness_binding(
                         ));
                     }
                     state.last_event_ordinal = Some(ordinal);
+                    cumulative_cpu.charge_scenario_event()?;
                 }
                 "model-call-request" => {
                     if !state.acked
@@ -1863,6 +2091,7 @@ fn verify_raw_witness_binding(
                         ));
                     }
                     state.accepted_calls += 1;
+                    cumulative_cpu.charge_model_call(state.accepted_calls)?;
                     witness_model_call_hostseqs
                         .entry(row_id.clone())
                         .or_default()
@@ -1891,6 +2120,8 @@ fn verify_raw_witness_binding(
                         ));
                     }
                     state.closed = true;
+                    active_row_id = None;
+                    row_close_cpu_order.push((row_id.clone(), cumulative_cpu));
                 }
                 "world-error" => {
                     return Err(contract_error(
@@ -2101,7 +2332,10 @@ fn verify_raw_witness_binding(
             )
         })
         .collect();
-    Ok(coherence)
+    Ok(WitnessBindingVerification {
+        row_coherence: coherence,
+        row_close_cpu_order,
+    })
 }
 
 pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {

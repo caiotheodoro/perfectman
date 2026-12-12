@@ -11,11 +11,13 @@ use perfectman_measurement_kernel::inventory::{
 use perfectman_measurement_kernel::json::{
     canonical_json, obj, parse_strict_json, parse_strict_jsonl, s, Json,
 };
-use perfectman_measurement_kernel::row::RowKey;
+use perfectman_measurement_kernel::row::{RowCapability, RowKey};
 use perfectman_measurement_kernel::schema::validate_embedded_schema;
 use perfectman_measurement_kernel::seal::verify_epoch_output;
-use perfectman_measurement_kernel::sha256::sha256_hex;
-use perfectman_measurement_kernel::witness::validate_witness_frame;
+use perfectman_measurement_kernel::sha256::{hex, hmac_sha256_hex, sha256_hex};
+use perfectman_measurement_kernel::witness::{
+    compute_auth_tag, frame_without_auth_tag, validate_witness_frame,
+};
 use perfectman_measurement_kernel::world::{
     FirecrackerBackendStub, WorldBackend, WorldRole, WorldState,
 };
@@ -203,6 +205,154 @@ fn row_id_matches_existing_measurement_runtime_vectors() {
         };
         assert_eq!(key.row_id(), expected);
     }
+}
+
+#[test]
+fn documented_fixture_preimage_derivations_match_implementation_and_readme() {
+    let entropy = "1".repeat(64);
+    let key = RowKey {
+        experiment_id: "fixture-exp".to_owned(),
+        arm: "fixture-arm".to_owned(),
+        scene_id: "fixture-scene".to_owned(),
+        replicate: 0,
+        model_id: "fixture-model".to_owned(),
+        seed: 0,
+    };
+    let capability = RowCapability::issue(
+        &key,
+        "epoch-test",
+        "world-workload",
+        "world-inference",
+        "fixture-backend-instance-0",
+        6,
+        Some(&entropy),
+        7,
+    )
+    .unwrap();
+    assert_eq!(
+        hex(&capability.nonce),
+        "ace69752364adcc77f7cfb66a34f993238168e144660a8c682551f1dbefca72a"
+    );
+    assert_eq!(
+        hex(&capability.secret),
+        "e64c57f56786fdcf80ed72611eca9e0da9de6e0d9939d5d7aa00f8a689c5d3f0"
+    );
+    assert_eq!(
+        hex(&capability.nonce),
+        sha256_hex(format!("pmk-fixture-nonce-v1:{entropy}:7").as_bytes())
+    );
+    assert_eq!(
+        hex(&capability.secret),
+        sha256_hex(format!("pmk-fixture-secret-v1:{entropy}:7").as_bytes())
+    );
+
+    let commitment = obj([
+        ("domain", s("perfectman-row-capability-commitment-v1")),
+        ("nonceHex", s(hex(&capability.nonce))),
+        ("rowKey", key.row_id_preimage_json()),
+        ("epochId", s("epoch-test")),
+        ("workloadWorldId", s("world-workload")),
+        ("inferenceWorldId", s("world-inference")),
+        ("backendInstanceId", s("fixture-backend-instance-0")),
+        ("maxModelCalls", perfectman_measurement_kernel::json::i(6)),
+        ("attemptIndex", perfectman_measurement_kernel::json::i(0)),
+    ]);
+    assert_eq!(
+        canonical_json(&commitment),
+        r#"{"attemptIndex":0,"backendInstanceId":"fixture-backend-instance-0","domain":"perfectman-row-capability-commitment-v1","epochId":"epoch-test","inferenceWorldId":"world-inference","maxModelCalls":6,"nonceHex":"ace69752364adcc77f7cfb66a34f993238168e144660a8c682551f1dbefca72a","rowKey":{"arm":"fixture-arm","experimentId":"fixture-exp","modelId":"fixture-model","replicate":0,"sceneId":"fixture-scene","seed":0},"workloadWorldId":"world-workload"}"#
+    );
+    assert_eq!(
+        capability.capability_id,
+        "ae75951329acdfb830adaf15fb00565668f0a5e5212bf8a5acb9bf34216f78b4"
+    );
+    assert_eq!(
+        capability.capability_id,
+        sha256_hex(canonical_json(&commitment).as_bytes())
+    );
+
+    let frame_without_tag = obj([
+        ("schemaVersion", perfectman_measurement_kernel::json::i(1)),
+        ("kind", s("perfectman-witness-frame-v1")),
+        ("epochId", s("epoch-test")),
+        ("worldId", s("world-workload")),
+        ("streamId", s("world-workload:workload-events")),
+        ("streamKind", s("workload-events")),
+        ("rowId", s("row-x")),
+        (
+            "capabilityId",
+            s("0000000000000000000000000000000000000000000000000000000000000000"),
+        ),
+        ("streamSeq", perfectman_measurement_kernel::json::i(1)),
+        ("witnessKind", s("fixture-note")),
+        ("clientRequestId", Json::Null),
+        ("payload", obj([("noteClass", s("machinery-control"))])),
+    ]);
+    let mut full_object = json_object_mut(&mut frame_without_tag.clone()).clone();
+    full_object.insert("authTag".to_owned(), s("0".repeat(64)));
+    let full_frame = Json::Object(full_object);
+    let stripped = frame_without_auth_tag(&full_frame).unwrap();
+    assert_eq!(
+        canonical_json(&stripped),
+        canonical_json(&frame_without_tag)
+    );
+    let expected_message = canonical_json(&frame_without_tag);
+    assert_eq!(
+        expected_message,
+        r#"{"capabilityId":"0000000000000000000000000000000000000000000000000000000000000000","clientRequestId":null,"epochId":"epoch-test","kind":"perfectman-witness-frame-v1","payload":{"noteClass":"machinery-control"},"rowId":"row-x","schemaVersion":1,"streamId":"world-workload:workload-events","streamKind":"workload-events","streamSeq":1,"witnessKind":"fixture-note","worldId":"world-workload"}"#
+    );
+    assert_eq!(
+        compute_auth_tag(&capability.secret, &stripped),
+        "46186ba964045ee3fe8633e79b2274a02503d1366963d72095e711f51ebe2b6a"
+    );
+    assert_eq!(
+        compute_auth_tag(&capability.secret, &stripped),
+        hmac_sha256_hex(&capability.secret, expected_message.as_bytes())
+    );
+
+    let readme =
+        fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("README.md")).unwrap();
+    for required_contract_text in [
+        "pmk-fixture-nonce-v1:{entropy}:{issuance_index}",
+        "pmk-fixture-secret-v1:{entropy}:{issuance_index}",
+        "perfectman-row-capability-commitment-v1",
+        "canonical JSON of the complete witness frame object after removing only the top-level `authTag` key",
+        "one valid `scenario-event` witness frame charges exactly 25 microseconds",
+        "`1000+n` microseconds",
+    ] {
+        assert!(
+            readme.contains(required_contract_text),
+            "README lacks exact contract documentation: {required_contract_text}"
+        );
+    }
+
+    let (_root, summary) = run_ops("fixture-secret-custody-scan", VALID_OPS, Expectation::Pass);
+    let nonce_hex = sha256_hex(format!("pmk-fixture-nonce-v1:{entropy}:1").as_bytes());
+    let secret_hex = sha256_hex(format!("pmk-fixture-secret-v1:{entropy}:1").as_bytes());
+    fn scan_no_secret_hex(path: &Path, nonce_hex: &str, secret_hex: &str) {
+        for entry in fs::read_dir(path).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                scan_no_secret_hex(&path, nonce_hex, secret_hex);
+            } else {
+                let bytes = fs::read(&path).unwrap();
+                assert!(
+                    !bytes
+                        .windows(nonce_hex.len())
+                        .any(|window| window == nonce_hex.as_bytes()),
+                    "raw fixture nonce hex leaked into {}",
+                    path.display()
+                );
+                assert!(
+                    !bytes
+                        .windows(secret_hex.len())
+                        .any(|window| window == secret_hex.as_bytes()),
+                    "raw fixture secret hex leaked into {}",
+                    path.display()
+                );
+            }
+        }
+    }
+    scan_no_secret_hex(&summary.output_root, &nonce_hex, &secret_hex);
 }
 
 #[test]
@@ -1784,6 +1934,40 @@ fn rewrite_jsonl_artifact(path: &Path, mutate: impl Fn(&mut Json)) {
     fs::write(path, bytes).unwrap();
 }
 
+fn set_operational_cpu_value(row: &mut Json, semantic_class: &str, value: i64) {
+    let Some(Json::Array(cpu)) = json_object_mut(row).get_mut("cpu") else {
+        panic!("operational row cpu must be array")
+    };
+    for entry in cpu.iter_mut() {
+        if entry.get("semanticClass").and_then(Json::as_str) == Some(semantic_class) {
+            json_object_mut(entry).insert(
+                "valueMicros".to_owned(),
+                perfectman_measurement_kernel::json::i(value),
+            );
+            return;
+        }
+    }
+    panic!("missing CPU semantic class {semantic_class}");
+}
+
+fn operational_cpu_value(row: &Json, semantic_class: &str) -> i64 {
+    row.get("cpu")
+        .and_then(Json::as_array)
+        .expect("operational cpu array")
+        .iter()
+        .find(|entry| entry.get("semanticClass").and_then(Json::as_str) == Some(semantic_class))
+        .and_then(|entry| entry.get("valueMicros"))
+        .and_then(Json::as_i64)
+        .expect("semantic CPU value")
+}
+
+fn rewrite_operational_rows(root: &Path, mutate: impl FnOnce(&mut Vec<Json>)) {
+    let path = root.join("rows/row-operational.jsonl");
+    let mut rows = parse_strict_jsonl(&fs::read(&path).unwrap()).unwrap();
+    mutate(&mut rows);
+    write_jsonl_values(&path, &rows);
+}
+
 fn verify_after_artifact_mutation(
     label: &str,
     mutate: impl FnOnce(&Path),
@@ -1791,6 +1975,16 @@ fn verify_after_artifact_mutation(
     let (_root, summary) = run_ops(label, VALID_OPS, Expectation::Pass);
     mutate(&summary.output_root);
     refresh_seal_artifacts(&summary.output_root);
+    verify_epoch_output(&summary.output_root)
+}
+
+fn verify_after_consistently_reanchored_artifact_mutation(
+    label: &str,
+    mutate: impl FnOnce(&Path),
+) -> Result<(), perfectman_measurement_kernel::error::KernelError> {
+    let (_root, summary) = run_ops(label, VALID_OPS, Expectation::Pass);
+    mutate(&summary.output_root);
+    reanchor_epoch_output(&summary.output_root);
     verify_epoch_output(&summary.output_root)
 }
 
@@ -1915,6 +2109,153 @@ fn reanchored_row_cpu_account_attacks_fail() {
             });
         });
         assert!(result.is_err(), "{label} verified a CPU contract attack");
+    }
+}
+
+#[test]
+fn cpu_invalidation_after_close_preserves_exact_prior_row_cpu_and_rejects_zeroing() {
+    for (label, operation, reason) in [
+        (
+            "cpu-regress-after-close",
+            r#"{"op":"cpu-regress"}"#,
+            InvalidationReason::CpuCounterRegressed,
+        ),
+        (
+            "cpu-unavailable-after-close",
+            r#"{"op":"cpu-unavailable"}"#,
+            InvalidationReason::CpuCounterUnavailable,
+        ),
+    ] {
+        let ops = format!(
+            r#"{{"op":"open-row","rowIndex":0}},
+{{"op":"scenario-event","rowIndex":0,"eventOrdinal":1,"streamSeqOverride":null}},
+{{"op":"model-call","rowIndex":0,"inputOrdinal":1,"streamSeqOverride":null,"authTagMutation":false}},
+{{"op":"scenario-complete","rowIndex":0,"streamSeqOverride":null}},
+{{"op":"close-row","rowIndex":0,"streamSeqOverride":null}},
+{operation}"#
+        );
+        let (_root, mut config) = write_case_text(label, script_text(&ops));
+        config.expect = Expectation::Attack(reason);
+        let summary = run_fixture_epoch(&config).unwrap();
+        assert_eq!(summary.observed_invalidation, Some(reason));
+        verify_epoch_output(&summary.output_root).unwrap();
+        let rows = parse_strict_jsonl(
+            &fs::read(summary.output_root.join("rows/row-operational.jsonl")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(
+            operational_cpu_value(&rows[0], "scientific-row-start-inference-budget"),
+            1001
+        );
+        assert_eq!(
+            operational_cpu_value(&rows[0], "operational-workload-cost"),
+            25
+        );
+        assert_eq!(operational_cpu_value(&rows[0], "host-protection-cap"), 1028);
+
+        rewrite_operational_rows(&summary.output_root, |rows| {
+            for class in [
+                "scientific-row-start-inference-budget",
+                "operational-workload-cost",
+                "host-protection-cap",
+            ] {
+                set_operational_cpu_value(&mut rows[0], class, 0);
+            }
+        });
+        reanchor_epoch_output(&summary.output_root);
+        let error = verify_epoch_output(&summary.output_root).unwrap_err();
+        assert_eq!(error.detail_class, "cross-file-cpu-account-mismatch");
+    }
+}
+
+#[test]
+fn consistently_reanchored_cpu_zeroed_and_small_semantic_lies_fail() {
+    let control = verify_after_consistently_reanchored_artifact_mutation(
+        "cpu-semantic-exact-positive-control",
+        |_| {},
+    );
+    assert!(
+        control.is_ok(),
+        "exact correct re-anchored CPU positive control must verify: {control:?}"
+    );
+
+    let (_root, summary) = run_ops("cpu-exact-values-positive", VALID_OPS, Expectation::Pass);
+    let rows = parse_strict_jsonl(
+        &fs::read(summary.output_root.join("rows/row-operational.jsonl")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        operational_cpu_value(&rows[0], "scientific-row-start-inference-budget"),
+        1001
+    );
+    assert_eq!(
+        operational_cpu_value(&rows[0], "operational-workload-cost"),
+        25
+    );
+    assert_eq!(operational_cpu_value(&rows[0], "host-protection-cap"), 1028);
+
+    for (label, attack) in [
+        ("cpu-values-zeroed-evidence", "zero-all"),
+        ("cpu-scientific-up-one", "scientific-up"),
+        ("cpu-scientific-down-one", "scientific-down"),
+        ("cpu-workload-up-one", "workload-up"),
+        ("cpu-workload-down-one", "workload-down"),
+        ("cpu-host-up-one", "host-up"),
+        ("cpu-host-down-one", "host-down"),
+        ("cpu-account-value-swap", "swap-scientific-workload"),
+    ] {
+        let result = verify_after_consistently_reanchored_artifact_mutation(label, move |root| {
+            rewrite_operational_rows(root, |rows| {
+                let row = &mut rows[0];
+                match attack {
+                    "zero-all" => {
+                        for class in [
+                            "scientific-row-start-inference-budget",
+                            "operational-workload-cost",
+                            "host-protection-cap",
+                        ] {
+                            set_operational_cpu_value(row, class, 0);
+                        }
+                    }
+                    "scientific-up" => set_operational_cpu_value(
+                        row,
+                        "scientific-row-start-inference-budget",
+                        1002,
+                    ),
+                    "scientific-down" => set_operational_cpu_value(
+                        row,
+                        "scientific-row-start-inference-budget",
+                        1000,
+                    ),
+                    "workload-up" => {
+                        set_operational_cpu_value(row, "operational-workload-cost", 26)
+                    }
+                    "workload-down" => {
+                        set_operational_cpu_value(row, "operational-workload-cost", 24)
+                    }
+                    "host-up" => set_operational_cpu_value(row, "host-protection-cap", 1029),
+                    "host-down" => set_operational_cpu_value(row, "host-protection-cap", 1027),
+                    "swap-scientific-workload" => {
+                        let scientific =
+                            operational_cpu_value(row, "scientific-row-start-inference-budget");
+                        let workload = operational_cpu_value(row, "operational-workload-cost");
+                        set_operational_cpu_value(
+                            row,
+                            "scientific-row-start-inference-budget",
+                            workload,
+                        );
+                        set_operational_cpu_value(row, "operational-workload-cost", scientific);
+                    }
+                    _ => unreachable!(),
+                }
+            });
+        });
+        let error = result.unwrap_err();
+        assert_eq!(
+            error.detail_class, "cross-file-cpu-account-mismatch",
+            "{label} produced unexpected classification {error}"
+        );
     }
 }
 
@@ -3133,6 +3474,151 @@ fn positive_multirow_multicall_control_verifies() {
         .len(),
         4
     );
+}
+
+fn costed_row_operations(row_index: usize, costed: bool) -> String {
+    let mut operations = vec![format!(r#"{{"op":"open-row","rowIndex":{row_index}}}"#)];
+    if costed {
+        operations.push(format!(
+            r#"{{"op":"scenario-event","rowIndex":{row_index},"eventOrdinal":1,"streamSeqOverride":null}}"#
+        ));
+        for input_ordinal in 1..=2 {
+            operations.push(format!(
+                r#"{{"op":"model-call","rowIndex":{row_index},"inputOrdinal":{input_ordinal},"streamSeqOverride":null,"authTagMutation":false}}"#
+            ));
+        }
+    }
+    operations.push(format!(
+        r#"{{"op":"scenario-complete","rowIndex":{row_index},"streamSeqOverride":null}}"#
+    ));
+    operations.push(format!(
+        r#"{{"op":"close-row","rowIndex":{row_index},"streamSeqOverride":null}}"#
+    ));
+    operations.join(",\n")
+}
+
+fn run_costed_multirow_positive(
+    label: &str,
+    second_row_zero_cost: bool,
+) -> perfectman_measurement_kernel::fixture_epoch::FixtureEpochSummary {
+    let ops = format!(
+        "{},\n{},\n{{\"op\":\"finish\"}}",
+        costed_row_operations(0, true),
+        costed_row_operations(1, !second_row_zero_cost)
+    );
+    let script = script_text_with_rows(2, &ops, 1_000_000, 10_000_000);
+    let (_root, mut config) = write_case_text(label, script);
+    config.expect = Expectation::Pass;
+    let summary = run_fixture_epoch(&config).unwrap();
+    verify_epoch_output(&summary.output_root).unwrap();
+    summary
+}
+
+#[test]
+fn consistently_reanchored_multirow_cpu_regression_permutation_and_equal_boundary() {
+    let summary = run_costed_multirow_positive("costed-multirow-cpu-positive-control", false);
+    let rows = parse_strict_jsonl(
+        &fs::read(summary.output_root.join("rows/row-operational.jsonl")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(rows.len(), 2);
+    for (index, scientific, workload, host) in [
+        (0usize, 2003i64, 25i64, 2031i64),
+        (1usize, 4006i64, 50i64, 4062i64),
+    ] {
+        assert_eq!(
+            operational_cpu_value(&rows[index], "scientific-row-start-inference-budget"),
+            scientific
+        );
+        assert_eq!(
+            operational_cpu_value(&rows[index], "operational-workload-cost"),
+            workload
+        );
+        assert_eq!(
+            operational_cpu_value(&rows[index], "host-protection-cap"),
+            host
+        );
+    }
+
+    let regression = run_costed_multirow_positive("cpu-cumulative-regression-evidence", false);
+    rewrite_operational_rows(&regression.output_root, |rows| {
+        set_operational_cpu_value(&mut rows[1], "scientific-row-start-inference-budget", 2002);
+        set_operational_cpu_value(&mut rows[1], "operational-workload-cost", 24);
+        set_operational_cpu_value(&mut rows[1], "host-protection-cap", 2030);
+    });
+    reanchor_epoch_output(&regression.output_root);
+    let error = verify_epoch_output(&regression.output_root).unwrap_err();
+    assert_eq!(error.detail_class, "cross-file-cpu-cumulative-regression");
+
+    let permuted = run_costed_multirow_positive("cpu-row-close-order-permutation", false);
+    rewrite_operational_rows(&permuted.output_root, |rows| rows.reverse());
+    reanchor_epoch_output(&permuted.output_root);
+    let error = verify_epoch_output(&permuted.output_root).unwrap_err();
+    assert_eq!(error.detail_class, "cross-file-row-close-order-mismatch");
+
+    let equal = run_costed_multirow_positive("cpu-equal-cumulative-boundary-control", true);
+    verify_epoch_output(&equal.output_root).unwrap();
+    let equal_rows = parse_strict_jsonl(
+        &fs::read(equal.output_root.join("rows/row-operational.jsonl")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(equal_rows.len(), 2);
+    for class in [
+        "scientific-row-start-inference-budget",
+        "operational-workload-cost",
+        "host-protection-cap",
+    ] {
+        assert_eq!(
+            operational_cpu_value(&equal_rows[0], class),
+            operational_cpu_value(&equal_rows[1], class),
+            "zero-cost second row must preserve exact cumulative equality for {class}"
+        );
+    }
+}
+
+#[test]
+fn consistently_reanchored_interleaved_active_rows_fail() {
+    // Keep every per-stream sequence, mediation hostSeq projection, digest,
+    // inventory entry, and seal consistently reanchored, but move the second
+    // row's open acknowledgement before the first row closes. The v1 runtime
+    // admits only one active row, so this is impossible evidence even though
+    // the row-close ledger itself remains coherent.
+    let summary = run_costed_multirow_positive("active-row-overlap-control", false);
+    let raw = fs::read(summary.output_root.join("transcript/frames.rawlen")).unwrap();
+    let frames = split_raw_frames(&raw);
+    let mut records = parse_strict_jsonl(
+        &fs::read(summary.output_root.join("transcript/host-witness.jsonl")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(frames.len(), 12);
+    assert_eq!(records.len(), 12);
+    let order = [0usize, 6, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11];
+    let reordered_frames = order
+        .iter()
+        .map(|index| frames[*index].clone())
+        .collect::<Vec<_>>();
+    let reordered_records = order
+        .iter()
+        .map(|index| records[*index].clone())
+        .collect::<Vec<_>>();
+    write_raw_frames(&summary.output_root, &reordered_frames);
+    records = reordered_records;
+    write_host_records(&summary.output_root, &records);
+
+    let old_to_new = [0i64, 1, 3, 4, 5, 6, 7, 2, 8, 9, 10, 11, 12];
+    rewrite_jsonl_artifact(
+        &summary.output_root.join("mediation/model-calls.jsonl"),
+        |call| {
+            let old = call.get("hostRequestSeq").and_then(Json::as_i64).unwrap() as usize;
+            json_object_mut(call).insert(
+                "hostRequestSeq".to_owned(),
+                perfectman_measurement_kernel::json::i(old_to_new[old]),
+            );
+        },
+    );
+    reanchor_epoch_output(&summary.output_root);
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(error.detail_class, "cross-file-witness-active-row-overlap");
 }
 
 fn run_multirow_multicall_positive(

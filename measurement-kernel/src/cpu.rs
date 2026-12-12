@@ -1,5 +1,15 @@
 use crate::error::{InvalidationReason, KernelError, KernelResult};
 
+/// Exact v1 deterministic fixture cost charged to workload CPU for one valid
+/// `scenario-event` witness frame.
+pub const FIXTURE_SCENARIO_EVENT_WORKLOAD_COST_MICROS: u64 = 25;
+/// Exact v1 deterministic fixture base cost for a model call. The nth accepted
+/// model call in a row costs `FIXTURE_MODEL_CALL_BASE_COST_MICROS + n`.
+pub const FIXTURE_MODEL_CALL_BASE_COST_MICROS: u64 = 1_000;
+/// Exact v1 synthetic host-mediation overhead charged per host-mediated counter
+/// observation in addition to the observed resource delta.
+pub const FIXTURE_HOST_MEDIATION_OVERHEAD_MICROS: u64 = 1;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CpuSemanticClass {
     ScientificRowStartInferenceBudget,
@@ -115,7 +125,6 @@ impl CpuLedger {
         // model every host-mediated observation/event carries one microsecond
         // of synthetic mediation overhead in addition to the observed resource
         // delta. Equality is terminal; there is no wall-clock substitute.
-        const FIXTURE_HOST_MEDIATION_OVERHEAD_MICROS: u64 = 1;
         self.host_protection_micros = self
             .host_protection_micros
             .checked_add(resource_delta)

@@ -1584,7 +1584,9 @@ impl Runner {
                     ));
                 }
                 row.last_event_ordinal = Some(ordinal);
-                self.cpu.record_fixture_workload_cost(25)?;
+                self.cpu.record_fixture_workload_cost(
+                    crate::cpu::FIXTURE_SCENARIO_EVENT_WORKLOAD_COST_MICROS,
+                )?;
             }
             WitnessKind::ModelCallRequest => {
                 if !row.acked || row.scenario_complete {
@@ -1602,8 +1604,9 @@ impl Runner {
                     ));
                 }
                 row.accepted_calls += 1;
-                self.cpu
-                    .record_fixture_inference_call(1_000 + u64::from(row.accepted_calls))?;
+                self.cpu.record_fixture_inference_call(
+                    crate::cpu::FIXTURE_MODEL_CALL_BASE_COST_MICROS + u64::from(row.accepted_calls),
+                )?;
                 let response = obj([
                     ("schemaVersion", i(1)),
                     ("kind", s(MODEL_RESPONSE_KIND)),
