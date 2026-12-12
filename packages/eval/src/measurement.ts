@@ -43,6 +43,8 @@ export type {
 } from "./run/measurement-scenario-runner.js";
 export { eventsToBehavioral } from "./probes/adapter.js";
 export { runAllProbes } from "./probes/core.js";
+// Deliberately exported only as an explicit machinery-only mock fixture capability.
+// MeasurementScenarioRunner never selects it implicitly; a fixture host must pass it itself.
 export { measurementPersonaAwareProviderFactory } from "./bench/persona-aware-mock-core.js";
 export type {
   BehavioralEvent,

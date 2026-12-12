@@ -46,11 +46,12 @@ export type MeasurementExecutionSpec = {
   llmMode: "mock" | "local";
   maxCallsPerRow: number;
   pulseLimit?: number;
-  seed?: number;
+  /** Required sampling seed. It must exactly equal both rowKey.seed and scenario.seed; there is no omitted/default seed path. */
+  seed: number;
   ablation?: EngineAblation;
-  /** Identifier for an executable stepWrap capability; the function itself is never serialized into the manifest. */
+  /** Exact key of the single registered executable stepWrap capability. The function itself is never serialized into the manifest. */
   stepWrapCapabilityId?: string;
-  /** Identifier for an executable repetition-policy capability; the object itself is supplied explicitly. */
+  /** Exact key of the single registered repetition-policy capability. The object itself is never serialized into the manifest. */
   repetitionCapabilityId?: string;
 };
 
@@ -137,8 +138,14 @@ export type MeasurementWorkloadCapabilities = {
   witness: HostWitnessEndpoint;
   /** Fixture/test seam. Production measurement wiring omits this and uses MeasurementScenarioRunner. */
   executeScenario?: MeasurementScenarioExecutor;
-  stepWrap?: RunnerOpts["stepWrap"];
-  repetition?: RepetitionPolicy;
+  /**
+   * Keyed executable registrations. A capability is active only when the manifest
+   * names exactly its registration key; omitted ids activate nothing and foreign
+   * or additional registrations fail closed. Function/object capabilities are
+   * executable host input and are not byte-hashable canonical JSON.
+   */
+  stepWrapCapabilities?: Readonly<Record<string, RunnerOpts["stepWrap"]>>;
+  repetitionCapabilities?: Readonly<Record<string, RepetitionPolicy>>;
 };
 
 export type MeasurementRowExecutionResult = {
@@ -171,6 +178,8 @@ export type MeasurementWorkloadErrorCode =
   | "invalid_witness_request"
   | "invalid_witness_result"
   | "witness_row_mismatch"
+  | "witness_model_mismatch"
+  | "witness_seed_mismatch"
   | "witness_ordinal_mismatch"
   | "call_cap_exceeded"
   | "witness_endpoint_error"
@@ -192,11 +201,11 @@ export class MeasurementWorkloadError extends Error {
 const ROW_KEY_KEYS = ["experimentId", "arm", "sceneId", "replicate", "modelId", "seed"] as const;
 const MANIFEST_KEYS = ["kind", "schemaVersion", "artifactStatus", "rowKey", "scenario", "personas", "execution"] as const;
 const EXECUTION_KEYS = ["llmMode", "maxCallsPerRow", "pulseLimit", "seed", "ablation", "stepWrapCapabilityId", "repetitionCapabilityId"] as const;
-const CAPABILITY_KEYS = ["witness", "executeScenario", "stepWrap", "repetition"] as const;
+const CAPABILITY_KEYS = ["witness", "executeScenario", "stepWrapCapabilities", "repetitionCapabilities"] as const;
 const WITNESS_KEYS = ["complete"] as const;
 const RESULT_KEYS = ["kind", "schemaVersion", "rowId", "ordinal", "content", "usage", "latencyMs", "model", "requestedModel", "routedModel", "fallbackAttempts", "finishReason"] as const;
 const USAGE_KEYS = ["inputTokens", "outputTokens"] as const;
-const SECRET_OR_TRANSPORT_KEY = /^(?:api[-_]?key|apikeyenv|token|secret|password|authorization|proxyauthorization|baseurl|endpoint|url)$/iu;
+
 
 export function canonicalJson(value: unknown): string {
   return canonicalize(value);
@@ -211,11 +220,14 @@ function canonicalize(value: unknown): string {
   }
   if (Array.isArray(value)) return `[${value.map((entry) => canonicalize(entry)).join(",")}]`;
   if (isPlainObject(value)) {
+    // Legacy measurement-runtime compatibility uses JavaScript's deterministic
+    // UTF-16 code-unit sort here. Changing it to UTF-8 byte order would change
+    // row-id digests for non-ASCII keys, so this ordering is intentional.
     const keys = Object.keys(value).sort();
     const parts: string[] = [];
     for (const key of keys) {
       const entry = value[key];
-      if (entry === undefined) throw new Error(`canonical JSON rejects undefined key ${key}`);
+      if (entry === undefined) continue; // undefined is not JSON data; object omission is its canonical form
       parts.push(`${JSON.stringify(key)}:${canonicalize(entry)}`);
     }
     return `{${parts.join(",")}}`;
@@ -237,8 +249,23 @@ export async function executeMeasurementRow(
   validateCapabilities(validated, capabilities);
   const rowId = measurementRowId(validated.rowKey);
   const witnessState: WitnessSerializationState = { ordinal: 0, queue: Promise.resolve() };
-  const providerFactory = (llmConfig: LLMConfig, agentId: string): LLMProvider =>
-    new HostWitnessLLMProvider(capabilities.witness, rowId, validated.execution.maxCallsPerRow, witnessState, llmConfig, agentId);
+  const providerFactory = (llmConfig: LLMConfig, agentId: string): LLMProvider => {
+    if (llmConfig.modelName !== validated.rowKey.modelId) {
+      throw new MeasurementWorkloadError(
+        "witness_model_mismatch",
+        `row ${rowId} model ${validated.rowKey.modelId} cannot issue witness calls for runtime model ${llmConfig.modelName}`,
+        { rowId, rowModelId: validated.rowKey.modelId, runtimeModelName: llmConfig.modelName },
+      );
+    }
+    if (isPlainObject(llmConfig.extraBody) && llmConfig.extraBody["seed"] !== undefined && llmConfig.extraBody["seed"] !== validated.rowKey.seed) {
+      throw new MeasurementWorkloadError(
+        "witness_seed_mismatch",
+        `row ${rowId} seed ${validated.rowKey.seed} cannot issue witness calls with a divergent runtime sampling seed`,
+        { rowId, rowSeed: validated.rowKey.seed, runtimeSeed: llmConfig.extraBody["seed"] },
+      );
+    }
+    return new HostWitnessLLMProvider(capabilities.witness, rowId, validated.execution.maxCallsPerRow, witnessState, llmConfig, agentId);
+  };
 
   const runnerOptions: RunnerOpts = {
     providerFactory,
@@ -248,8 +275,12 @@ export async function executeMeasurementRow(
     ...(validated.execution.pulseLimit !== undefined ? { pulseLimit: validated.execution.pulseLimit } : {}),
     ...(validated.execution.seed !== undefined ? { seed: validated.execution.seed } : {}),
     ...(validated.execution.ablation !== undefined ? { ablation: validated.execution.ablation } : {}),
-    ...(capabilities.stepWrap ? { stepWrap: capabilities.stepWrap } : {}),
-    ...(capabilities.repetition ? { repetition: capabilities.repetition } : {}),
+    ...(validated.execution.stepWrapCapabilityId !== undefined
+      ? { stepWrap: capabilities.stepWrapCapabilities![validated.execution.stepWrapCapabilityId] }
+      : {}),
+    ...(validated.execution.repetitionCapabilityId !== undefined
+      ? { repetition: capabilities.repetitionCapabilities![validated.execution.repetitionCapabilityId] }
+      : {}),
   };
 
   const executor = capabilities.executeScenario ?? defaultMeasurementScenarioExecutor;
@@ -273,6 +304,9 @@ export async function executeMeasurementRow(
     })
     .then((artifact) => {
       validateScenarioArtifact(artifact, validated.scenario.id, rowId);
+      if (witnessState.terminalError !== undefined) {
+        throw witnessState.terminalError;
+      }
       return buildRowExecutionResult(rowId, validated.rowKey, artifact, validated.execution.maxCallsPerRow, witnessState.ordinal);
     });
 }
@@ -405,6 +439,13 @@ function validateMeasurementInputManifest(manifest: MeasurementInputManifest): M
   if (manifest.schemaVersion !== 1) throw invalidManifest(`unsupported manifest schemaVersion ${String(manifest.schemaVersion)}`);
   if (manifest.artifactStatus !== "machinery-only-non-evidence") throw invalidManifest("manifest artifactStatus must be machinery-only-non-evidence");
   validateRowKey(manifest.rowKey);
+  try {
+    // Execute the JSON-canonicalized manifest, not the caller's mutable object:
+    // undefined-only optional noise is omitted and no non-JSON value can affect execution.
+    manifest = JSON.parse(canonicalJson(manifest)) as MeasurementInputManifest;
+  } catch (error) {
+    throw invalidManifest(`manifest is not exact canonical JSON-serializable input: ${error instanceof Error ? error.message : String(error)}`);
+  }
   if (!isPlainObject(manifest.scenario)) throw invalidManifest("scenario must be an object");
   if (typeof manifest.scenario.id !== "string" || manifest.scenario.id.length === 0) throw invalidManifest("scenario.id must be a non-empty string");
   if (!isPlainObject(manifest.personas)) throw invalidManifest("personas must be an explicit registry object");
@@ -418,12 +459,21 @@ function validateMeasurementInputManifest(manifest: MeasurementInputManifest): M
   }
   requirePositiveInteger(manifest.execution.maxCallsPerRow, "execution.maxCallsPerRow");
   if (manifest.execution.pulseLimit !== undefined) requirePositiveInteger(manifest.execution.pulseLimit, "execution.pulseLimit");
-  if (manifest.execution.seed !== undefined) requireInteger(manifest.execution.seed, "execution.seed");
-  if (manifest.execution.stepWrapCapabilityId !== undefined && typeof manifest.execution.stepWrapCapabilityId !== "string") {
-    throw invalidManifest("execution.stepWrapCapabilityId must be a string");
+  requireInteger(manifest.execution.seed, "execution.seed");
+  if (manifest.rowKey.sceneId !== manifest.scenario.id) {
+    throw invalidManifest(`rowKey.sceneId ${manifest.rowKey.sceneId} does not exactly equal scenario.id ${manifest.scenario.id}`);
   }
-  if (manifest.execution.repetitionCapabilityId !== undefined && typeof manifest.execution.repetitionCapabilityId !== "string") {
-    throw invalidManifest("execution.repetitionCapabilityId must be a string");
+  if (manifest.rowKey.seed !== manifest.scenario.seed) {
+    throw invalidManifest(`rowKey.seed ${manifest.rowKey.seed} does not exactly equal scenario.seed ${String(manifest.scenario.seed)}`);
+  }
+  if (manifest.execution.seed !== manifest.rowKey.seed) {
+    throw invalidManifest(`execution.seed ${manifest.execution.seed} does not exactly equal rowKey.seed ${manifest.rowKey.seed}`);
+  }
+  if (manifest.execution.stepWrapCapabilityId !== undefined && (typeof manifest.execution.stepWrapCapabilityId !== "string" || manifest.execution.stepWrapCapabilityId.length === 0)) {
+    throw invalidManifest("execution.stepWrapCapabilityId must be a non-empty string");
+  }
+  if (manifest.execution.repetitionCapabilityId !== undefined && (typeof manifest.execution.repetitionCapabilityId !== "string" || manifest.execution.repetitionCapabilityId.length === 0)) {
+    throw invalidManifest("execution.repetitionCapabilityId must be a non-empty string");
   }
   return manifest;
 }
@@ -439,17 +489,45 @@ function validateCapabilities(manifest: MeasurementInputManifest, capabilities: 
   if (capabilities.executeScenario !== undefined && typeof capabilities.executeScenario !== "function") {
     throw new MeasurementWorkloadError("invalid_capability", "capabilities.executeScenario must be a function");
   }
-  if (manifest.execution.stepWrapCapabilityId !== undefined && typeof capabilities.stepWrap !== "function") {
-    throw new MeasurementWorkloadError(
-      "invalid_capability",
-      `manifest names stepWrap capability ${manifest.execution.stepWrapCapabilityId} but no function capability was supplied`,
-    );
+  validateKeyedCapability(
+    "stepWrap",
+    manifest.execution.stepWrapCapabilityId,
+    capabilities.stepWrapCapabilities,
+    (value) => typeof value === "function",
+  );
+  validateKeyedCapability(
+    "repetition",
+    manifest.execution.repetitionCapabilityId,
+    capabilities.repetitionCapabilities,
+    (value) => isPlainObject(value),
+  );
+}
+
+function validateKeyedCapability(
+  label: "stepWrap" | "repetition",
+  manifestId: string | undefined,
+  registrations: Readonly<Record<string, unknown>> | undefined,
+  validValue: (value: unknown) => boolean,
+): void {
+  if (registrations !== undefined && !isPlainObject(registrations)) {
+    throw new MeasurementWorkloadError("invalid_capability", `${label} capability registrations must be a plain keyed object`);
   }
-  if (manifest.execution.repetitionCapabilityId !== undefined && capabilities.repetition === undefined) {
-    throw new MeasurementWorkloadError(
-      "invalid_capability",
-      `manifest names repetition capability ${manifest.execution.repetitionCapabilityId} but no policy capability was supplied`,
-    );
+  const keys = registrations === undefined ? [] : Object.keys(registrations).sort();
+  if (manifestId === undefined) {
+    if (keys.length > 0) {
+      throw new MeasurementWorkloadError("invalid_capability", `${label} capability registration(s) supplied without a manifest id: ${keys.join(", ")}`);
+    }
+    return;
+  }
+  if (registrations === undefined || !Object.hasOwn(registrations, manifestId)) {
+    throw new MeasurementWorkloadError("invalid_capability", `manifest names ${label} capability ${manifestId} but that exact registration key was not supplied`);
+  }
+  const foreign = keys.filter((key) => key !== manifestId);
+  if (foreign.length > 0) {
+    throw new MeasurementWorkloadError("invalid_capability", `${label} capability registration(s) not authorized by the manifest: ${foreign.join(", ")}`);
+  }
+  if (!validValue(registrations[manifestId])) {
+    throw new MeasurementWorkloadError("invalid_capability", `${label} capability ${manifestId} has an invalid executable value`);
   }
 }
 
@@ -609,6 +687,26 @@ function requireJsonObject(value: unknown, label: string): Record<string, unknow
   return value;
 }
 
+function keySegments(key: string): string[] {
+  return key
+    .replace(/([a-z0-9])([A-Z])/gu, "$1 $2")
+    .split(/[^A-Za-z0-9]+/u)
+    .filter((segment) => segment.length > 0)
+    .map((segment) => segment.toLowerCase());
+}
+
+function isSecretOrTransportKey(key: string): boolean {
+  const segments = keySegments(key);
+  const normalized = segments.join("");
+  if (segments.includes("secret") || segments.includes("password") || segments.includes("authorization")) return true;
+  if (segments.includes("token") && !segments.includes("tokens")) return true;
+  if (segments.includes("api") && segments.includes("key")) return true;
+  if (normalized === "apikey" || normalized === "apikeyenv" || normalized.endsWith("apikey")) return true;
+  if (normalized === "url" || normalized === "uri" || normalized === "endpoint") return true;
+  if (normalized === "baseurl" || normalized === "endpointurl" || normalized === "endpointuri") return true;
+  return false;
+}
+
 function rejectSecretOrTransportKeys(value: unknown, label: string, path = ""): void {
   if (Array.isArray(value)) {
     value.forEach((entry, index) => rejectSecretOrTransportKeys(entry, label, `${path}[${index}]`));
@@ -617,7 +715,7 @@ function rejectSecretOrTransportKeys(value: unknown, label: string, path = ""): 
   if (!isPlainObject(value)) return;
   for (const [key, entry] of Object.entries(value)) {
     const childPath = path ? `${path}.${key}` : key;
-    if (SECRET_OR_TRANSPORT_KEY.test(key)) {
+    if (isSecretOrTransportKey(key)) {
       throw new MeasurementWorkloadError(
         "invalid_witness_request",
         `${label} contains forbidden transport/secret key ${childPath}`,

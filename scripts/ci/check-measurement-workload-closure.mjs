@@ -24,8 +24,7 @@ function cliOption(name) {
 
 const ROOT = path.resolve(cliOption("--root") ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."));
 const INVENTORY_PATH = path.join(ROOT, "experiments/measurement-workload-closure/closure.json");
-const ENTRY_SOURCE = "packages/measurement-workload/src/index.ts";
-const ENTRY_DIST = "packages/measurement-workload/dist/index.js";
+const WORKLOAD_ENTRY_SPECIFIER = "@perfectman/measurement-workload";
 
 const FORBIDDEN_EXTERNALS = [
   "better-sqlite3",
@@ -79,29 +78,100 @@ const FORBIDDEN_WORKLOAD_BUILTINS = new Set([
   "node:vm",
   "node:module",
   "node:process",
+  "node:os",
+  "node:repl",
 ]);
 
-const WORKSPACE_SOURCE = {
-  "@perfectman/server": "packages/server/src/index.ts",
-  "@perfectman/server/hotel": "packages/server/src/hotel.ts",
-  "@perfectman/server/measurement": "packages/server/src/measurement.ts",
-  "@perfectman/eval": "packages/eval/src/index.ts",
-  "@perfectman/eval/measurement": "packages/eval/src/measurement.ts",
-  "@perfectman/shared": "packages/shared/src/index.ts",
-  "@perfectman/engine": "packages/engine/src/index.ts",
-  "@perfectman/hotel": "packages/hotel/src/index.ts",
-};
+const workspacePackageCache = new Map();
 
-const WORKSPACE_DIST = {
-  "@perfectman/server": "packages/server/dist/index.js",
-  "@perfectman/server/hotel": "packages/server/dist/hotel.js",
-  "@perfectman/server/measurement": "packages/server/dist/measurement.js",
-  "@perfectman/eval": "packages/eval/dist/index.js",
-  "@perfectman/eval/measurement": "packages/eval/dist/measurement.js",
-  "@perfectman/shared": "packages/shared/dist/index.js",
-  "@perfectman/engine": "packages/engine/dist/index.js",
-  "@perfectman/hotel": "packages/hotel/dist/index.js",
-};
+function workspacePackages() {
+  if (workspacePackageCache.has("all")) return workspacePackageCache.get("all");
+  const packages = new Map();
+  for (const entry of fs.readdirSync(abs("packages"), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const packagePath = `packages/${entry.name}`;
+    const manifestPath = abs(`${packagePath}/package.json`);
+    if (!fs.existsSync(manifestPath)) continue;
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    if (typeof manifest.name === "string") packages.set(manifest.name, { packagePath, manifest });
+  }
+  workspacePackageCache.set("all", packages);
+  return packages;
+}
+
+function unsupportedExports(reason) {
+  return { unsupported: reason };
+}
+
+function exportTargetValue(value) {
+  if (typeof value === "string") {
+    if (!value.startsWith("./")) return unsupportedExports("export-target-not-relative");
+    if (value.includes("*")) return unsupportedExports("pattern-export-unsupported");
+    return { target: value };
+  }
+  if (Array.isArray(value) || value === null || typeof value !== "object") {
+    return unsupportedExports("unsupported-export-shape");
+  }
+  const keys = Object.keys(value);
+  if (keys.some((key) => !["types", "import", "default"].includes(key))) {
+    return unsupportedExports(`unsupported-export-condition:${keys.join(",")}`);
+  }
+  if (typeof value.import === "object" || typeof value.default === "object") return unsupportedExports("nested-export-conditions-unsupported");
+  // Conditional export object order is semantically significant in Node. The
+  // first runtime-applicable condition wins; types is TypeScript metadata and
+  // is not a Node runtime condition. Do not prefer import merely because it exists.
+  let selected;
+  for (const key of keys) {
+    if (key === "types") continue;
+    selected = value[key];
+    break;
+  }
+  if (typeof selected !== "string") return unsupportedExports("no-import-or-default-string-export");
+  return exportTargetValue(selected);
+}
+
+function resolvePackageExport(packageInfo, spec, packageName) {
+  const subpath = spec === packageName ? "." : `.${spec.slice(packageName.length)}`;
+  const exportsField = packageInfo.manifest.exports;
+  if (exportsField === undefined) return unsupportedExports("missing-package-exports");
+  let entry;
+  if (typeof exportsField === "object" && exportsField !== null && !Array.isArray(exportsField) && Object.keys(exportsField).some((key) => key.startsWith("."))) {
+    const subpathKeys = Object.keys(exportsField).filter((key) => key.startsWith("."));
+    if (subpathKeys.some((key) => key.includes("*"))) return unsupportedExports("pattern-export-unsupported");
+    if (!Object.hasOwn(exportsField, subpath)) return { missing: subpath };
+    entry = exportsField[subpath];
+    for (const key of Object.keys(exportsField)) {
+      if (!key.startsWith(".")) return unsupportedExports("mixed-export-root-and-subpath-shape");
+    }
+  } else if (subpath === ".") {
+    entry = exportsField;
+  } else {
+    return { missing: subpath };
+  }
+  const resolved = exportTargetValue(entry);
+  if (resolved.unsupported) return resolved;
+  return { target: resolved.target.slice(2) };
+}
+
+function resolveWorkspaceSpecifier(spec, mode) {
+  const packageName = packageRoot(spec);
+  const packageInfo = workspacePackages().get(packageName);
+  if (!packageInfo) return { kind: "unresolved", reason: "unknown-workspace-package", packageName };
+  const exported = resolvePackageExport(packageInfo, spec, packageName);
+  if (exported.unsupported) return { kind: "unresolved", reason: `unsupported-package-exports:${exported.unsupported}`, packageName };
+  if (exported.missing) return { kind: "unresolved", reason: "missing-package-export-subpath", packageName };
+  let target = exported.target;
+  if (mode === "source") {
+    // Source scanning uses the package export's runtime target as the authority,
+    // then follows this repository's fixed build derivation dist/x.js <- src/x.ts.
+    // Anything outside that exact derivation is refused rather than guessed.
+    if (!/^dist\/.+\.js$/u.test(target)) return { kind: "unresolved", reason: "unsupported-source-export-target-derivation", packageName };
+    target = `src/${target.slice(5, -3)}.ts`;
+  } else if (!/^dist\/.+\.js$/u.test(target)) {
+    return { kind: "unresolved", reason: "unsupported-dist-export-target", packageName };
+  }
+  return { kind: "file", file: abs(`${packageInfo.packagePath}/${target}`) };
+}
 
 
 function compareText(a, b) {
@@ -134,7 +204,7 @@ function canonicalize(value) {
   }
   if (Array.isArray(value)) return `[${value.map((entry) => canonicalize(entry)).join(",")}]`;
   if (typeof value === "object" && value !== undefined) {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalize(value[key])}`).join(",")}}`;
+    return `{${Object.keys(value).sort(compareText).map((key) => `${JSON.stringify(key)}:${canonicalize(value[key])}`).join(",")}}`;
   }
   throw new Error(`unsupported inventory value ${typeof value}`);
 }
@@ -166,11 +236,9 @@ function resolveSpecifier(importer, spec, mode) {
     const resolved = resolveRelative(importer, spec, mode);
     return resolved ? { kind: "file", file: resolved } : { kind: "unresolved", reason: "unresolved-relative" };
   }
-  const workspaceMap = mode === "source" ? WORKSPACE_SOURCE : WORKSPACE_DIST;
-  if (workspaceMap[spec]) return { kind: "file", file: abs(workspaceMap[spec]) };
-  if (spec.startsWith("node:")) return { kind: "builtin", spec };
   const name = packageRoot(spec);
-  if (name.startsWith("@perfectman/")) return { kind: "unresolved", reason: "unresolved-workspace-subpath", packageName: name };
+  if (name.startsWith("@perfectman/")) return resolveWorkspaceSpecifier(spec, mode);
+  if (spec.startsWith("node:")) return { kind: "builtin", spec };
   return { kind: "external", spec, packageName: name };
 }
 
@@ -181,6 +249,10 @@ function scanText(file, text) {
   const typeEdges = [];
   const dynamicImports = [];
   const ambientFindings = [];
+  const hotelLexicalFindings = text.split(/\r?\n/u).flatMap((line, index) =>
+    /(?:\bhotel\b|room-speech|split-pulse|scene-stall)/iu.test(line)
+      ? [{ line: index + 1, text: line }]
+      : []);
 
   function position(node) {
     const lc = sf.getLineAndCharacterOfPosition(node.getStart(sf));
@@ -223,33 +295,119 @@ function scanText(file, text) {
     }
   }
 
+  const aliases = new Map();
+  function compact(text) {
+    return text.replace(/\s+/gu, "");
+  }
+  function collectAliases(node) {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      const initializer = compact(node.initializer.getText(sf));
+      for (const capability of ["eval", "require", "createRequire", "fetch", "WebSocket", "process", "Function"]) {
+        if (initializer === capability || initializer === `globalThis.${capability}` || initializer === `globalThis["${capability}"]` || initializer === `globalThis['${capability}']`) {
+          aliases.set(node.name.text, capability);
+        }
+      }
+    }
+    ts.forEachChild(node, collectAliases);
+  }
+  collectAliases(sf);
+
+  function accessChain(expression) {
+    if (ts.isParenthesizedExpression(expression)) return accessChain(expression.expression);
+    if (ts.isIdentifier(expression)) return { root: aliases.get(expression.text) ?? expression.text, path: [] };
+    if (ts.isPropertyAccessExpression(expression)) {
+      const base = accessChain(expression.expression);
+      return base ? { root: base.root, path: [...base.path, expression.name.text] } : null;
+    }
+    if (ts.isElementAccessExpression(expression) && ts.isStringLiteralLike(expression.argumentExpression)) {
+      const base = accessChain(expression.expression);
+      return base ? { root: base.root, path: [...base.path, expression.argumentExpression.text] } : null;
+    }
+    return null;
+  }
+
+  function isOutermostAccess(node) {
+    const parent = node.parent;
+    return !parent || !(
+      (ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) &&
+      parent.expression === node
+    );
+  }
+
+  function ambientCapability(chain) {
+    if (!chain) return null;
+    if ((chain.root === "process" && chain.path[0] === "env") || (chain.root === "globalThis" && chain.path[0] === "process" && chain.path[1] === "env")) {
+      return "process-env";
+    }
+    return null;
+  }
+
+  function commaSequenceFinal(expression) {
+    const unparenthesized = ts.isParenthesizedExpression(expression) ? expression.expression : expression;
+    if (ts.isBinaryExpression(unparenthesized) && unparenthesized.operatorToken.kind === ts.SyntaxKind.CommaToken) {
+      const right = ts.isParenthesizedExpression(unparenthesized.right) ? unparenthesized.right.expression : unparenthesized.right;
+      return ts.isBinaryExpression(right) && right.operatorToken.kind === ts.SyntaxKind.CommaToken ? commaSequenceFinal(right) : right;
+    }
+    return null;
+  }
+
+  function callCapability(expression) {
+    const sequenceFinal = commaSequenceFinal(expression);
+    if (sequenceFinal && ts.isIdentifier(sequenceFinal) && (sequenceFinal.text === "eval" || aliases.get(sequenceFinal.text) === "eval")) {
+      return "indirect-eval";
+    }
+    const chain = accessChain(expression);
+    if (!chain) return null;
+    const direct = chain.path.length === 0 ? chain.root : null;
+    const globalNamed = chain.root === "globalThis" ? chain.path[0] : null;
+    const capability = direct ?? globalNamed;
+    if (capability === "eval") return "eval";
+    if (["fetch", "WebSocket", "require", "createRequire"].includes(capability)) return capability;
+    return null;
+  }
+
+  function constructCapability(expression) {
+    const chain = accessChain(expression);
+    if (!chain) return null;
+    if ((chain.path.length === 0 && chain.root === "Function") || (chain.root === "globalThis" && chain.path[0] === "Function")) return "new-function";
+    if ((chain.path.length === 0 && chain.root === "WebSocket") || (chain.root === "globalThis" && chain.path[0] === "WebSocket")) return "new-websocket";
+    return null;
+  }
+
   function walk(node) {
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
       dynamicImports.push({ ...position(node), text: node.getText(sf).slice(0, 160) });
     }
-    {
-      if (
-        ts.isPropertyAccessExpression(node) &&
-        ts.isIdentifier(node.expression) &&
-        node.expression.text === "process" &&
-        node.name.text === "env"
-      ) {
-        ambientFindings.push({ kind: "process-env", ...position(node) });
-      }
-      if (ts.isCallExpression(node)) {
-        const textOfCallee = node.expression.getText(sf);
-        if (["fetch", "WebSocket", "eval", "require", "createRequire"].includes(textOfCallee)) {
-          ambientFindings.push({ kind: `forbidden-call:${textOfCallee}`, ...position(node) });
-        }
-      }
-      if (ts.isNewExpression(node) && node.expression.getText(sf) === "Function") {
-        ambientFindings.push({ kind: "new-function", ...position(node) });
-      }
+    if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) && isOutermostAccess(node)) {
+      const ambient = ambientCapability(accessChain(node));
+      if (ambient) ambientFindings.push({ kind: ambient, ...position(node) });
+    }
+    if (ts.isCallExpression(node)) {
+      const capability = callCapability(node.expression);
+      if (capability) ambientFindings.push({ kind: `forbidden-call:${capability}`, ...position(node) });
+    }
+    if (ts.isNewExpression(node)) {
+      const capability = constructCapability(node.expression);
+      if (capability) ambientFindings.push({ kind: capability, ...position(node) });
     }
     ts.forEachChild(node, walk);
   }
   walk(sf);
-  return { runtimeEdges, typeEdges, dynamicImports, ambientFindings };
+  return { runtimeEdges, typeEdges, dynamicImports, ambientFindings, hotelLexicalFindings };
+}
+
+function workloadEntry(mode) {
+  const resolved = resolveWorkspaceSpecifier(WORKLOAD_ENTRY_SPECIFIER, mode);
+  if (resolved.kind === "file") return rel(resolved.file);
+  return `packages/measurement-workload/__unresolved-${mode}-entry-${resolved.reason}__`;
+}
+
+function packagePathForFile(fileRel) {
+  const match = [...workspacePackages().values()]
+    .map((info) => info.packagePath)
+    .filter((packagePath) => fileRel === packagePath || fileRel.startsWith(`${packagePath}/`))
+    .sort((a, b) => b.length - a.length)[0];
+  return match ?? null;
 }
 
 function scanGraph(entries, mode) {
@@ -259,6 +417,7 @@ function scanGraph(entries, mode) {
   const unresolved = [];
   const dynamicImports = [];
   const ambientFindings = [];
+  const hotelLexicalFindings = [];
   const queue = entries.map(abs);
 
   while (queue.length > 0) {
@@ -278,6 +437,7 @@ function scanGraph(entries, mode) {
     files.set(file, { deps: [], sha256: sha256Bytes(fs.readFileSync(file)) });
     for (const finding of scanned.dynamicImports) dynamicImports.push({ file: fileRel, ...finding });
     for (const finding of scanned.ambientFindings) ambientFindings.push({ file: fileRel, ...finding });
+    for (const finding of scanned.hotelLexicalFindings) hotelLexicalFindings.push({ file: fileRel, ...finding });
 
     for (const edge of scanned.runtimeEdges) {
       const resolved = resolveSpecifier(file, edge.spec, mode);
@@ -287,7 +447,7 @@ function scanGraph(entries, mode) {
         if (!files.has(resolved.file)) queue.push(resolved.file);
       } else if (resolved.kind === "external") {
         if (!externals.has(resolved.packageName)) externals.set(resolved.packageName, []);
-        externals.get(resolved.packageName).push({ file: fileRel, line: edge.line, spec: edge.spec });
+        externals.get(resolved.packageName).push({ file: fileRel, line: edge.line, spec: edge.spec, importerPackage: packagePathForFile(fileRel) });
         files.get(file).deps.push({ ...edge, resolved: `external:${resolved.packageName}` });
       } else if (resolved.kind === "builtin") {
         if (!builtins.has(resolved.spec)) builtins.set(resolved.spec, []);
@@ -342,13 +502,14 @@ function scanGraph(entries, mode) {
     files: fileList,
     edges: edgeList,
     typeEdges: typeEdgeList,
-    externals: Object.fromEntries([...externals.entries()].sort().map(([name, uses]) => [name, uses.sort((a, b) => compareText(a.file, b.file) || a.line - b.line)])),
-    builtins: Object.fromEntries([...builtins.entries()].sort().map(([name, uses]) => [name, uses.sort((a, b) => compareText(a.file, b.file) || a.line - b.line)])),
+    externals: Object.fromEntries([...externals.entries()].sort((a, b) => compareText(a[0], b[0])).map(([name, uses]) => [name, uses.sort((a, b) => compareText(a.file, b.file) || a.line - b.line)])),
+    builtins: Object.fromEntries([...builtins.entries()].sort((a, b) => compareText(a[0], b[0])).map(([name, uses]) => [name, uses.sort((a, b) => compareText(a.file, b.file) || a.line - b.line)])),
     dynamicImports: dynamicImports.sort((a, b) => compareText(a.file, b.file) || a.line - b.line),
     ambientFindings: ambientFindings.sort((a, b) => compareText(a.file, b.file) || a.line - b.line),
+    hotelLexicalFindings: hotelLexicalFindings.sort((a, b) => compareText(a.file, b.file) || a.line - b.line),
     unresolved: unresolved.sort((a, b) => compareText(String(a.file), String(b.file)) || (a.line ?? 0) - (b.line ?? 0)),
     forbiddenFindings,
-    embeddedHotelFeatureFiles: embeddedHotelFeatureFiles.sort(),
+    embeddedHotelFeatureFiles: embeddedHotelFeatureFiles.sort(compareText),
   };
 }
 
@@ -369,7 +530,7 @@ function externalProductionClosure(startPackagePath, lock, manifests) {
   const workspaceSeen = new Set();
   const externalSeen = new Set();
 
-  function addExternal(name, version, dependencyPath) {
+  function addExternal(name, version, dependencyPath, dependencyKind) {
     const key = lockKey(name, version);
     if (!externals.has(key)) {
       const base = lock.packages?.[lockKey(name, stripPeerSuffix(version))];
@@ -378,16 +539,21 @@ function externalProductionClosure(startPackagePath, lock, manifests) {
         version,
         lockfileKey: key,
         resolutionIntegrity: base?.resolution?.integrity ?? null,
+        dependencyKinds: [],
         dependencyPaths: [],
         forbidden: forbiddenExternal(name),
       });
     }
-    externals.get(key).dependencyPaths.push(dependencyPath);
+    const entry = externals.get(key);
+    if (!entry.dependencyKinds.includes(dependencyKind)) entry.dependencyKinds.push(dependencyKind);
+    entry.dependencyPaths.push(dependencyPath);
     if (externalSeen.has(key)) return;
     externalSeen.add(key);
     const snapshot = lock.snapshots?.[key];
-    for (const [childName, childVersion] of Object.entries(snapshot?.dependencies ?? {})) {
-      addExternal(childName, String(childVersion), `${dependencyPath}>${childName}`);
+    for (const section of ["dependencies", "optionalDependencies"]) {
+      for (const [childName, childVersion] of Object.entries(snapshot?.[section] ?? {})) {
+        addExternal(childName, String(childVersion), `${dependencyPath}>${childName}`, section);
+      }
     }
   }
 
@@ -397,20 +563,24 @@ function externalProductionClosure(startPackagePath, lock, manifests) {
     const manifest = manifests[packagePath];
     if (!manifest) throw new Error(`missing workspace manifest ${packagePath}`);
     const importer = lock.importers?.[packagePath];
-    for (const [name, spec] of Object.entries(manifest.dependencies ?? {})) {
-      if (spec === "workspace:*" || spec.startsWith("workspace:")) {
-        const target = name.replace("@perfectman/", "packages/");
-        visitWorkspace(target, `${dependencyPath}>${name}`);
-      } else {
-        const version = importer?.dependencies?.[name]?.version;
-        if (!version) throw new Error(`lockfile importer ${packagePath} lacks production dependency ${name}`);
-        addExternal(name, String(version), `${dependencyPath}>${name}`);
+    for (const section of ["dependencies", "optionalDependencies"]) {
+      for (const [name, spec] of Object.entries(manifest[section] ?? {})) {
+        if (spec === "workspace:*" || spec.startsWith("workspace:")) {
+          const target = name.replace("@perfectman/", "packages/");
+          visitWorkspace(target, `${dependencyPath}>${name}`);
+        } else {
+          const version = importer?.[section]?.[name]?.version;
+          if (!version) throw new Error(`lockfile importer ${packagePath} lacks ${section} entry ${name}`);
+          addExternal(name, String(version), `${dependencyPath}>${name}`, section);
+        }
       }
     }
   }
 
   visitWorkspace(startPackagePath, startPackagePath);
-  return [...externals.values()].sort((a, b) => compareText(a.lockfileKey, b.lockfileKey));
+  return [...externals.values()]
+    .map((entry) => ({ ...entry, dependencyKinds: entry.dependencyKinds.sort(compareText), dependencyPaths: entry.dependencyPaths.sort(compareText) }))
+    .sort((a, b) => compareText(a.lockfileKey, b.lockfileKey));
 }
 
 function selfTest() {
@@ -422,6 +592,12 @@ export type { Z } from "type-export";
 const ok = "import('comment-like text is not an AST call')";
 async function bad() { return import("ollama"); }
 const env = process.env.X;
+const env2 = globalThis.process.env.X;
+const env3 = process["env"].X;
+(0, eval)("1+1");
+globalThis.fetch("https://example.invalid");
+const r = require; r("x");
+const F = globalThis.Function; new F("return 1");
 `);
   const runtimeSpecs = scanned.runtimeEdges.map((edge) => edge.spec);
   const typeSpecs = scanned.typeEdges.map((edge) => edge.spec);
@@ -430,14 +606,17 @@ const env = process.env.X;
   if (runtimeSpecs.includes("type-only") || runtimeSpecs.includes("type-export")) failures.push("type-only import/export became a runtime edge");
   if (!typeSpecs.includes("type-only") || !typeSpecs.includes("type-export") || !typeSpecs.includes("mixed")) failures.push("type closure edges missing");
   if (scanned.dynamicImports.length !== 1) failures.push("exactly one AST dynamic import was not detected");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "process-env")) failures.push("process.env ambient finding missing");
+  if (scanned.ambientFindings.filter((finding) => finding.kind === "process-env").length !== 3) failures.push("direct/globalThis/element process.env ambient findings missing");
+  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:indirect-eval")) failures.push("indirect eval ambient finding missing");
+  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:fetch")) failures.push("globalThis.fetch ambient finding missing");
+  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:require")) failures.push("require alias ambient finding missing");
   return failures;
 }
 
 function buildInventory() {
   const selfTestFailures = selfTest();
-  const source = scanGraph([ENTRY_SOURCE], "source");
-  const dist = scanGraph([ENTRY_DIST], "dist");
+  const source = scanGraph([workloadEntry("source")], "source");
+  const dist = scanGraph([workloadEntry("dist")], "dist");
   const lockText = fs.readFileSync(abs("pnpm-lock.yaml"), "utf8");
   const lock = YAML.parse(lockText);
   const manifests = Object.fromEntries(
@@ -456,26 +635,47 @@ function buildInventory() {
     "packages/measurement-workload/tsconfig.test.json",
     "scripts/ci/check-measurement-workload-closure.mjs",
     "experiments/measurement-workload-closure/closure-mutation.test.mjs",
-    "packages/server/package.json",
     "packages/server/tsconfig.json",
-    "packages/eval/package.json",
     "packages/eval/tsconfig.json",
-  ].map((file) => fileRecord(abs(file))).sort((a, b) => compareText(a.path, b.path));
+    ...Object.keys(manifests).map((packagePath) => `${packagePath}/package.json`),
+  ].filter((file, index, files) => files.indexOf(file) === index).map((file) => fileRecord(abs(file))).sort((a, b) => compareText(a.path, b.path));
 
   const workloadPackage = readJson(abs("packages/measurement-workload/package.json"));
-  const runtimeExternalNames = new Set([...Object.keys(source.externals), ...Object.keys(dist.externals)]);
-  const runtimeExternalPins = [...runtimeExternalNames].sort().map((name) => {
-    const sharedImporter = lock.importers?.["packages/shared"]?.dependencies?.[name];
-    const version = sharedImporter?.version ?? null;
-    const key = version ? lockKey(name, version) : null;
-    const base = version ? lock.packages?.[lockKey(name, stripPeerSuffix(version))] : null;
-    return {
-      package: name,
-      version,
-      lockfileKey: key,
-      resolutionIntegrity: base?.resolution?.integrity ?? null,
-    };
-  });
+  const runtimeExternalUses = new Map();
+  for (const closure of [source, dist]) {
+    for (const [name, uses] of Object.entries(closure.externals)) {
+      for (const use of uses) {
+        const importerKey = `${name}\0${use.importerPackage ?? "unknown"}`;
+        if (!runtimeExternalUses.has(importerKey)) runtimeExternalUses.set(importerKey, { package: name, importerPackage: use.importerPackage ?? null });
+      }
+    }
+  }
+  const runtimeExternalPinMap = new Map();
+  for (const use of runtimeExternalUses.values()) {
+    const importer = use.importerPackage ? lock.importers?.[use.importerPackage] : null;
+    const locked = importer?.dependencies?.[use.package]
+      ?? importer?.optionalDependencies?.[use.package]
+      ?? importer?.peerDependencies?.[use.package]
+      ?? null;
+    const version = locked?.version ?? null;
+    const key = version ? lockKey(use.package, version) : null;
+    const pinKey = `${use.package}\0${version ?? "missing"}`;
+    if (!runtimeExternalPinMap.has(pinKey)) {
+      const base = version ? lock.packages?.[lockKey(use.package, stripPeerSuffix(version))] : null;
+      runtimeExternalPinMap.set(pinKey, {
+        package: use.package,
+        version,
+        lockfileKey: key,
+        resolutionIntegrity: base?.resolution?.integrity ?? null,
+        importerPackages: [],
+      });
+    }
+    const pin = runtimeExternalPinMap.get(pinKey);
+    if (use.importerPackage && !pin.importerPackages.includes(use.importerPackage)) pin.importerPackages.push(use.importerPackage);
+  }
+  const runtimeExternalPins = [...runtimeExternalPinMap.values()]
+    .map((pin) => ({ ...pin, importerPackages: pin.importerPackages.sort(compareText) }))
+    .sort((a, b) => compareText(a.lockfileKey ?? `${a.package}\0missing`, b.lockfileKey ?? `${b.package}\0missing`));
 
   const surfaceProductionClosures = {
     "packages/server": externalProductionClosure("packages/server", lock, manifests),
@@ -501,6 +701,7 @@ function buildInventory() {
     workloadManifest: {
       name: workloadPackage.name,
       dependencies: workloadPackage.dependencies ?? {},
+      optionalDependencies: workloadPackage.optionalDependencies ?? {},
       peerDependencies: workloadPackage.peerDependencies ?? {},
       devDependencies: workloadPackage.devDependencies ?? {},
       dependencyModel: "measurement surfaces are explicit peer capabilities in production and dev links in this workspace",
@@ -520,8 +721,12 @@ function buildInventory() {
       blocker: "@perfectman/server and @perfectman/eval remain legacy compatibility packages whose production manifests include SQLite/Discord/Ollama/provider/web-adjacent dependencies; strict package extraction is outside this lane's completed runtime closure",
     },
     residuals: {
-      embeddedHotelFeatureFiles: [...new Set([...source.embeddedHotelFeatureFiles, ...dist.embeddedHotelFeatureFiles])].sort(),
-      note: "server cognition/simulation still lexically contains hotel-conditioned feature modules; they are inventoryed as residual runtime-coupling risk even though @perfectman/hotel, server hotel facade, HTTP, SQLite, Discord, browser, video, puppeteer and dev tooling are absent from the enforced runtime closure",
+      embeddedHotelFeatureFiles: [...new Set([...source.embeddedHotelFeatureFiles, ...dist.embeddedHotelFeatureFiles])].sort(compareText),
+      hotelLexicalFindings: {
+        source: source.hotelLexicalFindings,
+        dist: dist.hotelLexicalFindings,
+      },
+      note: "lexical hotel-token inventory is an exact disclosure of matching lines, not semantic proof of feature coupling or non-coupling; comments and ordinary domain text are included by design. Structural hotel-conditioned cognition remains embedded in general runtime files. @perfectman/hotel, the server hotel facade, HTTP, SQLite, Discord, browser, video, puppeteer and dev tooling are absent from the enforced runtime closure as inventoried, but strict production package closure remains unachieved",
     },
     selfTest: {
       failures: selfTestFailures,
@@ -546,8 +751,10 @@ function validateCommittedInventoryShape(document) {
   if (document?.artifactStatus !== "machinery-only-non-evidence") failures.push("committed inventory artifactStatus mismatch");
   requireKeys("runtimeClosure", document?.runtimeClosure, ["source", "dist"]);
   for (const mode of ["source", "dist"]) {
-    requireKeys(`runtimeClosure.${mode}`, document?.runtimeClosure?.[mode], ["files", "edges", "typeEdges", "externals", "builtins", "dynamicImports", "ambientFindings", "unresolved", "forbiddenFindings", "embeddedHotelFeatureFiles"]);
+    requireKeys(`runtimeClosure.${mode}`, document?.runtimeClosure?.[mode], ["files", "edges", "typeEdges", "externals", "builtins", "dynamicImports", "ambientFindings", "hotelLexicalFindings", "unresolved", "forbiddenFindings", "embeddedHotelFeatureFiles"]);
   }
+  requireKeys("residuals", document?.residuals, ["embeddedHotelFeatureFiles", "hotelLexicalFindings", "note"]);
+  requireKeys("residuals.hotelLexicalFindings", document?.residuals?.hotelLexicalFindings, ["source", "dist"]);
   requireKeys("productionClosure", document?.productionClosure, ["workload", "measurementSurfaceHosts", "strictPackageClosureAchieved", "blocker"]);
   requireKeys("selfTest", document?.selfTest, ["failures", "passed"]);
   return failures;

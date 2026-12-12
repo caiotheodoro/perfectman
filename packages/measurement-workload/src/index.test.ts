@@ -3,10 +3,12 @@ import type {
   LLMConfig,
   LLMProvider,
 } from "@perfectman/server/measurement";
+import { MeasurementScenarioRunner, scenarioToConfig as measurementScenarioToConfig } from "@perfectman/eval/measurement";
 import type {
+  RunnerOpts,
   ScenarioRunArtifact,
 } from "@perfectman/eval/measurement";
-import { agent as seededAgent, scene } from "@perfectman/shared";
+import { agent as seededAgent, getPersonaById, getPersonaPackById, getScenario, scene } from "@perfectman/shared";
 import {
   executeMeasurementRow,
   MeasurementWorkloadError,
@@ -97,7 +99,11 @@ function witnessReturning(
   };
 }
 
-async function exerciseProvider(manifest: MeasurementInputManifest, witness: HostWitnessEndpoint): Promise<unknown> {
+async function exerciseProvider(
+  manifest: MeasurementInputManifest,
+  witness: HostWitnessEndpoint,
+  mutateConfig?: (config: LLMConfig) => void,
+): Promise<unknown> {
   return executeMeasurementRow(manifest, {
     witness,
     executeScenario: async (input) => {
@@ -116,6 +122,7 @@ async function exerciseProvider(manifest: MeasurementInputManifest, witness: Hos
         responseFormatJson: true,
         extraBody: { seed: 42, top_p: 0.95 },
       };
+      mutateConfig?.(llmConfig);
       const provider = factory!(llmConfig, "agent-a");
       type Input = Parameters<LLMProvider["generateIntent"]>[0];
       await provider.generateIntent(
@@ -203,7 +210,7 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       witness,
       executeScenario: async (input) => {
         const factory = input.runnerOptions.providerFactory!;
-        const llmConfig: LLMConfig = { providerType: "mock", modelName: "m", maxInputTokens: 1, maxOutputTokens: 1, temperature: 0, timeoutMs: 1, retryCount: 0 };
+        const llmConfig: LLMConfig = { providerType: "mock", modelName: "fixture-model", maxInputTokens: 1, maxOutputTokens: 1, temperature: 0, timeoutMs: 1, retryCount: 0 };
         const provider = factory(llmConfig, "agent-a");
         type Input = Parameters<LLMProvider["generateIntent"]>[0];
         type Prompt = Parameters<LLMProvider["generateIntent"]>[2];
@@ -231,7 +238,7 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       witness: cappedWitness,
       executeScenario: async (input) => {
         const factory = input.runnerOptions.providerFactory!;
-        const provider = factory({ providerType: "mock", modelName: "m", maxInputTokens: 1, maxOutputTokens: 1, temperature: 0, timeoutMs: 1, retryCount: 0 }, "agent-a");
+        const provider = factory({ providerType: "mock", modelName: "fixture-model", maxInputTokens: 1, maxOutputTokens: 1, temperature: 0, timeoutMs: 1, retryCount: 0 }, "agent-a");
         type Input = Parameters<LLMProvider["generateIntent"]>[0];
         type Prompt = Parameters<LLMProvider["generateIntent"]>[2];
         const prompt = { system: "s", user: "u", inputTokensEstimate: 1, purpose: "action_intent", version: "v", templateVersion: "t" } as Prompt;
@@ -268,5 +275,237 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       witness,
       executeScenario: () => Promise.reject(new Error("Unknown persona fixture")),
     })).rejects.toMatchObject({ code: "executor_error" });
+  });
+
+  it("preserves exact legacy row-id digests for correctly bound row keys", () => {
+    expect(measurementRowId({
+      experimentId: "synthetic-envelope-fixture",
+      arm: "engine",
+      sceneId: "scene-a",
+      replicate: 0,
+      modelId: "qwen2.5-1.5b-instruct-q4_k_m",
+      seed: 101,
+    })).toBe("row-377e67040fb009e69663056ee504e3cd");
+    expect(measurementRowId({
+      experimentId: "synthetic-envelope-fixture",
+      arm: "coin-act",
+      sceneId: "scene-a",
+      replicate: 0,
+      modelId: "qwen2.5-1.5b-instruct-q4_k_m",
+      seed: 101,
+    })).toBe("row-d52ae220ce1def0357289463fa69a034");
+  });
+
+  it("rejects scene, scenario-seed, execution-seed, and omitted/default seed confusion", async () => {
+    const { witness } = witnessReturning();
+    const capabilities = { witness, executeScenario: () => Promise.resolve(fixtureArtifact()) };
+
+    const wrongScene = fixtureManifest();
+    wrongScene.rowKey = { ...rowKey, sceneId: "claimed-scene" };
+    await expect(executeMeasurementRow(wrongScene, capabilities)).rejects.toMatchObject({ code: "invalid_manifest" });
+
+    const wrongScenarioSeed = fixtureManifest();
+    wrongScenarioSeed.scenario = { ...wrongScenarioSeed.scenario, seed: 7 };
+    await expect(executeMeasurementRow(wrongScenarioSeed, capabilities)).rejects.toMatchObject({ code: "invalid_manifest" });
+
+    const wrongExecutionSeed = fixtureManifest();
+    wrongExecutionSeed.execution = { ...wrongExecutionSeed.execution, seed: 7 };
+    await expect(executeMeasurementRow(wrongExecutionSeed, capabilities)).rejects.toMatchObject({ code: "invalid_manifest" });
+
+    const omittedExecutionSeed = fixtureManifest();
+    const executionWithoutSeed = { ...omittedExecutionSeed.execution } as Partial<typeof omittedExecutionSeed.execution>;
+    delete executionWithoutSeed.seed;
+    omittedExecutionSeed.execution = executionWithoutSeed as typeof omittedExecutionSeed.execution;
+    await expect(executeMeasurementRow(omittedExecutionSeed, capabilities)).rejects.toMatchObject({ code: "invalid_manifest" });
+
+    const executableScenario = fixtureManifest();
+    Object.assign(executableScenario.scenario, { hiddenExecutable: () => "not-manifest-data" });
+    await expect(executeMeasurementRow(executableScenario, capabilities)).rejects.toMatchObject({ code: "invalid_manifest" });
+  });
+
+  it("activates only exactly keyed manifest-authorized optional capabilities", async () => {
+    const { witness } = witnessReturning();
+    const stepWrap: NonNullable<RunnerOpts["stepWrap"]> = (result) => result;
+    const authorized = fixtureManifest();
+    authorized.execution = { ...authorized.execution, stepWrapCapabilityId: "capability-a", repetitionCapabilityId: "rep-a" };
+    let observedStepWrap: unknown;
+    let observedRepetition: unknown;
+    await executeMeasurementRow(authorized, {
+      witness,
+      stepWrapCapabilities: { "capability-a": stepWrap },
+      repetitionCapabilities: { "rep-a": { threshold: 0.7 } },
+      executeScenario: (input) => {
+        observedStepWrap = input.runnerOptions.stepWrap;
+        observedRepetition = input.runnerOptions.repetition;
+        return Promise.resolve(fixtureArtifact());
+      },
+    });
+    expect(observedStepWrap).toBe(stepWrap);
+    expect(observedRepetition).toEqual({ threshold: 0.7 });
+  });
+
+  it("rejects unmanifested, foreign, wrongly keyed, and extra executable capabilities", async () => {
+    const { witness } = witnessReturning();
+    const stepWrap: NonNullable<RunnerOpts["stepWrap"]> = (result) => result;
+    const executeScenario = () => Promise.resolve(fixtureArtifact());
+
+    await expect(executeMeasurementRow(fixtureManifest(), {
+      witness,
+      executeScenario,
+      stepWrapCapabilities: { foreign: stepWrap },
+    })).rejects.toMatchObject({ code: "invalid_capability" });
+
+    const named = fixtureManifest();
+    named.execution = { ...named.execution, stepWrapCapabilityId: "capability-a" };
+    await expect(executeMeasurementRow(named, {
+      witness,
+      executeScenario,
+      stepWrapCapabilities: { foreign: stepWrap },
+    })).rejects.toMatchObject({ code: "invalid_capability" });
+    await expect(executeMeasurementRow(named, {
+      witness,
+      executeScenario,
+      stepWrapCapabilities: { "capability-a": stepWrap, foreign: stepWrap },
+    })).rejects.toMatchObject({ code: "invalid_capability" });
+
+    const namedRepetition = fixtureManifest();
+    namedRepetition.execution = { ...namedRepetition.execution, repetitionCapabilityId: "rep-a" };
+    await expect(executeMeasurementRow(namedRepetition, {
+      witness,
+      executeScenario,
+      repetitionCapabilities: { foreign: { threshold: 0.7 } },
+    })).rejects.toMatchObject({ code: "invalid_capability" });
+  });
+
+  it("refuses witness calls whose runtime model or sampling seed diverges from the row key", async () => {
+    const wrongModel = witnessReturning();
+    await expect(exerciseProvider(fixtureManifest(), wrongModel.witness, (config) => {
+      config.modelName = "foreign-runtime-model";
+    })).rejects.toMatchObject({ code: "witness_model_mismatch" });
+    expect(wrongModel.requests).toHaveLength(0);
+
+    const wrongSeed = witnessReturning();
+    await expect(exerciseProvider(fixtureManifest(), wrongSeed.witness, (config) => {
+      config.extraBody = { ...config.extraBody, seed: 7 };
+    })).rejects.toMatchObject({ code: "witness_seed_mismatch" });
+    expect(wrongSeed.requests).toHaveLength(0);
+  });
+
+  it("rejects ordinary nested provider secret and transport spellings recursively", async () => {
+    const forbiddenBodies: Record<string, unknown>[] = [
+      { nested: { "x-api-key": "secret" } },
+      { nested: { endpointUrl: "https://provider.invalid" } },
+      { headers: { "proxy-authorization": "secret" } },
+      { deep: { deeper: { X_API_KEY: "secret" } } },
+      { nested: { endpoint_url: "https://provider.invalid" } },
+    ];
+    for (const extraBody of forbiddenBodies) {
+      const { witness, requests } = witnessReturning();
+      await expect(exerciseProvider(fixtureManifest(), witness, (config) => {
+        config.extraBody = extraBody;
+      })).rejects.toMatchObject({ code: "invalid_witness_request" });
+      expect(requests).toHaveLength(0);
+    }
+
+    const { witness, requests } = witnessReturning();
+    await exerciseProvider(fixtureManifest(), witness, (config) => {
+      config.extraBody = { seed: 42, top_p: 0.95, inputTokensEstimate: 10, measurement: { rowOrdinal: 1 } };
+    });
+    expect(requests).toHaveLength(1);
+  });
+
+  it("invalidates the row when executor swallows terminal witness or cap failure", async () => {
+    const throwingWitness: HostWitnessEndpoint = {
+      complete: () => Promise.reject(new Error("witness transport exploded")),
+    };
+    await expect(executeMeasurementRow(fixtureManifest(2), {
+      witness: throwingWitness,
+      executeScenario: async (input) => {
+        const provider = input.runnerOptions.providerFactory!({
+          providerType: "mock",
+          modelName: "fixture-model",
+          maxInputTokens: 1,
+          maxOutputTokens: 1,
+          temperature: 0,
+          timeoutMs: 1,
+          retryCount: 0,
+        }, "agent-a");
+        type Input = Parameters<LLMProvider["generateIntent"]>[0];
+        type Prompt = Parameters<LLMProvider["generateIntent"]>[2];
+        const prompt = { system: "s", user: "u", inputTokensEstimate: 1, purpose: "action_intent", version: "v", templateVersion: "t" } as Prompt;
+        await provider.generateIntent({ agentId: "agent-a" } as Input, { pulseIndex: 0, now: 0 }, prompt).catch(() => "swallowed-by-cognition-fallback");
+        await expect(provider.generateIntent({ agentId: "agent-a" } as Input, { pulseIndex: 1, now: 1 }, prompt)).rejects.toMatchObject({ code: "witness_endpoint_error" });
+        return fixtureArtifact();
+      },
+    })).rejects.toMatchObject({ code: "witness_endpoint_error" });
+
+    const { witness } = witnessReturning();
+    await expect(executeMeasurementRow(fixtureManifest(1), {
+      witness,
+      executeScenario: async (input) => {
+        const provider = input.runnerOptions.providerFactory!({
+          providerType: "mock",
+          modelName: "fixture-model",
+          maxInputTokens: 1,
+          maxOutputTokens: 1,
+          temperature: 0,
+          timeoutMs: 1,
+          retryCount: 0,
+        }, "agent-a");
+        type Input = Parameters<LLMProvider["generateIntent"]>[0];
+        type Prompt = Parameters<LLMProvider["generateIntent"]>[2];
+        const prompt = { system: "s", user: "u", inputTokensEstimate: 1, purpose: "action_intent", version: "v", templateVersion: "t" } as Prompt;
+        await provider.generateIntent({ agentId: "agent-a" } as Input, { pulseIndex: 0, now: 0 }, prompt);
+        await provider.generateIntent({ agentId: "agent-a" } as Input, { pulseIndex: 1, now: 1 }, prompt).catch(() => "swallowed-cap-failure");
+        return fixtureArtifact();
+      },
+    })).rejects.toMatchObject({ code: "call_cap_exceeded" });
+  });
+
+  it("executes a canonical machinery-only mock row through the default executor", async () => {
+    const scenario = getScenario("motive_gossip");
+    expect(scenario?.id).toBe("motive_gossip");
+    const personaIds = [...new Set(scenario!.agents.map((agentSpec) => agentSpec.personaId))];
+    const harness = witnessReturning();
+    const manifest: MeasurementInputManifest = {
+      kind: "perfectman-measurement-workload-manifest",
+      schemaVersion: 1,
+      artifactStatus: "machinery-only-non-evidence",
+      rowKey: {
+        experimentId: "machinery-fixture",
+        arm: "engine",
+        sceneId: scenario!.id,
+        replicate: 0,
+        modelId: "fixture-model",
+        seed: scenario!.seed,
+      },
+      scenario: scenario!,
+      personas: {
+        configs: personaIds.map((personaId) => getPersonaById(personaId)!),
+        packs: personaIds.map((personaId) => getPersonaPackById(personaId)!),
+      },
+      execution: { llmMode: "mock", maxCallsPerRow: 20, pulseLimit: 1, seed: scenario!.seed },
+    };
+
+    const result = await executeMeasurementRow(manifest, { witness: harness.witness });
+
+    expect(result.scenarioId).toBe(scenario!.id);
+    expect(result.witness.callsAccepted).toBe(harness.requests.length);
+    expect(harness.requests.length).toBeGreaterThan(0);
+    expect(harness.requests.every((request) => request.model.modelName === "fixture-model")).toBe(true);
+  });
+
+  it("exported measurement runner fails closed without an explicit provider capability", async () => {
+    const scenario = getScenario("motive_gossip");
+    expect(scenario?.id).toBe("motive_gossip");
+    await expect(MeasurementScenarioRunner.run(scenario!, { llmMode: "mock", pulseLimit: 0 }))
+      .rejects.toThrow(/requires an explicit providerFactory capability/u);
+
+    const explicitProvider = () => ({ generateIntent: () => Promise.reject(new Error("not reached")) });
+    await expect(MeasurementScenarioRunner.run(scenario!, { providerFactory: explicitProvider, pulseLimit: 0 }))
+      .rejects.toThrow(/requires explicit llmMode/u);
+    await expect(MeasurementScenarioRunner.run(scenario!, { providerFactory: explicitProvider, llmMode: "local", pulseLimit: 0 }))
+      .rejects.toThrow(/requires an explicit integer sampling seed/u);
+    expect(() => measurementScenarioToConfig(scenario!, "local")).toThrow(/no default seed is used/u);
   });
 });

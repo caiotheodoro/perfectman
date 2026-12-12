@@ -9,10 +9,14 @@ function legacyScriptGuardToggles(repetitionPolicy?: RepetitionPolicy): Repetiti
   if (repetitionPolicy?.script !== true) return repetitionPolicy;
   return {
     ...repetitionPolicy,
-    fillerSilence: repetitionPolicy.fillerSilence ?? process.env["PERFECTMAN_FILLER_SILENCE"] !== "0",
-    freeTrim: repetitionPolicy.freeTrim ?? process.env["PERFECTMAN_FREE_TRIM"] !== "0",
-    freeTrimRamble: repetitionPolicy.freeTrimRamble ?? process.env["PERFECTMAN_FREE_TRIM_RAMBLE"] !== "0",
-    repairFirst: repetitionPolicy.repairFirst ?? process.env["PERFECTMAN_REPAIR_FIRST"] !== "0",
+    // Compatibility getters deliberately preserve the legacy dynamic behavior:
+    // mutating these process toggles after AgentRuntime construction affects later
+    // executions unless the policy explicitly set the field. Measurement runtime
+    // itself has no ambient reads; this adapter is outside the measurement closure.
+    get fillerSilence() { return repetitionPolicy.fillerSilence ?? process.env["PERFECTMAN_FILLER_SILENCE"] !== "0"; },
+    get freeTrim() { return repetitionPolicy.freeTrim ?? process.env["PERFECTMAN_FREE_TRIM"] !== "0"; },
+    get freeTrimRamble() { return repetitionPolicy.freeTrimRamble ?? process.env["PERFECTMAN_FREE_TRIM_RAMBLE"] !== "0"; },
+    get repairFirst() { return repetitionPolicy.repairFirst ?? process.env["PERFECTMAN_REPAIR_FIRST"] !== "0"; },
   };
 }
 

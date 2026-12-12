@@ -37,7 +37,6 @@ type PersonaPack,
 type RoleplayScenario,
 type ScenarioPersonaBundle,
 } from "@perfectman/shared";
-import { measurementPersonaAwareProviderFactory } from "../bench/persona-aware-mock-core.js";
 import { runAllProbes,type ProbeResult } from "../probes/core.js";
 import { eventsToBehavioral as eventsToBehavioralAdapter } from "../probes/adapter.js";
 import { checkExpectedSignals,type SignalOutcome } from "./signal-checker.js";
@@ -202,7 +201,9 @@ function installResolvedPersonas(
 }
 
 export type RunnerOpts = {
+  /** Explicit provider capability. There is no implicit mock/local provider fallback. */
   providerFactory?: (llmConfig: LLMConfig, agentId: string) => LLMProvider;
+  /** Explicit provider mode; omitting it is a setup error, not a silent mock selection. */
   llmMode?: "mock" | "local";
   pulseLimit?: number;
   /** Run every pulse with these engine stages switched off (the mechanism-off arm). */
@@ -376,10 +377,20 @@ export class MeasurementScenarioRunner {
     }
 
     let tracking: TrackingRuntime | undefined;
-    const providerFactory =
-      opts.providerFactory ?? (opts.llmMode === "local" ? undefined : measurementPersonaAwareProviderFactory(packs, scenario.seed));
+    if (opts.providerFactory === undefined) {
+      throw new Error(
+        "MeasurementScenarioRunner requires an explicit providerFactory capability; no implicit mock/local provider is selected. Machinery-only mock fixtures must explicitly pass measurementPersonaAwareProviderFactory.",
+      );
+    }
+    if (opts.llmMode === undefined) {
+      throw new Error("MeasurementScenarioRunner requires explicit llmMode; mock is never selected by omission");
+    }
+    if (opts.llmMode === "local" && !Number.isSafeInteger(opts.seed)) {
+      throw new Error("MeasurementScenarioRunner local mode requires an explicit integer sampling seed; no default seed is used");
+    }
+    const providerFactory = opts.providerFactory;
     const handle = await buildMeasurementSimulation(
-      scenarioToConfig(scenario, opts.llmMode ?? "mock", opts.seed, { personaResolver: opts.personaResolver, personas: opts.personas }, opts.modelId),
+      scenarioToConfig(scenario, opts.llmMode, opts.seed, { personaResolver: opts.personaResolver, personas: opts.personas }, opts.modelId),
       {
         agentRuntimeFactory: (registry) => {
           installResolvedPersonas(registry, scenario, personaResolver);
@@ -564,6 +575,13 @@ export function countFallbacks(
 
 // ── Config / state builders ──────────────────────────────────────────────────
 
+function requireExplicitLocalSeed(seed: number | undefined): number {
+  if (typeof seed !== "number" || !Number.isSafeInteger(seed)) {
+    throw new Error("measurement scenarioToConfig local mode requires an explicit integer sampling seed; no default seed is used");
+  }
+  return seed;
+}
+
 // Exported for tests: proves an AgentSeedSpec.hiddenObjective (and
 // .scenarioContext) actually reach the agent's promptProfile, not just
 // scenario metadata.
@@ -607,10 +625,10 @@ export function scenarioToConfig(
       persona,
       promptProfile,
       llm: llmMode === "local"
-        ? measurementWitnessLLMConfig(pack, seed ?? 42, optsModelId)
+        ? measurementWitnessLLMConfig(pack, requireExplicitLocalSeed(seed), optsModelId)
         : {
             providerType: "mock",
-            modelName: "persona-aware-mock",
+            modelName: optsModelId ?? "persona-aware-mock",
             maxInputTokens: 2048,
             maxOutputTokens: 512,
             temperature: 0.7,
