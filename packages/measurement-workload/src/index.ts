@@ -218,6 +218,33 @@ const CAPABILITY_KEYS = ["witness", "executeScenario", "stepWrapCapabilities", "
 const WITNESS_KEYS = ["complete"] as const;
 const RESULT_KEYS = ["kind", "schemaVersion", "rowId", "ordinal", "content", "usage", "latencyMs", "model", "requestedModel", "routedModel", "fallbackAttempts", "finishReason"] as const;
 const USAGE_KEYS = ["inputTokens", "outputTokens"] as const;
+const SCENARIO_ARTIFACT_REQUIRED_KEYS = [
+  "scenarioId",
+  "events",
+  "agentStates",
+  "llmCalls",
+  "fallbackCount",
+  "operatorFailures",
+  "probeResults",
+  "signalResults",
+  "passedSignals",
+  "totalSignals",
+  "latencyMs",
+  "pulseResults",
+  "promptVersions",
+  "templateVersions",
+] as const;
+const SCENARIO_ARTIFACT_OPTIONAL_KEYS = [
+  "recoveredFallbacks",
+  "fallbackNoOps",
+  "operatorEventCounts",
+  "llmFailures",
+  "memoryProposals",
+  "holdConsults",
+  "skippedSignals",
+  "providerCalls",
+] as const;
+const SCENARIO_ARTIFACT_KEYS = [...SCENARIO_ARTIFACT_REQUIRED_KEYS, ...SCENARIO_ARTIFACT_OPTIONAL_KEYS] as const;
 
 
 export function canonicalJson(value: unknown): string {
@@ -230,6 +257,10 @@ function canonicalize(value: unknown): string {
   if (typeof value === "boolean" || typeof value === "string") return JSON.stringify(value);
   if (typeof value === "number") {
     if (!Number.isFinite(value)) throw new Error("canonical JSON rejects non-finite numbers");
+    // Exact canonical semantics do not silently collapse the ECMAScript -0/0
+    // distinction after the fact: negative zero is outside the accepted input
+    // contract rather than an undocumented collision with positive zero.
+    if (Object.is(value, -0)) throw new Error("canonical JSON rejects negative zero");
     return JSON.stringify(value);
   }
   if (Array.isArray(value)) {
@@ -629,21 +660,86 @@ function validateWitnessResult(result: MeasurementCallResult, rowId: string, ord
 }
 
 function validateScenarioArtifact(artifact: ScenarioRunArtifact, scenarioId: string, rowId: string): void {
+  const fail = (message: string): never => {
+    throw new MeasurementWorkloadError("invalid_scenario_artifact", message, { rowId });
+  };
   if (!isPlainObject(artifact)) {
-    throw new MeasurementWorkloadError("invalid_scenario_artifact", "scenario executor did not return an object", { rowId });
+    fail("scenario executor did not return a plain object");
+  }
+  requireExactKeys(artifact, SCENARIO_ARTIFACT_KEYS, "scenario artifact", "invalid_scenario_artifact");
+  for (const key of SCENARIO_ARTIFACT_REQUIRED_KEYS) {
+    if (!Object.hasOwn(artifact, key)) fail(`scenario artifact missing required core key ${key}`);
+  }
+  if (typeof artifact.scenarioId !== "string" || artifact.scenarioId.length === 0) {
+    fail("scenario artifact scenarioId must be a non-empty string");
   }
   if (artifact.scenarioId !== scenarioId) {
-    throw new MeasurementWorkloadError(
-      "invalid_scenario_artifact",
-      `scenario artifact id ${String(artifact.scenarioId)} does not match manifest scenario ${scenarioId}`,
-      { rowId },
-    );
+    fail(`scenario artifact id ${String(artifact.scenarioId)} does not match manifest scenario ${scenarioId}`);
   }
-  if (!(artifact.llmCalls instanceof Map)) {
-    throw new MeasurementWorkloadError("invalid_scenario_artifact", "scenario artifact llmCalls must be a Map", { rowId });
+  const denseArray = (value: unknown): value is unknown[] => {
+    if (!Array.isArray(value)) return false;
+    if (Object.getOwnPropertySymbols(value).length > 0) return false;
+    const ownNames = Object.getOwnPropertyNames(value);
+    if (ownNames.some((key) => key !== "length" && Object.getOwnPropertyDescriptor(value, key)?.enumerable !== true)) return false;
+    if (ownNames.some((key) => key !== "length" && (!/^(?:0|[1-9][0-9]*)$/u.test(key) || Number(key) >= value.length))) return false;
+    for (let index = 0; index < value.length; index += 1) {
+      if (!Object.hasOwn(value, index)) return false;
+    }
+    return true;
+  };
+  if (!denseArray(artifact.events) || !denseArray(artifact.probeResults) || !denseArray(artifact.signalResults)) {
+    fail("scenario artifact events/probeResults/signalResults must be dense arrays");
   }
-  if (!Array.isArray(artifact.events) || !Array.isArray(artifact.probeResults) || !Array.isArray(artifact.signalResults)) {
-    throw new MeasurementWorkloadError("invalid_scenario_artifact", "scenario artifact events/probeResults/signalResults must be arrays", { rowId });
+  if (!denseArray(artifact.promptVersions) || !denseArray(artifact.templateVersions)
+    || !artifact.promptVersions.every((entry) => typeof entry === "string")
+    || !artifact.templateVersions.every((entry) => typeof entry === "string")) {
+    fail("scenario artifact promptVersions/templateVersions must be dense string arrays");
+  }
+  if (!(artifact.agentStates instanceof Map) || !(artifact.llmCalls instanceof Map)) {
+    fail("scenario artifact agentStates/llmCalls must be Maps");
+  }
+  for (const key of artifact.agentStates.keys()) {
+    if (typeof key !== "string") fail("scenario artifact agentStates has a non-string key");
+  }
+  for (const key of artifact.llmCalls.keys()) {
+    if (typeof key !== "string") fail("scenario artifact llmCalls has a non-string key");
+  }
+  const nonnegativeInteger = (value: unknown): boolean => Number.isSafeInteger(value) && (value as number) >= 0;
+  for (const key of ["fallbackCount", "operatorFailures", "passedSignals", "totalSignals", "pulseResults"] as const) {
+    if (!nonnegativeInteger(artifact[key])) fail(`scenario artifact ${key} must be a nonnegative safe integer`);
+  }
+  if (typeof artifact.latencyMs !== "number" || !Number.isFinite(artifact.latencyMs) || artifact.latencyMs < 0) {
+    fail("scenario artifact latencyMs must be a nonnegative finite number");
+  }
+  for (const key of ["recoveredFallbacks", "fallbackNoOps", "skippedSignals", "providerCalls"] as const) {
+    if (artifact[key] !== undefined && !nonnegativeInteger(artifact[key])) {
+      fail(`scenario artifact ${key} must be a nonnegative safe integer when present`);
+    }
+  }
+  if (artifact.llmFailures !== undefined && !denseArray(artifact.llmFailures)) {
+    fail("scenario artifact llmFailures must be a dense array when present");
+  }
+  if (artifact.operatorEventCounts !== undefined) {
+    if (!isPlainObject(artifact.operatorEventCounts)) fail("scenario artifact operatorEventCounts must be a plain object when present");
+    if (Object.values(artifact.operatorEventCounts).some((count) => !nonnegativeInteger(count))) {
+      fail("scenario artifact operatorEventCounts values must be nonnegative safe integers");
+    }
+  }
+  if (artifact.memoryProposals !== undefined) {
+    if (!isPlainObject(artifact.memoryProposals)) fail("scenario artifact memoryProposals must be a plain object when present");
+    requireExactKeys(artifact.memoryProposals, ["accepted", "dropped"], "scenario artifact memoryProposals", "invalid_scenario_artifact");
+    if (!nonnegativeInteger(artifact.memoryProposals.accepted) || !nonnegativeInteger(artifact.memoryProposals.dropped)) {
+      fail("scenario artifact memoryProposals must have nonnegative integer accepted/dropped counts when present");
+    }
+  }
+  if (artifact.holdConsults !== undefined) {
+    if (!isPlainObject(artifact.holdConsults)) fail("scenario artifact holdConsults must be a plain object when present");
+    requireExactKeys(artifact.holdConsults, ["total", "voiced", "broke"], "scenario artifact holdConsults", "invalid_scenario_artifact");
+    if (!nonnegativeInteger(artifact.holdConsults.total)
+      || !nonnegativeInteger(artifact.holdConsults.voiced)
+      || !nonnegativeInteger(artifact.holdConsults.broke)) {
+      fail("scenario artifact holdConsults must have nonnegative integer total/voiced/broke counts when present");
+    }
   }
 }
 
@@ -703,12 +799,16 @@ function requireExactKeys(
   value: Record<string, unknown>,
   allowed: readonly string[],
   label: string,
-  code: "invalid_manifest" | "invalid_capability" | "invalid_witness_result" = "invalid_manifest",
+  code: "invalid_manifest" | "invalid_capability" | "invalid_witness_result" | "invalid_scenario_artifact" = "invalid_manifest",
 ): void {
-  // Exact-shape validation must see hidden own string keys too; otherwise a
-  // non-enumerable foreign field could bypass the same boundary that rejects
-  // its enumerable spelling. Allowed optional keys are still type-checked by
-  // the caller when present.
+  // Exact-shape validation must see hidden own string and symbol keys too;
+  // otherwise a non-enumerable foreign field could bypass the same boundary
+  // that rejects its enumerable spelling. Allowed optional keys are still
+  // type-checked by the caller when present.
+  const symbols = Object.getOwnPropertySymbols(value);
+  if (symbols.length > 0) {
+    throw new MeasurementWorkloadError(code, `${label} has foreign own symbol key(s): ${symbols.map((symbol) => String(symbol)).join(", ")}`);
+  }
   const keys = Object.getOwnPropertyNames(value).sort();
   const want = [...allowed].sort();
   const extra = keys.filter((key) => !want.includes(key));
@@ -759,24 +859,33 @@ function isSecretOrTransportKey(key: string): boolean {
   // not measurement data, so ordinary compounds such as OPENAI_BASEURL,
   // openai_baseurl, apiendpoint, APIENDPOINT, baseuri, BASEURI, and their
   // fullwidth compatibility variants reduce to forbidden url/uri/endpoint
-  // substrings. Accepted measurement token metadata is limited to exactly the
-  // schema spellings inputTokensEstimate, maxInputTokens, and maxOutputTokens.
-  // Those narrow exceptions do not generalize: bare tokens, accessTokens,
-  // refreshTokens, tokenCount, and every other token-containing spelling fail
-  // closed because they are ambiguous credential/material containers in a
-  // provider-wire object. Broad substring rejection is intentional here:
-  // benign-looking security is rejected because it contains uri, and imageUrl
-  // is rejected although this repository's actual image input uses
-  // mediaType/base64. The boundary prefers these visible false positives over
-  // transport or credential aliasing.
+  // substrings. Ordinary provider authority compounds are included even when
+  // they do not contain url/uri/endpoint as a contiguous substring: auth,
+  // api_base/apiBase/openaiApiBase, basePath, host/openaiHost,
+  // server/origin/domain/port authority compounds, and provider-suffixed
+  // credential containers such as openaiKey or anthropicKey. Accepted
+  // measurement token metadata is limited to exactly the schema spellings
+  // inputTokensEstimate, maxInputTokens, and maxOutputTokens. Those narrow
+  // exceptions do not generalize: bare tokens, accessTokens, refreshTokens,
+  // tokenCount, and every other token-containing spelling fail closed because
+  // they are ambiguous credential/material containers in a provider-wire
+  // object. Broad substring rejection is intentional here: benign-looking
+  // security is rejected because it contains uri, imageUrl is rejected although
+  // this repository's actual image input uses mediaType/base64, author-like
+  // spellings are rejected because they contain auth, every key-containing
+  // spelling is treated as a possible credential container, singular and plural
+  // credential spellings are rejected, and base-containing spellings are treated
+  // as possible provider base/endpoint authority. The boundary prefers these
+  // visible false positives over transport or credential aliasing.
   if (key === "inputTokensEstimate" || key === "maxInputTokens" || key === "maxOutputTokens") return false;
   const normalized = normalizedKeyText(key);
-  if (normalized.includes("secret") || normalized.includes("password") || normalized.includes("authorization")) return true;
-  if (normalized.includes("credentials") || normalized.includes("bearer")) return true;
-  if (normalized.includes("privatekey") || normalized.includes("accesskey")) return true;
-  if (normalized.includes("apikey")) return true;
+  if (normalized.includes("secret") || normalized.includes("password") || normalized.includes("auth")) return true;
+  if (normalized.includes("credential") || normalized.includes("bearer")) return true;
+  if (normalized.includes("key")) return true;
   if (normalized.includes("token")) return true;
   if (normalized.includes("url") || normalized.includes("uri") || normalized.includes("endpoint")) return true;
+  if (normalized.includes("base") || normalized.includes("host")) return true;
+  if (normalized.includes("server") || normalized.includes("origin") || normalized.includes("domain") || normalized.includes("port")) return true;
   return false;
 }
 

@@ -166,6 +166,81 @@ describe("measurement workload boundary — machinery-only structural fixtures",
     expect(result.witness).toEqual({ callsAccepted: 0, maxCallsPerRow: 6 });
   });
 
+  it("enforces the exact required scenario-artifact core shape and rejects malformed map keys", async () => {
+    const { witness } = witnessReturning();
+    const executeWithArtifact = async (mutate: (artifact: Record<string, unknown>) => void) => {
+      const artifact: Record<string, unknown> = { ...fixtureArtifact() };
+      mutate(artifact);
+      await expect(executeMeasurementRow(fixtureManifest(), {
+        witness,
+        // Narrow negative-fixture cast: the mutation callback intentionally
+        // makes this object violate the ScenarioRunArtifact contract.
+        executeScenario: () => Promise.resolve(artifact as ScenarioRunArtifact),
+      })).rejects.toMatchObject({ code: "invalid_scenario_artifact" });
+    };
+
+    await executeWithArtifact((artifact) => {
+      artifact["foreignArtifactKey"] = true;
+    });
+    await executeWithArtifact((artifact) => {
+      Object.defineProperty(artifact, "hiddenForeignArtifactKey", { value: true, enumerable: false, configurable: true });
+    });
+    await executeWithArtifact((artifact) => {
+      Object.defineProperty(artifact, Symbol("foreignArtifact"), { value: true, enumerable: false, configurable: true });
+    });
+    await executeWithArtifact((artifact) => {
+      delete artifact["agentStates"];
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["events"] = {};
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["latencyMs"] = "0";
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["fallbackCount"] = 1.5;
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["llmCalls"] = new Map([[{ objectKey: true }, 1]]);
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["agentStates"] = new Map([[{ objectKey: true }, {}]]);
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["promptVersions"] = ["valid", 7];
+    });
+    await executeWithArtifact((artifact) => {
+      const sparse = [1];
+      sparse.length = 3;
+      artifact["events"] = sparse;
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["memoryProposals"] = { accepted: 0, dropped: 0, foreign: true };
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["holdConsults"] = { total: 0, voiced: 0, broke: 0, foreign: true };
+    });
+    await executeWithArtifact((artifact) => {
+      const events: unknown[] = [];
+      Object.defineProperty(events, "foreign", { value: true, enumerable: false });
+      artifact["events"] = events;
+    });
+
+    const validArtifact = fixtureArtifact();
+    validArtifact.recoveredFallbacks = 0;
+    validArtifact.fallbackNoOps = 0;
+    validArtifact.operatorEventCounts = {};
+    validArtifact.llmFailures = [];
+    validArtifact.memoryProposals = { accepted: 0, dropped: 0 };
+    validArtifact.skippedSignals = 0;
+    validArtifact.providerCalls = 0;
+    const validResult = await executeMeasurementRow(fixtureManifest(), {
+      witness,
+      executeScenario: () => Promise.resolve(validArtifact),
+    });
+    expect(validResult.consultCounts.total).toBe(3);
+  });
+
   it("emits provider calls only as row-bound witness requests without transport or secret fields", async () => {
     const { witness, requests } = witnessReturning();
     await exerciseProvider(fixtureManifest(), witness);
@@ -432,6 +507,27 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       { nested: { "ＢＡＳＥＵＲＬ": "https://provider.invalid" } },
       { nested: [{ deeper: [{ "ＡＣＣＥＳＳＴＯＫＥＮＳ": ["secret"] }] }] },
       { nested: { "ＩＮＰＵＴＴＯＫＥＮＳＥＳＴＩＭＡＴＥ": 10 } },
+      { nested: { auth: "secret" } },
+      { nested: { api_base: "https://provider.invalid" } },
+      { nested: { openai_api_base: "https://provider.invalid" } },
+      { nested: { OPENAI_API_BASE: "https://provider.invalid" } },
+      { nested: { openaiApiBase: "https://provider.invalid" } },
+      { nested: { apiBase: "https://provider.invalid" } },
+      { nested: { basePath: "https://provider.invalid" } },
+      { nested: { host: "provider.invalid" } },
+      { nested: { openaiHost: "provider.invalid" } },
+      { nested: { openaiKey: "secret" } },
+      { nested: { anthropicKey: "secret" } },
+      { nested: { openaiKeyMaterial: "secret" } },
+      { nested: { openaiCredential: "secret" } },
+      { nested: { openaiBase: "https://provider.invalid" } },
+      { nested: { keychain: "secret" } },
+      { nested: { apiServer: "provider.invalid" } },
+      { nested: { provider_origin: "https://provider.invalid" } },
+      { nested: { OPENAI_DOMAIN: "provider.invalid" } },
+      { nested: { providerPort: 443 } },
+      { nested: [{ deeper: { "ＯＰＥＮＡＩ＿ＡＰＩ＿ＢＡＳＥ": "https://provider.invalid" } }] },
+      { nested: { "openai—api—base": "https://provider.invalid" } },
     ];
     for (const extraBody of forbiddenBodies) {
       const { witness, requests } = witnessReturning();
@@ -482,6 +578,8 @@ describe("measurement workload boundary — machinery-only structural fixtures",
     }
     expect(canonicalJson([])).toBe("[]");
     expect(canonicalJson([null, false, "x"])).toBe("[null,false,\"x\"]");
+    expect(() => canonicalJson({ x: -0 })).toThrow(/negative zero/u);
+    expect(canonicalJson({ x: 0 })).toBe("{\"x\":0}");
     const prototypeless = Object.create(null) as Record<string, unknown>;
     prototypeless["b"] = 1;
     prototypeless["a"] = [true];
@@ -529,6 +627,12 @@ describe("measurement workload boundary — machinery-only structural fixtures",
     });
     await expect(exerciseProvider(fixtureManifest(), hiddenForeign.witness)).rejects.toMatchObject({ code: "invalid_witness_result" });
     expect(hiddenForeign.requests).toHaveLength(1);
+
+    const symbolForeign = witnessReturning((_request, result) => {
+      Object.defineProperty(result, Symbol("foreignWitnessResult"), { value: true, enumerable: false, configurable: true });
+    });
+    await expect(exerciseProvider(fixtureManifest(), symbolForeign.witness)).rejects.toMatchObject({ code: "invalid_witness_result" });
+    expect(symbolForeign.requests).toHaveLength(1);
 
     const valid = witnessReturning((_request, result) => {
       result.requestedModel = "fixture-model";

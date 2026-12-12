@@ -118,13 +118,25 @@ function mutateSharedZodImporter(root, specifier, version) {
   });
 }
 
-function addZodPackageResolution(root, version) {
+function mutateServerUndiciImporter(root, specifier, version) {
+  mutateLockfileImporter(root, "packages/server", (block) => {
+    const original = "      undici:\n        specifier: ^7.29.1\n        version: 7.30.5";
+    assert.ok(block.includes(original), "fixture did not inspect the intended packages/server undici importer");
+    return block.replace(original, `      undici:\n        specifier: ${specifier}\n        version: ${version}`);
+  });
+}
+
+function addPackageResolution(root, packageName, version) {
   mutateText(root, "pnpm-lock.yaml", (text) => {
-    const entry = `\n  zod@${version}:\n    resolution: {integrity: sha512-fixture-only-not-a-real-package}\n`;
+    const entry = `\n  ${packageName}@${version}:\n    resolution: {integrity: sha512-fixture-only-not-a-real-package}\n`;
     const mutated = text.replace("\nsnapshots:\n", `${entry}\nsnapshots:\n`);
-    assert.notEqual(mutated, text, "fixture did not add zod package resolution");
+    assert.notEqual(mutated, text, `fixture did not add ${packageName} package resolution`);
     return mutated;
   });
+}
+
+function addZodPackageResolution(root, version) {
+  addPackageResolution(root, "zod", version);
 }
 
 function addSnapshotKey(root, key) {
@@ -235,11 +247,115 @@ test("negative mutation matrix (machinery-only)", async (t) => {
     ["regenerated own property descriptor extraction", "const mutationDesc=Object.getOwnPropertyDescriptor(process,\"exit\"); mutationDesc.value(1);", /ambient-root:/u],
     ["regenerated optional process chain", "process?.exit?.(1);", /ambient-root:/u],
     ["regenerated optional global eval chain", "globalThis?.eval?.(\"1+1\");", /ambient-root:/u],
+    ["regenerated arrow constructor prototype access", "const mutationConstructorArrow=(()=>0).constructor; void mutationConstructorArrow;", /ambient-constructor-prototype-access/u],
+    ["regenerated constructor process evaluation", "const mutationConstructorArrow=(()=>0).constructor; mutationConstructorArrow(\"return process\")().exit(1);", /ambient-constructor-prototype-access/u],
+    ["regenerated string constructor chain", "const mutationConstructorString=\"\".constructor.constructor; void mutationConstructorString;", /ambient-constructor-prototype-access/u],
+    ["regenerated object constructor chain", "const mutationConstructorObject=({}).constructor.constructor; void mutationConstructorObject;", /ambient-constructor-prototype-access/u],
+    ["regenerated async constructor access", "const mutationConstructorAsync=(async()=>0).constructor; void mutationConstructorAsync;", /ambient-constructor-prototype-access/u],
+    ["regenerated generator constructor access", "const mutationConstructorGenerator=(function*(){yield 0;}).constructor; void mutationConstructorGenerator;", /ambient-constructor-prototype-access/u],
+    ["regenerated async generator constructor access", "const mutationConstructorAsyncGenerator=(async function*(){yield 0;}).constructor; void mutationConstructorAsyncGenerator;", /ambient-constructor-prototype-access/u],
+    ["regenerated element constructor access", "const mutationConstructorElement=(()=>0)[\"constructor\"]; void mutationConstructorElement;", /ambient-constructor-prototype-access/u],
+    ["regenerated destructured constructor access", "const {constructor:mutationConstructorDestructured}=(()=>0); void mutationConstructorDestructured;", /ambient-constructor-prototype-access/u],
+    ["regenerated literal destructured constructor access", "const {\"constructor\":mutationConstructorDestructured}=(()=>0); void mutationConstructorDestructured;", /ambient-constructor-prototype-access/u],
+    ["regenerated computed destructured constructor access", "const {[\"constructor\"]:mutationConstructorDestructured}=(()=>0); void mutationConstructorDestructured;", /ambient-constructor-prototype-access/u],
+    ["regenerated constructor descriptor reflection", "const mutationConstructorDescriptor=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(()=>0),\"constructor\"); void mutationConstructorDescriptor;", /ambient-constructor-prototype-access/u],
   ]) {
     await t.test(`${name} fails closed after inventory regeneration`, (st) => {
       expectRegeneratedFailure(st, name, (root) => mutateSourceAndDist(root, snippet), pattern);
     });
   }
+
+  for (const specifier of [
+    "nanoid//nonsecure",
+    "nanoid/./nonsecure",
+    "nanoid/../index.js",
+    "nanoid/nonsecure",
+    "zod//v4",
+    "zod/v4/",
+    "zod/%2e%2e/index.js",
+    "zod//v4/core",
+    "zod/not-exported",
+    "zod/v4/locales/en",
+    "zod/v4/locales/not-a-locale.js",
+  ]) {
+    await t.test(`invalid pinned external subpath ${specifier} fails closed after regeneration`, (st) => {
+      expectRegeneratedFailure(st, `invalid external subpath ${specifier}`, (root) => mutateSourceAndDist(root, `import ${JSON.stringify(specifier)};`), /external-subpath|unresolved closure edge/u);
+    });
+  }
+
+  await t.test("lockfile-consistent but non-pinned runtime external version fails closed", (st) => {
+    expectRegeneratedFailure(st, "nanoid version substitution", (root) => {
+      mutatePackageJson(root, "packages/shared", (document) => {
+        document.dependencies.nanoid = "3.3.12";
+      });
+      mutateLockfileImporter(root, "packages/shared", (block) => {
+        const original = "      nanoid:\n        specifier: ^5.1.16\n        version: 5.1.16";
+        assert.ok(block.includes(original), "fixture did not inspect the intended packages/shared nanoid importer");
+        return block.replace(original, "      nanoid:\n        specifier: 3.3.12\n        version: 3.3.12");
+      });
+    }, /reviewed-external-version-mismatch|unresolved closure edge/u);
+  });
+
+  for (const [name, sourceSnippet, distSnippet] of [
+    [
+      "server source measurement export bypass",
+      "import { mockOpener as bypassedExportMockOpener } from \"../../server/src/llm/mock-voices.js\"; void bypassedExportMockOpener;",
+      "import { mockOpener as bypassedExportMockOpener } from \"../../server/dist/llm/mock-voices.js\"; void bypassedExportMockOpener;",
+    ],
+    [
+      "server source wall-clock machinery export bypass",
+      "import { WallClockPulseLoop as bypassedWallClockLoop } from \"../../server/src/simulation/wall-clock-pulse-loop.js\"; void bypassedWallClockLoop;",
+      "import { WallClockPulseLoop as bypassedWallClockLoop } from \"../../server/dist/simulation/wall-clock-pulse-loop.js\"; void bypassedWallClockLoop;",
+    ],
+  ]) {
+    await t.test(`${name} fails closed after regeneration`, (st) => {
+      expectRegeneratedFailure(st, name, (root) => {
+        copyPackageRuntimeTree(root, "server");
+        fs.appendFileSync(path.join(root, "packages/measurement-workload/src/index.ts"), `\n${sourceSnippet}\n`);
+        fs.appendFileSync(path.join(root, "packages/measurement-workload/dist/index.js"), `\n${distSnippet}\n`);
+      }, /cross-package-relative-export-bypass|unresolved closure edge/u);
+    });
+  }
+
+  await t.test("symlinked package ancestor fails closed after regeneration", (st) => {
+    expectRegeneratedFailure(st, "symlinked server dist ancestor", (root) => {
+      const substitute = path.join(root, "substituted-server-dist");
+      fs.cpSync(path.join(REPO, "packages/server/dist"), substitute, { recursive: true });
+      fs.rmSync(path.join(root, "packages/server/dist"), { recursive: true, force: true });
+      fs.symlinkSync(substitute, path.join(root, "packages/server/dist"), "dir");
+    }, /path-substitution:symlinked-ancestor|unresolved closure edge/u);
+  });
+
+  await t.test("constructor object keys, export aliases, comments, strings, and type positions remain positive controls", (st) => {
+    expectRegeneratedSuccess(st, "constructor key positive controls", (root) => {
+      fs.appendFileSync(path.join(root, "packages/measurement-workload/src/index.ts"), `
+const constructorKeySurface = { constructor: 1 };
+type ConstructorKeyType = { constructor: string };
+type ConstructorTypeQuery = typeof constructorKeySurface.constructor;
+export { constructorKeySurface as constructor };
+const constructorCommentOrStringOnly = "value.constructor is text here";
+// value.constructor is comment text here
+void constructorCommentOrStringOnly;
+`);
+      fs.appendFileSync(path.join(root, "packages/measurement-workload/dist/index.js"), `
+const constructorKeySurface = { constructor: 1 };
+export { constructorKeySurface as constructor };
+const constructorCommentOrStringOnly = "value.constructor is text here";
+// value.constructor is comment text here
+void constructorCommentOrStringOnly;
+`);
+    });
+  });
+
+  await t.test("valid pinned external package and exported-subpath positives regenerate and check", (st) => {
+    expectRegeneratedSuccess(st, "valid external subpaths", (root) => {
+      // Positive external resolution must remain dependency-correct as well as
+      // export-correct: shared is the package that actually pins nanoid/zod.
+      for (const file of ["packages/shared/src/utils/id.ts", "packages/shared/dist/utils/id.js"]) {
+        fs.appendFileSync(path.join(root, file), "\nimport \"nanoid\"; import \"nanoid/non-secure\"; import \"zod\"; import \"zod/v4\"; import \"zod/v4/core\"; import \"zod/v4/locales/en.js\"; import \"zod/v4/locales/en.cjs\";\n");
+      }
+    });
+  });
 
   await t.test("substituted package export follows real resolution and fails closed", (st) => {
     expectRegeneratedFailure(st, "substituted export", (root) => {
@@ -470,21 +586,25 @@ test("negative mutation matrix (machinery-only)", async (t) => {
 });
 
 test("exact decimal and zero-major caret positive controls regenerate and check successfully", async (t) => {
+  // Use production-only server/undici entries for generic lockfile arithmetic
+  // positives. zod/nanoid are runtime-pinned measurement externals whose export
+  // surfaces are version-exact; synthetic versions of those packages are not a
+  // valid positive runtime-resolution narrative.
   for (const [specifier, locked, synthetic] of [
-    ["4.6.7", "4.6.7", false],
+    ["7.30.5", "7.30.5", false],
     ["9007199254740993.0.0", "9007199254740993.0.0", true],
     ["^0.2.3", "0.2.4", true],
     ["^0.0.3", "0.0.3", true],
   ]) {
     await t.test(`${specifier} satisfied exactly by ${locked}`, (st) => {
       expectRegeneratedSuccess(st, `positive lockfile control ${specifier} ${locked}`, (root) => {
-        mutatePackageJson(root, "packages/shared", (document) => {
-          document.dependencies.zod = specifier;
+        mutatePackageJson(root, "packages/server", (document) => {
+          document.dependencies.undici = specifier;
         });
-        mutateSharedZodImporter(root, specifier, locked);
+        mutateServerUndiciImporter(root, specifier, locked);
         if (synthetic) {
-          addZodPackageResolution(root, locked);
-          addSnapshotKey(root, `zod@${locked}`);
+          addPackageResolution(root, "undici", locked);
+          addSnapshotKey(root, `undici@${locked}`);
         }
       });
     });
@@ -493,14 +613,14 @@ test("exact decimal and zero-major caret positive controls regenerate and check 
 
 test("concrete simple multi-peer and nested pnpm peer suffixes regenerate and check successfully", async (t) => {
   for (const locked of [
-    "4.6.7(zod@4.6.7)",
-    "4.6.7(zod@4.6.7)(nanoid@5.1.16)",
-    "4.6.7(zod@4.6.7(nanoid@5.1.16))(nanoid@5.1.16)",
+    "7.30.5(zod@4.6.7)",
+    "7.30.5(zod@4.6.7)(nanoid@5.1.16)",
+    "7.30.5(zod@4.6.7(nanoid@5.1.16))(nanoid@5.1.16)",
   ]) {
     await t.test(`concrete peer suffix ${locked}`, (st) => {
       expectRegeneratedSuccess(st, `positive peer suffix ${locked}`, (root) => {
-        mutateSharedZodImporter(root, "^4.6.7", locked);
-        addSnapshotKey(root, `zod@${locked}`);
+        mutateServerUndiciImporter(root, "^7.29.1", locked);
+        addSnapshotKey(root, `undici@${locked}`);
       });
     });
   }

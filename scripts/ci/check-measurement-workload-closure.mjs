@@ -76,6 +76,59 @@ const EMBEDDED_HOTEL_FEATURE_PATH = /(?:^|\/)(?:hotel-[^/]+|room-speech-arbiter|
 // for this closure, not a claim that the two packages are behaviorally safe.
 const ALLOWED_WORKLOAD_BUILTINS = new Set(["node:crypto"]);
 const REVIEWED_MEASUREMENT_RUNTIME_EXTERNALS = new Set(["nanoid", "zod"]);
+/**
+ * Exact runtime export surfaces of the reviewed pinned packages, transcribed
+ * into executable policy rather than approximating every specifier as package
+ * root. These are the Node 22 import-resolution surfaces for the locked
+ * nanoid@5.1.16 and zod@4.6.7 packages used by this closure: exact keys map to
+ * their runtime target after ordinary import/default condition selection;
+ * types/browser/react-native/require conditions are not runtime import targets
+ * here. The single zod trailing-star export is represented separately and is
+ * further constrained to the exact runtime .js/.cjs locale files present in the
+ * pinned package, so extensionless or nonexistent aliases do not masquerade as
+ * loadable closure. This is deliberately narrow pinned-package policy, not
+ * broad package-manager support.
+ */
+const ZOD_4_6_7_LOCALE_STEMS = [
+  "ar", "az", "be", "bg", "bn", "ca", "ckb", "cs", "da", "de", "el", "en", "eo", "es", "fa", "fi",
+  "fr", "fr-CA", "gu", "he", "hi", "hr", "hu", "hy", "id", "index", "is", "it", "ja", "ka", "kh", "km",
+  "kn", "ko", "lt", "mk", "ms", "ne", "nl", "nn", "no", "ota", "pl", "ps", "pt", "pt-BR", "ro", "ru",
+  "sk", "sl", "sv", "ta", "tg", "th", "tk", "tr", "ua", "uk", "ur", "uz", "vi", "yo", "zh-CN", "zh-TW",
+];
+const REVIEWED_EXTERNAL_EXPORT_TARGETS = {
+  nanoid: {
+    lockedVersion: "5.1.16",
+    exact: {
+      ".": "./index.js",
+      "./non-secure": "./non-secure/index.js",
+      "./package.json": "./package.json",
+    },
+    patterns: [],
+  },
+  zod: {
+    lockedVersion: "4.6.7",
+    exact: {
+      ".": "./index.js",
+      "./compile": "./compile.js",
+      "./locales": "./locales/index.js",
+      "./mini": "./mini/index.js",
+      "./package.json": "./package.json",
+      "./v3": "./v3/index.js",
+      "./v4": "./v4/index.js",
+      "./v4-mini": "./v4-mini/index.js",
+      "./v4/core": "./v4/core/index.js",
+      "./v4/locales": "./v4/locales/index.js",
+      "./v4/mini": "./v4/mini/index.js",
+    },
+    patterns: [
+      {
+        key: "./v4/locales/*",
+        target: "./v4/locales/*",
+        allowedReplacements: new Set(ZOD_4_6_7_LOCALE_STEMS.flatMap((stem) => [`${stem}.js`, `${stem}.cjs`])),
+      },
+    ],
+  },
+};
 const BUILTIN_SPECIFIERS = new Set(builtinModules.flatMap((name) => [name, `node:${name}`]));
 
 const workspacePackageCache = new Map();
@@ -255,6 +308,52 @@ function forbiddenExternal(packageName) {
   return FORBIDDEN_EXTERNALS.some((forbidden) => packageName === forbidden || packageName.startsWith(`${forbidden}/`));
 }
 
+function canonicalExternalSubpath(spec, packageName) {
+  // This is the exact lexical subpath authority for the two pinned reviewed
+  // packages. It is not general npm specifier support: non-ASCII, percent,
+  // backslash, URL-significant, empty, dot, parent, repeated-separator, and
+  // trailing-separator spellings are fail-closed even when some filesystem or
+  // downstream normalizer might alias them. The runtime package export key is
+  // "." for the package root and otherwise exactly "./" plus the canonical
+  // specifier suffix.
+  if (spec === packageName) return { subpath: "." };
+  const suffix = spec.slice(packageName.length);
+  if (!suffix.startsWith("/")) return { invalid: "external-subpath-does-not-start-after-package-name" };
+  if (suffix.endsWith("/")) return { invalid: "external-subpath-trailing-separator" };
+  if (/[^\x21-\x7e]/u.test(suffix) || /[\\%:?#]/u.test(suffix)) return { invalid: "external-subpath-noncanonical-character" };
+  const segments = suffix.slice(1).split("/");
+  if (segments.some((segment) => segment.length === 0)) return { invalid: "external-subpath-empty-or-repeated-separator-segment" };
+  if (segments.some((segment) => segment === "." || segment === "..")) return { invalid: "external-subpath-dot-or-parent-segment" };
+  if (segments.some((segment) => /^\.+$/u.test(segment) || segment.endsWith("."))) return { invalid: "external-subpath-dot-alias-segment" };
+  return { subpath: `.${suffix}` };
+}
+
+function resolveReviewedExternalSubpath(spec, packageName) {
+  if (!REVIEWED_MEASUREMENT_RUNTIME_EXTERNALS.has(packageName)) return { ok: true, subpath: null, target: null };
+  const lexical = canonicalExternalSubpath(spec, packageName);
+  if (lexical.invalid) return { ok: false, reason: lexical.invalid };
+  const surface = REVIEWED_EXTERNAL_EXPORT_TARGETS[packageName];
+  const exactTarget = surface.exact[lexical.subpath];
+  if (exactTarget !== undefined) return { ok: true, subpath: lexical.subpath, target: exactTarget };
+  for (const pattern of surface.patterns) {
+    const star = pattern.key.indexOf("*");
+    const prefix = pattern.key.slice(0, star);
+    const suffix = pattern.key.slice(star + 1);
+    if (!lexical.subpath.startsWith(prefix) || !lexical.subpath.endsWith(suffix)) continue;
+    const replacement = lexical.subpath.slice(prefix.length, lexical.subpath.length - suffix.length);
+    if (replacement.length === 0) return { ok: false, reason: "external-pattern-subpath-empty-star" };
+    const replacementSegments = replacement.split("/");
+    if (replacementSegments.some((segment) => segment.length === 0 || segment === "." || segment === ".." || /^\.+$/u.test(segment) || segment.endsWith("."))) {
+      return { ok: false, reason: "external-pattern-subpath-noncanonical-star" };
+    }
+    if (!pattern.allowedReplacements.has(replacement)) {
+      return { ok: false, reason: "external-pattern-subpath-target-not-in-pinned-package" };
+    }
+    return { ok: true, subpath: lexical.subpath, target: pattern.target.replace("*", replacement) };
+  }
+  return { ok: false, reason: "external-subpath-not-exported-by-reviewed-pinned-package" };
+}
+
 function resolveRelative(importer, spec, mode) {
   const base = path.resolve(path.dirname(importer), spec);
   const candidates = mode === "source"
@@ -264,14 +363,47 @@ function resolveRelative(importer, spec, mode) {
   return found ?? null;
 }
 
-function resolveSpecifier(importer, spec, mode) {
+function lockedRuntimeExternalVersion(lock, importer, packageName) {
+  const importerPackage = packagePathForFile(rel(importer));
+  const importerEntry = importerPackage ? lock?.importers?.[importerPackage] : null;
+  const locked = importerEntry?.dependencies?.[packageName]
+    ?? importerEntry?.optionalDependencies?.[packageName]
+    ?? importerEntry?.peerDependencies?.[packageName]
+    ?? null;
+  if (typeof locked?.version !== "string" || locked.version.length === 0) return null;
+  return stripPeerSuffix(locked.version);
+}
+
+function resolveSpecifier(importer, spec, mode, lock) {
   if (spec.startsWith(".")) {
     const resolved = resolveRelative(importer, spec, mode);
-    return resolved ? { kind: "file", file: resolved } : { kind: "unresolved", reason: "unresolved-relative" };
+    if (!resolved) return { kind: "unresolved", reason: "unresolved-relative" };
+    // Package boundaries are export-surface boundaries. A relative specifier is
+    // legitimate only inside the same workspace package; otherwise it would be
+    // a package-internal bypass around @perfectman/*/measurement exports even
+    // when the target file is visible in the inventory.
+    const importerPackage = packagePathForFile(rel(importer));
+    const targetPackage = packagePathForFile(rel(resolved));
+    if (importerPackage === null || targetPackage === null || importerPackage !== targetPackage) {
+      return {
+        kind: "unresolved",
+        reason: `cross-package-relative-export-bypass:${importerPackage ?? "outside-workspace"}->${targetPackage ?? "outside-workspace"}`,
+      };
+    }
+    return { kind: "file", file: resolved };
   }
   const name = packageRoot(spec);
   if (name.startsWith("@perfectman/")) return resolveWorkspaceSpecifier(spec, mode);
   if (isBuiltin(spec) || BUILTIN_SPECIFIERS.has(spec)) return { kind: "builtin", spec };
+  const externalSubpath = resolveReviewedExternalSubpath(spec, name);
+  if (!externalSubpath.ok) return { kind: "unresolved", reason: externalSubpath.reason };
+  if (REVIEWED_MEASUREMENT_RUNTIME_EXTERNALS.has(name)) {
+    const expectedVersion = REVIEWED_EXTERNAL_EXPORT_TARGETS[name].lockedVersion;
+    const lockedVersion = lockedRuntimeExternalVersion(lock, importer, name);
+    if (lockedVersion !== expectedVersion) {
+      return { kind: "unresolved", reason: `reviewed-external-version-mismatch:${name}@${lockedVersion ?? "missing"}-not-${expectedVersion}` };
+    }
+  }
   return { kind: "external", spec, packageName: name };
 }
 
@@ -369,10 +501,39 @@ function scanText(file, text) {
     return false;
   }
 
+  function isExecutableConstructorRead(node) {
+    // The measurement closure has no legitimate runtime use of constructor.
+    // Rejecting executable constructor member/destructuring reads and direct
+    // constructor-named property-descriptor reflection closes the ordinary
+    // prototype-chain route to the real Function constructor without claiming
+    // proof against string composition or host-object attacks.
+    // Object literal/type member keys are not reads and remain accepted; type
+    // positions are suppressed by the caller's inType tracking.
+    if (ts.isPropertyAccessExpression(node) && node.name.text === "constructor") return true;
+    if (ts.isElementAccessExpression(node)
+      && ts.isStringLiteralLike(node.argumentExpression)
+      && node.argumentExpression.text === "constructor") return true;
+    if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
+      const propertyName = node.propertyName ?? node.name;
+      if ((ts.isIdentifier(propertyName) || ts.isStringLiteralLike(propertyName)) && propertyName.text === "constructor") return true;
+      if (ts.isComputedPropertyName(propertyName)
+        && ts.isStringLiteralLike(propertyName.expression)
+        && propertyName.expression.text === "constructor") return true;
+    }
+    if (ts.isCallExpression(node)
+      && ts.isPropertyAccessExpression(node.expression)
+      && ["getOwnPropertyDescriptor", "defineProperty"].includes(node.expression.name.text)
+      && node.arguments.some((argument) => ts.isStringLiteralLike(argument) && argument.text === "constructor")) return true;
+    return false;
+  }
+
   function walk(node, inType = false) {
     const nowInType = inType || ts.isTypeNode(node) || isTypeOnlyImportExport(node);
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
       dynamicImports.push({ ...position(node), text: node.getText(sf).slice(0, 160) });
+    }
+    if (!nowInType && isExecutableConstructorRead(node)) {
+      ambientFindings.push({ kind: "ambient-constructor-prototype-access", ...position(node) });
     }
     if (!nowInType && ts.isIdentifier(node) && AMBIENT_ROOTS.has(node.text) && !isPropertyKeyRatherThanReference(node)) {
       ambientFindings.push({ kind: `ambient-root:${node.text}`, ...position(node) });
@@ -397,7 +558,30 @@ function packagePathForFile(fileRel) {
   return match ?? null;
 }
 
-function scanGraph(entries, mode) {
+function ancestorPathSubstitution(file) {
+  // lstat every path component without following symlinks. The final file has
+  // its own exact single-link regular-file check below; this control covers the
+  // otherwise invisible substitution of package/src/dist ancestor directories.
+  const relative = path.relative(ROOT, file);
+  if (relative === "" || relative.startsWith("..") || path.isAbsolute(relative)) return "outside-inventory-root";
+  const parsed = path.parse(file);
+  let current = parsed.root;
+  const components = file.slice(parsed.root.length).split(path.sep).filter((component) => component.length > 0);
+  for (const component of components.slice(0, -1)) {
+    current = path.join(current, component);
+    let stat;
+    try {
+      stat = fs.lstatSync(current);
+    } catch {
+      return `missing-ancestor:${rel(current)}`;
+    }
+    if (stat.isSymbolicLink()) return `symlinked-ancestor:${rel(current)}`;
+    if (!stat.isDirectory()) return `non-directory-ancestor:${rel(current)}`;
+  }
+  return null;
+}
+
+function scanGraph(entries, mode, lock) {
   const files = new Map();
   const externals = new Map();
   const builtins = new Map();
@@ -415,6 +599,11 @@ function scanGraph(entries, mode) {
       unresolved.push({ file: rel(file), reason: "missing-file" });
       continue;
     }
+    const substitution = ancestorPathSubstitution(file);
+    if (substitution !== null) {
+      unresolved.push({ file: rel(file), reason: `path-substitution:${substitution}` });
+      continue;
+    }
     if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1) {
       unresolved.push({ file: rel(file), reason: "not-a-single-link-regular-file" });
       continue;
@@ -427,7 +616,7 @@ function scanGraph(entries, mode) {
     for (const finding of scanned.hotelLexicalFindings) hotelLexicalFindings.push({ file: fileRel, ...finding });
 
     for (const edge of scanned.runtimeEdges) {
-      const resolved = resolveSpecifier(file, edge.spec, mode);
+      const resolved = resolveSpecifier(file, edge.spec, mode, lock);
       if (resolved.kind === "file") {
         const resolvedRel = rel(resolved.file);
         files.get(file).deps.push({ ...edge, resolved: resolvedRel });
@@ -772,6 +961,23 @@ Reflect.apply(eval, null, ["1+1"]);
 Reflect.construct(Function, ["return 1"]);
 new WebSocket("wss://example.invalid");
 const mutationCreateRequireAlias = createRequire; mutationCreateRequireAlias("node:module");
+const mutationConstructorArrow = (() => 0).constructor;
+const mutationConstructorAsync = (async () => 0).constructor;
+const mutationConstructorGenerator = (function* () { yield 0; }).constructor;
+const mutationConstructorAsyncGenerator = (async function* () { yield 0; }).constructor;
+const mutationConstructorString = "".constructor.constructor;
+const mutationConstructorObject = ({}).constructor.constructor;
+const mutationConstructorElement = (() => 0)["constructor"];
+const { constructor: mutationConstructorDestructured } = (() => 0);
+const { "constructor": mutationConstructorLiteralDestructured } = (() => 0);
+const { ["constructor"]: mutationConstructorComputedDestructured } = (() => 0);
+const mutationConstructorDescriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(() => 0), "constructor");
+void mutationConstructorDescriptor;
+const mutationConstructorDefine = Object.defineProperty({}, "constructor", { value: 1 });
+void mutationConstructorDefine;
+void mutationConstructorArrow; void mutationConstructorAsync; void mutationConstructorGenerator; void mutationConstructorAsyncGenerator;
+void mutationConstructorString; void mutationConstructorObject; void mutationConstructorElement; void mutationConstructorDestructured;
+void mutationConstructorLiteralDestructured; void mutationConstructorComputedDestructured;
 const surface = { eval: 1 };
 const typedSurface = surface;
 export { typedSurface as eval };
@@ -793,16 +999,22 @@ export { typedSurface as eval };
   if (scanned.ambientFindings.filter((finding) => finding.kind === "ambient-root:eval").length !== 2) {
     failures.push("eval property/export key distinction failed");
   }
+  if (scanned.ambientFindings.filter((finding) => finding.kind === "ambient-constructor-prototype-access").length < 8) {
+    failures.push("constructor member/element/destructuring prototype-access findings missing");
+  }
   const benignKeyScan = scanText(fixture, `
 import type { process as typeOnlyProcess } from "type-only-process";
-import { global as importedGlobalKey } from "key-fixture";
-const keySurface = { global: 1, process: 2, eval: 3 };
-type KeySurfaceType = { global: string; process: string };
+import { global as importedGlobalKey, constructor as importedConstructorKey } from "key-fixture";
+const keySurface = { global: 1, process: 2, eval: 3, constructor: 4 };
+type KeySurfaceType = { global: string; process: string; constructor: string };
+type ConstructorTypeQuery = typeof keySurface.constructor;
 export { keySurface as global };
-const commentAndStringOnly = "global.process.exit(1); process.fetch eval";
-// global.process.exit(1); globalThis.fetch("https://example.invalid")
+export { keySurface as constructor };
+const commentAndStringOnly = "global.process.exit(1); process.fetch eval; value.constructor";
+// global.process.exit(1); globalThis.fetch("https://example.invalid"); value.constructor
 void keySurface;
 void importedGlobalKey;
+void importedConstructorKey;
 `);
   if (benignKeyScan.ambientFindings.length !== 0) {
     failures.push(`property/comment/string/type-only ambient spellings were falsely rejected: ${JSON.stringify(benignKeyScan.ambientFindings)}`);
@@ -812,10 +1024,10 @@ void importedGlobalKey;
 
 function buildInventory() {
   const selfTestFailures = selfTest();
-  const source = scanGraph([workloadEntry("source")], "source");
-  const dist = scanGraph([workloadEntry("dist")], "dist");
   const lockText = fs.readFileSync(abs("pnpm-lock.yaml"), "utf8");
   const lock = YAML.parse(lockText);
+  const source = scanGraph([workloadEntry("source")], "source", lock);
+  const dist = scanGraph([workloadEntry("dist")], "dist", lock);
   const manifests = Object.fromEntries(
     fs.readdirSync(abs("packages"), { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && fs.existsSync(abs(`packages/${entry.name}/package.json`)))
@@ -891,6 +1103,10 @@ function buildInventory() {
       reachableRuntimeClosure: "enforced-fail-closed",
       productionManifestClosure: "inventoried-separately-not-claimed-strictly-clean",
       typeClosure: "inventoried-separately-type-only-edges-do-not-instantiate-runtime-modules",
+      externalSubpathResolution: "exact-narrow-node22-export-surface-policy-for-pinned-nanoid-5.1.16-and-zod-4.6.7",
+      constructorPrototypeAccess: "executable-constructor-member-element-object-destructuring-and-direct-constructor-descriptor-reflection-reads-rejected-not-universal-negative-capability-proof",
+      workspacePackageBoundaries: "cross-package-relative-imports-rejected-as-export-surface-bypasses",
+      pathSubstitution: "scanned-files-single-link-regular-and-all-ancestors-lstat-no-follow-symlink-rejected",
       scientificEvidence: false,
     },
     nodeRequirement: readJson(abs("package.json")).engines?.node ?? null,
