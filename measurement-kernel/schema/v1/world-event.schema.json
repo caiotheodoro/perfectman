@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-world-event-v1",
+  "title": "Host-observed world lifecycle event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "eventSeq",
+    "epochId",
+    "worldId",
+    "role",
+    "backend",
+    "fromState",
+    "toState",
+    "observedAt",
+    "timestampAuthority",
+    "orderingAuthority"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-world-event-v1"
+    },
+    "orderingAuthority": {
+      "const": "host-local-event-sequence"
+    },
+    "timestampAuthority": {
+      "const": "self_asserted_not_external"
+    },
+    "eventSeq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "epochId": {
+      "type": "string"
+    },
+    "worldId": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "backend": {
+      "type": "string"
+    },
+    "fromState": {
+      "type": "string"
+    },
+    "toState": {
+      "type": "string"
+    },
+    "observedAt": {
+      "type": "string"
+    }
+  }
+}

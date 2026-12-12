@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-host-witness-record-v1",
+  "title": "Authoritative host witness transcript record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "hostSeq",
+    "prevRecordSha256",
+    "ingestedAt",
+    "timestampAuthority",
+    "rawFrameSha256",
+    "canonicalFrameSha256",
+    "parseStatus",
+    "validationStatus",
+    "orderingClass",
+    "frame",
+    "invalidationReason",
+    "recordSha256"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-host-witness-record-v1"
+    },
+    "hostSeq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "orderingClass": {
+      "const": "host-local-transcription-order-not-external-causal-truth"
+    },
+    "timestampAuthority": {
+      "const": "self_asserted_not_external"
+    },
+    "prevRecordSha256": {
+      "type": "string"
+    },
+    "ingestedAt": {
+      "type": "string"
+    },
+    "rawFrameSha256": {
+      "type": "string"
+    },
+    "canonicalFrameSha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parseStatus": {
+      "type": "string"
+    },
+    "validationStatus": {
+      "type": "string"
+    },
+    "frame": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "invalidationReason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recordSha256": {
+      "type": "string"
+    }
+  },
+  "x-chain-rule": "recordSha256 is sha256 of canonical record without recordSha256; prevRecordSha256 forms the host-local chain"
+}

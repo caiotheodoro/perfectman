@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-witness-frame-v1",
+  "title": "Guest/agent witness wire frame",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "epochId",
+    "worldId",
+    "streamId",
+    "streamKind",
+    "rowId",
+    "capabilityId",
+    "streamSeq",
+    "witnessKind",
+    "clientRequestId",
+    "payload",
+    "authTag"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-witness-frame-v1"
+    },
+    "streamKind": {
+      "enum": [
+        "workload-control",
+        "workload-events",
+        "model-mediation",
+        "fixture-control"
+      ]
+    },
+    "streamSeq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "witnessKind": {
+      "enum": [
+        "row-open-ack",
+        "model-call-request",
+        "scenario-event",
+        "scenario-complete",
+        "row-close-request",
+        "world-error",
+        "fixture-note"
+      ]
+    },
+    "authTag": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "epochId": {
+      "type": "string"
+    },
+    "worldId": {
+      "type": "string"
+    },
+    "streamId": {
+      "type": "string"
+    },
+    "rowId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^row-[0-9a-f]{32}$"
+    },
+    "capabilityId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "clientRequestId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "x-wire-rules": "length-prefixed UTF-8 JSON, maximum 65536 frame bytes in v1 fixture; HMAC-SHA256 covers canonical frame without authTag; raw bytes are preserved before semantic validation; v1 fixture deliberately carries model-call requests on workload-events as a simplification rather than claiming a separate mediation stream"
+}

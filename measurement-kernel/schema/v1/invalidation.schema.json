@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-invalidation-v1",
+  "title": "Terminal typed invalidation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "invalidationId",
+    "scope",
+    "terminality",
+    "reason",
+    "firstObservingHostSeq",
+    "detailClass",
+    "artifactRefs",
+    "scientificAdmissibility",
+    "retryWording",
+    "observedAt",
+    "timestampAuthority"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-invalidation-v1"
+    },
+    "terminality": {
+      "const": "terminal-no-silent-rerun"
+    },
+    "scientificAdmissibility": {
+      "enum": [
+        "none",
+        "incomplete-no-confirmatory-analysis"
+      ]
+    },
+    "retryWording": {
+      "const": "same-row-id-reuse-prohibited-new-attempt-requires-governance"
+    },
+    "invalidationId": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "firstObservingHostSeq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "detailClass": {
+      "type": "string"
+    },
+    "artifactRefs": {
+      "type": "array"
+    },
+    "observedAt": {
+      "type": "string"
+    },
+    "timestampAuthority": {
+      "type": "string"
+    }
+  }
+}

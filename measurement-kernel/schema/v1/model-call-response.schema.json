@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-model-call-response-v1",
+  "title": "Host-mediated model-call response projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "epochId",
+    "rowId",
+    "capabilityId",
+    "hostRequestSeq",
+    "modelCallOrdinal",
+    "responseClass",
+    "completionDigest",
+    "retryCount",
+    "hardwareIsolation",
+    "scientificAdmissibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-model-call-response-v1"
+    },
+    "modelCallOrdinal": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "retryCount": {
+      "const": 0
+    },
+    "epochId": {
+      "type": "string"
+    },
+    "rowId": {
+      "type": "string"
+    },
+    "capabilityId": {
+      "type": "string"
+    },
+    "hostRequestSeq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "responseClass": {
+      "type": "string"
+    },
+    "completionDigest": {
+      "type": "string"
+    },
+    "hardwareIsolation": {
+      "type": "boolean"
+    },
+    "scientificAdmissibility": {
+      "type": "string"
+    }
+  }
+}

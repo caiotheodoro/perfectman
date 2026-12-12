@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-row-capability-v1",
+  "title": "Public row capability commitment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "capabilityId",
+    "rowId",
+    "epochId",
+    "workloadWorldId",
+    "inferenceWorldId",
+    "backendInstanceId",
+    "attemptIndex",
+    "maxModelCalls",
+    "allowedWitnessKinds",
+    "expirationConditions",
+    "nonceCustody",
+    "secretCustody",
+    "fixtureEntropySecurity",
+    "hardwareIsolation"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-row-capability-v1"
+    },
+    "capabilityId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rowId": {
+      "type": "string",
+      "pattern": "^row-[0-9a-f]{32}$"
+    },
+    "maxModelCalls": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "nonceCustody": {
+      "const": "host-only-never-serialized"
+    },
+    "secretCustody": {
+      "const": "control-channel-only-never-serialized"
+    },
+    "epochId": {
+      "type": "string"
+    },
+    "workloadWorldId": {
+      "type": "string"
+    },
+    "inferenceWorldId": {
+      "type": "string"
+    },
+    "backendInstanceId": {
+      "type": "string"
+    },
+    "attemptIndex": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "allowedWitnessKinds": {
+      "type": "array"
+    },
+    "expirationConditions": {
+      "type": "array"
+    },
+    "fixtureEntropySecurity": {
+      "type": "string"
+    },
+    "hardwareIsolation": {
+      "type": "boolean"
+    }
+  }
+}

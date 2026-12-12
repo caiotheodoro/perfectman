@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-fixture-epoch-script-v1",
+  "title": "Synthetic fixture epoch script",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "scriptId",
+    "fixtureEntropy",
+    "scientificCpuBudgetMicros",
+    "hostProtectionCpuCapMicros",
+    "hardwareIsolation",
+    "isolationClass",
+    "scientificAdmissibility",
+    "rows",
+    "operations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-fixture-epoch-script-v1"
+    },
+    "fixtureEntropy": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hardwareIsolation": {
+      "const": false
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
+    },
+    "scientificAdmissibility": {
+      "const": "machinery-only-never-measurement"
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1
+    },
+    "operations": {
+      "type": "array"
+    },
+    "scriptId": {
+      "type": "string"
+    },
+    "scientificCpuBudgetMicros": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "hostProtectionCpuCapMicros": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "x-security-rule": "fixture entropy is deterministic non-security machinery entropy and never a substitute for a host CSPRNG"
+}

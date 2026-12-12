@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-world-spec-v1",
+  "title": "Synthetic/real world specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "worldId",
+    "epochId",
+    "role",
+    "backend",
+    "image",
+    "resourceLimits",
+    "networkMode",
+    "outputAccess",
+    "controlChannel",
+    "inputBundleDigests",
+    "snapshotMode",
+    "hardwareIsolation",
+    "isolationClass",
+    "scientificAdmissibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-world-spec-v1"
+    },
+    "role": {
+      "enum": [
+        "workload",
+        "inference",
+        "fixture"
+      ]
+    },
+    "networkMode": {
+      "const": "none"
+    },
+    "outputAccess": {
+      "const": "none"
+    },
+    "snapshotMode": {
+      "const": "disabled"
+    },
+    "worldId": {
+      "type": "string"
+    },
+    "epochId": {
+      "type": "string"
+    },
+    "backend": {
+      "type": "string"
+    },
+    "image": {
+      "type": "object"
+    },
+    "resourceLimits": {
+      "type": "object"
+    },
+    "controlChannel": {
+      "type": "string"
+    },
+    "inputBundleDigests": {
+      "type": "array"
+    },
+    "hardwareIsolation": {
+      "type": "boolean"
+    },
+    "isolationClass": {
+      "type": "string"
+    },
+    "scientificAdmissibility": {
+      "type": "string"
+    }
+  }
+}

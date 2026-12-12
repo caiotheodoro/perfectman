@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-fixture-epoch-report-v1",
+  "title": "Fixture epoch machinery report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "scriptId",
+    "epochId",
+    "outcome",
+    "expectationMet",
+    "expected",
+    "observedInvalidation",
+    "backend",
+    "hardwareIsolation",
+    "isolationClass",
+    "scientificAdmissibility",
+    "generatedAt",
+    "timestampAuthority"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-fixture-epoch-report-v1"
+    },
+    "backend": {
+      "const": "fixture"
+    },
+    "hardwareIsolation": {
+      "const": false
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
+    },
+    "scientificAdmissibility": {
+      "const": "machinery-only-never-measurement"
+    },
+    "scriptId": {
+      "type": "string"
+    },
+    "epochId": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "expectationMet": {
+      "type": "boolean"
+    },
+    "expected": {
+      "type": "string"
+    },
+    "observedInvalidation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "timestampAuthority": {
+      "type": "string"
+    }
+  }
+}

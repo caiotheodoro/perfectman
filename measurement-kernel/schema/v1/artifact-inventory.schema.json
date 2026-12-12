@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-artifact-inventory-v1",
+  "title": "Artifact/image inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "inventoryId",
+    "createdAt",
+    "timestampAuthority",
+    "externalPinAuthority",
+    "entries",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-artifact-inventory-v1"
+    },
+    "inventoryId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "timestampAuthority": {
+      "const": "self_asserted_not_external"
+    },
+    "externalPinAuthority": {
+      "const": "absent"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1
+    }
+  },
+  "x-entry-rules": "entries are byte-sorted unique controlled relative regular-file paths with sha256, bytes, mode, role, custodyClass, provenanceClass, explicit nullable build, and required bit; symlink/hardlink/nonregular/mutation fails closed"
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-epoch-seal-v1",
+  "title": "Final epoch seal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "epochId",
+    "sealType",
+    "artifacts",
+    "transcript",
+    "capabilityReportDigest",
+    "inputInventoryDigest",
+    "invalidation",
+    "limitations",
+    "final",
+    "hardwareIsolation",
+    "scientificAdmissibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-epoch-seal-v1"
+    },
+    "sealType": {
+      "enum": [
+        "valid-complete",
+        "invalid-terminal",
+        "incomplete-no-analysis",
+        "fixture-pass",
+        "fixture-attack-rejected"
+      ]
+    },
+    "final": {
+      "const": true
+    },
+    "epochId": {
+      "type": "string"
+    },
+    "artifacts": {
+      "type": "array"
+    },
+    "transcript": {
+      "type": "object"
+    },
+    "capabilityReportDigest": {
+      "type": "string"
+    },
+    "inputInventoryDigest": {
+      "type": "string"
+    },
+    "invalidation": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "limitations": {
+      "type": "array"
+    },
+    "hardwareIsolation": {
+      "type": "boolean"
+    },
+    "scientificAdmissibility": {
+      "type": "string"
+    }
+  },
+  "x-circularity-rule": "the seal does not include or authenticate itself; exact artifact inventory excludes seal/epoch-seal.json"
+}

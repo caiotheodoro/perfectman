@@ -1,0 +1,12 @@
+[package]
+name = "perfectman-measurement-kernel"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Machinery-only host measurement kernel primitives and fixture epoch harness"
+
+[dependencies]
+
+[profile.release]
+debug = false

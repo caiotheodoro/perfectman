@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-schema-common-v1",
+  "title": "Perfectman measurement kernel common contract rules",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rowId": {
+      "type": "string",
+      "pattern": "^row-[0-9a-f]{32}$"
+    },
+    "canonicalTimestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "integerMicroseconds": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "x-cross-language-rules": [
+    "duplicate object keys rejected recursively",
+    "unknown fields rejected recursively",
+    "integer-only numeric contract fields",
+    "canonical UTF-8 JSON with sorted object keys and no insignificant whitespace",
+    "timestamps are self-asserted operational metadata and never linkage or ordering evidence"
+  ]
+}

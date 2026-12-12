@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-row-operational-result-v1",
+  "title": "Outcome-minimized operational row view",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "rowKey",
+    "rowId",
+    "capabilityId",
+    "attemptIndex",
+    "startedAt",
+    "finishedAt",
+    "timestampAuthority",
+    "hostAcceptedModelCalls",
+    "cpu",
+    "journalStateDigest",
+    "outcomeFieldsPersisted",
+    "analysisPermitted",
+    "hardwareIsolation",
+    "scientificAdmissibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-row-operational-result-v1"
+    },
+    "outcomeFieldsPersisted": {
+      "const": false
+    },
+    "analysisPermitted": {
+      "const": false
+    },
+    "rowKey": {
+      "type": "object"
+    },
+    "rowId": {
+      "type": "string"
+    },
+    "capabilityId": {
+      "type": "string"
+    },
+    "attemptIndex": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "startedAt": {
+      "type": "string"
+    },
+    "finishedAt": {
+      "type": "string"
+    },
+    "timestampAuthority": {
+      "type": "string"
+    },
+    "hostAcceptedModelCalls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cpu": {
+      "type": "array"
+    },
+    "journalStateDigest": {
+      "type": "string"
+    },
+    "hardwareIsolation": {
+      "type": "boolean"
+    },
+    "scientificAdmissibility": {
+      "type": "string"
+    }
+  },
+  "x-prohibited-content": "speech, prompts, completions, motives, pass/fail, distributions, p-values, and outcome keys are forbidden"
+}

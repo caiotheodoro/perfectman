@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-capability-report-v1",
+  "title": "Honest host/backend capability report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "generatedAt",
+    "timestampAuthority",
+    "host",
+    "backends",
+    "cpuMeters",
+    "filesystem",
+    "network",
+    "time",
+    "hostHonestyProven",
+    "hypervisorHonestyProven",
+    "physicalTenancyProven",
+    "operatorAuthorizationProven",
+    "reportDigest"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-capability-report-v1"
+    },
+    "hostHonestyProven": {
+      "const": false
+    },
+    "hypervisorHonestyProven": {
+      "const": false
+    },
+    "physicalTenancyProven": {
+      "const": false
+    },
+    "operatorAuthorizationProven": {
+      "const": false
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "timestampAuthority": {
+      "type": "string"
+    },
+    "host": {
+      "type": "object"
+    },
+    "backends": {
+      "type": "array"
+    },
+    "cpuMeters": {
+      "type": "object"
+    },
+    "filesystem": {
+      "type": "object"
+    },
+    "network": {
+      "type": "object"
+    },
+    "time": {
+      "type": "object"
+    },
+    "reportDigest": {
+      "type": "string"
+    }
+  },
+  "x-honesty-rule": "presence, usability, and proof are distinct; fixture is never isolation or measurement"
+}
