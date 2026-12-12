@@ -83,16 +83,30 @@ const workspacePackageCache = new Map();
 function workspacePackages() {
   if (workspacePackageCache.has("all")) return workspacePackageCache.get("all");
   const packages = new Map();
+  const duplicateNames = new Map();
   for (const entry of fs.readdirSync(abs("packages"), { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const packagePath = `packages/${entry.name}`;
     const manifestPath = abs(`${packagePath}/package.json`);
     if (!fs.existsSync(manifestPath)) continue;
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-    if (typeof manifest.name === "string") packages.set(manifest.name, { packagePath, manifest });
+    if (typeof manifest.name !== "string") continue;
+    if (packages.has(manifest.name)) {
+      const firstPath = packages.get(manifest.name).packagePath;
+      if (!duplicateNames.has(manifest.name)) duplicateNames.set(manifest.name, [firstPath]);
+      duplicateNames.get(manifest.name).push(packagePath);
+    } else {
+      packages.set(manifest.name, { packagePath, manifest });
+    }
   }
   workspacePackageCache.set("all", packages);
+  workspacePackageCache.set("duplicates", duplicateNames);
   return packages;
+}
+
+function workspaceDuplicateNames() {
+  workspacePackages();
+  return workspacePackageCache.get("duplicates") ?? new Map();
 }
 
 function unsupportedExports(reason) {
@@ -151,6 +165,7 @@ function resolvePackageExport(packageInfo, spec, packageName) {
 
 function resolveWorkspaceSpecifier(spec, mode) {
   const packageName = packageRoot(spec);
+  if (workspaceDuplicateNames().has(packageName)) return { kind: "unresolved", reason: "duplicate-workspace-package-name", packageName };
   const packageInfo = workspacePackages().get(packageName);
   if (!packageInfo) return { kind: "unresolved", reason: "unknown-workspace-package", packageName };
   const exported = resolvePackageExport(packageInfo, spec, packageName);
@@ -291,177 +306,56 @@ function scanText(file, text) {
     }
   }
 
-  // Direct/obvious ambient capability inventory. This is deliberately an AST
-  // inventory, not negative-capability proof: indirect computation, prototype
-  // mutation, host-provided malicious objects, and sufficiently transformed
-  // code cannot be excluded lexically. The direct forms that are in scope are
-  // fail-closed: process capability (not merely process.env), direct and
-  // globalThis eval/fetch/WebSocket/require/createRequire/Function forms,
-  // member/element/call spellings, simple aliases and object destructuring
-  // aliases, aliases to globalThis itself, comma-sequence indirect eval, and
-  // direct Reflect.apply/Reflect.construct laundering forms.
-  const aliases = new Map();
+  // Fail-closed ambient-root policy. The measurement closure has no legitimate
+  // runtime use of process/global/evaluation/transport/module-loader roots, so
+  // any executable identifier reference to one is forbidden without trying to
+  // chase aliases, destructuring, callbacks, reflection, optional chains, or
+  // scope. This is deliberately conservative and non-flow-sensitive: a local
+  // binding that merely shadows one of these names is rejected too. That false
+  // positive is preferable to laundering because the closure currently needs
+  // none of these names. This remains an AST inventory, not universal negative
+  // proof: indirect string computation, prototype mutation, host-provided
+  // malicious objects, and sufficiently transformed code cannot be excluded
+  // lexically. Object/type member keys are not references merely because their
+  // property spelling matches a root (for example the measurement surface's
+  // eval property); shorthand properties and binding identifiers remain refs.
+  const AMBIENT_ROOTS = new Set(["process", "globalThis", "eval", "Function", "Reflect", "fetch", "WebSocket", "require", "createRequire"]);
 
-  function accessChainWithoutAliases(expression) {
-    if (ts.isParenthesizedExpression(expression)) return accessChainWithoutAliases(expression.expression);
-    if (ts.isIdentifier(expression)) {
-      const aliased = aliases.get(expression.text);
-      return aliased ? { root: aliased.root, path: [...aliased.path] } : { root: expression.text, path: [] };
-    }
-    if (ts.isPropertyAccessExpression(expression)) {
-      const base = accessChainWithoutAliases(expression.expression);
-      return base ? { root: base.root, path: [...base.path, expression.name.text] } : null;
-    }
-    if (ts.isElementAccessExpression(expression) && ts.isStringLiteralLike(expression.argumentExpression)) {
-      const base = accessChainWithoutAliases(expression.expression);
-      return base ? { root: base.root, path: [...base.path, expression.argumentExpression.text] } : null;
-    }
-    return null;
-  }
-
-  function accessChain(expression) {
-    if (ts.isParenthesizedExpression(expression)) return accessChain(expression.expression);
-    if (ts.isIdentifier(expression)) {
-      const aliased = aliases.get(expression.text);
-      return aliased ? { root: aliased.root, path: [...aliased.path] } : { root: expression.text, path: [] };
-    }
-    if (ts.isPropertyAccessExpression(expression)) {
-      const base = accessChain(expression.expression);
-      return base ? { root: base.root, path: [...base.path, expression.name.text] } : null;
-    }
-    if (ts.isElementAccessExpression(expression) && ts.isStringLiteralLike(expression.argumentExpression)) {
-      const base = accessChain(expression.expression);
-      return base ? { root: base.root, path: [...base.path, expression.argumentExpression.text] } : null;
-    }
-    return null;
-  }
-
-  function processPath(chain) {
-    if (!chain) return null;
-    if (chain.root === "process") return chain.path;
-    if (chain.root === "globalThis" && chain.path[0] === "process") return chain.path.slice(1);
-    return null;
-  }
-
-  function globalCapability(chain) {
-    if (!chain) return null;
-    if (chain.path.length === 0 && ["eval", "fetch", "WebSocket", "require", "createRequire", "Function"].includes(chain.root)) return chain.root;
-    if (chain.root === "globalThis" && chain.path.length === 1 && ["eval", "fetch", "WebSocket", "require", "createRequire", "Function"].includes(chain.path[0])) return chain.path[0];
-    return null;
-  }
-
-  function reflectCapability(chain) {
-    if (!chain) return null;
-    if (chain.root === "Reflect" && ["apply", "construct"].includes(chain.path[0])) return `reflect-${chain.path[0]}`;
-    if (chain.root === "globalThis" && chain.path[0] === "Reflect" && ["apply", "construct"].includes(chain.path[1])) return `reflect-${chain.path[1]}`;
-    return null;
-  }
-
-  function processCapabilityKind(chain) {
-    const pathAfterProcess = processPath(chain);
-    if (!pathAfterProcess) return null;
-    return pathAfterProcess[0] === "env" ? "process-env" : "process-capability";
-  }
-
-  function ambientCapability(chain) {
-    if (!chain) return null;
-    const processKind = processCapabilityKind(chain);
-    if (processKind) return processKind;
-    const capability = globalCapability(chain);
-    if (capability) return `ambient-global:${capability}`;
-    return reflectCapability(chain);
-  }
-
-  function bindingElementProperty(element) {
-    if (element.propertyName === undefined) return ts.isIdentifier(element.name) ? element.name.text : null;
-    if (ts.isIdentifier(element.propertyName) || ts.isStringLiteralLike(element.propertyName)) return element.propertyName.text;
-    return null;
-  }
-
-  function collectAliases(node) {
-    if (ts.isVariableDeclaration(node) && node.initializer) {
-      const initializer = accessChainWithoutAliases(node.initializer);
-      if (initializer && ts.isIdentifier(node.name)) {
-        // Keep the complete direct chain. Thus process.exit, globalThis.eval,
-        // and globalThis itself can all propagate through ordinary variables.
-        aliases.set(node.name.text, initializer);
-      }
-      if (initializer && ts.isObjectBindingPattern(node.name)) {
-        for (const element of node.name.elements) {
-          if (!ts.isIdentifier(element.name)) continue;
-          const property = bindingElementProperty(element);
-          if (property === null) continue;
-          const destructured = { root: initializer.root, path: [...initializer.path, property] };
-          aliases.set(element.name.text, destructured);
-          if (ambientCapability(destructured)) {
-            ambientFindings.push({ kind: `destructured-${ambientCapability(destructured)}`, ...position(element) });
-          }
-        }
-      }
-    }
-    ts.forEachChild(node, collectAliases);
-  }
-  collectAliases(sf);
-
-  function isOutermostAccess(node) {
+  function isPropertyKeyRatherThanReference(node) {
     const parent = node.parent;
-    return !parent || !(
-      (ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) &&
-      parent.expression === node
-    );
+    if (!parent) return false;
+    if (ts.isPropertyAccessExpression(parent) && parent.name === node) return true;
+    if ((ts.isPropertyAssignment(parent)
+      || ts.isPropertySignature(parent)
+      || ts.isMethodSignature(parent)
+      || ts.isPropertyDeclaration(parent)
+      || ts.isMethodDeclaration(parent)
+      || ts.isGetAccessorDeclaration(parent)
+      || ts.isSetAccessorDeclaration(parent)
+      || ts.isEnumMember(parent)) && parent.name === node) return true;
+    // In `export { local as eval }` the right-hand name is only an export key.
+    // Shorthand `export { eval }` has no propertyName and remains a local use.
+    if (ts.isExportSpecifier(parent) && parent.propertyName !== undefined && parent.name === node) return true;
+    // In `import { eval as local }` the left-hand name is only the imported key.
+    if (ts.isImportSpecifier(parent) && parent.propertyName === node) return true;
+    return false;
   }
 
-  function commaSequenceFinal(expression) {
-    const unparenthesized = ts.isParenthesizedExpression(expression) ? expression.expression : expression;
-    if (ts.isBinaryExpression(unparenthesized) && unparenthesized.operatorToken.kind === ts.SyntaxKind.CommaToken) {
-      const right = ts.isParenthesizedExpression(unparenthesized.right) ? unparenthesized.right.expression : unparenthesized.right;
-      return ts.isBinaryExpression(right) && right.operatorToken.kind === ts.SyntaxKind.CommaToken ? commaSequenceFinal(right) : right;
-    }
-    return null;
+  function isTypeOnlyImportExport(node) {
+    if (ts.isImportDeclaration(node)) return node.importClause?.isTypeOnly === true;
+    if (ts.isExportDeclaration(node)) return node.isTypeOnly === true;
+    return false;
   }
 
-  function callCapability(expression) {
-    const sequenceFinal = commaSequenceFinal(expression);
-    if (sequenceFinal) {
-      const sequenceChain = accessChain(sequenceFinal);
-      if (globalCapability(sequenceChain) === "eval") return "indirect-eval";
-    }
-    const chain = accessChain(expression);
-    if (!chain) return null;
-    if (processCapabilityKind(chain)) return "process";
-    const reflected = reflectCapability(chain);
-    if (reflected) return reflected;
-    const capability = globalCapability(chain);
-    if (capability === "eval") return "eval";
-    if (["fetch", "WebSocket", "require", "createRequire"].includes(capability)) return capability;
-    return null;
-  }
-
-  function constructCapability(expression) {
-    const chain = accessChain(expression);
-    if (!chain) return null;
-    if (globalCapability(chain) === "Function") return "new-function";
-    if (globalCapability(chain) === "WebSocket") return "new-websocket";
-    return null;
-  }
-
-  function walk(node) {
+  function walk(node, inType = false) {
+    const nowInType = inType || ts.isTypeNode(node) || isTypeOnlyImportExport(node);
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
       dynamicImports.push({ ...position(node), text: node.getText(sf).slice(0, 160) });
     }
-    if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) && isOutermostAccess(node)) {
-      const ambient = ambientCapability(accessChain(node));
-      if (ambient) ambientFindings.push({ kind: ambient, ...position(node) });
+    if (!nowInType && ts.isIdentifier(node) && AMBIENT_ROOTS.has(node.text) && !isPropertyKeyRatherThanReference(node)) {
+      ambientFindings.push({ kind: `ambient-root:${node.text}`, ...position(node) });
     }
-    if (ts.isCallExpression(node)) {
-      const capability = callCapability(node.expression);
-      if (capability) ambientFindings.push({ kind: `forbidden-call:${capability}`, ...position(node) });
-    }
-    if (ts.isNewExpression(node)) {
-      const capability = constructCapability(node.expression);
-      if (capability) ambientFindings.push({ kind: capability, ...position(node) });
-    }
-    ts.forEachChild(node, walk);
+    ts.forEachChild(node, (child) => walk(child, nowInType));
   }
   walk(sf);
   return { runtimeEdges, typeEdges, dynamicImports, ambientFindings, hotelLexicalFindings };
@@ -601,12 +495,56 @@ function lockKey(name, version) {
   return `${name}@${version}`;
 }
 
+function parseSimpleVersion(version) {
+  const match = /^([0-9]+)\.([0-9]+)\.([0-9]+)$/u.exec(version);
+  if (!match) return null;
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function compareSimpleVersions(left, right) {
+  for (let index = 0; index < 3; index += 1) {
+    if (left[index] !== right[index]) return left[index] - right[index];
+  }
+  return 0;
+}
+
+// This repository intentionally uses only exact x.y.z, caret x.y.z, and
+// workspace:* production specifiers. Do not pretend to solve arbitrary semver:
+// every other range/operator is a consistency failure rather than a guess.
+function simpleVersionSatisfiesSpecifier(specifier, lockedVersionWithPeerSuffix) {
+  const lockedVersion = stripPeerSuffix(lockedVersionWithPeerSuffix);
+  const locked = parseSimpleVersion(lockedVersion);
+  if (!locked) return { ok: false, reason: `unsupported or non-exact locked version ${JSON.stringify(lockedVersionWithPeerSuffix)}` };
+  if (specifier.startsWith("^")) {
+    const base = parseSimpleVersion(specifier.slice(1));
+    if (!base) return { ok: false, reason: `unsupported caret specifier ${JSON.stringify(specifier)}` };
+    if (compareSimpleVersions(locked, base) < 0) return { ok: false, reason: `locked version ${lockedVersion} is below caret base ${specifier}` };
+    const upper = [...base];
+    if (base[0] > 0) {
+      upper[0] += 1; upper[1] = 0; upper[2] = 0;
+    } else if (base[1] > 0) {
+      upper[1] += 1; upper[2] = 0;
+    } else {
+      upper[2] += 1;
+    }
+    if (compareSimpleVersions(locked, upper) >= 0) return { ok: false, reason: `locked version ${lockedVersion} is outside caret specifier ${specifier}` };
+    return { ok: true };
+  }
+  const exact = parseSimpleVersion(specifier);
+  if (!exact) return { ok: false, reason: `unsupported production specifier ${JSON.stringify(specifier)}` };
+  if (compareSimpleVersions(locked, exact) !== 0) return { ok: false, reason: `locked version ${lockedVersion} does not exactly equal specifier ${specifier}` };
+  return { ok: true };
+}
+
 function externalProductionClosure(startPackagePath, lock, manifests, consistencyFailures) {
   const externals = new Map();
   const workspaceSeen = new Set();
   const externalSeen = new Set();
   const packagesByName = workspacePackages();
   const fail = (message) => consistencyFailures.add(`${startPackagePath}: ${message}`);
+  for (const [name, paths] of workspaceDuplicateNames()) {
+    fail(`duplicate workspace package name ${name} is ambiguous across ${paths.sort().join(", ")}`);
+  }
 
   function addExternal(name, version, dependencyPath, dependencyKind) {
     const key = lockKey(name, version);
@@ -652,6 +590,11 @@ function externalProductionClosure(startPackagePath, lock, manifests, consistenc
     const importer = lock.importers?.[packagePath];
     if (!importer) fail(`lockfile lacks importer entry ${packagePath}`);
     for (const section of ["dependencies", "optionalDependencies"]) {
+      for (const name of Object.keys(importer?.[section] ?? {})) {
+        if (!Object.hasOwn(manifest[section] ?? {}, name)) {
+          fail(`lockfile importer ${packagePath} has unexplained ${section} entry ${name} absent from the manifest`);
+        }
+      }
       for (const [name, spec] of Object.entries(manifest[section] ?? {})) {
         const locked = importer?.[section]?.[name];
         if (!locked) {
@@ -666,6 +609,14 @@ function externalProductionClosure(startPackagePath, lock, manifests, consistenc
           continue;
         }
         if (spec === "workspace:*" || spec.startsWith("workspace:")) {
+          if (spec !== "workspace:*") {
+            fail(`workspace dependency ${packagePath} ${section}.${name} uses unsupported workspace specifier ${JSON.stringify(spec)}`);
+            continue;
+          }
+          if (workspaceDuplicateNames().has(name)) {
+            fail(`workspace dependency ${packagePath} ${section}.${name} has ambiguous duplicate workspace package name mapping`);
+            continue;
+          }
           const targetInfo = packagesByName.get(name);
           if (!targetInfo) {
             fail(`workspace dependency ${packagePath} ${section}.${name} has no workspace package manifest/name mapping`);
@@ -688,6 +639,10 @@ function externalProductionClosure(startPackagePath, lock, manifests, consistenc
           if (locked.version.startsWith("link:")) {
             fail(`external dependency ${packagePath} ${section}.${name} unexpectedly resolves to workspace link ${locked.version}`);
             continue;
+          }
+          const satisfaction = simpleVersionSatisfiesSpecifier(spec, locked.version);
+          if (!satisfaction.ok) {
+            fail(`lockfile importer ${packagePath} ${section}.${name} version/specifier inconsistency: ${satisfaction.reason}`);
           }
           addExternal(name, String(locked.version), `${dependencyPath}>${name}`, section);
         }
@@ -725,6 +680,11 @@ const { fetch: destructuredFetch } = globalThis; destructuredFetch("https://exam
 const mutationG = globalThis; mutationG.process.env.X;
 Reflect.apply(eval, null, ["1+1"]);
 Reflect.construct(Function, ["return 1"]);
+new WebSocket("wss://example.invalid");
+const mutationCreateRequireAlias = createRequire; mutationCreateRequireAlias("node:module");
+const surface = { eval: 1 };
+const typedSurface = surface;
+export { typedSurface as eval };
 `);
   const runtimeSpecs = scanned.runtimeEdges.map((edge) => edge.spec);
   const typeSpecs = scanned.typeEdges.map((edge) => edge.spec);
@@ -733,17 +693,16 @@ Reflect.construct(Function, ["return 1"]);
   if (runtimeSpecs.includes("type-only") || runtimeSpecs.includes("type-export")) failures.push("type-only import/export became a runtime edge");
   if (!typeSpecs.includes("type-only") || !typeSpecs.includes("type-export") || !typeSpecs.includes("mixed")) failures.push("type closure edges missing");
   if (scanned.dynamicImports.length !== 1) failures.push("exactly one AST dynamic import was not detected");
-  if (scanned.ambientFindings.filter((finding) => finding.kind === "process-env").length < 3) failures.push("direct/globalThis/element process.env ambient findings missing");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "process-capability")) failures.push("ordinary process capability ambient finding missing");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:process")) failures.push("process call ambient finding missing");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "destructured-process-env")) failures.push("destructured process env ambient finding missing");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "destructured-ambient-global:fetch")) failures.push("destructured global fetch ambient finding missing");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:indirect-eval")) failures.push("indirect eval ambient finding missing");
-  if (scanned.ambientFindings.filter((finding) => finding.kind === "forbidden-call:indirect-eval").length < 2) failures.push("globalThis indirect eval ambient finding missing");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:fetch")) failures.push("globalThis.fetch ambient finding missing");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:require")) failures.push("require alias ambient finding missing");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:reflect-apply")) failures.push("Reflect.apply ambient finding missing");
-  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:reflect-construct")) failures.push("Reflect.construct ambient finding missing");
+  for (const root of ["process", "globalThis", "eval", "Function", "Reflect", "fetch", "WebSocket", "require", "createRequire"]) {
+    if (!scanned.ambientFindings.some((finding) => finding.kind === `ambient-root:${root}`)) failures.push(`ambient root ${root} finding missing`);
+  }
+  // Two executable eval identifier references exist (`(0, eval)` and the
+  // Reflect.apply argument). The object literal key and export alias spelling
+  // eval are property/export names, not identifier references, and must not add
+  // a third finding.
+  if (scanned.ambientFindings.filter((finding) => finding.kind === "ambient-root:eval").length !== 2) {
+    failures.push("eval property/export key distinction failed");
+  }
   return failures;
 }
 

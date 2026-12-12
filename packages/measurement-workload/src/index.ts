@@ -234,7 +234,12 @@ function canonicalize(value: unknown): string {
     if (extraKeys.length > 0 || Object.getOwnPropertySymbols(value).length > 0) {
       throw new Error("canonical JSON rejects arrays with non-index or symbol-keyed properties");
     }
-    return `[${value.map((entry) => canonicalize(entry)).join(",")}]`;
+    const parts: string[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      if (!Object.hasOwn(value, index)) throw new Error("canonical JSON rejects sparse arrays");
+      parts.push(canonicalize(value[index]));
+    }
+    return `[${parts.join(",")}]`;
   }
   if (isPlainObject(value)) {
     if (Object.getOwnPropertySymbols(value).length > 0) throw new Error("canonical JSON rejects symbol-keyed object input");
@@ -458,7 +463,7 @@ function validateMeasurementInputManifest(manifest: MeasurementInputManifest): M
   validateRowKey(manifest.rowKey);
   try {
     // Execute the JSON-canonicalized manifest, not the caller's mutable object:
-    // undefined-only optional noise is omitted and no non-JSON value can affect execution.
+    // explicit undefined and every other non-JSON value fail closed before execution.
     manifest = JSON.parse(canonicalJson(manifest)) as MeasurementInputManifest;
   } catch (error) {
     throw invalidManifest(`manifest is not exact canonical JSON-serializable input: ${error instanceof Error ? error.message : String(error)}`);
@@ -588,6 +593,14 @@ function validateWitnessResult(result: MeasurementCallResult, rowId: string, ord
   requireNonnegativeNumber(result.usage.inputTokens, "usage.inputTokens", rowId, ordinal);
   requireNonnegativeNumber(result.usage.outputTokens, "usage.outputTokens", rowId, ordinal);
   requireNonnegativeNumber(result.latencyMs, "latencyMs", rowId, ordinal);
+  for (const key of ["requestedModel", "routedModel", "finishReason"] as const) {
+    if (result[key] !== undefined && typeof result[key] !== "string") {
+      throw new MeasurementWorkloadError("invalid_witness_result", `witness result ${key} must be a string when present`, { rowId, ordinal });
+    }
+  }
+  if (result.fallbackAttempts !== undefined && (!Number.isSafeInteger(result.fallbackAttempts) || result.fallbackAttempts < 0)) {
+    throw new MeasurementWorkloadError("invalid_witness_result", "witness result fallbackAttempts must be a nonnegative safe integer when present", { rowId, ordinal });
+  }
 }
 
 function validateScenarioArtifact(artifact: ScenarioRunArtifact, scenarioId: string, rowId: string): void {
@@ -706,27 +719,28 @@ function requireJsonObject(value: unknown, label: string): Record<string, unknow
   return value;
 }
 
-function keySegments(key: string): string[] {
-  return key
-    .replace(/([a-z0-9])([A-Z])/gu, "$1 $2")
-    .split(/[^A-Za-z0-9]+/u)
-    .filter((segment) => segment.length > 0)
-    .map((segment) => segment.toLowerCase());
+function normalizedKeyText(key: string): string {
+  return key.toLowerCase().replace(/[^a-z0-9]+/gu, "");
 }
 
 function isSecretOrTransportKey(key: string): boolean {
-  const segments = keySegments(key);
-  const normalized = segments.join("");
-  if (segments.includes("secret") || segments.includes("password") || segments.includes("authorization")) return true;
-  if (segments.includes("token") && !segments.includes("tokens")) return true;
-  if (segments.includes("api") && segments.includes("key")) return true;
-  if (normalized === "apikey" || normalized === "apikeyenv" || normalized.endsWith("apikey")) return true;
-  // URLs, URIs, and endpoints are provider transport/routing authority rather
-  // than measurement data. Reject them as key segments in exact and compound
-  // spellings (camel, delimiter, and case variants all normalize here). This
-  // deliberately covers ordinary compounds such as openaiBaseUrl, apiEndpoint,
-  // and base_uri without relying on a list of probe strings.
-  if (segments.includes("url") || segments.includes("uri") || segments.includes("endpoint")) return true;
+  // Contiguous lowercase alphanumeric normalization intentionally ignores
+  // camel/snake/uppercase/delimiter boundaries. Provider wire authority is not
+  // measurement data, so ordinary compounds such as OPENAI_BASEURL,
+  // openai_baseurl, apiendpoint, APIENDPOINT, baseuri, and BASEURI all reduce
+  // to the same forbidden url/uri/endpoint substrings. This is conservative:
+  // fields such as imageUrl are rejected even though this repository's actual
+  // image input uses mediaType/base64, and tokenCount-style estimate metadata
+  // may be rejected when spelled with singular token. The accepted measurement
+  // token estimate uses the plural inputTokensEstimate spelling and is kept
+  // deliberately compatible with the existing provider prompt contract.
+  const normalized = normalizedKeyText(key);
+  if (normalized.includes("secret") || normalized.includes("password") || normalized.includes("authorization")) return true;
+  if (normalized.includes("credentials") || normalized.includes("bearer")) return true;
+  if (normalized.includes("privatekey") || normalized.includes("accesskey")) return true;
+  if (normalized.includes("apikey")) return true;
+  if (/token(?!s)/u.test(normalized)) return true;
+  if (normalized.includes("url") || normalized.includes("uri") || normalized.includes("endpoint")) return true;
   return false;
 }
 

@@ -10,6 +10,7 @@ import type {
 } from "@perfectman/eval/measurement";
 import { agent as seededAgent, getPersonaById, getPersonaPackById, getScenario, scene } from "@perfectman/shared";
 import {
+  canonicalJson,
   executeMeasurementRow,
   MeasurementWorkloadError,
   measurementRowId,
@@ -404,6 +405,18 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       { nested: [{ deeper: { PROVIDER_ENDPOINT_URI: "https://provider.invalid" } }] },
       { nested: { clientSecret: "secret" } },
       { nested: { accessToken: "secret" } },
+      { nested: { OPENAI_BASEURL: "https://provider.invalid" } },
+      { nested: { openai_baseurl: "https://provider.invalid" } },
+      { nested: { apiendpoint: "https://provider.invalid" } },
+      { nested: { APIENDPOINT: "https://provider.invalid" } },
+      { nested: { baseuri: "https://provider.invalid" } },
+      { nested: { BASEURI: "https://provider.invalid" } },
+      { nested: { privateKey: "secret" } },
+      { nested: { private_key: "secret" } },
+      { nested: { accessKey: "secret" } },
+      { nested: { access_key: "secret" } },
+      { nested: { credentials: "secret" } },
+      { nested: { bearer: "secret" } },
     ];
     for (const extraBody of forbiddenBodies) {
       const { witness, requests } = witnessReturning();
@@ -420,6 +433,48 @@ describe("measurement workload boundary — machinery-only structural fixtures",
     expect(requests).toHaveLength(1);
   });
 
+  it("rejects sparse arrays explicitly at every hole length without rejecting dense canonical JSON", () => {
+    const lengthened = [1];
+    lengthened.length = 3;
+    const sparseFixtures: unknown[] = [new Array(1), new Array(2), new Array(3), [,,], lengthened];
+    for (const value of sparseFixtures) {
+      expect(() => canonicalJson(value)).toThrow(/sparse arrays/u);
+    }
+    expect(canonicalJson([])).toBe("[]");
+    expect(canonicalJson([null, false, "x"])).toBe("[null,false,\"x\"]");
+    const prototypeless = Object.create(null) as Record<string, unknown>;
+    prototypeless["b"] = 1;
+    prototypeless["a"] = [true];
+    expect(canonicalJson(prototypeless)).toBe("{\"a\":[true],\"b\":1}");
+  });
+
+  it("rejects malformed optional witness result fields and accepts exactly typed present fields", async () => {
+    const malformed: Array<[string, unknown]> = [
+      ["requestedModel", 42],
+      ["routedModel", {}],
+      ["fallbackAttempts", "x"],
+      ["fallbackAttempts", -1],
+      ["fallbackAttempts", 1.5],
+      ["finishReason", 42],
+    ];
+    for (const [key, value] of malformed) {
+      const harness = witnessReturning((_request, result) => {
+        Object.assign(result, { [key]: value });
+      });
+      await expect(exerciseProvider(fixtureManifest(), harness.witness)).rejects.toMatchObject({ code: "invalid_witness_result" });
+      expect(harness.requests).toHaveLength(1);
+    }
+
+    const valid = witnessReturning((_request, result) => {
+      result.requestedModel = "fixture-model";
+      result.routedModel = "fixture-model";
+      result.fallbackAttempts = 0;
+      result.finishReason = "stop";
+    });
+    await exerciseProvider(fixtureManifest(), valid.witness);
+    expect(valid.requests).toHaveLength(1);
+  });
+
   it("rejects non-plain and non-JSON-safe manifest input instead of silently canonicalizing it", async () => {
     const { witness } = witnessReturning();
     const capabilities = { witness, executeScenario: () => Promise.resolve(fixtureArtifact()) };
@@ -431,6 +486,8 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       ["symbol", Symbol("x")],
       ["bigint", 1n],
       ["non-finite", Number.POSITIVE_INFINITY],
+      ["sparse-one", new Array(1)],
+      ["sparse-two", new Array(2)],
     ];
     for (const [name, value] of mutations) {
       const manifest = fixtureManifest();

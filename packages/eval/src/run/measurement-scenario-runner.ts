@@ -858,4 +858,3 @@ function toCommittedEvent(spec: EventSeedSpec, scenario: RoleplayScenario, minPr
     },
   };
 }
-

@@ -130,33 +130,48 @@ test("negative mutation matrix (machinery-only)", async (t) => {
 
   for (const [name, snippet, pattern] of [
     ["regenerated direct dynamic import", "export async function mutationDynamicRegenerated() { return import(\"ollama\"); }", /dynamic import expression/u],
-    ["regenerated globalThis process env", "const mutationEnvA = globalThis.process.env.X;", /process-env/u],
-    ["regenerated element process env", "const mutationEnvB = process[\"env\"].X;", /process-env/u],
-    ["regenerated aliased process env", "const mutationProcessAlias = process; const mutationEnvC = mutationProcessAlias.env.X;", /process-env/u],
-    ["regenerated indirect eval", "(0, eval)(\"1+1\");", /indirect-eval/u],
-    ["regenerated direct eval", "eval(\"1+1\");", /forbidden-call:eval/u],
-    ["regenerated globalThis fetch", "globalThis.fetch(\"https://example.invalid\");", /forbidden-call:fetch/u],
-    ["regenerated direct fetch", "fetch(\"https://example.invalid\");", /forbidden-call:fetch/u],
-    ["regenerated element WebSocket", "new globalThis[\"WebSocket\"](\"wss://example.invalid\");", /new-websocket/u],
-    ["regenerated direct WebSocket", "new WebSocket(\"wss://example.invalid\");", /new-websocket/u],
-    ["regenerated new Function", "new globalThis.Function(\"return 1\")();", /new-function/u],
-    ["regenerated direct new Function", "new Function(\"return 1\")();", /new-function/u],
-    ["regenerated require alias", "const mutationRequireAlias = require; mutationRequireAlias(\"x\");", /forbidden-call:require/u],
-    ["regenerated createRequire alias", "const mutationCreateRequireAlias = createRequire; mutationCreateRequireAlias(\"node:module\");", /forbidden-call:createRequire/u],
+    ["regenerated globalThis process env", "const mutationEnvA = globalThis.process.env.X;", /ambient-root:/u],
+    ["regenerated element process env", "const mutationEnvB = process[\"env\"].X;", /ambient-root:/u],
+    ["regenerated aliased process env", "const mutationProcessAlias = process; const mutationEnvC = mutationProcessAlias.env.X;", /ambient-root:/u],
+    ["regenerated indirect eval", "(0, eval)(\"1+1\");", /ambient-root:/u],
+    ["regenerated direct eval", "eval(\"1+1\");", /ambient-root:/u],
+    ["regenerated globalThis fetch", "globalThis.fetch(\"https://example.invalid\");", /ambient-root:/u],
+    ["regenerated direct fetch", "fetch(\"https://example.invalid\");", /ambient-root:/u],
+    ["regenerated element WebSocket", "new globalThis[\"WebSocket\"](\"wss://example.invalid\");", /ambient-root:/u],
+    ["regenerated direct WebSocket", "new WebSocket(\"wss://example.invalid\");", /ambient-root:/u],
+    ["regenerated new Function", "new globalThis.Function(\"return 1\")();", /ambient-root:/u],
+    ["regenerated direct new Function", "new Function(\"return 1\")();", /ambient-root:/u],
+    ["regenerated require alias", "const mutationRequireAlias = require; mutationRequireAlias(\"x\");", /ambient-root:/u],
+    ["regenerated createRequire alias", "const mutationCreateRequireAlias = createRequire; mutationCreateRequireAlias(\"node:module\");", /ambient-root:/u],
     ["regenerated shell builtin import", "import \"node:child_process\";", /unreviewed-builtin:node:child_process/u],
     ["regenerated dev builtin import", "import \"node:test\";", /unreviewed-builtin:node:test/u],
     ["regenerated bare filesystem builtin import", "import \"fs\";", /unreviewed-builtin:fs/u],
-    ["regenerated process exit", "process.exit(1);", /process-capability|forbidden-call:process/u],
-    ["regenerated globalThis process exit", "globalThis.process.exit(1);", /process-capability|forbidden-call:process/u],
-    ["regenerated process element exit", "process[\"exit\"](1);", /process-capability|forbidden-call:process/u],
-    ["regenerated aliased process member call", "const mutationExit = process.exit; mutationExit(1);", /process-capability|forbidden-call:process/u],
-    ["regenerated process builtin module", "const mutationCp = process.getBuiltinModule(\"node:child_process\"); mutationCp.execSync(\"true\");", /process-capability|forbidden-call:process/u],
-    ["regenerated destructured process env", "const { env: mutationDestructuredEnv } = process; mutationDestructuredEnv.X;", /process-env/u],
-    ["regenerated destructured global fetch", "const { fetch: mutationFetch } = globalThis; mutationFetch(\"https://example.invalid\");", /fetch/u],
-    ["regenerated globalThis alias process", "const mutationG = globalThis; mutationG.process.env.X;", /process-env/u],
-    ["regenerated globalThis indirect eval", "(0, globalThis.eval)(\"1+1\");", /indirect-eval/u],
-    ["regenerated Reflect apply eval", "Reflect.apply(eval, null, [\"1+1\"]);", /reflect-apply/u],
-    ["regenerated Reflect construct Function", "Reflect.construct(Function, [\"return 1\"]);", /reflect-construct/u],
+    ["regenerated process exit", "process.exit(1);", /ambient-root:/u],
+    ["regenerated globalThis process exit", "globalThis.process.exit(1);", /ambient-root:/u],
+    ["regenerated process element exit", "process[\"exit\"](1);", /ambient-root:/u],
+    ["regenerated aliased process member call", "const mutationExit = process.exit; mutationExit(1);", /ambient-root:/u],
+    ["regenerated process builtin module", "const mutationCp = process.getBuiltinModule(\"node:child_process\"); mutationCp.execSync(\"true\");", /ambient-root:/u],
+    ["regenerated destructured process env", "const { env: mutationDestructuredEnv } = process; mutationDestructuredEnv.X;", /ambient-root:/u],
+    ["regenerated destructured global fetch", "const { fetch: mutationFetch } = globalThis; mutationFetch(\"https://example.invalid\");", /ambient-root:/u],
+    ["regenerated globalThis alias process", "const mutationG = globalThis; mutationG.process.env.X;", /ambient-root:/u],
+    ["regenerated globalThis indirect eval", "(0, globalThis.eval)(\"1+1\");", /ambient-root:/u],
+    ["regenerated Reflect apply eval", "Reflect.apply(eval, null, [\"1+1\"]);", /ambient-root:/u],
+    ["regenerated Reflect construct Function", "Reflect.construct(Function, [\"return 1\"]);", /ambient-root:/u],
+    ["regenerated nested process destructuring", "const { env: { PATH: mutationLeakedPath } } = process; void mutationLeakedPath;", /ambient-root:/u],
+    ["regenerated process passed to function", "function mutationSink(x){ return x; } const mutationEscapedProcess = mutationSink(process); mutationEscapedProcess.exit(1);", /ambient-root:/u],
+    ["regenerated process passed as value", "function mutationSinkValue(x){ return x; } mutationSinkValue(process);", /ambient-root:/u],
+    ["regenerated process returned through callback", "function mutationTakeCallback(cb){ return cb(); } mutationTakeCallback(() => process);", /ambient-root:/u],
+    ["regenerated process returned directly", "function mutationReturnsProcess(){ return process; } mutationReturnsProcess().exit(1);", /ambient-root:/u],
+    ["regenerated Reflect get eval", "Reflect.get(globalThis, \"eval\")(\"1+1\");", /ambient-root:/u],
+    ["regenerated Reflect element get eval", "Reflect[\"get\"](globalThis, \"eval\")(\"1+1\");", /ambient-root:/u],
+    ["regenerated Reflect get process", "const mutationP = Reflect.get(globalThis, \"process\"); mutationP.exit(1);", /ambient-root:/u],
+    ["regenerated eval dot call", "globalThis.eval.call(null, \"1+1\");", /ambient-root:/u],
+    ["regenerated process assignment alias", "let mutationAssignedProcess; mutationAssignedProcess = process; mutationAssignedProcess.exit(1);", /ambient-root:/u],
+    ["regenerated shadowed process alias", "const mutationSafeTarget={exit(){}}; const mutationScoped=process; { const mutationScoped=mutationSafeTarget; void mutationScoped; } mutationScoped.exit(1);", /ambient-root:/u],
+    ["regenerated globalThis rest destructuring", "const { ...mutationRestGlobal } = globalThis; mutationRestGlobal.process.exit(1);", /ambient-root:/u],
+    ["regenerated own property descriptor extraction", "const mutationDesc=Object.getOwnPropertyDescriptor(process,\"exit\"); mutationDesc.value(1);", /ambient-root:/u],
+    ["regenerated optional process chain", "process?.exit?.(1);", /ambient-root:/u],
+    ["regenerated optional global eval chain", "globalThis?.eval?.(\"1+1\");", /ambient-root:/u],
   ]) {
     await t.test(`${name} fails closed after inventory regeneration`, (st) => {
       expectRegeneratedFailure(st, name, (root) => mutateSourceAndDist(root, snippet), pattern);
@@ -270,4 +285,70 @@ test("negative mutation matrix (machinery-only)", async (t) => {
       });
     }, /specifier .*does not exactly equal manifest specifier/u);
   });
+
+  await t.test("lockfile-present but semver-inconsistent importer version fails closed", (st) => {
+    expectRegeneratedFailure(st, "semver inconsistent importer version", (root) => {
+      mutateText(root, "pnpm-lock.yaml", (text) => {
+        const marker = "  packages/server:\n    dependencies:\n      '@ai-sdk/openai-compatible':";
+        assert.ok(text.includes(marker), "fixture did not inspect the intended packages/server importer");
+        const serverStart = text.indexOf(marker);
+        const serverEnd = text.indexOf("\n  packages/", serverStart + marker.length);
+        const serverBlock = text.slice(serverStart, serverEnd);
+        const mutatedBlock = serverBlock.replace("      undici:\n        specifier: ^7.29.1\n        version: 7.30.5", "      undici:\n        specifier: ^7.29.1\n        version: 8.10.2");
+        assert.notEqual(mutatedBlock, serverBlock, "fixture did not mutate the intended undici importer version");
+        return text.slice(0, serverStart) + mutatedBlock + text.slice(serverEnd);
+      });
+    }, /version\/specifier inconsistency|outside caret specifier/u);
+  });
+
+  await t.test("unexplained workload production importer entry fails closed", (st) => {
+    expectRegeneratedFailure(st, "extra workload importer entry", (root) => {
+      mutateText(root, "pnpm-lock.yaml", (text) => text.replace(
+        "  packages/measurement-workload:\n    devDependencies:",
+        "  packages/measurement-workload:\n    dependencies:\n      yaml:\n        specifier: ^2.9.0\n        version: 2.9.0\n    devDependencies:",
+      ));
+    }, /unexplained dependencies entry yaml absent from the manifest/u);
+  });
+
+  await t.test("duplicate workspace package names fail closed rather than choosing a substitution path", (st) => {
+    expectRegeneratedFailure(st, "duplicate workspace package name", (root) => {
+      const zz = path.join(root, "packages/zz");
+      fs.mkdirSync(path.join(zz, "src"), { recursive: true });
+      fs.mkdirSync(path.join(zz, "dist"), { recursive: true });
+      fs.writeFileSync(path.join(zz, "package.json"), `${JSON.stringify({
+        name: "@perfectman/engine",
+        version: "0.0.0",
+        private: true,
+        type: "module",
+        exports: { ".": { import: "./dist/index.js", types: "./dist/index.d.ts" } },
+      }, null, 2)}\n`);
+      fs.writeFileSync(path.join(zz, "src/index.ts"), "export const substituted = true;\n");
+      fs.writeFileSync(path.join(zz, "dist/index.js"), "export const substituted = true;\n");
+      mutateText(root, "pnpm-lock.yaml", (text) => text
+        .replaceAll("link:../engine", "link:../zz")
+        .replace("  packages/measurement-workload:", "  packages/zz: {}\n\n  packages/measurement-workload:"));
+    }, /duplicate workspace package name|ambiguous duplicate workspace package name|duplicate-workspace-package-name/u);
+  });
+});
+
+test("consistent cyclic workspace production links regenerate and check successfully", (t) => {
+  const root = makeFixture();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  mutateText(root, "packages/engine/package.json", (text) => {
+    const document = JSON.parse(text);
+    document.dependencies["@perfectman/server"] = "workspace:*";
+    return `${JSON.stringify(document, null, 2)}\n`;
+  });
+  mutateText(root, "pnpm-lock.yaml", (text) => {
+    const marker = "  packages/engine:\n    dependencies:\n      '@perfectman/shared':";
+    assert.ok(text.includes(marker), "fixture did not inspect the intended packages/engine importer");
+    return text.replace(
+      marker,
+      "  packages/engine:\n    dependencies:\n      '@perfectman/server':\n        specifier: workspace:*\n        version: link:../server\n      '@perfectman/shared':",
+    );
+  });
+  const write = runChecker(root, ["--write"]);
+  assert.equal(write.status, 0, `${write.stdout}\n${write.stderr}`);
+  const check = runChecker(root);
+  assert.equal(check.status, 0, `${check.stdout}\n${check.stderr}`);
 });
