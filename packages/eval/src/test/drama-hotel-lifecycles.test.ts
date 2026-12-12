@@ -29,7 +29,7 @@ describe("the hotel's real lifecycles through extractDramaEvents and the drama p
     const kinds = (name: (typeof LIFECYCLES)[number]) => eventsOf(lifecycleLines(name)).map((e) => e.kind);
     expect(kinds("slap-human-take")).toEqual(["act_started", "consent_chip", "consent_chip", "act_beat", "act_reaction", "act_reaction", "act_done"]);
     expect(kinds("slap-human-timeout")).toEqual(["act_started", "consent_chip", "consent_chip", "act_done"]);
-    expect(kinds("kill-actor-revive")).toEqual(["act_started", "act_beat", "act_reaction", "actor_death", "act_reaction", "act_done", "scene_cut", "actor_revive", "drama_state"]);
+    expect(kinds("kill-actor-revive")).toEqual(["act_started", "act_beat", "actor_death", "act_reaction", "act_reaction", "act_done", "scene_cut", "actor_revive", "drama_state"]);
     expect(kinds("down-human-abort")).toEqual(["act_started", "consent_chip", "consent_chip", "act_beat", "human_down", "act_reaction", "act_reaction", "act_done", "human_up"]);
   });
 

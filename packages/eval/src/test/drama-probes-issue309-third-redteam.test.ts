@@ -3,6 +3,10 @@ import { actRate, runDramaProbes } from "../probes/drama.js";
 
 type Ev = Parameters<typeof runDramaProbes>[0]["events"][number];
 type Role = Extract<Ev, { kind: "act_reaction" }>["role"];
+type CutEv = Extract<Ev, { kind: "scene_cut" }>;
+type StateEv = Extract<Ev, { kind: "drama_state" }>;
+type ReviveEv = Extract<Ev, { kind: "actor_revive" }>;
+type DeathEv = Extract<Ev, { kind: "actor_death" }>;
 type RateEvidence = {
   reactionActs: number;
   rejectedReactionExclusions: Array<{ actId: string; triggeringActId: string; who: string; reason: string }>;
@@ -33,9 +37,11 @@ const contact = (actId: string, atMs: number, owed: Array<{ who: string; role: R
 };
 const reaction = (actId: string, who: string, role: Role, atMs: number, extra: Record<string, unknown> = {}): Ev =>
   ({ kind: "act_reaction", actId, who, role, reaction: "cmd:act", source: "planner", scene: "3.1", room: "3", atMs, hotelAt: hotelAt(atMs), ...extra });
-const cut = (atMs: number, scene: string, prev?: string): Ev => ({ kind: "scene_cut", atMs, scene, ...(prev === undefined ? {} : { prev }), revived: [], removed: [] });
-const state = (atMs: number, scene: string): Ev => ({ kind: "drama_state", atMs, scene, optIn: [] });
-const revive = (atMs: number, scene: string, prev: string): Ev => ({ kind: "actor_revive", atMs, actor: "otavio", scene, prev });
+const cut = (atMs: number, scene: string, prev?: string): CutEv => ({ kind: "scene_cut", atMs, scene, ...(prev === undefined ? {} : { prev }), revived: [], removed: [] });
+const state = (atMs: number, scene: string): StateEv => ({ kind: "drama_state", atMs, scene, optIn: [] });
+const revive = (atMs: number, scene: string, prev: string): ReviveEv => ({ kind: "actor_revive", atMs, actor: "otavio", scene, prev });
+const death = (atMs: number): DeathEv => ({ kind: "actor_death", atMs, actor: "otavio", cause: "kill" });
+const legitimateReviveCut = (atMs: number, scene: string, prev?: string): CutEv => ({ ...cut(atMs, scene, prev), revived: ["otavio"] });
 
 const row = (events: Ev[], durationMs = 60_000) => runDramaProbes({ events, actorIds: ["ricardo", "otavio", "sofia"], durationMs }).find((r) => r.probe === "act-rate")!;
 const evidence = (events: Ev[], durationMs = 60_000): RateEvidence => row(events, durationMs).evidence as RateEvidence;
@@ -48,8 +54,8 @@ const owedShape = (triggerVerb: string, role: Role = "target", atMs = 1500): Ev[
   return [
     started("trigger", "ricardo", triggerVerb, 1000, targetlessVerbs.has(triggerVerb) ? {} : { with: principal }),
     contact("trigger", 1100, [owei("sofia", role)]),
-    ...[1500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
     reaction("trigger", "sofia", role, atMs),
+    ...[1500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
   ];
 };
 
@@ -122,9 +128,9 @@ describe("issue #309 third-pass debt deadlines and payment ordering", () => {
     return [
       started("trigger", "ricardo", "insult", 1000, { with: "otavio", hotelAt: E + 1000 }),
       contact("trigger", 1100, [owei("sofia", "witness", dueAt)], extra.omitBeatHotelAt === true ? { hotelAt: undefined } : { hotelAt: beatHotelAt }),
+      reaction("trigger", "sofia", "witness", reactionAt, extra.omitReactionHotelAt === true ? { hotelAt: undefined } : { hotelAt: reactionHotelAt }),
       started("cry0", "sofia", "cry", reactionAt, { hotelAt: reactionHotelAt }),
       ...[5000, 10_000, 15_000].map((t, i) => started(`cry${i + 1}`, "sofia", "cry", t, { hotelAt: E + t })),
-      reaction("trigger", "sofia", "witness", reactionAt, extra.omitReactionHotelAt === true ? { hotelAt: undefined } : { hotelAt: reactionHotelAt }),
     ];
   };
 
@@ -160,8 +166,8 @@ describe("issue #309 third-pass debt deadlines and payment ordering", () => {
       started("trigger", "ricardo", "insult", 1000, { with: "otavio" }),
       contact("trigger", 1100, [owei("sofia", "witness")]),
       reaction("trigger", "sofia", "witness", 1200, { reaction: label, source }),
-      ...[2500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
       reaction("trigger", "sofia", "witness", 2500),
+      ...[2500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
     ];
     const r = row(events);
     const ev = r.evidence as RateEvidence;
@@ -177,8 +183,8 @@ describe("issue #309 third-pass debt deadlines and payment ordering", () => {
       started("trigger", "ricardo", "insult", 1000, { with: "otavio" }),
       contact("trigger", 1100, [owei("sofia", "witness")]),
       reaction("trigger", "sofia", "witness", 1200, { reaction: label, source }),
-      ...[2500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
       reaction("trigger", "sofia", "witness", 2500),
+      ...[2500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
     ];
     const r = row(events);
     const ev = r.evidence as RateEvidence;
@@ -224,9 +230,9 @@ describe("issue #309 third-pass duplicate act_started identity", () => {
       started("trigger", "ricardo", "insult", 58_000, { with: "otavio", scene: "1.1" }),
       contact("trigger", 59_000, [owei("sofia", "witness")], { scene: "1.1" }),
       cut(60_000, "1.2", "1.1"),
+      reaction("trigger", "sofia", "witness", 60_200, { scene: "1.1" }),
       started("dup", "sofia", "cry", 60_200, { scene: "1.1" }),
       started("dup", "sofia", "cry", 60_300, { scene: "1.1" }),
-      reaction("trigger", "sofia", "witness", 60_200, { scene: "1.1" }),
     ];
     const r = row(events, 120_000);
     const ev = r.evidence as RateEvidence;
@@ -252,10 +258,10 @@ describe("issue #309 third-pass direct initial-scene evidence", () => {
   });
 
   it("treats consistent actor_revive.prev as corroboration and conflicting prev evidence as indeterminate", () => {
-    const consistent = evidence([state(0, "7.1"), cut(30_000, "7.2"), revive(30_000, "7.2", "7.1"), cut(90_000, "7.1"), ...glares], 150_000);
+    const consistent = evidence([state(0, "7.1"), death(20_000), legitimateReviveCut(30_000, "7.2"), revive(30_000, "7.2", "7.1"), cut(90_000, "7.1"), ...glares], 150_000);
     expect({ window: consistent.perScene["7.1"]?.windowMs, conflicts: consistent.sceneEvidenceConflicts }).toEqual({ window: 90_000, conflicts: [] });
 
-    const r = row([state(0, "7.1"), cut(30_000, "7.2"), revive(30_000, "7.2", "7.9"), cut(90_000, "7.1"), ...glares], 150_000);
+    const r = row([state(0, "7.1"), death(20_000), legitimateReviveCut(30_000, "7.2"), revive(30_000, "7.2", "7.9"), cut(90_000, "7.1"), ...glares], 150_000);
     const conflicting = r.evidence as RateEvidence;
     expect({ passed: r.passed, verdict: r.verdict, codes: r.codes, window: conflicting.perScene["7.1"]?.windowMs, conflicts: conflicting.sceneEvidenceConflicts.length }).toEqual({
       passed: false,
@@ -267,14 +273,14 @@ describe("issue #309 third-pass direct initial-scene evidence", () => {
   });
 
   it("makes a revive prev row with a missing or wrong cut scene indeterminate rather than treating it as clean evidence", () => {
-    const missing = row([state(0, "7.1"), cut(30_000, "7.2"), { kind: "actor_revive", atMs: 30_000, actor: "otavio", prev: "7.1" }, cut(90_000, "7.1"), ...glares], 150_000);
+    const missing = row([state(0, "7.1"), death(20_000), legitimateReviveCut(30_000, "7.2"), { kind: "actor_revive", atMs: 30_000, actor: "otavio", prev: "7.1" }, cut(90_000, "7.1"), ...glares], 150_000);
     const missingEvidence = missing.evidence as RateEvidence;
     expect({ verdict: missing.verdict, conflicts: missingEvidence.sceneEvidenceConflicts }).toEqual({
       verdict: "indeterminate",
       conflicts: ["initial_scene_evidence_malformed:actor_revive.scene=missing expected=7.2"],
     });
 
-    const wrong = row([state(0, "7.1"), cut(30_000, "7.2"), revive(30_000, "7.8", "7.1"), cut(90_000, "7.1"), ...glares], 150_000);
+    const wrong = row([state(0, "7.1"), death(20_000), legitimateReviveCut(30_000, "7.2"), revive(30_000, "7.8", "7.1"), cut(90_000, "7.1"), ...glares], 150_000);
     const wrongEvidence = wrong.evidence as RateEvidence;
     expect({ verdict: wrong.verdict, conflicts: wrongEvidence.sceneEvidenceConflicts }).toEqual({
       verdict: "indeterminate",
@@ -283,7 +289,7 @@ describe("issue #309 third-pass direct initial-scene evidence", () => {
   });
 
   it("does not choose between mutually conflicting run-start drama_state rows", () => {
-    const r = row([state(0, "7.1"), state(1000, "7.8"), cut(30_000, "7.2"), cut(90_000, "7.1"), ...glares], 150_000);
+    const r = row([state(0, "7.1"), { ...state(1000, "7.8"), seq: 5 }, { ...state(0, "7.1"), seq: 10 }, cut(30_000, "7.2"), cut(90_000, "7.1"), ...glares], 150_000);
     const ev = r.evidence as RateEvidence;
     expect({ verdict: r.verdict, conflicts: ev.sceneEvidenceConflicts.length, window: ev.perScene["7.1"]?.windowMs }).toEqual({ verdict: "indeterminate", conflicts: 1, window: 60_000 });
   });

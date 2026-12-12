@@ -48,8 +48,8 @@ const completeFixture = (extra: { triggerVerb?: string; owedWho?: string; witnes
   return [
     started("trigger", "ricardo", extra.triggerVerb ?? "insult", 1000, { with: "otavio" }),
     contact("trigger", 1100, [{ who: owedWho, role: "witness" }], witnesses),
-    ...[1500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, owedWho, "cry", t)),
     reaction("trigger", owedWho, "witness", extra.reactionAt ?? 1500),
+    ...[1500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, owedWho, "cry", t)),
   ];
 };
 
@@ -85,8 +85,8 @@ describe("issue #309 fourth-pass incomplete debt evidence fail-closed regression
 
   it.each(["reaction", "candidate", "trigger-start", "beat"] as const)("treats absent mandatory hotel at on the %s as incomplete revision-2 evidence", (missing) => {
     const events = completeFixture();
-    if (missing === "reaction") (events[6] as { hotelAt?: number }).hotelAt = undefined;
-    if (missing === "candidate") (events[2] as { hotelAt?: number }).hotelAt = undefined;
+    if (missing === "reaction") (events[2] as { hotelAt?: number }).hotelAt = undefined;
+    if (missing === "candidate") (events[3] as { hotelAt?: number }).hotelAt = undefined;
     if (missing === "trigger-start") (events[0] as { hotelAt?: number }).hotelAt = undefined;
     if (missing === "beat") (events[1] as { hotelAt?: number }).hotelAt = undefined;
     const r = row(events);
@@ -104,9 +104,9 @@ describe("issue #309 fourth-pass incomplete debt evidence fail-closed regression
   it.each([
     ["dueAt", (events: Ev[]) => { (events[1] as BeatEv).owed[0]!.dueAt = Infinity; }, "missing_debt_deadline"],
     ["beat at", (events: Ev[]) => { (events[1] as { hotelAt?: number }).hotelAt = Infinity; }, "debt_deadline_incomparable"],
-    ["reaction at", (events: Ev[]) => { (events[6] as { hotelAt?: number }).hotelAt = Infinity; }, "debt_deadline_incomparable"],
+    ["reaction at", (events: Ev[]) => { (events[2] as { hotelAt?: number }).hotelAt = Infinity; }, "debt_deadline_incomparable"],
     ["trigger at", (events: Ev[]) => { (events[0] as { hotelAt?: number }).hotelAt = Infinity; }, "missing_contract_clock"],
-    ["candidate at", (events: Ev[]) => { (events[2] as { hotelAt?: number }).hotelAt = Infinity; }, "candidate_missing_contract_clock"],
+    ["candidate at", (events: Ev[]) => { (events[3] as { hotelAt?: number }).hotelAt = Infinity; }, "candidate_missing_contract_clock"],
   ] as const)("treats non-finite %s evidence as malformed rather than comparable clock evidence", (_label, mutate, reason) => {
     const events = completeFixture();
     mutate(events);
@@ -123,8 +123,8 @@ describe("issue #309 fourth-pass incomplete debt evidence fail-closed regression
   });
 
   it.each([
-    ["reaction", 6],
-    ["candidate", 2],
+    ["reaction", 2],
+    ["candidate", 3],
   ] as const)("rejects a strict wrapper/hotel clock-order inversion on the %s instead of choosing the favorable clock", (_label, index) => {
     const events = completeFixture();
     (events[index] as { atMs: number }).atMs = 500;
@@ -134,7 +134,7 @@ describe("issue #309 fourth-pass incomplete debt evidence fail-closed regression
 
   it.each(["trigger", "beat", "reaction", "candidate"] as const)("does not launder a missing explicit %s scene through the room fallback", (missing) => {
     const events = completeFixture();
-    const index = missing === "trigger" ? 0 : missing === "beat" ? 1 : missing === "candidate" ? 2 : 6;
+    const index = missing === "trigger" ? 0 : missing === "beat" ? 1 : missing === "candidate" ? 3 : 2;
     delete (events[index] as { scene?: string }).scene;
     const ev = evidence(events);
     expect(ev.reactionActs).toBe(0);
@@ -274,8 +274,8 @@ describe("issue #309 fourth-pass wrong-role and wrong-actor payment audit regres
     started("trigger", "ricardo", "insult", 1000, { with: "otavio" }),
     contact("trigger", 1100, [{ who: "sofia", role: "witness" }], ["sofia", "ana"]),
     bad,
-    ...[1500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
     reaction("trigger", "sofia", "witness", 1500),
+    ...[1500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
   ];
 
   it("exposes a wrong-role table payment lookalike while it neither consumes debt nor exempts", () => {

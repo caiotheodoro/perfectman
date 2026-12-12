@@ -65,7 +65,7 @@ describe("issue #309 second-pass adversarial reaction eligibility", () => {
   });
 
   it("still exempts one legitimate target-none solo cry, but not a solo verb carrying a forbidden target", () => {
-    const valid = evidenceOf(rateRow([trigger, owed, started("cry", "sofia", "cry", 1500), reaction("trigger", "sofia", 1500)]));
+    const valid = evidenceOf(rateRow([trigger, owed, reaction("trigger", "sofia", 1500), started("cry", "sofia", "cry", 1500)]));
     expect({ reactionActs: valid.reactionActs, sceneActs: valid.perScene["3.1"]?.acts, rejected: valid.rejectedReactionExclusions }).toEqual({ reactionActs: 1, sceneActs: 1, rejected: [] });
 
     const targetedSolo = evidenceOf(rateRow([trigger, owed, started("badcry", "sofia", "cry", 1500, { with: "otavio" }), reaction("trigger", "sofia", 1500)]));
@@ -93,9 +93,9 @@ describe("issue #309 second-pass adversarial reaction eligibility", () => {
     const ev = evidenceOf(rateRow([
       trigger,
       owed,
+      reaction("trigger", "sofia", 1500),
       started("dupcry", "sofia", "cry", 1500),
       started("dupcry", "sofia", "cry", 10_000),
-      reaction("trigger", "sofia", 1500),
     ]));
     expect({ reactionActs: ev.reactionActs, sceneActs: ev.perScene["3.1"]?.acts, rejected: ev.rejectedReactionExclusions }).toEqual({
       reactionActs: 0,
@@ -119,13 +119,13 @@ describe("issue #309 second-pass adversarial reaction eligibility", () => {
   });
 
   it("does not let pre-contact reaction noise spend the debt a later valid cmd:act reaction pays", () => {
-    const events = [trigger, tableReaction("trigger", "sofia", 1050), owed, started("paid", "sofia", "cry", 1500), reaction("trigger", "sofia", 1500)];
+    const events = [trigger, tableReaction("trigger", "sofia", 1050), owed, reaction("trigger", "sofia", 1500), started("paid", "sofia", "cry", 1500)];
     const rows = probes(events);
     const rate = evidenceOf(rows.find((row) => row.probe === "act-rate")!);
     const latency = rows.find((row) => row.probe === "reaction-latency-p90-target")!.evidence as { beforeContact: Array<{ actId: string; who: string }> };
     expect({ reactionActs: rate.reactionActs, rejected: rate.rejectedReactionExclusions, beforeContact: latency.beforeContact }).toEqual({ reactionActs: 1, rejected: [], beforeContact: [{ actId: "trigger", who: "sofia" }] });
 
-    const noisyCommand = evidenceOf(rateRow([trigger, reaction("trigger", "sofia", 1050), owed, started("paid", "sofia", "cry", 1500), reaction("trigger", "sofia", 1500)]));
+    const noisyCommand = evidenceOf(rateRow([trigger, reaction("trigger", "sofia", 1050), owed, reaction("trigger", "sofia", 1500), started("paid", "sofia", "cry", 1500)]));
     expect({ reactionActs: noisyCommand.reactionActs, reasons: noisyCommand.rejectedReactionExclusions.map((x) => x.reason) }).toEqual({ reactionActs: 1, reasons: ["outside_reaction_deadline"] });
   });
 
@@ -135,8 +135,8 @@ describe("issue #309 second-pass adversarial reaction eligibility", () => {
       started("trigger", "ricardo", "shove", 58_000, { with: "otavio", scene: "1.1" }),
       contact("trigger", 59_000, [["sofia", "witness"]], { scene: "1.1", room: "1" }),
       cut(60_000, "1.2", "1.1"),
-      started("latecry", "sofia", "cry", 60_200, { scene: "1.1" }),
       reaction("trigger", "sofia", 60_200, { scene: "1.1" }),
+      started("latecry", "sofia", "cry", 60_200, { scene: "1.1" }),
     ];
     const row = rateRow(events, 120_000);
     const ev = evidenceOf(row);

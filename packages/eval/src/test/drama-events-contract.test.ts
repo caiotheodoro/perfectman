@@ -171,11 +171,13 @@ describe("extractDramaEvents on the act contract: death, revive, scene cut and t
     expect(order).toEqual(["scene_cut", "actor_revive"]);
   });
 
-  it("orders scene_cut before actor_revive when both carry the same stamp, whatever order the log has them in", () => {
+  it("preserves decisive simultaneous input order between scene_cut and actor_revive", () => {
     const tie = contractLines("contract-kill-actor-revive").map((l) => (["scene_cut", "actor_revive"].includes(String(innerOf(l)["t"])) ? { ...l, ts_ms: 1730000260000 } : l));
     const order = (lines: typeof tie) => extractDramaEvents(loadLines(lines)).filter((e) => e.kind === "scene_cut" || e.kind === "actor_revive").map((e) => e.kind);
     expect(order(tie)).toEqual(["scene_cut", "actor_revive"]);
-    expect(order([...tie].reverse())).toEqual(["scene_cut", "actor_revive"]);
+    // SCENE-4 makes cut-before-revive the only valid wire order. A reversed simultaneous log is contradictory
+    // evidence and must not be canonicalized into a clean order that never existed.
+    expect(order([...tie].reverse())).toEqual(["actor_revive", "scene_cut"]);
   });
 
   it("reads human_down and human_up, naming the human h:<id>, and a killed human is no actor_death", () => {

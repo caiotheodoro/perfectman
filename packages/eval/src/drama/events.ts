@@ -300,24 +300,6 @@ const wireText = (v: unknown): string =>
   typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" || typeof v === "bigint" ? String(v) : "";
 const finite = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
-/** Same-instant events read in this order (the contract's FRM-1 order), so an act is never `done` before it is `started`. */
-const KIND_ORDER: Record<DramaEventKind, number> = {
-  act_started: 0,
-  consent_chip: 1,
-  act_beat: 2,
-  act_reaction: 3,
-  actor_death: 4,
-  human_down: 5,
-  act_done: 6,
-  human_up: 7,
-  scene_cut: 8,
-  actor_gone: 9,
-  actor_revive: 10,
-  drama_state: 11,
-  body_act: 12,
-  speech: 13,
-};
-
 /** A command, the hotel's echo of it and the sidecar's copy of it are one event inside this window (each source counts once). */
 const ECHO_WINDOW_MS = 5_000;
 
@@ -325,14 +307,12 @@ type Mergeable = SpeechEvent | BodyActEvent;
 /** `seen` holds the sources a merged event was read from (`cmd:in`, `cmd:out`, `echo:out`...): each source adds a copy at most once. */
 type Candidate = { event: Mergeable; key: string; seen: Set<string> };
 
-const compareFrames = (a: BodyFrame, b: BodyFrame): number =>
-  a.atMs - b.atMs ||
-  a.kind.localeCompare(b.kind) ||
-  a.dir.localeCompare(b.dir) ||
-  JSON.stringify(a.data).localeCompare(JSON.stringify(b.data));
-
-const compareEvents = (a: DramaEvent, b: DramaEvent): number =>
-  a.atMs - b.atMs || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || JSON.stringify(a).localeCompare(JSON.stringify(b));
+// Timestamp sorting is stable in the runtimes this repository supports. Do not canonical-sort same-instant
+// rows by kind or JSON: when no stronger sequence/clock evidence exists, their original wire/log order is
+// itself causal evidence (for example planner acceptance before the act that executes it, or a cut before
+// the revive it causes). Different timestamps remain deterministic; exact simultaneous input order is kept.
+const compareFrames = (a: BodyFrame, b: BodyFrame): number => a.atMs - b.atMs;
+const compareEvents = (a: DramaEvent, b: DramaEvent): number => a.atMs - b.atMs;
 
 function outcomeToAnswer(outcome: string): ConsentAnswer | undefined {
   switch (outcome) {

@@ -243,6 +243,29 @@ function strictOrderInversion(a: OrderWitness, b: OrderWitness): boolean {
 }
 
 /**
+ * Order relation with the original simultaneous log order included as evidence. Wrapper, hotel-clock and
+ * FRM-4 sequence evidence are stronger; input order is consulted only on an exact tie of those dimensions.
+ * Byte-identical repeated rows remain a tie because their positions genuinely do not distinguish two facts.
+ */
+function inputAwareOrderRelation(a: OrderWitness & object, b: OrderWitness & object, positions: ReadonlyMap<object, number>): OrderRelation {
+  const relation = orderRelation(a, b);
+  if (relation !== "tie") return relation;
+  if (canonicalJson(a) === canonicalJson(b)) return "tie";
+  const aPos = positions.get(a);
+  const bPos = positions.get(b);
+  if (aPos === undefined || bPos === undefined || aPos === bPos) return "tie";
+  return aPos < bPos ? "before" : "after";
+}
+
+function eventOrderPositions(ordered: readonly DramaEvent[]): Map<object, number> {
+  const positions = new Map<object, number>();
+  ordered.forEach((event, index) => {
+    if (!positions.has(event)) positions.set(event, index);
+  });
+  return positions;
+}
+
+/**
  * Acts that are a reaction the contract proves it owes. A `cmd:act` reaction exempts exactly one nearby act only when the
  * referenced triggering act's contact beat lists this reactor as an owed target/witness, the reaction is inside that role's
  * contractual deadline, the candidate act did not start before that contact, the debt has not already been paid by an earlier
@@ -269,10 +292,7 @@ function reactionActIds(
 
   const ledgers = ledgerOf(events);
   const ordered = orderedEvents(events);
-  const orderPositions = new Map<DramaEvent, number>();
-  ordered.forEach((event, index) => {
-    if (!orderPositions.has(event)) orderPositions.set(event, index);
-  });
+  const orderPositions = eventOrderPositions(ordered);
   const orderPosition = (event: DramaEvent): number => orderPositions.get(event) ?? -1;
   const rows = ordered.flatMap((event, index) => (event.kind === "act_reaction" ? [{ event, index }] : []));
   // ADR-0030 dedupes accidental exact log repetition. Count distinct field-for-field shapes, not raw rows:
@@ -315,7 +335,7 @@ function reactionActIds(
   );
   const hotelClockLives = lifelinesOf(hotelClockEvents, isHuman);
   /** Whether a candidate act can be execution of this accepted planner reaction. Equality is possible in one tick; strict precedence is not. */
-  const candidateBeforeReaction = (candidate: ActStartedEvent, reaction: ReactionEvent): boolean => orderRelation(candidate, reaction) === "before";
+  const candidateBeforeReaction = (candidate: ActStartedEvent, reaction: ReactionEvent): boolean => inputAwareOrderRelation(candidate, reaction, orderPositions) === "before";
   /** Visible death/removal of `who` strictly between two frames. Unlike reactor state, an initiator's interruption
    * cannot be healed before contact: FRM-3/FRM-1 would have aborted the act, so a later contact row is impossible even
    * when a revive row also exists. Contradictory clocks only make this fail closed because both directions are visible. */
@@ -871,6 +891,8 @@ type SceneOpeningRead = { openings: Map<string, SceneOpening[]>; conflicts: stri
 
 function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): SceneOpeningRead {
   const events = orderedEvents(input.events);
+  const orderPositions = eventOrderPositions(events);
+  const decisiveOrder = (a: DramaEvent, b: DramaEvent): OrderRelation => inputAwareOrderRelation(a, b, orderPositions);
   const cuts = orderingAwareSort(events.filter((e): e is Extract<DramaEvent, { kind: "scene_cut" }> => e.kind === "scene_cut"));
   const runEnd = input.durationMs ?? (events.length === 0 ? 0 : Math.max(...events.map((e) => e.atMs)));
   const openings = new Map<string, SceneOpening[]>();
@@ -942,9 +964,17 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): Scene
       return { openings, conflicts, bounds };
     }
 
-    if (compressedStates.length > 1) {
+    if (compressedStates.length > 0) {
       const firstState = compressedStates[0]!;
-      const orderAgainstFirstState = actRows.map((act) => ({ act, relation: orderRelation(act, firstState.event) }));
+      const firstStatePos = events.indexOf(firstState.event);
+      const orderAgainstFirstState = actRows.map((act) => {
+        const actPos = events.indexOf(act);
+        let relation = orderRelation(act, firstState.event);
+        if (relation === "tie" && canonicalJson(act) !== canonicalJson(firstState.event) && actPos >= 0 && firstStatePos >= 0) {
+          relation = actPos < firstStatePos ? "before" : actPos > firstStatePos ? "after" : relation;
+        }
+        return { act, relation };
+      });
       const contradictedAct = orderAgainstFirstState.find(({ relation }) => relation === "conflict");
       if (contradictedAct !== undefined) {
         conflicts.push(`first_direct_state_order_conflict:actId=${contradictedAct.act.actId};evidence=${orderEvidence(contradictedAct.act, firstState.event)}`);
@@ -958,24 +988,27 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): Scene
         return { openings, conflicts, bounds };
       }
       // A `drama_state.scene` change is direct transition evidence (for example after a resume) even when the cut frame
-      // itself is absent. Use only its ordered transitions; acts outside those intervals still fail closed below.
-      let activeScene = compressedStates[0]!.scene;
-      let activeFrom = 0;
-      let activeEvent: DramaEvent | undefined = compressedStates[0]!.event;
+      // itself is absent. The first direct state proves its scene only from its own stamp unless it is actually run-start
+      // evidence at zero; a nonzero state never certifies the silent 0..t prefix backwards.
+      let activeScene = firstState.scene;
+      let activeFrom = firstState.atMs;
+      let activeEvent: DramaEvent | undefined = firstState.event;
+      let activeOpenedBy: SceneOpening["openedBy"] = firstState.atMs === 0 ? "implicit-run-start" : "direct-state-transition";
       for (const transition of compressedStates.slice(1)) {
         addOpening(
           activeScene,
-          { fromMs: activeFrom, toMs: Math.max(transition.atMs, activeFrom), openedBy: activeFrom === 0 ? "implicit-run-start" : "direct-state-transition", closedBy: "direct-state-transition" },
+          { fromMs: activeFrom, toMs: Math.max(transition.atMs, activeFrom), openedBy: activeOpenedBy, closedBy: "direct-state-transition" },
           activeEvent,
           transition.event,
         );
         activeScene = transition.scene;
         activeFrom = transition.atMs;
         activeEvent = transition.event;
+        activeOpenedBy = "direct-state-transition";
       }
       addOpening(
         activeScene,
-        { fromMs: activeFrom, toMs: runEnd, openedBy: activeFrom === 0 ? "implicit-run-start" : "direct-state-transition", closedBy: "run-end" },
+        { fromMs: activeFrom, toMs: runEnd, openedBy: activeOpenedBy, closedBy: "run-end" },
         activeEvent,
       );
       return { openings, conflicts, bounds };
@@ -985,52 +1018,181 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): Scene
     return { openings, conflicts, bounds };
   }
 
-  const active = new Map<string, { fromMs: number; openedBy: SceneOpening["openedBy"]; openEvent?: DramaEvent }>();
+  type CutEvent = Extract<DramaEvent, { kind: "scene_cut" }>;
+  type StateEvent = Extract<DramaEvent, { kind: "drama_state" }>;
+  type ReviveEvent = Extract<DramaEvent, { kind: "actor_revive" }>;
+  const conflictSet = new Set<string>();
+  const addConflict = (detail: string): void => {
+    if (conflictSet.has(detail)) return;
+    conflictSet.add(detail);
+    conflicts.push(detail);
+  };
+  const recordCrossOrderConflicts = <T extends DramaEvent, U extends DramaEvent>(leftRows: readonly T[], rightRows: readonly U[], label: string): void => {
+    const seenPairs = new Set<string>();
+    for (const left of leftRows) {
+      for (const right of rightRows) {
+        if (Object.is(left, right) || orderRelation(left, right) !== "conflict") continue;
+        const leftPos = orderPositions.get(left) ?? -1;
+        const rightPos = orderPositions.get(right) ?? -1;
+        const pairKey = leftPos <= rightPos ? `${leftPos}/${rightPos}` : `${rightPos}/${leftPos}`;
+        if (seenPairs.has(pairKey)) continue;
+        seenPairs.add(pairKey);
+        addConflict(`${label}:${left.kind}_atMs=${left.atMs};${right.kind}_atMs=${right.atMs};evidence=${orderEvidence(left, right)}`);
+      }
+    }
+  };
+
+  const stateRows = orderingAwareSort(events.filter((e): e is StateEvent => e.kind === "drama_state" && e.scene !== undefined));
+  const reviveRows = orderingAwareSort(events.filter((e): e is ReviveEvent => e.kind === "actor_revive"));
+  recordCrossOrderConflicts(stateRows, stateRows, "scene_state_order_conflict");
+  recordCrossOrderConflicts(stateRows, cuts, "scene_state_cut_order_conflict");
+  recordCrossOrderConflicts(reviveRows, cuts, "scene_revive_cut_order_conflict");
+
+  const scenelessCutPathActIds = events.filter((e): e is ActStartedEvent => e.kind === "act_started" && e.scene === undefined).map((e) => e.actId).sort();
+  if (scenelessCutPathActIds.length > 0) addConflict(`missing_current_contract_scene_evidence_with_cut:actIds=${scenelessCutPathActIds.join(",")}`);
+
+  const firstCut = cuts[0]!;
+  const secondCut = cuts[1];
+  const beforeOrAtByInput = (a: DramaEvent, b: DramaEvent): boolean => {
+    const relation = decisiveOrder(a, b);
+    return relation === "before" || relation === "tie";
+  };
+  const strictlyBefore = (a: DramaEvent, b: DramaEvent): boolean => decisiveOrder(a, b) === "before";
+
+  // A revive is scene evidence only when the cut that caused it is ordered before it, the cut's revived list names
+  // the actor, and prior death/body evidence exists. A bare revive row is not license to corroborate a quiet opening.
+  const priorDeathOrBody = (revive: ReviveEvent): boolean =>
+    events.some((event) => {
+      if (!strictlyBefore(event, revive)) return false;
+      if (event.kind === "actor_death" && event.actor === revive.actor) return true;
+      return event.kind === "act_done" && event.outcome === "landed" && event.verb !== undefined && rungIndex(event.verb) === KILL_RUNG && event.with === revive.actor;
+    });
+  const inFirstReviveWindow = (revive: ReviveEvent): boolean =>
+    beforeOrAtByInput(firstCut, revive) && (secondCut === undefined || strictlyBefore(revive, secondCut));
+  const expectedSceneImmediatelyBefore = (cut: CutEvent): string | undefined => {
+    const priorTransitions: Array<{ event: DramaEvent; scene: string; cut?: CutEvent; state?: StateEvent }> = [
+      ...cuts.filter((other) => other !== cut && strictlyBefore(other, cut)).map((other) => ({ event: other, scene: other.scene, cut: other })),
+      ...stateRows.filter((state) => strictlyBefore(state, cut)).map((state) => ({ event: state, scene: state.scene!, state })),
+    ].sort((a, b) => {
+      const relation = decisiveOrder(a.event, b.event);
+      if (relation === "before") return -1;
+      if (relation === "after") return 1;
+      return (orderPositions.get(a.event) ?? 0) - (orderPositions.get(b.event) ?? 0);
+    });
+    let activeScene: string | undefined;
+    for (const transition of priorTransitions) {
+      if (transition.state !== undefined) activeScene = transition.scene;
+      else {
+        if (activeScene === undefined && transition.cut?.prev !== undefined) activeScene = transition.cut.prev;
+        activeScene = transition.scene;
+      }
+    }
+    return activeScene;
+  };
+  for (const revive of reviveRows) {
+    if (revive.scene === undefined && revive.prev === undefined) continue;
+    if (inFirstReviveWindow(revive) && revive.scene !== firstCut.scene) {
+      addConflict(`initial_scene_evidence_malformed:actor_revive.scene=${revive.scene ?? "missing"} expected=${firstCut.scene}`);
+      continue;
+    }
+    const precedingCuts = cuts.filter((cut) => strictlyBefore(cut, revive));
+    const owner = precedingCuts.at(-1);
+    if (owner === undefined || owner.scene !== revive.scene) {
+      addConflict(`initial_scene_revive_without_ordered_cut:actor=${revive.actor};scene=${revive.scene ?? "missing"};atMs=${revive.atMs}`);
+      continue;
+    }
+    if (!owner.revived.includes(revive.actor)) addConflict(`initial_scene_revive_actor_not_listed:actor=${revive.actor};cutAtMs=${owner.atMs}`);
+    if (!priorDeathOrBody(revive)) addConflict(`initial_scene_revive_without_prior_death:actor=${revive.actor};cutAtMs=${owner.atMs}`);
+    if (revive.prev !== undefined && owner.prev !== undefined && revive.prev !== owner.prev) {
+      addConflict(`initial_scene_evidence_conflict:scene_cut.prev=${owner.prev},actor_revive.prev=${revive.prev}`);
+    }
+    const expectedPrev = expectedSceneImmediatelyBefore(owner);
+    if (revive.prev !== undefined && expectedPrev !== undefined && revive.prev !== expectedPrev) {
+      addConflict(`initial_scene_evidence_conflict:ordered_scene_evidence=${expectedPrev},actor_revive.prev=${revive.prev}`);
+    }
+  }
+
+  // Validate the first cut's retrospective prev before opening anything. A direct ordered chain ending in another
+  // scene contradicts that prev even though the conflict is only visible once state and cut evidence are cross-checked.
+  if (firstCut.prev !== undefined) {
+    const expectedInitial = expectedSceneImmediatelyBefore(firstCut);
+    if (expectedInitial !== undefined && expectedInitial !== firstCut.prev) {
+      addConflict(`initial_scene_evidence_conflict:scene_cut.prev=${firstCut.prev},ordered_scene_evidence=${expectedInitial}`);
+    }
+  }
+
+  type ActiveOpening = { fromMs: number; openedBy: SceneOpening["openedBy"]; openEvent?: DramaEvent; provisional?: boolean };
+  const active = new Map<string, ActiveOpening>();
   const close = (scene: string, atMs: number, closedBy: SceneOpening["closedBy"], closeEvent?: DramaEvent): void => {
     const open = active.get(scene);
     if (open === undefined) return;
     addOpening(scene, { fromMs: open.fromMs, toMs: Math.max(atMs, open.fromMs), openedBy: open.openedBy, closedBy }, open.openEvent, closeEvent);
     active.delete(scene);
   };
-  const closeAll = (atMs: number, closeEvent: DramaEvent): void => {
-    for (const scene of [...active.keys()]) close(scene, atMs, "scene-cut", closeEvent);
+  const closeAll = (atMs: number, closedBy: SceneOpening["closedBy"], closeEvent: DramaEvent): void => {
+    for (const scene of [...active.keys()]) close(scene, atMs, closedBy, closeEvent);
   };
 
-  const firstCut = cuts[0]!;
-  // Direct initial-scene evidence: the run-start `drama_state` rows strictly before the first cut, the first cut's own
-  // `prev`, and the `prev` carried by revives emitted with that cut. Consistent repetitions corroborate one another; any
-  // disagreement closes the reconstruction rather than turning malformed evidence into a clean pass or an ordinary fail.
-  const directEvidence: Array<{ source: string; scene: string }> = [];
-  if (firstCut.prev !== undefined) directEvidence.push({ source: "scene_cut.prev", scene: firstCut.prev });
-  for (const state of events.filter((e): e is Extract<DramaEvent, { kind: "drama_state" }> => e.kind === "drama_state" && e.scene !== undefined && e.atMs < firstCut.atMs)) {
-    if (state.scene !== undefined) directEvidence.push({ source: "drama_state.scene", scene: state.scene });
+  const firstPreCutAct = events.find((e): e is ActStartedEvent => e.kind === "act_started" && strictlyBefore(e, firstCut));
+  for (const act of events.filter((e): e is ActStartedEvent => e.kind === "act_started")) {
+    if (orderRelation(act, firstCut) === "conflict") addConflict(`initial_scene_act_cut_order_conflict:actId=${act.actId};evidence=${orderEvidence(act, firstCut)}`);
   }
-  const secondCutAtMs = cuts[1]?.atMs ?? Infinity;
-  for (const revive of events.filter((e): e is Extract<DramaEvent, { kind: "actor_revive" }> =>
-    e.kind === "actor_revive" && e.atMs >= firstCut.atMs && e.atMs < secondCutAtMs,
-  )) {
-    if (revive.prev === undefined) continue;
-    if (revive.scene !== firstCut.scene) {
-      conflicts.push(`initial_scene_evidence_malformed:actor_revive.scene=${revive.scene ?? "missing"} expected=${firstCut.scene}`);
-    }
-    directEvidence.push({ source: "actor_revive.prev", scene: revive.prev });
-  }
-  const directScenes = [...new Set(directEvidence.map((e) => e.scene))];
-  const firstPreCutAct = events.find((e): e is ActStartedEvent => e.kind === "act_started" && e.atMs < firstCut.atMs);
-  let initialScene: string | undefined;
-  if (directScenes.length > 1) {
-    const detail = directEvidence.map((e) => `${e.source}=${e.scene}`).join(",");
-    conflicts.push(`initial_scene_evidence_conflict:${detail}`);
-  } else if (directScenes.length === 1) {
-    // Direct contract evidence outranks act inference. A contrary pre-cut act is left outside these openings below.
-    initialScene = directScenes[0];
-  } else if (firstPreCutAct !== undefined && sceneOf(firstPreCutAct) !== firstCut.scene) {
-    initialScene = sceneOf(firstPreCutAct);
-  }
-  if (initialScene !== undefined) active.set(initialScene, { fromMs: 0, openedBy: "implicit-run-start" });
 
-  for (const cut of cuts) {
-    closeAll(cut.atMs, cut);
+  type Transition = { event: DramaEvent; scene: string; cut?: CutEvent; state?: StateEvent };
+  const transitions: Transition[] = [
+    ...cuts.map((cut) => ({ event: cut, scene: cut.scene, cut })),
+    ...stateRows.map((state) => ({ event: state, scene: state.scene!, state })),
+  ].sort((a, b) => {
+    const relation = decisiveOrder(a.event, b.event);
+    if (relation === "before") return -1;
+    if (relation === "after") return 1;
+    return (orderPositions.get(a.event) ?? 0) - (orderPositions.get(b.event) ?? 0);
+  });
+
+  // Conflicting initial state/cut/revive evidence closes the pre-first-cut reconstruction. Explicit later cut
+  // openings remain visible, but the contradictory evidence is never allowed to enlarge them with a quiet prefix.
+  const initialEvidenceClosed = conflicts.some((detail) =>
+    detail.startsWith("initial_scene_") ||
+    detail.startsWith("scene_state_order_conflict") ||
+    detail.startsWith("scene_state_cut_order_conflict") ||
+    detail.startsWith("scene_revive_cut_order_conflict") ||
+    detail.startsWith("initial_scene_act_cut_order_conflict"),
+  );
+
+  let sawCut = false;
+  for (const transition of transitions) {
+    if (transition.state !== undefined) {
+      if (!sawCut && initialEvidenceClosed) continue;
+      const state = transition.state;
+      const scene = state.scene!;
+      if (active.has(scene)) continue;
+      closeAll(state.atMs, "direct-state-transition", state);
+      active.set(scene, {
+        fromMs: state.atMs,
+        openedBy: state.atMs === 0 && !sawCut ? "implicit-run-start" : "direct-state-transition",
+        openEvent: state,
+      });
+      continue;
+    }
+
+    const cut = transition.cut!;
+    if (!sawCut) {
+      sawCut = true;
+      if (active.size === 0 && !initialEvidenceClosed) {
+        // ADR-0030's quiet-opening fallback: first-cut prev (or, weaker still, pre-cut act identity) can establish
+        // the initial scene when no drama_state evidence exists. Once a direct state exists, the active map is not
+        // empty and this fallback cannot stretch that state backwards across an unproven 0..t prefix.
+        const initialScene = cut.prev ?? (firstPreCutAct !== undefined && sceneOf(firstPreCutAct) !== cut.scene ? sceneOf(firstPreCutAct) : undefined);
+        if (initialScene !== undefined) active.set(initialScene, { fromMs: 0, openedBy: "implicit-run-start", provisional: true });
+      }
+    }
+    if (cut.prev !== undefined && active.size > 0) {
+      const activeEntries = [...active.entries()].filter(([, open]) => open.provisional !== true);
+      if (activeEntries.length > 0 && (activeEntries.length !== 1 || activeEntries[0]![0] !== cut.prev)) {
+        addConflict(`scene_cut_prev_conflict:cutAtMs=${cut.atMs};prev=${cut.prev};active=${activeEntries.map(([scene]) => scene).sort().join(",") || "none"}`);
+      }
+    }
+    closeAll(cut.atMs, "scene-cut", cut);
     active.set(cut.scene, { fromMs: cut.atMs, openedBy: "explicit-cut", openEvent: cut });
   }
   for (const scene of [...active.keys()]) close(scene, runEnd, "run-end");
@@ -1042,6 +1204,7 @@ function insideOpenings(
   openings: readonly SceneOpening[],
   bounds: ReadonlyMap<SceneOpening, SceneOpeningBoundary>,
   runEnd: number,
+  orderPositions: ReadonlyMap<object, number>,
   conflict: (detail: string) => void,
 ): boolean {
   return openings.some((opening) => {
@@ -1051,18 +1214,20 @@ function insideOpenings(
     let contradictory = false;
     const boundary = bounds.get(opening);
     if (boundary?.openEvent !== undefined) {
-      const relation = orderRelation(boundary.openEvent, act);
+      const relation = inputAwareOrderRelation(boundary.openEvent, act, orderPositions);
       if (relation === "conflict") {
         contradictory = true;
         conflict(`scene_order_conflict:actId=${act.actId};boundary=open;evidence=${orderEvidence(boundary.openEvent, act)}`);
       } else if (relation === "after") {
+        // The opening event is decisively after this act (including decisive input order on an exact tie).
         inside = false;
       } else if (relation === "before" && act.atMs >= opening.fromMs) {
         inside = true;
       }
+      // A genuinely indistinguishable exact tie keeps the historical half-open interval behavior.
     }
     if (boundary?.closeEvent !== undefined) {
-      const relation = orderRelation(boundary.closeEvent, act);
+      const relation = inputAwareOrderRelation(boundary.closeEvent, act, orderPositions);
       if (relation === "conflict") {
         contradictory = true;
         conflict(`scene_order_conflict:actId=${act.actId};boundary=close;evidence=${orderEvidence(boundary.closeEvent, act)}`);
@@ -1098,10 +1263,11 @@ export function actRate(input: DramaProbeInput): ActRateReading {
   const outsideOpeningsActIds: string[] = [];
   const sceneOrderConflictDetails = new Set<string>();
   const insideScene = new Map<ActStartedEvent, boolean>();
+  const boundaryOrderPositions = eventOrderPositions(orderedEvents(input.events));
   for (const a of acts) {
     const scene = sceneOf(a);
     byScene.set(scene, [...(byScene.get(scene) ?? []), a]);
-    const inside = insideOpenings(a, openingsByScene.get(scene) ?? [], openingRead.bounds, runEnd, (detail) => sceneOrderConflictDetails.add(detail));
+    const inside = insideOpenings(a, openingsByScene.get(scene) ?? [], openingRead.bounds, runEnd, boundaryOrderPositions, (detail) => sceneOrderConflictDetails.add(detail));
     insideScene.set(a, inside);
     if (!inside) outsideOpeningsActIds.push(a.actId);
   }

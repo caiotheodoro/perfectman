@@ -60,8 +60,8 @@ const completeFixture = (extra: { cryTimes?: number[]; reactionAt?: number; scen
   return [
     started("trigger", "ricardo", "insult", 1000, { with: "otavio", scene }),
     contact("trigger", 1100, [{ who: "sofia", role: "witness" }], ["sofia"], { scene }),
-    ...cryTimes.map((t, i) => started(`cry${i}`, "sofia", "cry", t, { scene })),
     reaction("trigger", "sofia", "witness", extra.reactionAt ?? 1500, { scene }),
+    ...cryTimes.map((t, i) => started(`cry${i}`, "sofia", "cry", t, { scene })),
   ];
 };
 
@@ -121,7 +121,7 @@ describe("issue #309 fifth-pass impossible actor and reaction lifecycle regressi
 
   it("uses same-instant frame order: death ordered before a payment invalidates it, death ordered after it does not", () => {
     const before = completeFixture();
-    before.splice(before.length - 1, 0, death("sofia", 1500));
+    before.splice(2, 0, death("sofia", 1500));
     expectRejectedAttack(before, "reactor_unavailable_before_reaction");
 
     const after = [...completeFixture(), death("sofia", 1500)];
@@ -179,8 +179,8 @@ describe("issue #309 fifth-pass impossible actor and reaction lifecycle regressi
       started("trigger", "ricardo", "die", 1000),
       contact("trigger", 1300, [{ who: "sofia", role: "witness" }], ["sofia"]),
       { ...(death("ricardo", 1300) as Extract<Ev, { kind: "actor_death" }>), actId: "trigger" },
-      ...[1500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
       reaction("trigger", "sofia", "witness", 1500),
+      ...[1500, 5000, 10_000, 15_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
     ];
     const r = row(events);
     const ev = r.evidence as RateEvidence;
@@ -222,8 +222,8 @@ describe("issue #309 fifth-pass impossible actor and reaction lifecycle regressi
       revive("sofia", 60_000, "3.2", "3.1"),
       started("trigger", "ricardo", "insult", 61_000, { with: "otavio", ...scene2 }),
       contact("trigger", 61_100, [{ who: "sofia", role: "witness" }], ["sofia"], scene2),
-      ...[61_500, 65_000, 70_000, 75_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t, scene2)),
       reaction("trigger", "sofia", "witness", 61_500, scene2),
+      ...[61_500, 65_000, 70_000, 75_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t, scene2)),
     ];
     const r = row(events, 120_000);
     const ev = r.evidence as RateEvidence;
@@ -395,8 +395,8 @@ describe("issue #309 fifth-pass duplicate evidence regression", () => {
 
   it("dedupes a byte-identical duplicate candidate act_started row in reaction candidacy", () => {
     const base = completeFixture();
-    const copy = clone(base[2]!);
-    const events = [...base.slice(0, 3), copy, ...base.slice(3)];
+    const copy = clone(base[3]!);
+    const events = [...base.slice(0, 4), copy, ...base.slice(4)];
     const r = row(events);
     const ev = r.evidence as RateEvidence;
     expect({ passed: r.passed, measured: r.measured, reactionActs: ev.reactionActs, startConflicts: ev.conflictingActStartedIds, rejected: ev.rejectedReactionExclusions }).toEqual({

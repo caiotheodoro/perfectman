@@ -156,12 +156,12 @@ describe("act-rate (D6) does not count the reactions the contract owes", () => {
   // run 3 of assassinato-na-festa: one authored kill, then three witnesses cry inside 100 ms because the kill owes them a reaction.
   const kill = started("d1", "ricardo", "kill", 1000, { with: "otavio", rung: 6, origin: "scenario", authoredSkip: true });
   const cries: Ev[] = [
-    started("p3.3", "sofia", "cry", 1980, { origin: "director" }),
     reaction("d1", "sofia", 1980, "cmd:act"),
-    started("p3.2", "beatriz", "cry", 2040, { origin: "director" }),
+    started("p3.3", "sofia", "cry", 1980, { origin: "director" }),
     reaction("d1", "beatriz", 2040, "cmd:act"),
-    started("p3.1", "helena", "cry", 2050, { origin: "director" }),
+    started("p3.2", "beatriz", "cry", 2040, { origin: "director" }),
     reaction("d1", "helena", 2050, "cmd:act"),
+    started("p3.1", "helena", "cry", 2050, { origin: "director" }),
   ];
 
   it("reads one act for a kill and its three witness reactions, and passes", () => {
@@ -203,7 +203,7 @@ describe("act-rate (D6) does not count the reactions the contract owes", () => {
     const trigger = started("trigger", "ricardo", "kill", 1000, { with: "otavio", authoredSkip: true });
     const spam = [0, 1, 2, 3, 4].flatMap((n) => {
       const at = 1500 + n * 600;
-      return [started(`paid${n}`, "sofia", "cry", at), reaction("trigger", "sofia", at, "cmd:act")];
+      return [reaction("trigger", "sofia", at, "cmd:act"), started(`paid${n}`, "sofia", "cry", at)];
     });
     const r = rate([trigger, contact("trigger", 1100, [["sofia", "witness"]]), ...spam]);
     expect(r.evidence).toMatchObject({ reactionActs: 1, worstActor: "sofia", worstVerb: "cry", measured: 4 });
@@ -225,9 +225,9 @@ describe("act-rate (D6) does not count the reactions the contract owes", () => {
     const r = rate([
       trigger,
       contact("ambtrig", 1100, [["sofia", "witness"]]),
+      reaction("ambtrig", "sofia", 1500, "cmd:act"),
       started("amb1", "sofia", "cry", 1500),
       started("amb2", "sofia", "faint", 1500),
-      reaction("ambtrig", "sofia", 1500, "cmd:act"),
     ]);
     expect(r.evidence).toMatchObject({ reactionActs: 0, perScene: { "3.1": { acts: 3 } } });
     expect((r.evidence as { rejectedReactionExclusions: Array<{ reason: string }> }).rejectedReactionExclusions.map((x) => x.reason)).toEqual(["ambiguous_command_act", "ambiguous_command_act"]);

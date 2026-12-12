@@ -102,7 +102,8 @@ describe("the two core-slice scenes the engine and zero pulses cannot be told ap
 });
 
 describe("the mechanism-off check (scripts/ci/check-bench-mechanism.mjs)", () => {
-  const row = (id: string, probePasses: number, failed?: unknown) => ({ ...(failed ? failing(id, failed) : clean(id)), probePasses, probeTotal: 8 });
+  const probeStates = (passes: number) => Array.from({ length: 8 }, (_, i) => ({ probe: `probe-${i}`, verdict: i < passes ? ("pass" as const) : ("fail" as const) }));
+  const row = (id: string, probePasses: number, failed?: unknown) => ({ ...(failed ? failing(id, failed) : clean(id)), probePasses, probeTotal: 8, probeStates: probeStates(probePasses) });
   const engine = { ...report([row("a__v0", 8), row("b__v0", 8)], 1) };
   const offOf = (perScenario: unknown[], extra: Record<string, unknown> = { mechanismOff: ["inhibitions"] }) => ({ ...report(perScenario, 1), probePassRate: 0.9, ...extra });
   const insensitive = (mechanisms: string[], reason = "no expected signal depends on this stage") =>

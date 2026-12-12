@@ -98,8 +98,49 @@ const probeOutcomeKey = (run) =>
     JSON.stringify(run.probeStates ?? null),
   ].join("/");
 
+const VALID_PROBE_VERDICTS = new Set(["pass", "fail", "indeterminate"]);
+const probeStateCompare = (a, b) => a.probe.localeCompare(b.probe) || a.verdict.localeCompare(b.verdict);
+
+/** Stable per-probe rows are mandatory evidence. A report without them must fail closed, not degrade to counts. */
+export function probeStatesShapeProblems(report, label = "report") {
+  const problems = [];
+  for (const run of report.perScenario ?? []) {
+    const id = run.id ?? "<missing id>";
+    if (!Array.isArray(run.probeStates)) {
+      problems.push(`${label} run ${id} has missing or non-array probeStates`);
+      continue;
+    }
+    const seen = new Set();
+    let malformed = false;
+    for (const [index, state] of run.probeStates.entries()) {
+      if (state === null || typeof state !== "object" || Array.isArray(state) || typeof state.probe !== "string" || state.probe === "" || !VALID_PROBE_VERDICTS.has(state.verdict)) {
+        problems.push(`${label} run ${id} has malformed probeStates[${index}]`);
+        malformed = true;
+        break;
+      }
+      if (seen.has(state.probe)) {
+        problems.push(`${label} run ${id} has duplicate probeStates identity ${state.probe}`);
+        malformed = true;
+        break;
+      }
+      seen.add(state.probe);
+    }
+    if (malformed) continue;
+    const sorted = [...run.probeStates].sort(probeStateCompare);
+    if (JSON.stringify(sorted) !== JSON.stringify(run.probeStates)) problems.push(`${label} run ${id} probeStates are not in canonical sorted order`);
+    if (run.probeStates.length !== (run.probeTotal ?? 0)) problems.push(`${label} run ${id} probeStates length ${run.probeStates.length} does not equal probeTotal ${run.probeTotal ?? 0}`);
+    const passes = run.probeStates.filter((state) => state.verdict === "pass").length;
+    const indeterminate = run.probeStates.filter((state) => state.verdict === "indeterminate").length;
+    if (passes !== (run.probePasses ?? 0)) problems.push(`${label} run ${id} probeStates pass count ${passes} does not equal probePasses ${run.probePasses ?? 0}`);
+    if (indeterminate !== (run.probeIndeterminate ?? 0)) problems.push(`${label} run ${id} probeStates indeterminate count ${indeterminate} does not equal probeIndeterminate ${run.probeIndeterminate ?? 0}`);
+  }
+  return problems;
+}
+
 export function checkMechanism(engine, off, knownInsensitive = new Map(), registry = null) {
   const problems = [];
+  problems.push(...probeStatesShapeProblems(engine, "engine report"));
+  problems.push(...probeStatesShapeProblems(off, "mechanism-off report"));
   if (registry) {
     const engineCoverage = checkBehaviorCoverage(engine, registry).problems;
     const offCoverage = checkBehaviorCoverage(off, registry).problems;

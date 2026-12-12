@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -147,6 +147,31 @@ describe("tri-state probe propagation in generated bench consumers", () => {
     ], { encoding: "utf8" });
     const summary = JSON.parse(readFileSync(out, "utf8")) as { probeOutcomeRowsChanged: string[]; runsChanged: number };
     expect(summary).toMatchObject({ probeOutcomeRowsChanged: ["a__v0"], runsChanged: 1 });
+  });
+
+  it.each([
+    ["missing", (r: Row) => { const copy = { ...r } as Partial<Row>; delete copy.probeStates; return copy as Row; }, "missing or non-array probeStates"],
+    ["malformed verdict", (r: Row) => ({ ...r, probeStates: r.probeStates.map((x, i) => i === 0 ? ({ ...x, verdict: "unknown" } as never) : x) }), "malformed probeStates[0]"],
+    ["duplicate identity", (r: Row) => ({ ...r, probeStates: r.probeStates.map((x, i) => i === 1 ? { ...x, probe: r.probeStates[0]!.probe } : x) }), "duplicate probeStates identity"],
+    ["unsorted", (r: Row) => ({ ...r, probeStates: [...r.probeStates].reverse() }), "not in canonical sorted order"],
+    ["count mismatch", (r: Row) => ({ ...r, probeTotal: 9 }), "does not equal probeTotal 9"],
+  ] as Array<[string, (r: Row) => Row, string]>)("check-bench-mechanism fails closed on %s probeStates", (_label, mutate, detail) => {
+    const dir = mkdtempSync(join(tmpdir(), "bench-probe-shape-"));
+    const engineRows = [row("a__v0", 8, 0)];
+    const offRows = [row("a__v0", 7, 1, true)];
+    const engine = report(engineRows.map(mutate));
+    const off = report(offRows, { mechanismOff: ["inhibitions"] });
+    const result = spawnSync("node", [
+      MECHANISM,
+      "--blind-spots",
+      tmpFile(dir, "spots.json", { insensitiveToMechanismOff: [] }),
+      "--registry",
+      tmpFile(dir, "registry.json", registryForRows(engineRows)),
+      tmpFile(dir, "engine.json", engine),
+      tmpFile(dir, "off.json", off),
+    ], { encoding: "utf8" });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(detail);
   });
 
   it("bench-summary carries top-level and per-probe indeterminate evidence instead of only a depressed pass rate", () => {

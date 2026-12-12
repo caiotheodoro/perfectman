@@ -63,8 +63,8 @@ const completeFixture = (extra: { cryTimes?: number[]; reactionAt?: number } = {
   return [
     started("trigger", "ricardo", "insult", 1000, { with: "otavio" }),
     contact("trigger", 1100, [{ who: "sofia", role: "witness" }], ["sofia"]),
-    ...cryTimes.map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
     reaction("trigger", "sofia", "witness", extra.reactionAt ?? 1500),
+    ...cryTimes.map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
   ];
 };
 
@@ -72,8 +72,8 @@ const contactConflictFixture = (first: BeatEv, second: BeatEv, cryTimes = [1500,
   started("trigger", "ricardo", "insult", 1000, { with: "otavio" }),
   first,
   second,
-  ...cryTimes.map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
   reaction("trigger", "sofia", "witness", 1500),
+  ...cryTimes.map((t, i) => started(`cry${i}`, "sofia", "cry", t)),
 ];
 const validContact = (): BeatEv => contact("trigger", 1100, [{ who: "sofia", role: "witness" }], ["sofia"]);
 const emptyContact = (): BeatEv => contact("trigger", 1100, [], []);
@@ -167,10 +167,10 @@ describe("issue #309 sixth-pass contradictory act-ledger regression", () => {
   it("preserves byte-identical contact, candidate and done dedupe inside one valid pass composition", () => {
     const base = completeFixture();
     const contactCopy = clone(base[1]!);
-    const candidateCopy = clone(base[2]!);
+    const candidateCopy = clone(base[3]!);
     const terminal = done("trigger", 4100);
     const terminalCopy = clone(terminal);
-    const events = [base[0]!, base[1]!, contactCopy, base[2]!, candidateCopy, ...base.slice(3), terminal, terminalCopy];
+    const events = [base[0]!, base[1]!, contactCopy, base[2]!, base[3]!, candidateCopy, ...base.slice(4), terminal, terminalCopy];
     const r = row(events);
     const ev = r.evidence as RateEvidence;
     expect({ passed: r.passed, verdict: r.verdict ?? "pass", measured: r.measured, reactionActs: ev.reactionActs, beatConflicts: ev.conflictingActBeatIds, doneConflicts: ev.conflictingActDoneIds, rejected: ev.rejectedReactionExclusions }).toEqual({
@@ -468,7 +468,7 @@ describe("issue #309 sixth-pass lifecycle ordering regression", () => {
 
   it("preserves exact simultaneous input-order ties when sequence evidence is missing", () => {
     const before = completeFixture();
-    before.splice(before.length - 1, 0, death("sofia", 1500));
+    before.splice(2, 0, death("sofia", 1500));
     const beforeRow = row(before);
     expect({ passed: beforeRow.passed, measured: beforeRow.measured, rejected: rejectionReasons(beforeRow.evidence as RateEvidence) }).toEqual({ passed: false, measured: 4, rejected: ["reactor_unavailable_before_reaction"] });
 
@@ -490,7 +490,7 @@ describe("issue #309 sixth-pass scene-opening order regression", () => {
     expect({ verdict: conflicted.verdict ?? "fail", passed: conflicted.passed, conflicts: conflictedEvidence.sceneEvidenceConflicts }).toEqual({
       verdict: "indeterminate",
       passed: false,
-      conflicts: expect.arrayContaining([expect.stringContaining("scene_order_conflict:actId=cry0;boundary=close")]),
+      conflicts: expect.arrayContaining([expect.stringContaining("initial_scene_act_cut_order_conflict:actId=cry0")]),
     });
 
     const coherent = row(fixture(20, [10, 11, 12]));
