@@ -378,16 +378,34 @@ fn verify_inventory_entry(entry: &InventoryEntry, input_root: &Path) -> KernelRe
     validate_controlled_relative_path(&entry.path)?;
     let path = input_root.join(&entry.path);
     validate_real_parents(input_root, &path)?;
-    let file = open_controlled_file(&path)?;
-    let file_meta = file
-        .metadata()
-        .map_err(|_| inventory_error("metadata-failed"))?;
+    // Inspect type before opening. FIFOs and other nonregular controlled
+    // inputs must fail promptly as typed custody errors rather than blocking
+    // in a read-only open. The open below remains no-follow/nonblocking-safe
+    // and the opened-file identity is compared with this pre-open metadata.
     let link_meta = fs::symlink_metadata(&path).map_err(|_| inventory_error("missing-entry"))?;
-    if !file_meta.is_file() || !link_meta.is_file() {
+    if link_meta.file_type().is_symlink() {
+        return Err(KernelError::new(
+            InvalidationReason::InventoryNonregularEntry,
+            "final-symlink-rejected",
+            "final inventory path is a symlink",
+        ));
+    }
+    if !link_meta.is_file() {
         return Err(KernelError::new(
             InvalidationReason::InventoryNonregularEntry,
             "inventory-entry-not-regular",
             format!("{} is not a regular file", entry.path),
+        ));
+    }
+    let file = open_controlled_file(&path)?;
+    let file_meta = file
+        .metadata()
+        .map_err(|_| inventory_error("metadata-failed"))?;
+    if !file_meta.is_file() {
+        return Err(KernelError::new(
+            InvalidationReason::InventoryNonregularEntry,
+            "inventory-entry-not-regular",
+            format!("{} opened as a nonregular file", entry.path),
         ));
     }
     #[cfg(unix)]
@@ -448,7 +466,7 @@ fn open_controlled_file(path: &Path) -> KernelResult<File> {
     let mut options = OpenOptions::new();
     options.read(true);
     #[cfg(unix)]
-    options.custom_flags(0o400000); // Linux O_NOFOLLOW: final symlink must fail rather than be followed.
+    options.custom_flags(0o404000); // Linux O_NOFOLLOW|O_NONBLOCK: reject final symlinks and never block on a substituted FIFO.
     options.open(path).map_err(|error| {
         if error.raw_os_error() == Some(40) {
             KernelError::new(

@@ -1090,6 +1090,9 @@ fn validate_contract_artifact_contents(
     let mut capability_rows: std::collections::HashMap<String, RowArtifactContext> =
         std::collections::HashMap::new();
     let mut capability_ids = std::collections::HashSet::new();
+    let mut used_world_ids = std::collections::HashSet::new();
+    let mut world_row_owners: std::collections::HashMap<String, String> =
+        std::collections::HashMap::new();
     for capability in &capabilities {
         validate_artifact_schema(
             "row-capability.schema.json",
@@ -1145,12 +1148,39 @@ fn validate_contract_artifact_contents(
                 "row capability does not reference its matching workload/inference world pair",
             ));
         }
+        // Row/world custody in v1 is an exact bijection, not merely a count
+        // invariant: each row owns one workload/inference pair and no other
+        // row may reuse either half of that pair. Because the counts above
+        // require two declared worlds per capability, pairwise disjoint
+        // ownership also implies every declared world is referenced exactly
+        // once; the explicit post-loop comparison below keeps that invariant
+        // direct rather than implicit.
+        if !used_world_ids.insert(context.workload_world_id.clone())
+            || !used_world_ids.insert(context.inference_world_id.clone())
+        {
+            return Err(contract_error(
+                "cross-file-world-custody-pair-reuse",
+                "workload/inference world pairs must be pairwise disjoint across row capabilities",
+            ));
+        }
+        world_row_owners.insert(context.workload_world_id.clone(), row_id.clone());
+        world_row_owners.insert(context.inference_world_id.clone(), row_id.clone());
         if capability_rows.insert(row_id.clone(), context).is_some() {
             return Err(contract_error(
                 "cross-file-row-identity-duplicate",
                 "duplicate row identity across capabilities",
             ));
         }
+    }
+    if used_world_ids.len() != world_roles.len()
+        || world_roles
+            .keys()
+            .any(|world_id| !used_world_ids.contains(world_id))
+    {
+        return Err(contract_error(
+            "cross-file-world-custody-unreferenced",
+            "every declared v1 world specification must be referenced by exactly one row capability pair",
+        ));
     }
 
     // rows/row-operational.jsonl
@@ -1384,6 +1414,7 @@ fn validate_contract_artifact_contents(
         &seal_epoch,
         &capability_rows,
         &model_calls,
+        &operational_accepted_calls,
         seal_type,
         invalidation_document.as_ref(),
     )?;
@@ -1400,6 +1431,22 @@ fn validate_contract_artifact_contents(
             "cross-file-terminal-state-incoherent",
             "fixture-pass cannot coexist with failed-terminal lifecycle evidence",
         ));
+    }
+    // Lifecycle row branches are row-custody evidence, not merely legal world
+    // state machine edges. A world carrying any row-open/closing/closed branch
+    // must be exactly one half of a serialized row capability pair. The exact
+    // bijection above normally makes the absent-owner branch unreachable, but
+    // keeping this as a direct ontology check closes the coherence class
+    // rather than relying on count algebra alone.
+    for (world_id, facts) in &lifecycle_facts {
+        if (facts.row_open || facts.row_closing || facts.row_closed)
+            && !world_row_owners.contains_key(world_id)
+        {
+            return Err(contract_error(
+                "cross-file-world-custody-lifecycle-orphan",
+                "lifecycle row branch exists in a world not referenced by any row capability pair",
+            ));
+        }
     }
     for (row_id, context) in &capability_rows {
         let witness = row_witness_states.get(row_id).copied().unwrap_or_default();
@@ -1505,6 +1552,7 @@ fn verify_raw_witness_binding(
     seal_epoch: &str,
     capability_rows: &std::collections::HashMap<String, RowArtifactContext>,
     model_calls: &[Json],
+    operational_accepted_calls: &std::collections::HashMap<String, i64>,
     seal_type: &str,
     invalidation_document: Option<&Json>,
 ) -> KernelResult<std::collections::HashMap<String, RowWitnessCoherence>> {
@@ -1870,7 +1918,14 @@ fn verify_raw_witness_binding(
     }
 
     // Mediation rows must be host-response projections of actual valid
-    // model-call witness records, not independent self-assertions.
+    // model-call witness records, not independent self-assertions. In v1 this
+    // projection is exact in both directions: per row, the ordered host
+    // sequence list carried by mediation must equal the ordered host sequence
+    // list of valid model-call witness frames. Count equality alone is not
+    // sufficient because it cannot detect omissions balanced by fabricated or
+    // permuted rows.
+    let mut mediated_model_call_hostseqs: std::collections::HashMap<String, Vec<i64>> =
+        std::collections::HashMap::new();
     for call in model_calls {
         let host_seq = call
             .get("hostRequestSeq")
@@ -1927,6 +1982,35 @@ fn verify_raw_witness_binding(
                 "cross-file-model-call-digest-mismatch",
                 "model completionDigest does not equal the canonical witness frame digest",
             ));
+        }
+        mediated_model_call_hostseqs
+            .entry(json_string_field(call, "rowId").unwrap_or("").to_owned())
+            .or_default()
+            .push(host_seq);
+    }
+
+    for row_id in capability_rows.keys() {
+        let witness_hostseqs = witness_model_call_hostseqs
+            .get(row_id)
+            .cloned()
+            .unwrap_or_default();
+        let mediated_hostseqs = mediated_model_call_hostseqs
+            .get(row_id)
+            .cloned()
+            .unwrap_or_default();
+        if witness_hostseqs != mediated_hostseqs {
+            return Err(contract_error(
+                "cross-file-model-call-projection-mismatch",
+                "mediation rows are not the exact ordered projection of valid model-call witness frames for a row",
+            ));
+        }
+        if let Some(accepted) = operational_accepted_calls.get(row_id) {
+            if *accepted != witness_hostseqs.len() as i64 {
+                return Err(contract_error(
+                    "cross-file-model-call-witness-count-mismatch",
+                    "operational hostAcceptedModelCalls does not equal the exact valid witness model-call count",
+                ));
+            }
         }
     }
 

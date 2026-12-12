@@ -3135,6 +3135,372 @@ fn positive_multirow_multicall_control_verifies() {
     );
 }
 
+fn run_multirow_multicall_positive(
+    label: &str,
+) -> perfectman_measurement_kernel::fixture_epoch::FixtureEpochSummary {
+    let row0 = r#"{"op":"open-row","rowIndex":0},
+{"op":"model-call","rowIndex":0,"inputOrdinal":1,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"model-call","rowIndex":0,"inputOrdinal":2,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"scenario-complete","rowIndex":0,"streamSeqOverride":null},
+{"op":"close-row","rowIndex":0,"streamSeqOverride":null}"#;
+    let row1 = r#"{"op":"open-row","rowIndex":1},
+{"op":"model-call","rowIndex":1,"inputOrdinal":1,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"model-call","rowIndex":1,"inputOrdinal":2,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"scenario-complete","rowIndex":1,"streamSeqOverride":null},
+{"op":"close-row","rowIndex":1,"streamSeqOverride":null}"#;
+    let script = script_text_with_rows(
+        2,
+        &format!("{row0},{row1},{{\"op\":\"finish\"}}"),
+        1_000_000,
+        10_000_000,
+    );
+    let (_root, mut config) = write_case_text(label, script);
+    config.expect = Expectation::Pass;
+    let summary = run_fixture_epoch(&config).unwrap();
+    verify_epoch_output(&summary.output_root).unwrap();
+    summary
+}
+
+fn rebuild_witness_wire_from_embedded_frames(root: &Path) {
+    let records =
+        parse_strict_jsonl(&fs::read(root.join("transcript/host-witness.jsonl")).unwrap()).unwrap();
+    let mut frames = Vec::new();
+    for record in &records {
+        let body = canonical_json(record.get("frame").expect("pass frames must be embedded"));
+        let mut wire = (body.len() as u32).to_be_bytes().to_vec();
+        wire.extend_from_slice(body.as_bytes());
+        frames.push(wire);
+    }
+    write_raw_frames(root, &frames);
+}
+
+fn rewrite_frame_streams_contiguously(records: &mut [Json]) {
+    let mut next_by_stream: std::collections::BTreeMap<String, i64> =
+        std::collections::BTreeMap::new();
+    for record in records {
+        let frame = json_object_mut(record)
+            .get_mut("frame")
+            .expect("pass host record must embed a frame");
+        let stream_id = frame
+            .get("streamId")
+            .and_then(Json::as_str)
+            .expect("frame stream id")
+            .to_owned();
+        let next = next_by_stream.entry(stream_id).or_insert(1);
+        json_object_mut(frame).insert(
+            "streamSeq".to_owned(),
+            perfectman_measurement_kernel::json::i(*next),
+        );
+        *next += 1;
+    }
+}
+
+fn rewrite_shared_world_pair_multirow_attack(root: &Path, rewrite_witness_stream: bool) {
+    let capability_path = root.join("rows/capabilities.jsonl");
+    let mut capabilities = parse_strict_jsonl(&fs::read(&capability_path).unwrap()).unwrap();
+    assert_eq!(capabilities.len(), 2);
+    let first_workload = capabilities[0]
+        .get("workloadWorldId")
+        .and_then(Json::as_str)
+        .unwrap()
+        .to_owned();
+    let first_inference = capabilities[0]
+        .get("inferenceWorldId")
+        .and_then(Json::as_str)
+        .unwrap()
+        .to_owned();
+    let second_row = capabilities[1]
+        .get("rowId")
+        .and_then(Json::as_str)
+        .unwrap()
+        .to_owned();
+    json_object_mut(&mut capabilities[1]).insert("workloadWorldId".to_owned(), s(&first_workload));
+    json_object_mut(&mut capabilities[1])
+        .insert("inferenceWorldId".to_owned(), s(&first_inference));
+    write_jsonl_values(&capability_path, &capabilities);
+
+    if rewrite_witness_stream {
+        let transcript_path = root.join("transcript/host-witness.jsonl");
+        let mut records = parse_strict_jsonl(&fs::read(&transcript_path).unwrap()).unwrap();
+        for record in &mut records {
+            let frame_row = record
+                .get("frame")
+                .and_then(|frame| frame.get("rowId"))
+                .and_then(Json::as_str)
+                .unwrap_or("")
+                .to_owned();
+            if frame_row == second_row {
+                let frame = json_object_mut(record)
+                    .get_mut("frame")
+                    .expect("host record must embed a frame");
+                json_object_mut(frame).insert("worldId".to_owned(), s(&first_workload));
+                json_object_mut(frame).insert(
+                    "streamId".to_owned(),
+                    s(format!("{first_workload}:workload-events")),
+                );
+            }
+        }
+        rewrite_frame_streams_contiguously(&mut records);
+        write_host_records(root, &records);
+        rebuild_witness_wire_from_embedded_frames(root);
+        resynchronize_host_wire_hashes(root);
+    }
+    reanchor_epoch_output(root);
+}
+
+#[test]
+fn consistently_reanchored_unmediated_and_missing_witness_model_calls_fail() {
+    // Positive control: two valid calls, two mediated rows, operational count two.
+    let (_root, summary) = run_ops(
+        "projection-exact-positive-control",
+        TWO_CALL_OPS,
+        Expectation::Pass,
+    );
+    verify_epoch_output(&summary.output_root).unwrap();
+
+    // Remove only the second mediation row and lower the operational count to
+    // match the incomplete mediation projection. The two valid witness calls
+    // remain, so this tests projection completeness rather than stale digests.
+    let (_root, summary) = run_ops(
+        "unmediated-extra-valid-model-call",
+        TWO_CALL_OPS,
+        Expectation::Pass,
+    );
+    let mediation_path = summary.output_root.join("mediation/model-calls.jsonl");
+    let mut calls = parse_strict_jsonl(&fs::read(&mediation_path).unwrap()).unwrap();
+    assert_eq!(calls.len(), 2);
+    calls.pop();
+    write_model_calls(&summary.output_root, &calls);
+    rewrite_jsonl_artifact(
+        &summary.output_root.join("rows/row-operational.jsonl"),
+        |row| {
+            json_object_mut(row).insert(
+                "hostAcceptedModelCalls".to_owned(),
+                perfectman_measurement_kernel::json::i(1),
+            );
+        },
+    );
+    reanchor_epoch_output(&summary.output_root);
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(
+        error.detail_class, "cross-file-model-call-projection-mismatch",
+        "unexpected classification {error}"
+    );
+
+    // Inverse control: remove the second valid witness request while mediation
+    // and operational counts still assert two accepted calls. The row's own
+    // scenario completion evidence exposes the contradiction.
+    let (_root, summary) = run_ops(
+        "missing-witness-inverse-control",
+        TWO_CALL_OPS,
+        Expectation::Pass,
+    );
+    let transcript_path = summary.output_root.join("transcript/host-witness.jsonl");
+    let mut records = parse_strict_jsonl(&fs::read(&transcript_path).unwrap()).unwrap();
+    let second_call_position = records
+        .iter()
+        .position(|record| {
+            record
+                .get("frame")
+                .and_then(|frame| frame.get("witnessKind"))
+                .and_then(Json::as_str)
+                == Some("model-call-request")
+                && record
+                    .get("frame")
+                    .and_then(|frame| frame.get("streamSeq"))
+                    .and_then(Json::as_i64)
+                    == Some(3)
+        })
+        .expect("two-call transcript must contain a second model call");
+    records.remove(second_call_position);
+    rewrite_frame_streams_contiguously(&mut records);
+    write_host_records(&summary.output_root, &records);
+    rebuild_witness_wire_from_embedded_frames(&summary.output_root);
+    resynchronize_host_wire_hashes(&summary.output_root);
+    reanchor_epoch_output(&summary.output_root);
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(error.detail_class, "cross-file-witness-count-mismatch");
+}
+
+#[test]
+fn consistently_reanchored_shared_world_pair_and_orphan_lifecycle_fail() {
+    // Pairwise-disjoint two-row positive control remains valid.
+    let summary = run_multirow_multicall_positive("pairwise-disjoint-multirow-positive");
+    verify_epoch_output(&summary.output_root).unwrap();
+
+    // The blocker composition: point row 2 at row 1's workload/inference pair,
+    // rewrite every row-2 witness frame into that same workload stream with
+    // contiguous stream sequence, and consistently re-anchor raw frames,
+    // transcript chain, artifact inventory, and seal. Worlds 4/5 still contain
+    // complete row lifecycle branches despite no longer being referenced.
+    let summary = run_multirow_multicall_positive("shared-world-pair-multirow");
+    rewrite_shared_world_pair_multirow_attack(&summary.output_root, true);
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(error.detail_class, "cross-file-world-custody-pair-reuse");
+
+    // Nearby control: the same capability rewrite without rewriting witness
+    // stream scope must still fail, showing that the attack above exercises the
+    // intended coherent-stream composition rather than an unrelated parse error.
+    let summary = run_multirow_multicall_positive("shared-world-pair-no-witness-rewrite");
+    rewrite_shared_world_pair_multirow_attack(&summary.output_root, false);
+    assert!(verify_epoch_output(&summary.output_root).is_err());
+
+    // Unused worlds carrying complete row lifecycle branches are rejected even
+    // when their world specifications and events are otherwise schema-valid.
+    let summary = run_multirow_multicall_positive("unused-world-lifecycle-branches");
+    let specs_path = summary.output_root.join("control/world-specs.jsonl");
+    let mut specs = parse_strict_jsonl(&fs::read(&specs_path).unwrap()).unwrap();
+    let mut extra_specs = Vec::new();
+    for (source_index, world_id) in [
+        (2usize, "fixture-world-6-workload"),
+        (3usize, "fixture-world-7-inference"),
+    ] {
+        let mut spec = specs[source_index].clone();
+        json_object_mut(&mut spec).insert("worldId".to_owned(), s(world_id));
+        extra_specs.push(spec);
+    }
+    specs.extend(extra_specs);
+    write_jsonl_values(&specs_path, &specs);
+
+    let events_path = summary.output_root.join("lifecycle/world-events.jsonl");
+    let mut events = parse_strict_jsonl(&fs::read(&events_path).unwrap()).unwrap();
+    let source_events = events.clone();
+    for (source_world, extra_world) in [
+        ("fixture-world-4-workload", "fixture-world-6-workload"),
+        ("fixture-world-5-inference", "fixture-world-7-inference"),
+    ] {
+        for event in source_events
+            .iter()
+            .filter(|event| event.get("worldId").and_then(Json::as_str) == Some(source_world))
+            .cloned()
+        {
+            let mut event = event;
+            json_object_mut(&mut event).insert("worldId".to_owned(), s(extra_world));
+            events.push(event);
+        }
+    }
+    for (index, event) in events.iter_mut().enumerate() {
+        json_object_mut(event).insert(
+            "eventSeq".to_owned(),
+            perfectman_measurement_kernel::json::i(index as i64 + 1),
+        );
+    }
+    write_jsonl_values(&events_path, &events);
+    reanchor_epoch_output(&summary.output_root);
+    assert!(verify_epoch_output(&summary.output_root).is_err());
+}
+
+#[cfg(unix)]
+fn make_fifo(path: &Path) {
+    let status = std::process::Command::new("mkfifo")
+        .arg(path)
+        .status()
+        .unwrap();
+    assert!(status.success(), "mkfifo failed for {path:?}");
+}
+
+fn copy_tree_exact_for_test(source: &Path, destination: &Path) {
+    fs::create_dir(destination).unwrap();
+    fs::set_permissions(destination, fs::metadata(source).unwrap().permissions()).unwrap();
+    for entry in fs::read_dir(source).unwrap() {
+        let entry = entry.unwrap();
+        let source_path = entry.path();
+        let destination_path = destination.join(entry.file_name());
+        let meta = fs::symlink_metadata(&source_path).unwrap();
+        if meta.is_dir() {
+            copy_tree_exact_for_test(&source_path, &destination_path);
+        } else {
+            fs::copy(&source_path, &destination_path).unwrap();
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn fifo_and_nonregular_controlled_files_fail_promptly_and_regular_custody_controls_pass() {
+    // Regular-file input control.
+    let (root, config) = write_case("input-regular-positive-control", VALID_OPS);
+    let inventory =
+        parse_inventory(parse_strict_json(&fs::read(&config.inventory_path).unwrap()).unwrap())
+            .unwrap();
+    verify_inventory_files(&inventory, &root).unwrap();
+
+    // FIFO input is rejected by metadata-before-open as a typed nonregular
+    // inventory error; it must not block in open.
+    fs::remove_file(root.join("synthetic-input.bin")).unwrap();
+    make_fifo(&root.join("synthetic-input.bin"));
+    let error = verify_inventory_files(&inventory, &root).unwrap_err();
+    assert_eq!(error.reason, InvalidationReason::InventoryNonregularEntry);
+    assert_eq!(error.detail_class, "inventory-entry-not-regular");
+
+    // Directory input remains a typed nonregular rejection.
+    let (root, config) = write_case("input-directory-control", VALID_OPS);
+    let inventory =
+        parse_inventory(parse_strict_json(&fs::read(&config.inventory_path).unwrap()).unwrap())
+            .unwrap();
+    fs::remove_file(root.join("synthetic-input.bin")).unwrap();
+    fs::create_dir(root.join("synthetic-input.bin")).unwrap();
+    let error = verify_inventory_files(&inventory, &root).unwrap_err();
+    assert_eq!(error.reason, InvalidationReason::InventoryNonregularEntry);
+
+    // Exact byte/mode copy of a regular-file output tree remains a positive
+    // verification control; this is not claimed as ownership proof.
+    let (_root, summary) = run_ops("output-copy-positive-control", VALID_OPS, Expectation::Pass);
+    let copied = unique_root("output-copy-positive-copy");
+    copy_tree_exact_for_test(&summary.output_root, &copied);
+    verify_epoch_output(&copied).unwrap();
+
+    // FIFO output artifact read is rejected promptly before open/read can block.
+    let (_root, summary) = run_ops("output-fifo-prompt-control", VALID_OPS, Expectation::Pass);
+    let capability_path = summary.output_root.join("control/capability-report.json");
+    fs::remove_file(&capability_path).unwrap();
+    make_fifo(&capability_path);
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(error.reason, InvalidationReason::OutputCustodyViolation);
+    assert!(
+        error.detail_class.contains("nonregular"),
+        "FIFO output was not typed as nonregular: {error}"
+    );
+
+    // Symlink and directory output substitution remain fail-closed.
+    let (_root, summary) = run_ops("output-symlink-control", VALID_OPS, Expectation::Pass);
+    let capability_path = summary.output_root.join("control/capability-report.json");
+    let target = summary
+        .output_root
+        .join("control/fixture-epoch-report.json");
+    fs::remove_file(&capability_path).unwrap();
+    std::os::unix::fs::symlink(target, &capability_path).unwrap();
+    assert_eq!(
+        verify_epoch_output(&summary.output_root)
+            .unwrap_err()
+            .reason,
+        InvalidationReason::OutputCustodyViolation
+    );
+
+    let (_root, summary) = run_ops("output-directory-control", VALID_OPS, Expectation::Pass);
+    let capability_path = summary.output_root.join("control/capability-report.json");
+    fs::remove_file(&capability_path).unwrap();
+    fs::create_dir(&capability_path).unwrap();
+    assert_eq!(
+        verify_epoch_output(&summary.output_root)
+            .unwrap_err()
+            .reason,
+        InvalidationReason::OutputCustodyViolation
+    );
+
+    // External hard-link custody remains rejected after the regular file is
+    // readable; the artifact walker reaches its hard-link check.
+    let (_root, summary) = run_ops("output-hardlink-control", VALID_OPS, Expectation::Pass);
+    let outside = unique_root("output-hardlink-outside");
+    fs::hard_link(
+        summary.output_root.join("control/capability-report.json"),
+        &outside,
+    )
+    .unwrap();
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(error.detail_class, "output-hardlink-custody");
+}
+
 fn mutate_schema_version_lexeme(root: &Path, relative: &str, spelling: &str) {
     let path = root.join(relative);
     let text = fs::read_to_string(&path).unwrap();
