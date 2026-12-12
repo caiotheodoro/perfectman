@@ -1,11 +1,10 @@
 use crate::custody::{
-    artifact_map, artifacts_json, collect_output_artifacts, verify_transcript_chain, OutputCustody,
+    artifact_map, artifacts_json, collect_output_artifacts, verify_transcript_chain,
+    verify_transcript_chain_detailed, OutputCustody,
 };
 use crate::error::{InvalidationReason, KernelError, KernelResult};
 use crate::json::{arr, b, canonical_json, i, obj, parse_strict_json, s, Json};
-use crate::sha256::{sha256_file, sha256_hex};
-use std::fs;
-use std::io::Read;
+use crate::sha256::sha256_hex;
 use std::path::Path;
 
 pub const EPOCH_SEAL_KIND: &str = "perfectman-epoch-seal-v1";
@@ -17,6 +16,7 @@ pub fn build_epoch_seal(
     seal_type: &str,
     root: &Path,
     transcript_tip: &str,
+    transcript_genesis: &str,
     transcript_records: u64,
     capability_report_digest: &str,
     input_inventory_digest: &str,
@@ -25,7 +25,9 @@ pub fn build_epoch_seal(
 ) -> KernelResult<Json> {
     let artifacts = collect_output_artifacts(root, false)?;
     let transcript_path = root.join("transcript/host-witness.jsonl");
-    let (transcript_sha256, transcript_bytes) = sha256_file(&transcript_path)?;
+    let transcript_bytes_vec = crate::custody::read_controlled_output_bytes(&transcript_path)?;
+    let transcript_sha256 = sha256_hex(&transcript_bytes_vec);
+    let transcript_bytes = transcript_bytes_vec.len() as u64;
     let mut limitations = vec![
         s("self-asserted-time-not-external-timestamping"),
         s("host-transcription-order-not-external-causal-truth"),
@@ -54,6 +56,7 @@ pub fn build_epoch_seal(
                 ("sha256", s(transcript_sha256)),
                 ("recordCount", i(transcript_records as i64)),
                 ("tipSha256", s(transcript_tip)),
+                ("genesisSha256", s(transcript_genesis)),
             ]),
         ),
         ("capabilityReportDigest", s(capability_report_digest)),
@@ -79,6 +82,7 @@ pub fn seal_epoch(
     epoch_id: &str,
     seal_type: &str,
     transcript_tip: &str,
+    transcript_genesis: &str,
     transcript_records: u64,
     capability_report_digest: &str,
     input_inventory_digest: &str,
@@ -91,6 +95,7 @@ pub fn seal_epoch(
         seal_type,
         &custody.root,
         transcript_tip,
+        transcript_genesis,
         transcript_records,
         capability_report_digest,
         input_inventory_digest,
@@ -123,16 +128,11 @@ fn validate_fixture_seal_markers(seal: &Json) -> KernelResult<()> {
 
 pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
     let seal_path = root.join(SEAL_PATH);
-    let mut seal_bytes = Vec::new();
-    fs::File::open(&seal_path)
-        .and_then(|mut file| file.read_to_end(&mut seal_bytes))
-        .map_err(|_| {
-            KernelError::new(
-                InvalidationReason::SealMismatch,
-                "seal-missing-or-unreadable",
-                "epoch seal is missing or unreadable",
-            )
-        })?;
+    let seal_bytes = crate::controlled_fs::read_file_no_follow(
+        &seal_path,
+        InvalidationReason::SealMismatch,
+        "seal-missing-or-unreadable",
+    )?;
     if !seal_bytes.ends_with(b"\n") {
         return Err(KernelError::new(
             InvalidationReason::OutputTruncated,
@@ -175,12 +175,142 @@ pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
                 "bad transcript block",
             )
         })?;
-    let actual_records = verify_transcript_chain(root)? as i64;
+    let transcript_object = object
+        .get("transcript")
+        .and_then(Json::as_object)
+        .ok_or_else(|| {
+            KernelError::new(
+                InvalidationReason::SealMismatch,
+                "seal-transcript",
+                "bad transcript block",
+            )
+        })?;
+    let expected_path = transcript_object
+        .get("path")
+        .and_then(Json::as_str)
+        .unwrap_or("");
+    let expected_bytes = transcript_object
+        .get("bytes")
+        .and_then(Json::as_i64)
+        .unwrap_or(-1);
+    let expected_sha = transcript_object
+        .get("sha256")
+        .and_then(Json::as_str)
+        .unwrap_or("");
+    let expected_tip = transcript_object
+        .get("tipSha256")
+        .and_then(Json::as_str)
+        .unwrap_or("");
+    let expected_genesis = transcript_object
+        .get("genesisSha256")
+        .and_then(Json::as_str)
+        .unwrap_or("");
+    let transcript_path = root.join("transcript/host-witness.jsonl");
+    let transcript_bytes = crate::custody::read_controlled_output_bytes(&transcript_path)?;
+    if expected_path != "transcript/host-witness.jsonl"
+        || expected_genesis.len() != 64
+        || expected_tip.len() != 64
+    {
+        return Err(KernelError::new(
+            InvalidationReason::SealMismatch,
+            "seal-transcript-metadata-mismatch",
+            "seal transcript path/genesis metadata mismatch",
+        ));
+    }
+    if (transcript_bytes.len() as i64) < expected_bytes {
+        return Err(KernelError::new(
+            InvalidationReason::OutputTruncated,
+            "sealed-transcript-truncated",
+            "transcript is shorter than sealed bytes",
+        ));
+    }
+    if expected_bytes != transcript_bytes.len() as i64
+        || expected_sha != sha256_hex(&transcript_bytes)
+    {
+        return Err(KernelError::new(
+            InvalidationReason::OutputReplaced,
+            "sealed-transcript-replaced",
+            "transcript bytes or digest do not match seal",
+        ));
+    }
+    let inventory_bytes = crate::custody::read_controlled_output_bytes(
+        &root.join("control/artifact-inventory.json"),
+    )?;
+    let inventory = crate::inventory::parse_inventory(parse_strict_json(&inventory_bytes)?)?;
+    let capability_bytes =
+        crate::custody::read_controlled_output_bytes(&root.join("control/capability-report.json"))?;
+    let capability_report = parse_strict_json(&capability_bytes)?;
+    let capability_digest =
+        crate::capability::capability_digest(&capability_report).ok_or_else(|| {
+            KernelError::new(
+                InvalidationReason::SealMismatch,
+                "seal-capability-digest-uncomputable",
+                "capability report digest could not be recomputed",
+            )
+        })?;
+    if inventory.digest
+        != object
+            .get("inputInventoryDigest")
+            .and_then(Json::as_str)
+            .unwrap_or("")
+        || capability_digest
+            != object
+                .get("capabilityReportDigest")
+                .and_then(Json::as_str)
+                .unwrap_or("")
+    {
+        return Err(KernelError::new(
+            InvalidationReason::SealMismatch,
+            "seal-input-digest-mismatch",
+            "seal input inventory or capability digest does not recompute",
+        ));
+    }
+    let schema_bundle_bytes =
+        crate::custody::read_controlled_output_bytes(&root.join("control/schema-bundle.json"))?;
+    let schema_bundle = parse_strict_json(&schema_bundle_bytes)?;
+    let genesis_document = obj([
+        ("domain", s("perfectman-host-witness-genesis-v1")),
+        (
+            "epochId",
+            s(object.get("epochId").and_then(Json::as_str).unwrap_or("")),
+        ),
+        ("inventoryDigest", s(&inventory.digest)),
+        ("capabilityReportDigest", s(&capability_digest)),
+        (
+            "schemaBundleDigest",
+            schema_bundle
+                .get("schemaBundleDigest")
+                .cloned()
+                .unwrap_or(Json::Null),
+        ),
+    ]);
+    if sha256_hex(canonical_json(&genesis_document).as_bytes()) != expected_genesis {
+        return Err(KernelError::new(
+            InvalidationReason::SealMismatch,
+            "seal-genesis-does-not-recompute",
+            "seal transcript genesis does not recompute from sealed epoch inputs",
+        ));
+    }
+    let chain = verify_transcript_chain_detailed(root)?;
+    let actual_records = chain.records as i64;
     if actual_records != expected_records {
         return Err(KernelError::new(
             InvalidationReason::OutputTruncated,
             "transcript-record-count-mismatch",
             "transcript count does not match seal",
+        ));
+    }
+    let actual_tip = chain.tip_sha256.as_deref().unwrap_or(expected_genesis);
+    if chain
+        .first_prev_sha256
+        .as_deref()
+        .is_some_and(|first| first != expected_genesis)
+        || actual_tip != expected_tip
+    {
+        return Err(KernelError::new(
+            InvalidationReason::SealMismatch,
+            "seal-transcript-chain-anchor-mismatch",
+            "seal genesis/tip does not match the verified transcript chain",
         ));
     }
 
@@ -206,16 +336,8 @@ pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
     if canonical_json(&Json::Array(sealed_artifacts.to_vec())) != canonical_json(&expected_json) {
         return classify_output_mismatch(root, sealed_artifacts, &actual_artifacts);
     }
-    // The digest in the seal must cover exactly the bytes now present. This is
-    // detection, not proof against privileged rewrite before external custody.
-    let recomputed_without_self_reference = sha256_hex(canonical_json(&expected_json).as_bytes());
-    if recomputed_without_self_reference.is_empty() {
-        return Err(KernelError::new(
-            InvalidationReason::SealMismatch,
-            "impossible",
-            "unreachable",
-        ));
-    }
+    // The artifact list in the seal must cover exactly the bytes now present.
+    // This is detection, not proof against privileged rewrite before external custody.
     Ok(())
 }
 

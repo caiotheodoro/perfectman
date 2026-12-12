@@ -2,6 +2,7 @@
 //! scientific evidence, inference machinery, or proof of host/hypervisor honesty.
 
 pub mod capability;
+pub mod controlled_fs;
 pub mod cpu;
 pub mod custody;
 pub mod error;

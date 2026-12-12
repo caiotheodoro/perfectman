@@ -40,28 +40,170 @@
       "const": true
     },
     "epochId": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "artifacts": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "bytes",
+          "sha256",
+          "entryType",
+          "mode"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "entryType": {
+            "enum": [
+              "regular-file",
+              "directory"
+            ]
+          },
+          "mode": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
     },
     "transcript": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "bytes",
+        "sha256",
+        "recordCount",
+        "tipSha256",
+        "genesisSha256"
+      ],
+      "properties": {
+        "path": {
+          "const": "transcript/host-witness.jsonl"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recordCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tipSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "genesisSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
     },
     "capabilityReportDigest": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "inputInventoryDigest": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "invalidation": {
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "invalidationId",
+        "scope",
+        "terminality",
+        "reason",
+        "firstObservingHostSeq",
+        "detailClass",
+        "artifactRefs",
+        "scientificAdmissibility",
+        "retryWording",
+        "observedAt",
+        "timestampAuthority"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "perfectman-invalidation-v1"
+        },
+        "invalidationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terminality": {
+          "const": "terminal-no-silent-rerun"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "firstObservingHostSeq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "detailClass": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifactRefs": {
+          "type": "array"
+        },
+        "scientificAdmissibility": {
+          "enum": [
+            "none",
+            "incomplete-no-confirmatory-analysis"
+          ]
+        },
+        "retryWording": {
+          "const": "same-row-id-reuse-prohibited-new-attempt-requires-governance"
+        },
+        "observedAt": {
+          "type": "string"
+        },
+        "timestampAuthority": {
+          "const": "self_asserted_not_external"
+        }
+      }
     },
     "limitations": {
-      "type": "array"
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "hardwareIsolation": {
       "type": "boolean"

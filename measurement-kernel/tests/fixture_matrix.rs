@@ -12,13 +12,19 @@ use perfectman_measurement_kernel::schema::validate_embedded_schema;
 use perfectman_measurement_kernel::seal::verify_epoch_output;
 use perfectman_measurement_kernel::sha256::sha256_hex;
 use perfectman_measurement_kernel::witness::validate_witness_frame;
-use perfectman_measurement_kernel::world::{FirecrackerBackendStub, WorldBackend, WorldRole};
+use perfectman_measurement_kernel::world::{
+    FirecrackerBackendStub, WorldBackend, WorldRole, WorldState,
+};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 const INPUT_BYTES: &[u8] = b"synthetic fixture machinery input; not a model, not evidence\n";
+const WORKLOAD_IMAGE_BYTES: &[u8] =
+    b"synthetic workload image fixture; no isolation; not evidence\n";
+const INFERENCE_IMAGE_BYTES: &[u8] =
+    b"synthetic inference image fixture; no isolation; not evidence\n";
 
 fn unique_root(label: &str) -> PathBuf {
     let id = COUNTER.fetch_add(1, Ordering::Relaxed);
@@ -71,6 +77,8 @@ fn write_case_text(label: &str, script: String) -> (PathBuf, FixtureEpochConfig)
     let root = unique_root(label);
     fs::create_dir(&root).unwrap();
     fs::write(root.join("synthetic-input.bin"), INPUT_BYTES).unwrap();
+    fs::write(root.join("workload-image.bin"), WORKLOAD_IMAGE_BYTES).unwrap();
+    fs::write(root.join("inference-image.bin"), INFERENCE_IMAGE_BYTES).unwrap();
     let inventory = format!(
         r#"{{
   "schemaVersion": 1,
@@ -79,11 +87,19 @@ fn write_case_text(label: &str, script: String) -> (PathBuf, FixtureEpochConfig)
   "createdAt": "2026-12-12T00:00:00.000Z",
   "timestampAuthority": "self_asserted_not_external",
   "externalPinAuthority": "absent",
-  "entries": [{{"path":"synthetic-input.bin","role":"fixture-input","sha256":"{}","bytes":{},"mode":420,"entryType":"regular-file","custodyClass":"fixture-generated","provenanceClass":"synthetic-fixture","build":null,"required":true}}],
+  "entries": [
+    {{"path":"inference-image.bin","role":"inference-image","sha256":"{}","bytes":{},"mode":420,"entryType":"regular-file","custodyClass":"fixture-generated","provenanceClass":"synthetic-fixture","build":null,"required":true}},
+    {{"path":"synthetic-input.bin","role":"fixture-input","sha256":"{}","bytes":{},"mode":420,"entryType":"regular-file","custodyClass":"fixture-generated","provenanceClass":"synthetic-fixture","build":null,"required":true}},
+    {{"path":"workload-image.bin","role":"workload-image","sha256":"{}","bytes":{},"mode":420,"entryType":"regular-file","custodyClass":"fixture-generated","provenanceClass":"synthetic-fixture","build":null,"required":true}}
+  ],
   "limitations": ["local-inventory-not-external-proof"]
 }}"#,
+        sha256_hex(INFERENCE_IMAGE_BYTES),
+        INFERENCE_IMAGE_BYTES.len(),
         sha256_hex(INPUT_BYTES),
-        INPUT_BYTES.len()
+        INPUT_BYTES.len(),
+        sha256_hex(WORKLOAD_IMAGE_BYTES),
+        WORKLOAD_IMAGE_BYTES.len()
     );
     let inventory_path = root.join("inventory.json");
     let script_path = root.join("script.json");
@@ -286,6 +302,11 @@ fn positive_fixture_epoch_seals_and_verifies() {
     let lifecycle =
         fs::read_to_string(summary.output_root.join("lifecycle/world-events.jsonl")).unwrap();
     assert_eq!(lifecycle.matches("\"toState\":\"sealed\"").count(), 2);
+    let world_specs =
+        fs::read_to_string(summary.output_root.join("control/world-specs.jsonl")).unwrap();
+    assert!(world_specs.contains(
+        "\"inputBundleDigests\":[\"3d6e6ea8e3026ea13aee4fcaa262977281a2670250f93584cf0574837d1422c9\"]"
+    ));
 }
 
 #[test]
@@ -411,6 +432,96 @@ fn output_replacement_truncation_and_extra_artifacts_are_detected() {
             .unwrap_err()
             .reason,
         InvalidationReason::OutputCustodyViolation
+    );
+
+    let (_root, summary) = run_ops("tamper-empty-dir", VALID_OPS, Expectation::Pass);
+    fs::create_dir(summary.output_root.join("control/empty-extra")).unwrap();
+    assert_eq!(
+        verify_epoch_output(&summary.output_root)
+            .unwrap_err()
+            .reason,
+        InvalidationReason::OutputCustodyViolation
+    );
+
+    let (_root, summary) = run_ops("tamper-remove-empty-dir", VALID_OPS, Expectation::Pass);
+    fs::remove_dir(summary.output_root.join("invalidation")).unwrap();
+    assert_eq!(
+        verify_epoch_output(&summary.output_root)
+            .unwrap_err()
+            .reason,
+        InvalidationReason::OutputCustodyViolation
+    );
+}
+
+#[test]
+fn strict_json_rejects_excessive_nesting_without_crashing() {
+    let nested = format!("{}{}", "[".repeat(512), "]".repeat(512));
+    let error = parse_strict_json(nested.as_bytes()).unwrap_err();
+    assert_eq!(error.reason, InvalidationReason::SchemaViolation);
+    assert_eq!(error.detail_class, "maximum-json-depth-exceeded");
+}
+
+#[test]
+fn same_row_identity_cannot_reopen_after_close() {
+    let ops = format!(
+        "{},{}",
+        single_row_ops(0),
+        r#"{"op":"open-row","rowIndex":0}"#
+    );
+    run_attack("row-reopen", ops, InvalidationReason::CapabilityReplay);
+}
+
+#[test]
+fn missing_finish_and_incomplete_declared_rows_are_not_valid() {
+    run_attack(
+        "missing-finish",
+        single_row_ops(0),
+        InvalidationReason::WitnessCountMismatch,
+    );
+
+    let incomplete_ops = format!("{},{{\"op\":\"finish\"}}", single_row_ops(0));
+    let script = script_text_with_rows(2, &incomplete_ops, 1_000_000, 10_000_000);
+    let (_root, mut config) = write_case_text("finish-rows-incomplete", script);
+    config.expect = Expectation::Attack(InvalidationReason::WitnessCountMismatch);
+    let summary = run_fixture_epoch(&config).expect("incomplete fixture should seal invalidation");
+    assert_eq!(
+        summary.observed_invalidation,
+        Some(InvalidationReason::WitnessCountMismatch)
+    );
+    assert!(summary.expectation_met);
+}
+
+#[test]
+fn fixture_requires_exactly_one_inventory_entry_for_each_world_image_role() {
+    let (_root, config) = write_case("missing-image-role", VALID_OPS);
+    let inventory = fs::read_to_string(&config.inventory_path).unwrap();
+    let without_inference = inventory.replacen(
+        "    {\"path\":\"inference-image.bin\",\"role\":\"inference-image\",\"sha256\":\"eeb71181bb71ff907601117a0723cc6b501dbdd1cf1670e1c35c7dc0e7dbb778\",\"bytes\":62,\"mode\":420,\"entryType\":\"regular-file\",\"custodyClass\":\"fixture-generated\",\"provenanceClass\":\"synthetic-fixture\",\"build\":null,\"required\":true},\n",
+        "",
+        1,
+    );
+    assert_ne!(inventory, without_inference);
+    fs::write(&config.inventory_path, without_inference).unwrap();
+    let error = run_fixture_epoch(&config).unwrap_err();
+    assert_eq!(error.reason, InvalidationReason::InventoryMismatch);
+}
+
+#[test]
+fn closed_world_reuse_is_typed_as_world_reuse() {
+    let mut backend = perfectman_measurement_kernel::world::FixtureBackend::default();
+    let mut world = backend
+        .create_world(
+            "epoch-test",
+            WorldRole::Workload,
+            1,
+            "image",
+            &"0".repeat(64),
+        )
+        .unwrap();
+    world.state = WorldState::RowClosed;
+    assert_eq!(
+        world.transition(WorldState::RowOpen).unwrap_err().reason,
+        InvalidationReason::WorldReuseAttempt
     );
 }
 
@@ -550,6 +661,35 @@ fn inventory_explicit_path_hardlink_and_symlink_attacks_are_typed() {
 }
 
 #[test]
+fn duplicate_scenario_complete_is_replay_not_a_valid_completion() {
+    let ops = attack_ops(
+        r#"{"op":"scenario-complete","rowIndex":0,"streamSeqOverride":null},
+{"op":"scenario-complete","rowIndex":0,"streamSeqOverride":null}"#,
+    );
+    run_attack(
+        "duplicate-scenario-complete",
+        ops,
+        InvalidationReason::WitnessReplay,
+    );
+}
+
+#[test]
+fn replaying_a_row_witness_after_close_is_capability_after_close() {
+    let ops = r#"{"op":"open-row","rowIndex":0},
+{"op":"scenario-event","rowIndex":0,"eventOrdinal":1,"streamSeqOverride":null},
+{"op":"model-call","rowIndex":0,"inputOrdinal":1,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"scenario-complete","rowIndex":0,"streamSeqOverride":null},
+{"op":"close-row","rowIndex":0,"streamSeqOverride":null},
+{"op":"replay-last-frame"}"#
+        .to_owned();
+    run_attack(
+        "replay-after-close",
+        ops,
+        InvalidationReason::CapabilityAfterClose,
+    );
+}
+
+#[test]
 fn witness_out_of_order_differs_from_exact_replay() {
     run_attack(
         "out-of-order",
@@ -588,6 +728,27 @@ fn malformed_or_edited_seal_is_detected_as_seal_mismatch() {
     let seal_path = summary.output_root.join("seal/epoch-seal.json");
     let seal = fs::read_to_string(&seal_path).unwrap();
     let edited = seal.replacen("\"final\":true", "\"final\":false", 1);
+    assert_ne!(seal, edited);
+    fs::write(&seal_path, edited.clone()).unwrap();
+    assert_eq!(
+        verify_epoch_output(&summary.output_root)
+            .unwrap_err()
+            .reason,
+        InvalidationReason::SealMismatch
+    );
+
+    let (_root, summary) = run_ops("seal-tip-tamper", VALID_OPS, Expectation::Pass);
+    let seal_path = summary.output_root.join("seal/epoch-seal.json");
+    let seal = fs::read_to_string(&seal_path).unwrap();
+    let marker = "\"tipSha256\":\"";
+    let position = seal.find(marker).unwrap() + marker.len();
+    let mut edited = seal.clone();
+    let replacement = if edited.as_bytes()[position] == b'0' {
+        "1"
+    } else {
+        "0"
+    };
+    edited.replace_range(position..position + 1, replacement);
     assert_ne!(seal, edited);
     fs::write(&seal_path, edited).unwrap();
     assert_eq!(

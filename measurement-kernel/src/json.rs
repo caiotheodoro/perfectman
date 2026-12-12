@@ -154,7 +154,7 @@ pub fn parse_strict_json(bytes: &[u8]) -> KernelResult<Json> {
         pos: 0,
     };
     parser.skip_ws();
-    let value = parser.parse_value()?;
+    let value = parser.parse_value_at(0)?;
     parser.skip_ws();
     if parser.pos != parser.bytes.len() {
         return Err(parse_error("trailing-bytes"));
@@ -232,15 +232,18 @@ impl Parser<'_> {
         Some(value)
     }
 
-    fn parse_value(&mut self) -> KernelResult<Json> {
+    fn parse_value_at(&mut self, depth: usize) -> KernelResult<Json> {
+        if depth > 64 {
+            return Err(parse_error("maximum-json-depth-exceeded"));
+        }
         match self.peek() {
             Some(b'n') => self.literal("null", Json::Null),
             Some(b't') => self.literal("true", Json::Bool(true)),
             Some(b'f') => self.literal("false", Json::Bool(false)),
             Some(b'"') => self.parse_string().map(Json::String),
             Some(b'-' | b'0'..=b'9') => self.parse_number().map(Json::Int),
-            Some(b'[') => self.parse_array(),
-            Some(b'{') => self.parse_object(),
+            Some(b'[') => self.parse_array_at(depth),
+            Some(b'{') => self.parse_object_at(depth),
             _ => Err(parse_error("unexpected-token")),
         }
     }
@@ -256,7 +259,7 @@ impl Parser<'_> {
         }
     }
 
-    fn parse_array(&mut self) -> KernelResult<Json> {
+    fn parse_array_at(&mut self, depth: usize) -> KernelResult<Json> {
         debug_assert_eq!(self.take(), Some(b'['));
         self.skip_ws();
         let mut values = Vec::new();
@@ -266,7 +269,7 @@ impl Parser<'_> {
         }
         loop {
             self.skip_ws();
-            values.push(self.parse_value()?);
+            values.push(self.parse_value_at(depth + 1)?);
             self.skip_ws();
             match self.take() {
                 Some(b',') => continue,
@@ -276,7 +279,7 @@ impl Parser<'_> {
         }
     }
 
-    fn parse_object(&mut self) -> KernelResult<Json> {
+    fn parse_object_at(&mut self, depth: usize) -> KernelResult<Json> {
         debug_assert_eq!(self.take(), Some(b'{'));
         self.skip_ws();
         let mut values = BTreeMap::new();
@@ -295,7 +298,7 @@ impl Parser<'_> {
                 return Err(parse_error("missing-object-colon"));
             }
             self.skip_ws();
-            let value = self.parse_value()?;
+            let value = self.parse_value_at(depth + 1)?;
             if values.insert(key, value).is_some() {
                 return Err(duplicate_key_error());
             }

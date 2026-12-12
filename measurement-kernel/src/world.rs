@@ -84,6 +84,7 @@ pub struct World {
     pub state: WorldState,
     pub image_path: String,
     pub image_sha256: String,
+    pub input_bundle_digests: Vec<String>,
 }
 
 impl World {
@@ -114,7 +115,10 @@ impl World {
             ("networkMode", s("none")),
             ("outputAccess", s("none")),
             ("controlChannel", s("fixture-channel")),
-            ("inputBundleDigests", arr(Vec::new())),
+            (
+                "inputBundleDigests",
+                arr(self.input_bundle_digests.iter().map(s)),
+            ),
             ("snapshotMode", s("disabled")),
             ("hardwareIsolation", b(false)),
             ("isolationClass", s("none-synthetic-fixture")),
@@ -218,6 +222,7 @@ impl WorldBackend for FixtureBackend {
             state: WorldState::Declared,
             image_path: image_path.to_owned(),
             image_sha256: image_sha256.to_owned(),
+            input_bundle_digests: Vec::new(),
         })
     }
 }

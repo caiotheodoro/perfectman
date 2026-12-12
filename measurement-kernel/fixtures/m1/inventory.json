@@ -7,6 +7,18 @@
   "externalPinAuthority": "absent",
   "entries": [
     {
+      "path": "inference-image.bin",
+      "role": "inference-image",
+      "sha256": "eeb71181bb71ff907601117a0723cc6b501dbdd1cf1670e1c35c7dc0e7dbb778",
+      "bytes": 62,
+      "mode": 420,
+      "entryType": "regular-file",
+      "custodyClass": "fixture-generated",
+      "provenanceClass": "synthetic-fixture",
+      "build": null,
+      "required": true
+    },
+    {
       "path": "synthetic-input.bin",
       "role": "fixture-input",
       "sha256": "3d6e6ea8e3026ea13aee4fcaa262977281a2670250f93584cf0574837d1422c9",
@@ -17,7 +29,22 @@
       "provenanceClass": "synthetic-fixture",
       "build": null,
       "required": true
+    },
+    {
+      "path": "workload-image.bin",
+      "role": "workload-image",
+      "sha256": "486a5355eece4b010e36334f3bb3dea5a49f037af8a2f4ed6dd454daa343853f",
+      "bytes": 61,
+      "mode": 420,
+      "entryType": "regular-file",
+      "custodyClass": "fixture-generated",
+      "provenanceClass": "synthetic-fixture",
+      "build": null,
+      "required": true
     }
   ],
-  "limitations": ["local-inventory-not-external-proof", "synthetic-fixture-machinery-only"]
+  "limitations": [
+    "local-inventory-not-external-proof",
+    "synthetic-fixture-machinery-only"
+  ]
 }

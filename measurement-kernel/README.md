@@ -26,7 +26,7 @@ pmk-fixture-epoch \
 
 ## Boundary
 
-The kernel validates strict duplicate-key-rejecting JSON, exact closed object shapes, controlled artifact inventories, synthetic world lifecycle transitions, row capability commitments and HMAC-scoped witness frames, host transcription order, append-only output custody, typed terminal invalidation, final sealing, and integer-microsecond CPU accounting. The scientific budget is cumulative inference CPU checked only at row-start enforcement points; operational workload CPU and the independent hard host-protection cap are separate counters. All timestamps are self-asserted operational metadata and are never used for linkage or ordering. Wall-clock time is never a CPU fallback.
+The kernel validates strict duplicate-key-rejecting JSON, exact closed object shapes, controlled artifact inventories with exactly one required workload image, inference image, and fixture input entry, synthetic world lifecycle transitions, row capability commitments and HMAC-scoped witness frames, host transcription order, append-only output custody, typed terminal invalidation, final sealing, and integer-microsecond CPU accounting. Controlled measurement inputs and output verification reads use no-follow opens; exact output artifact inventory includes files and directories, with directories represented as zero-byte entries hashed as empty bytes. The scientific budget is cumulative inference CPU checked only at row-start enforcement points; operational workload CPU and the independent hard host-protection cap are separate counters. All timestamps are self-asserted operational metadata and are never used for linkage or ordering. Wall-clock time is never a CPU fallback.
 
 The Firecracker backend is a fail-closed stub. No mutable dynamic `dist` loading exists in this crate.
 
@@ -45,6 +45,8 @@ The following M1 items remain impossible or unproven without the dedicated host,
 7. any scientific measurement, pilot, inference call, or admissibility claim;
 8. proof that append-only custody survives a privileged host rewrite before external custody;
 9. proof that a compromised guest's semantic statements are true; capability/HMAC only scopes and detects transport misuse;
-10. workload semantic fidelity to the eventual frozen experiment design.
+10. workload semantic fidelity to the eventual frozen experiment design;
+11. exact input-namespace closure proving that no undeclared sibling input exists beside the declared fixture artifacts;
+12. full recursive cross-language JSON Schema parity for every nested object; the Rust validators are stricter than several nested schema positions, and the schema subset is deliberately small.
 
 The Firecracker backend in this crate is a fail-closed stub and never emulates success.

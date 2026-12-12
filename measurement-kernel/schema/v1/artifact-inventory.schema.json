@@ -27,7 +27,8 @@
       "minLength": 1
     },
     "createdAt": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
     },
     "timestampAuthority": {
       "const": "self_asserted_not_external"
@@ -37,11 +38,73 @@
     },
     "entries": {
       "type": "array",
-      "minItems": 1
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "role",
+          "sha256",
+          "bytes",
+          "mode",
+          "entryType",
+          "custodyClass",
+          "provenanceClass",
+          "build",
+          "required"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mode": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "entryType": {
+            "const": "regular-file"
+          },
+          "custodyClass": {
+            "type": "string",
+            "minLength": 1
+          },
+          "provenanceClass": {
+            "type": "string",
+            "minLength": 1
+          },
+          "build": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      }
     },
     "limitations": {
       "type": "array",
-      "minItems": 1
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "x-entry-rules": "entries are byte-sorted unique controlled relative regular-file paths with sha256, bytes, mode, role, custodyClass, provenanceClass, explicit nullable build, and required bit; symlink/hardlink/nonregular/mutation fails closed"

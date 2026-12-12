@@ -2,8 +2,8 @@ use crate::error::{InvalidationReason, KernelError, KernelResult};
 use crate::inventory::validate_controlled_relative_path;
 use crate::json::{canonical_json, parse_strict_jsonl, Json};
 use std::collections::BTreeMap;
-use std::fs::{self, File, OpenOptions};
-use std::io::{Read, Write};
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 #[cfg(unix)]
@@ -131,16 +131,11 @@ impl OutputCustody {
                     format!("exclusive output write failed: {error}"),
                 )
             })?;
-        let mut reread = Vec::new();
-        File::open(&path)
-            .and_then(|mut file| file.read_to_end(&mut reread))
-            .map_err(|_| {
-                KernelError::new(
-                    InvalidationReason::OutputWriteError,
-                    "reread",
-                    "write reread failed",
-                )
-            })?;
+        let reread = crate::controlled_fs::read_file_no_follow(
+            &path,
+            InvalidationReason::OutputWriteError,
+            "reread",
+        )?;
         if reread != bytes {
             return Err(KernelError::new(
                 InvalidationReason::OutputCustodyViolation,
@@ -227,6 +222,14 @@ fn validate_real_output_parents(root: &Path, path: &Path) -> KernelResult<()> {
     Ok(())
 }
 
+pub(crate) fn read_controlled_output_bytes(path: &Path) -> KernelResult<Vec<u8>> {
+    crate::controlled_fs::read_file_no_follow(
+        path,
+        InvalidationReason::OutputCustodyViolation,
+        "controlled-read",
+    )
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OutputArtifact {
     pub path: String,
@@ -283,15 +286,23 @@ fn walk_output(
             ));
         }
         if meta.is_dir() {
+            #[cfg(unix)]
+            let mode = u64::from(meta.mode() & 0o7777);
+            #[cfg(not(unix))]
+            let mode = 0;
+            artifacts.push(OutputArtifact {
+                path: relative.clone(),
+                bytes: 0,
+                sha256: crate::sha256::sha256_hex(b""),
+                entry_type: "directory".to_owned(),
+                mode,
+            });
             walk_output(root, &path, include_seal, artifacts)?;
         } else {
             if !include_seal && relative == "seal/epoch-seal.json" {
                 continue;
             }
-            let mut bytes = Vec::new();
-            File::open(&path)
-                .and_then(|mut file| file.read_to_end(&mut bytes))
-                .map_err(|_| custody_error("read-output"))?;
+            let bytes = read_controlled_output_bytes(&path)?;
             #[cfg(unix)]
             let mode = u64::from(meta.mode() & 0o7777);
             #[cfg(not(unix))]
@@ -316,15 +327,20 @@ fn custody_error(class: &'static str) -> KernelError {
     )
 }
 
-pub fn verify_transcript_chain(root: &Path) -> KernelResult<u64> {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TranscriptChainVerification {
+    pub records: u64,
+    pub first_prev_sha256: Option<String>,
+    pub tip_sha256: Option<String>,
+}
+
+pub fn verify_transcript_chain_detailed(root: &Path) -> KernelResult<TranscriptChainVerification> {
     let path = root.join("transcript/host-witness.jsonl");
-    let mut bytes = Vec::new();
-    File::open(&path)
-        .and_then(|mut file| file.read_to_end(&mut bytes))
-        .map_err(|_| custody_error("transcript-read"))?;
+    let bytes = read_controlled_output_bytes(&path)?;
     let records = parse_strict_jsonl(&bytes)?;
     let mut expected_seq = 1u64;
     let mut prior_hash: Option<String> = None;
+    let mut first_prev_sha256: Option<String> = None;
     for record in records {
         crate::schema::validate_embedded_schema(
             include_str!("../schema/v1/host-witness-record.schema.json"),
@@ -346,6 +362,9 @@ pub fn verify_transcript_chain(root: &Path) -> KernelResult<u64> {
             .get("prevRecordSha256")
             .and_then(Json::as_str)
             .ok_or_else(|| custody_error("prev-hash-type"))?;
+        if first_prev_sha256.is_none() {
+            first_prev_sha256 = Some(prev.to_owned());
+        }
         if prior_hash
             .as_deref()
             .is_some_and(|expected| expected != prev)
@@ -373,7 +392,15 @@ pub fn verify_transcript_chain(root: &Path) -> KernelResult<u64> {
         prior_hash = Some(tip);
         expected_seq += 1;
     }
-    Ok(expected_seq.saturating_sub(1))
+    Ok(TranscriptChainVerification {
+        records: expected_seq.saturating_sub(1),
+        first_prev_sha256,
+        tip_sha256: prior_hash,
+    })
+}
+
+pub fn verify_transcript_chain(root: &Path) -> KernelResult<u64> {
+    Ok(verify_transcript_chain_detailed(root)?.records)
 }
 
 pub fn artifacts_json(artifacts: &[OutputArtifact]) -> Json {

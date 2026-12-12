@@ -2,7 +2,10 @@ use crate::capability::{capability_digest, generate_capability_report};
 use crate::cpu::CpuLedger;
 use crate::custody::OutputCustody;
 use crate::error::{InvalidationReason, KernelError, KernelResult};
-use crate::inventory::{inventory_input_root, parse_inventory, verify_inventory_files};
+use crate::inventory::{
+    inventory_input_root, parse_inventory, verify_inventory_files, ArtifactInventory,
+    InventoryEntry,
+};
 use crate::json::{
     arr, b, canonical_json, exact_keys, i, obj, parse_strict_json, required_bool, required_i64,
     required_string, s, Json,
@@ -135,6 +138,7 @@ struct RowRuntime {
     acked: bool,
     scenario_complete: bool,
     accepted_calls: u32,
+    last_event_ordinal: Option<u64>,
     closed: bool,
     client_request_ids: HashSet<String>,
 }
@@ -149,14 +153,46 @@ struct Runner {
     cpu: CpuLedger,
     active_row: Option<RowRuntime>,
     retired_worlds: Vec<World>,
+    workload_image: InventoryEntry,
+    inference_image: InventoryEntry,
+    fixture_input: InventoryEntry,
+    used_row_ids: HashSet<String>,
+    closed_row_scopes: HashSet<(String, String, String)>,
     stream_last: HashMap<(String, String), u64>,
     stream_frames: HashMap<(String, String, u64), String>,
     host_seq: u64,
     chain_tip: String,
+    transcript_genesis: String,
     world_event_seq: u64,
     issuance_count: u64,
     last_wire: Option<Vec<u8>>,
     invalidation: Option<Json>,
+}
+
+fn required_inventory_role(
+    inventory: &ArtifactInventory,
+    role: &str,
+) -> KernelResult<InventoryEntry> {
+    let matches = inventory
+        .entries
+        .iter()
+        .filter(|entry| entry.role == role)
+        .collect::<Vec<_>>();
+    if matches.len() != 1 {
+        return Err(KernelError::new(
+            InvalidationReason::InventoryMismatch,
+            format!("inventory-role-{role}"),
+            format!("inventory must contain exactly one required {role} entry"),
+        ));
+    }
+    if !matches[0].required {
+        return Err(KernelError::new(
+            InvalidationReason::InventoryMismatch,
+            format!("inventory-role-{role}-optional"),
+            format!("inventory {role} entry must be required"),
+        ));
+    }
+    Ok(matches[0].clone())
 }
 
 pub fn canonical_now() -> String {
@@ -199,22 +235,18 @@ pub fn run_fixture_epoch(config: &FixtureEpochConfig) -> KernelResult<FixtureEpo
         ));
     }
     let schema_bundle = load_schema_bundle(&config.schema_dir)?;
-    let inventory_bytes = fs::read(&config.inventory_path).map_err(|error| {
-        KernelError::new(
-            InvalidationReason::SchemaViolation,
-            "inventory-read",
-            format!("could not read inventory: {error}"),
-        )
-    })?;
+    let inventory_bytes = crate::controlled_fs::read_file_no_follow(
+        &config.inventory_path,
+        InvalidationReason::SchemaViolation,
+        "inventory-read",
+    )?;
     let inventory = parse_inventory(parse_strict_json(&inventory_bytes)?)?;
     verify_inventory_files(&inventory, &inventory_input_root(&config.inventory_path))?;
-    let script_bytes = fs::read(&config.script_path).map_err(|error| {
-        KernelError::new(
-            InvalidationReason::SchemaViolation,
-            "script-read",
-            format!("could not read fixture script: {error}"),
-        )
-    })?;
+    let script_bytes = crate::controlled_fs::read_file_no_follow(
+        &config.script_path,
+        InvalidationReason::SchemaViolation,
+        "script-read",
+    )?;
     let script = parse_fixture_script(parse_strict_json(&script_bytes)?)?;
     validate_fixture_markers(&script.document)?;
 
@@ -243,6 +275,9 @@ pub fn run_fixture_epoch(config: &FixtureEpochConfig) -> KernelResult<FixtureEpo
         )
     })?;
     custody.write_exclusive_json("control/capability-report.json", &capability_report)?;
+    let workload_image = required_inventory_role(&inventory, "workload-image")?;
+    let inference_image = required_inventory_role(&inventory, "inference-image")?;
+    let fixture_input = required_inventory_role(&inventory, "fixture-input")?;
 
     let genesis_doc = obj([
         ("domain", s("perfectman-host-witness-genesis-v1")),
@@ -271,10 +306,16 @@ pub fn run_fixture_epoch(config: &FixtureEpochConfig) -> KernelResult<FixtureEpo
         capability_report_digest,
         active_row: None,
         retired_worlds: Vec::new(),
+        workload_image,
+        inference_image,
+        fixture_input,
+        used_row_ids: HashSet::new(),
+        closed_row_scopes: HashSet::new(),
         stream_last: HashMap::new(),
         stream_frames: HashMap::new(),
         host_seq: 0,
-        chain_tip: genesis,
+        chain_tip: genesis.clone(),
+        transcript_genesis: genesis,
         world_event_seq: 0,
         issuance_count: 0,
         last_wire: None,
@@ -282,14 +323,23 @@ pub fn run_fixture_epoch(config: &FixtureEpochConfig) -> KernelResult<FixtureEpo
     };
 
     let mut terminal_error: Option<KernelError> = None;
+    let mut finish_observed = false;
     for operation in runner.script.operations.clone() {
         if let Err(error) = runner.execute_operation(&operation) {
             terminal_error = Some(error);
             break;
         }
         if matches!(operation, Operation::Finish) {
+            finish_observed = true;
             break;
         }
+    }
+    if terminal_error.is_none() && !finish_observed {
+        terminal_error = Some(KernelError::new(
+            InvalidationReason::WitnessCountMismatch,
+            "finish-missing",
+            "fixture script ended without an explicit finish operation",
+        ));
     }
 
     let expectation_met = match (&config.expect, &terminal_error) {
@@ -358,6 +408,7 @@ pub fn run_fixture_epoch(config: &FixtureEpochConfig) -> KernelResult<FixtureEpo
         &runner.epoch_id,
         seal_type,
         &transcript_tip,
+        &runner.transcript_genesis,
         transcript_records,
         &runner.capability_report_digest,
         &runner.inventory_digest,
@@ -384,13 +435,11 @@ fn load_schema_bundle(schema_dir: &Path) -> KernelResult<Json> {
     let mut names = Vec::new();
     for name in REQUIRED_SCHEMA_FILES {
         let path = schema_dir.join(name);
-        let bytes = fs::read(&path).map_err(|error| {
-            KernelError::new(
-                InvalidationReason::SchemaViolation,
-                "schema-file-missing",
-                format!("required schema {name} unreadable: {error}"),
-            )
-        })?;
+        let bytes = crate::controlled_fs::read_file_no_follow(
+            &path,
+            InvalidationReason::SchemaViolation,
+            "schema-file-missing",
+        )?;
         let parsed = parse_strict_json(&bytes)?;
         if parsed.get("schemaVersion").and_then(Json::as_i64) != Some(1) {
             return Err(KernelError::new(
@@ -531,6 +580,7 @@ fn parse_fixture_script(document: Json) -> KernelResult<FixtureScript> {
         ));
     }
     let mut rows = Vec::new();
+    let mut seen_row_ids = HashSet::new();
     for row_json in rows_json {
         let row_object = crate::json::require_object(row_json, "fixture-script-row")?;
         exact_keys(
@@ -546,8 +596,16 @@ fn parse_fixture_script(document: Json) -> KernelResult<FixtureScript> {
                 "fixture maxModelCalls must be in 1..=6",
             ));
         }
+        let key = RowKey::from_json(row_object.get("rowKey").unwrap_or(&Json::Null))?;
+        if !seen_row_ids.insert(key.row_id()) {
+            return Err(KernelError::new(
+                InvalidationReason::CapabilityReplay,
+                "duplicate-fixture-row-id",
+                "fixture script declares the same row identity more than once",
+            ));
+        }
         rows.push(ScriptRow {
-            key: RowKey::from_json(row_object.get("rowKey").unwrap_or(&Json::Null))?,
+            key,
             max_model_calls: max_model_calls as u32,
         });
     }
@@ -565,6 +623,22 @@ fn parse_fixture_script(document: Json) -> KernelResult<FixtureScript> {
         .iter()
         .map(parse_operation)
         .collect::<KernelResult<Vec<_>>>()?;
+    let finish_positions = operations
+        .iter()
+        .enumerate()
+        .filter_map(|(index, operation)| matches!(operation, Operation::Finish).then_some(index))
+        .collect::<Vec<_>>();
+    if finish_positions.len() > 1
+        || finish_positions
+            .first()
+            .is_some_and(|index| *index != operations.len().saturating_sub(1))
+    {
+        return Err(KernelError::new(
+            InvalidationReason::SchemaViolation,
+            "fixture-finish-placement",
+            "finish may appear at most once and only as the final fixture operation",
+        ));
+    }
     Ok(FixtureScript {
         script_id: required_string(object, "scriptId", "fixture-epoch-script")?.to_owned(),
         fixture_entropy: required_string(object, "fixtureEntropy", "fixture-epoch-script")?
@@ -897,6 +971,13 @@ impl Runner {
                         "fixture epoch finished while a row remained open",
                     ));
                 }
+                if self.used_row_ids.len() != self.script.rows.len() {
+                    return Err(KernelError::new(
+                        InvalidationReason::WitnessCountMismatch,
+                        "finish-rows-incomplete",
+                        "fixture finish reached before every declared row identity was used",
+                    ));
+                }
                 self.seal_retired_worlds()
             }
         }
@@ -953,21 +1034,31 @@ impl Runner {
         // independent host-protection cap remains separate in the ledger.
         self.cpu.check_row_start_budget()?;
         let script_row = self.script_row(row_index)?;
+        if !self.used_row_ids.insert(script_row.key.row_id()) {
+            return Err(KernelError::new(
+                InvalidationReason::CapabilityReplay,
+                "row-id-reuse-after-close",
+                "the same row identity cannot be opened twice in one epoch",
+            ));
+        }
         self.issuance_count += 1;
-        let workload = self.backend.create_world(
+        let workload_image = self.workload_image.clone();
+        let inference_image = self.inference_image.clone();
+        let mut workload = self.backend.create_world(
             &self.epoch_id,
             WorldRole::Workload,
             self.issuance_count * 2,
-            "fixture-workload-image",
-            &"0".repeat(64),
+            &workload_image.path,
+            &workload_image.sha256,
         )?;
         let inference = self.backend.create_world(
             &self.epoch_id,
             WorldRole::Inference,
             self.issuance_count * 2 + 1,
-            "fixture-inference-image",
-            &"0".repeat(64),
+            &inference_image.path,
+            &inference_image.sha256,
         )?;
+        workload.input_bundle_digests = vec![self.fixture_input.sha256.clone()];
         let capability = RowCapability::issue(
             &script_row.key,
             &self.epoch_id,
@@ -989,6 +1080,7 @@ impl Runner {
             acked: false,
             scenario_complete: false,
             accepted_calls: 0,
+            last_event_ordinal: None,
             closed: false,
             client_request_ids: HashSet::new(),
         };
@@ -1168,15 +1260,36 @@ impl Runner {
     }
 
     fn validate_frame_semantics(&mut self, frame: &WitnessFrame) -> KernelResult<()> {
-        let mut row = self.active_row.take().ok_or_else(|| {
-            KernelError::new(
-                InvalidationReason::CapabilityUnavailable,
-                "witness-without-open-row",
-                "witness arrived without an open row",
-            )
-        })?;
+        let mut row = match self.active_row.take() {
+            Some(row) => row,
+            None => {
+                let closed_scope = (
+                    frame.row_id.clone().unwrap_or_default(),
+                    frame.capability_id.clone().unwrap_or_default(),
+                    frame.world_id.clone(),
+                );
+                if frame.epoch_id == self.epoch_id && self.closed_row_scopes.contains(&closed_scope)
+                {
+                    return Err(KernelError::new(
+                        InvalidationReason::CapabilityAfterClose,
+                        "capability-after-close",
+                        "witness used a revoked/closed row capability",
+                    ));
+                }
+                return Err(KernelError::new(
+                    InvalidationReason::CapabilityUnavailable,
+                    "witness-without-open-row",
+                    "witness arrived without an open row",
+                ));
+            }
+        };
         let result = self.validate_frame_with_row(frame, &mut row);
         if result.is_ok() && row.closed {
+            self.closed_row_scopes.insert((
+                row.row_id.clone(),
+                row.capability.capability_id.clone(),
+                row.workload_world.world_id.clone(),
+            ));
             self.retired_worlds.push(row.workload_world.clone());
             self.retired_worlds.push(row.inference_world.clone());
             self.active_row = None;
@@ -1210,6 +1323,14 @@ impl Runner {
             ));
         }
         verify_auth_tag(&row.capability.secret, &frame.document, &frame.auth_tag)?;
+        let expected_stream_id = format!("{}:workload-events", row.workload_world.world_id);
+        if frame.stream_kind != "workload-events" || frame.stream_id != expected_stream_id {
+            return Err(KernelError::new(
+                InvalidationReason::CapabilityScopeViolation,
+                "witness-stream-scope-mismatch",
+                "v1 fixture row witness frames must use the owning workload-events stream",
+            ));
+        }
         let stream_key = (frame.world_id.clone(), frame.stream_id.clone());
         let expected = self.stream_last.get(&stream_key).copied().unwrap_or(0) + 1;
         if frame.stream_seq < expected {
@@ -1274,6 +1395,19 @@ impl Runner {
                         "scenario event outside open scenario phase",
                     ));
                 }
+                let ordinal = frame
+                    .payload
+                    .get("eventOrdinal")
+                    .and_then(Json::as_i64)
+                    .unwrap_or(0) as u64;
+                if row.last_event_ordinal.is_some_and(|prior| ordinal <= prior) {
+                    return Err(KernelError::new(
+                        InvalidationReason::WitnessOutOfOrder,
+                        "scenario-event-ordinal-regressed",
+                        "scenario event ordinal replayed or regressed within the row",
+                    ));
+                }
+                row.last_event_ordinal = Some(ordinal);
                 self.cpu.record_fixture_workload_cost(25)?;
             }
             WitnessKind::ModelCallRequest => {
@@ -1322,6 +1456,13 @@ impl Runner {
                     .append_jsonl("mediation/model-calls.jsonl", &response)?;
             }
             WitnessKind::ScenarioComplete => {
+                if row.scenario_complete {
+                    return Err(KernelError::new(
+                        InvalidationReason::WitnessReplay,
+                        "duplicate-scenario-complete",
+                        "scenario completion cannot be repeated within one row",
+                    ));
+                }
                 let asserted = frame
                     .payload
                     .get("acceptedModelCalls")
