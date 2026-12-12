@@ -1,0 +1,290 @@
+{
+ "schemaVersion": 1,
+ "kind": "perfectman-exp5-confirmatory-host-execution-plan-manifest-v1",
+ "artifactStatus": "prefreeze-host-execution-plan-machinery-non-evidence",
+ "artifactClass": "planning_machinery_only_not_measurement_evidence",
+ "outcomeDataRead": false,
+ "wallClockUsed": false,
+ "experimentId": "exp5-replication-confirmatory-v1",
+ "pilotIdentity": "exp5-replication-prefreeze-operational-pilot-v1",
+ "pilotIdentityStatus": "prohibited-in-confirmatory-mode",
+ "inputs": [
+  {
+   "path": "experiments/decision-gate/replication/results/frame.json",
+   "role": "confirmatory-frame",
+   "sha256": "fd9d04c0e1e1bb4867712015707368b5a88ddf4e84c022d05c7844126432303b"
+  },
+  {
+   "path": "experiments/decision-gate/replication/plan-replication.json",
+   "role": "confirmatory-design",
+   "sha256": "9cef4737a05943aea72a9c75030bf8688a29944ee1e8a5a4c92f64c032e7f709"
+  },
+  {
+   "path": "provenance/persona-scenario-manifest.json",
+   "role": "persona-provenance-registry-metadata",
+   "sha256": "8dcd19cc7553c6934a95aa55c3084657535e5025a3641bf92885afca0307dc44"
+  },
+  {
+   "path": "scripts/repro/models.json",
+   "role": "registered-model-artifact-metadata",
+   "sha256": "e63649a2dbbb233abdb0d02a415def420f84fbac749573d6f47d22fd8d7e1137"
+  }
+ ],
+ "personaRegistry": {
+  "path": "provenance/persona-scenario-manifest.json",
+  "sha256": "8dcd19cc7553c6934a95aa55c3084657535e5025a3641bf92885afca0307dc44",
+  "registeredSourcePath": "packages/shared/src/persona-packs/replication/index.ts",
+  "registeredSourceSha256": "fe402d8e5cbb66cddd2536895c399bb0905b85c5c326ed9eeae0f0ded2647e18",
+  "provenanceClass": "registered_clean_room_synthetic",
+  "researchLocal": true,
+  "providerEgress": false,
+  "personas": [
+   "brisa",
+   "celso",
+   "mina",
+   "otto",
+   "zefa"
+  ],
+  "status": "self-declared-registry-metadata-not-independent-authorship-proof"
+ },
+ "models": [
+  {
+   "key": "qwen15",
+   "modelId": "qwen2.5-1.5b-instruct-q4_k_m",
+   "artifactSha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+   "bytes": 1117320736,
+   "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+   "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+   "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+   "licence": "Apache-2.0"
+  },
+  {
+   "key": "llama1b",
+   "modelId": "llama-3.2-1b-instruct-q4_k_m",
+   "artifactSha256": "6f85a640a97cf2bf5b8e764087b1e83da0fdb51d7c9fab7d0fece9385611df83",
+   "bytes": 807694464,
+   "revision": "067b946cf014b7c697f3654f621d577a3e3afd1c",
+   "file": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+   "repository": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+   "licence": "llama3.2"
+  }
+ ],
+ "design": {
+  "framePath": "experiments/decision-gate/replication/results/frame.json",
+  "frameSha256": "fd9d04c0e1e1bb4867712015707368b5a88ddf4e84c022d05c7844126432303b",
+  "frameInternalSha256": "c344bb32cde707eca462d8ef8c165dc22bb105093f9a185aeac747d6f9839309",
+  "planPath": "experiments/decision-gate/replication/plan-replication.json",
+  "planSha256": "9cef4737a05943aea72a9c75030bf8688a29944ee1e8a5a4c92f64c032e7f709",
+  "pilotCellExcluded": "hold_anxiety_otto_celso",
+  "confirmatoryCells": 59,
+  "arms": [
+   "engine",
+   "yoked-random",
+   "always-act",
+   "always-act-blind",
+   "always-act-state-blind",
+   "coin-act",
+   "never-act"
+  ],
+  "replicateSets": {
+   "engine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "yoked-random": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "always-act": [
+    0,
+    1
+   ],
+   "always-act-blind": [
+    0,
+    1
+   ],
+   "always-act-state-blind": [
+    0,
+    1
+   ],
+   "coin-act": [
+    0,
+    1
+   ],
+   "never-act": [
+    0
+   ]
+  },
+  "replicateWeightedArmInstancesPerScene": 17,
+  "rowsPerScenePerModel": 17,
+  "cellIds": [
+   "hold_anxiety_brisa_celso",
+   "hold_anxiety_brisa_mina",
+   "hold_anxiety_brisa_otto",
+   "hold_anxiety_brisa_zefa",
+   "hold_anxiety_celso_brisa",
+   "hold_anxiety_celso_mina",
+   "hold_anxiety_celso_otto",
+   "hold_anxiety_celso_zefa",
+   "hold_anxiety_mina_brisa",
+   "hold_anxiety_mina_celso",
+   "hold_anxiety_mina_otto",
+   "hold_anxiety_mina_zefa",
+   "hold_anxiety_otto_brisa",
+   "hold_anxiety_otto_mina",
+   "hold_anxiety_otto_zefa",
+   "hold_anxiety_zefa_brisa",
+   "hold_anxiety_zefa_celso",
+   "hold_anxiety_zefa_mina",
+   "hold_anxiety_zefa_otto",
+   "hold_exclusion_brisa_celso",
+   "hold_exclusion_brisa_mina",
+   "hold_exclusion_brisa_otto",
+   "hold_exclusion_brisa_zefa",
+   "hold_exclusion_celso_brisa",
+   "hold_exclusion_celso_mina",
+   "hold_exclusion_celso_otto",
+   "hold_exclusion_celso_zefa",
+   "hold_exclusion_mina_brisa",
+   "hold_exclusion_mina_celso",
+   "hold_exclusion_mina_otto",
+   "hold_exclusion_mina_zefa",
+   "hold_exclusion_otto_brisa",
+   "hold_exclusion_otto_celso",
+   "hold_exclusion_otto_mina",
+   "hold_exclusion_otto_zefa",
+   "hold_exclusion_zefa_brisa",
+   "hold_exclusion_zefa_celso",
+   "hold_exclusion_zefa_mina",
+   "hold_exclusion_zefa_otto",
+   "hold_anxiety_shame_brisa_celso",
+   "hold_anxiety_shame_brisa_mina",
+   "hold_anxiety_shame_brisa_otto",
+   "hold_anxiety_shame_brisa_zefa",
+   "hold_anxiety_shame_celso_brisa",
+   "hold_anxiety_shame_celso_mina",
+   "hold_anxiety_shame_celso_otto",
+   "hold_anxiety_shame_celso_zefa",
+   "hold_anxiety_shame_mina_brisa",
+   "hold_anxiety_shame_mina_celso",
+   "hold_anxiety_shame_mina_otto",
+   "hold_anxiety_shame_mina_zefa",
+   "hold_anxiety_shame_otto_brisa",
+   "hold_anxiety_shame_otto_celso",
+   "hold_anxiety_shame_otto_mina",
+   "hold_anxiety_shame_otto_zefa",
+   "hold_anxiety_shame_zefa_brisa",
+   "hold_anxiety_shame_zefa_celso",
+   "hold_anxiety_shame_zefa_mina",
+   "hold_anxiety_shame_zefa_otto"
+  ]
+ },
+ "ordering": {
+  "modelOrder": [
+   "qwen15",
+   "llama1b"
+  ],
+  "oneModelAtATime": true,
+  "concurrentModels": false,
+  "withinModel": "committed frame cell order, then replicate 0 through the maximum registered replicate, then deterministic replicationOrder(active arms, sceneId, replicate)",
+  "yokedRandomImmediatelyAfterEngine": true,
+  "crossModelInterleaving": "prohibited"
+ },
+ "caps": {
+  "maxAcceptedProviderCallsPerRow": 6,
+  "structuralRowsPerModel": 1003,
+  "structuralRowsAcrossModels": 2006,
+  "maxAcceptedConfirmatoryCalls": 12036,
+  "rowStartScientificThresholdCpuSeconds": "derived-after-sealed-operational-pilot-absent-here",
+  "hardHostCpuCapSeconds": "derived-after-sealed-operational-pilot-absent-here",
+  "capViolationSemantics": "invalidate the affected row or model attempt; never truncate a row, silently rerun it, resume it mid-row, or convert partial output into evidence",
+  "invalidationSemantics": "terminal typed invalidation; failed or invalidated rows cannot be resumed or silently rerun"
+ },
+ "nonceCustody": {
+  "precomputed": false,
+  "issuer": "host-kernel-at-row-open",
+  "rowsCarryNoNonce": true,
+  "prohibition": "no nonce or capability value is present in, derived from, or reconstructable from this plan"
+ },
+ "consistencyAndExternalPinStatus": {
+  "selfConsistency": "deterministic internal byte/digest consistency of committed planning inputs only",
+  "externallyPinned": false,
+  "externalTruthAsserted": false,
+  "timestampAuthority": "no-timestamp-in-plan; no external or self-asserted execution time is used for identity or linkage",
+  "status": "not-frozen-not-authorized-not-externally-pinned",
+  "requiredBeforeAnyExecution": [
+   "dedicated measurement host",
+   "exact frozen inputs",
+   "M1-M3 machinery gates",
+   "dated owner authorization",
+   "pushed annotated prereg-exp5 tag",
+   "issue-282 comment URL containing the freeze commit hash",
+   "schema-explicit external freeze proof custody input"
+  ]
+ },
+ "artifactRefs": {
+  "rowsJsonl": {
+   "path": "experiments/decision-gate/replication/host-execution/plan/rows.v1.jsonl",
+   "sha256": "fe42ba95dc94e3b56da850a59d420f82b4ad76ad90119b33ae6767f03ec41d5f",
+   "schemaVersion": 1,
+   "kind": "perfectman-exp5-confirmatory-row-plan-v1",
+   "records": 2006
+  },
+  "checksums": {
+   "path": "experiments/decision-gate/replication/host-execution/plan/SHA256SUMS",
+   "format": "lowercase-sha256/two-space/plan-relative-path; excludes itself; UTF-8-byte sorted"
+  }
+ },
+ "arithmeticChecks": [
+  {
+   "name": "confirmatoryCells",
+   "expected": 59,
+   "actual": 59,
+   "pass": true,
+   "status": "planning-arithmetic-only-not-measurement"
+  },
+  {
+   "name": "replicateWeightedArmInstancesPerScene",
+   "expected": 17,
+   "actual": 17,
+   "pass": true,
+   "status": "planning-arithmetic-only-not-measurement"
+  },
+  {
+   "name": "rowsPerModel",
+   "expected": 1003,
+   "actual": 1003,
+   "pass": true,
+   "status": "planning-arithmetic-only-not-measurement"
+  },
+  {
+   "name": "rowsAcrossModels",
+   "expected": 2006,
+   "actual": 2006,
+   "pass": true,
+   "status": "planning-arithmetic-only-not-measurement"
+  },
+  {
+   "name": "maxAcceptedConfirmatoryCalls",
+   "expected": 12036,
+   "actual": 12036,
+   "pass": true,
+   "status": "planning-arithmetic-only-not-measurement"
+  }
+ ],
+ "prohibitions": [
+  "not measurement evidence",
+  "not execution authorization",
+  "not freeze proof",
+  "not external timestamping",
+  "no inference performed by compilation",
+  "no outcome-like rows created",
+  "pilot experiment identity prohibited in confirmatory mode",
+  "direct JavaScript orchestrator prohibited as the scientific measurement path"
+ ],
+ "note": "Versioned host execution planning arithmetic only. It binds exact inputs, row keys, ordering, caps, dependencies, and nonce custody without executing or authorizing any row."
+}

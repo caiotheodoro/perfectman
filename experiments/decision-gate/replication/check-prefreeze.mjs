@@ -12,6 +12,7 @@ import { POWER_JSON_SIGNIFICANT_DIGITS, powerDocument, serializePowerDocument } 
 import { readControlledUtf8, sortUtf8, validateExactNamespace } from "./evidence-kernel.mjs";
 import { PILOT_MODEL_DIRS, PILOT_SEALED_FILES, validateSealedPilotQuarantine } from "./pilot-evidence-validation.mjs";
 import { parseStrictJson } from "../../measurement-runtime/strict-json.mjs";
+import { checkCompiledHostPlan } from "./plan-compiler/check-row-manifest.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const problems = [];
@@ -115,6 +116,8 @@ function validatePlanAndMachinery() {
     "power-replication.mjs",
     "mock-consult-census.mjs",
     "registered-inputs.mjs",
+    "plan-compiler/compile-row-manifest.mjs",
+    "plan-compiler/check-row-manifest.mjs",
   ];
   for (const file of machineryFiles) {
     try {
@@ -123,6 +126,8 @@ function validatePlanAndMachinery() {
       problems.push(`${file} is missing from the prefreeze plumbing build or is not a regular file`);
     }
   }
+  const hostPlan = checkCompiledHostPlan();
+  for (const problem of hostPlan.problems) problems.push(`host execution plan: ${problem}`);
 }
 
 function validateReportSkeleton() {

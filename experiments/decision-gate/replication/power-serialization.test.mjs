@@ -90,7 +90,11 @@ function copyPrefreezeInputTree() {
   mkdirSync(join(decisionGate, "hold"), { recursive: true });
   mkdirSync(join(repoRoot, "packages/shared"), { recursive: true });
   mkdirSync(join(repoRoot, "experiments/measurement-runtime"), { recursive: true });
+  mkdirSync(join(repoRoot, "provenance"), { recursive: true });
+  mkdirSync(join(repoRoot, "scripts/repro"), { recursive: true });
   cpSync(HERE, join(decisionGate, "replication"), { recursive: true });
+  cpSync(join(HERE, "../../../provenance/persona-scenario-manifest.json"), join(repoRoot, "provenance/persona-scenario-manifest.json"));
+  cpSync(join(HERE, "../../../scripts/repro/models.json"), join(repoRoot, "scripts/repro/models.json"));
   cpSync(join(HERE, "../arms.mjs"), join(decisionGate, "arms.mjs"));
   cpSync(join(HERE, "../hold/arms-hold.mjs"), join(decisionGate, "hold/arms-hold.mjs"));
   cpSync(join(HERE, "../sampled/arms-sampled.mjs"), join(decisionGate, "sampled/arms-sampled.mjs"));
