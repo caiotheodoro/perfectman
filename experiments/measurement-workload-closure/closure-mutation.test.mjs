@@ -22,8 +22,8 @@ function copyIntoFixture(base, relativePath) {
   fs.copyFileSync(source, target);
 }
 
-function makeFixture() {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), "pm-measurement-closure-"));
+function makeFixture(parent = os.tmpdir()) {
+  const base = fs.mkdtempSync(path.join(parent, "pm-measurement-closure-"));
   const files = new Set([
     "experiments/measurement-workload-closure/closure.json",
     ...INVENTORY.inputs.map((entry) => entry.path),
@@ -604,6 +604,22 @@ test("negative mutation matrix (machinery-only)", async (t) => {
       fs.rmSync(path.join(root, "packages/server/dist"), { recursive: true, force: true });
       fs.symlinkSync(substitute, path.join(root, "packages/server/dist"), "dir");
     }, /path-substitution:symlinked-ancestor|unresolved closure edge/u);
+  });
+
+  await t.test("symlinked ancestor above the inventory root remains an environmental positive control", (st) => {
+    const realParent = fs.mkdtempSync(path.join(os.tmpdir(), "pm-measurement-closure-real-"));
+    const alias = path.join(os.tmpdir(), `pm-measurement-closure-alias-${process.pid}-${Date.now()}`);
+    fs.symlinkSync(realParent, alias, "dir");
+    const root = makeFixture(realParent);
+    const aliasedRoot = path.join(alias, path.basename(root));
+    st.after(() => {
+      fs.rmSync(realParent, { recursive: true, force: true });
+      fs.rmSync(alias, { force: true });
+    });
+    const write = runChecker(aliasedRoot, ["--write"]);
+    assert.equal(write.status, 0, `fixture through symlinked parent must regenerate\n${write.stdout}\n${write.stderr}`);
+    const check = runChecker(aliasedRoot);
+    assert.equal(check.status, 0, `fixture through symlinked parent must check\n${check.stdout}\n${check.stderr}`);
   });
 
   await t.test("constructor object keys, export aliases, comments, strings, and type positions remain positive controls", (st) => {

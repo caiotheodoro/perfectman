@@ -662,14 +662,17 @@ function packagePathForFile(fileRel) {
 }
 
 function ancestorPathSubstitution(file) {
-  // lstat every path component without following symlinks. The final file has
-  // its own exact single-link regular-file check below; this control covers the
-  // otherwise invisible substitution of package/src/dist ancestor directories.
+  // lstat every path component inside the inventory root without following
+  // symlinks. The final file has its own exact single-link regular-file check
+  // below; this control covers otherwise invisible substitution of workspace,
+  // package, src, and dist ancestor directories. Components above ROOT are the
+  // caller's checkout/tempdir placement, not inventory content: macOS commonly
+  // implements /var as a symlink, and rejecting that environmental ancestor
+  // would make every temporary fixture fail without adding closure evidence.
   const relative = path.relative(ROOT, file);
   if (relative === "" || relative.startsWith("..") || path.isAbsolute(relative)) return "outside-inventory-root";
-  const parsed = path.parse(file);
-  let current = parsed.root;
-  const components = file.slice(parsed.root.length).split(path.sep).filter((component) => component.length > 0);
+  let current = ROOT;
+  const components = relative.split(path.sep).filter((component) => component.length > 0);
   for (const component of components.slice(0, -1)) {
     current = path.join(current, component);
     let stat;
