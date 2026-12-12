@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import {
   EVAL_MEASUREMENT_SURFACE,
   MeasurementScenarioRunner,
+  OPERATOR_EVENT_TYPES,
 } from "@perfectman/eval/measurement";
 import type {
   EngineAblation,
@@ -245,7 +246,7 @@ const SCENARIO_ARTIFACT_OPTIONAL_KEYS = [
   "providerCalls",
 ] as const;
 const SCENARIO_ARTIFACT_KEYS = [...SCENARIO_ARTIFACT_REQUIRED_KEYS, ...SCENARIO_ARTIFACT_OPTIONAL_KEYS] as const;
-
+const OPERATOR_EVENT_TYPE_SET = new Set<string>(OPERATOR_EVENT_TYPES);
 
 export function canonicalJson(value: unknown): string {
   return canonicalize(value);
@@ -578,11 +579,22 @@ function validateKeyedCapability(
     throw new MeasurementWorkloadError("invalid_capability", `${label} capability registrations must be a plain keyed object`);
   }
   const keys = registrations === undefined ? [] : Object.getOwnPropertyNames(registrations).sort();
+  const symbolKeys = registrations === undefined ? [] : Object.getOwnPropertySymbols(registrations);
   if (manifestId === undefined) {
-    if (keys.length > 0) {
-      throw new MeasurementWorkloadError("invalid_capability", `${label} capability registration(s) supplied without a manifest id: ${keys.join(", ")}`);
+    if (keys.length > 0 || symbolKeys.length > 0) {
+      const symbolText = symbolKeys.map((symbol) => String(symbol)).join(", ");
+      throw new MeasurementWorkloadError(
+        "invalid_capability",
+        `${label} capability registration(s) supplied without a manifest id: ${[...keys, symbolText].filter((part) => part.length > 0).join(", ")}`,
+      );
     }
     return;
+  }
+  if (symbolKeys.length > 0) {
+    throw new MeasurementWorkloadError(
+      "invalid_capability",
+      `${label} capability registration(s) include foreign symbol key(s) that cannot be authorized by the string-keyed manifest: ${symbolKeys.map((symbol) => String(symbol)).join(", ")}`,
+    );
   }
   if (registrations === undefined || !Object.hasOwn(registrations, manifestId)) {
     throw new MeasurementWorkloadError("invalid_capability", `manifest names ${label} capability ${manifestId} but that exact registration key was not supplied`);
@@ -698,6 +710,15 @@ function validateScenarioArtifact(artifact: ScenarioRunArtifact, scenarioId: str
   if (!(artifact.agentStates instanceof Map) || !(artifact.llmCalls instanceof Map)) {
     fail("scenario artifact agentStates/llmCalls must be Maps");
   }
+  // Map entries are the core artifact data. Own properties on the Map objects
+  // themselves are foreign expandos even when hidden or symbol-keyed; accepting
+  // them would let non-artifact state survive the exactness boundary.
+  for (const [label, map] of [["agentStates", artifact.agentStates], ["llmCalls", artifact.llmCalls]] as const) {
+    const ownKeys = [...Object.getOwnPropertyNames(map), ...Object.getOwnPropertySymbols(map)];
+    if (ownKeys.length > 0) {
+      fail(`scenario artifact ${label} Map has foreign own expando key(s): ${ownKeys.map((key) => String(key)).join(", ")}`);
+    }
+  }
   for (const key of artifact.agentStates.keys()) {
     if (typeof key !== "string") fail("scenario artifact agentStates has a non-string key");
   }
@@ -721,7 +742,17 @@ function validateScenarioArtifact(artifact: ScenarioRunArtifact, scenarioId: str
   }
   if (artifact.operatorEventCounts !== undefined) {
     if (!isPlainObject(artifact.operatorEventCounts)) fail("scenario artifact operatorEventCounts must be a plain object when present");
-    if (Object.values(artifact.operatorEventCounts).some((count) => !nonnegativeInteger(count))) {
+    const operatorEventCounts = artifact.operatorEventCounts as Record<string, unknown>;
+    const operatorCountSymbols = Object.getOwnPropertySymbols(operatorEventCounts);
+    if (operatorCountSymbols.length > 0) {
+      fail(`scenario artifact operatorEventCounts has foreign own symbol key(s): ${operatorCountSymbols.map((symbol) => String(symbol)).join(", ")}`);
+    }
+    const operatorCountKeys = Object.getOwnPropertyNames(operatorEventCounts);
+    const foreignOperatorEvents = operatorCountKeys.filter((key) => !OPERATOR_EVENT_TYPE_SET.has(key));
+    if (foreignOperatorEvents.length > 0) {
+      fail(`scenario artifact operatorEventCounts has foreign operator event key(s): ${foreignOperatorEvents.sort().join(", ")}`);
+    }
+    if (operatorCountKeys.some((key) => !nonnegativeInteger(operatorEventCounts[key]))) {
       fail("scenario artifact operatorEventCounts values must be nonnegative safe integers");
     }
   }
@@ -883,6 +914,27 @@ function isSecretOrTransportKey(key: string): boolean {
   if (normalized.includes("credential") || normalized.includes("bearer")) return true;
   if (normalized.includes("key")) return true;
   if (normalized.includes("token")) return true;
+  // Session/credential material is not limited to password/token spellings:
+  // cookies, session identifiers, JWTs/assertions, passphrases/passcodes, and
+  // certificate/PEM containers can all carry wire authority or bearer-equivalent
+  // material. Proxy/socket/websocket spellings are transport-authority surfaces
+  // even when they do not contain a URL/endpoint substring. The same NFKC and
+  // delimiter-insensitive normalization policy applies to these families.
+  for (const family of [
+    "cookie",
+    "session",
+    "jwt",
+    "assertion",
+    "passphrase",
+    "passcode",
+    "cert",
+    "pem",
+    "proxy",
+    "socket",
+    "websocket",
+  ]) {
+    if (normalized.includes(family)) return true;
+  }
   if (normalized.includes("url") || normalized.includes("uri") || normalized.includes("endpoint")) return true;
   if (normalized.includes("base") || normalized.includes("host")) return true;
   if (normalized.includes("server") || normalized.includes("origin") || normalized.includes("domain") || normalized.includes("port")) return true;

@@ -15,6 +15,9 @@ export const EVAL_MEASUREMENT_SURFACE = Object.freeze({
   artifactStatus: "machinery-only-non-evidence",
 } as const);
 
+// Re-export the authoritative shared runtime union through the measurement
+// surface so consumers do not duplicate or drift from operator-event truth.
+export { OPERATOR_EVENT_TYPES } from "@perfectman/shared/operator";
 export type {
   RoleplayScenario,
   ScenarioPersonaBundle,

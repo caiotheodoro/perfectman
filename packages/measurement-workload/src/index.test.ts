@@ -207,6 +207,55 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       artifact["agentStates"] = new Map([[{ objectKey: true }, {}]]);
     });
     await executeWithArtifact((artifact) => {
+      const calls = new Map([["agent-a", 1]]) as Map<string, number> & { foreignExpando?: string };
+      calls.foreignExpando = "survived";
+      artifact["llmCalls"] = calls;
+    });
+    await executeWithArtifact((artifact) => {
+      const calls = new Map([["agent-a", 1]]);
+      Object.defineProperty(calls, "hiddenForeignExpando", { value: "survived", enumerable: false, configurable: true });
+      artifact["llmCalls"] = calls;
+    });
+    await executeWithArtifact((artifact) => {
+      const calls = new Map([["agent-a", 1]]);
+      Object.defineProperty(calls, Symbol("foreignMapExpando"), { value: "survived", enumerable: false, configurable: true });
+      artifact["llmCalls"] = calls;
+    });
+    await executeWithArtifact((artifact) => {
+      const states = new Map([["agent-a", {}]]) as Map<string, unknown> & { foreignExpando?: string };
+      states.foreignExpando = "survived";
+      artifact["agentStates"] = states;
+    });
+    await executeWithArtifact((artifact) => {
+      const states = new Map([["agent-a", {}]]);
+      Object.defineProperty(states, "hiddenForeignExpando", { value: "survived", enumerable: false, configurable: true });
+      artifact["agentStates"] = states;
+    });
+    await executeWithArtifact((artifact) => {
+      const states = new Map([["agent-a", {}]]);
+      Object.defineProperty(states, Symbol("foreignMapExpando"), { value: "survived", enumerable: false, configurable: true });
+      artifact["agentStates"] = states;
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["operatorEventCounts"] = { definitely_not_an_operator_event: 1 };
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["operatorEventCounts"] = { LLM_FAILURE: 1 };
+    });
+    await executeWithArtifact((artifact) => {
+      const counts = { llm_failure: 1 };
+      Object.defineProperty(counts, "definitely_not_an_operator_event", { value: 1, enumerable: false, configurable: true });
+      artifact["operatorEventCounts"] = counts;
+    });
+    await executeWithArtifact((artifact) => {
+      const counts = { llm_failure: 1 };
+      Object.defineProperty(counts, Symbol("foreignOperatorCount"), { value: 1, enumerable: false, configurable: true });
+      artifact["operatorEventCounts"] = counts;
+    });
+    await executeWithArtifact((artifact) => {
+      artifact["operatorEventCounts"] = { llm_failure: -1 };
+    });
+    await executeWithArtifact((artifact) => {
       artifact["promptVersions"] = ["valid", 7];
     });
     await executeWithArtifact((artifact) => {
@@ -229,7 +278,7 @@ describe("measurement workload boundary — machinery-only structural fixtures",
     const validArtifact = fixtureArtifact();
     validArtifact.recoveredFallbacks = 0;
     validArtifact.fallbackNoOps = 0;
-    validArtifact.operatorEventCounts = {};
+    validArtifact.operatorEventCounts = { llm_failure: 0, pulse_metrics: 1 };
     validArtifact.llmFailures = [];
     validArtifact.memoryProposals = { accepted: 0, dropped: 0 };
     validArtifact.skippedSignals = 0;
@@ -439,6 +488,14 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       stepWrapCapabilities: hiddenRegistrations,
     })).rejects.toMatchObject({ code: "invalid_capability" });
 
+    const symbolOnlyRegistrations: Record<string, NonNullable<RunnerOpts["stepWrap"]>> = {};
+    Object.defineProperty(symbolOnlyRegistrations, Symbol("inertCapability"), { value: stepWrap, enumerable: false, configurable: true });
+    await expect(executeMeasurementRow(fixtureManifest(), {
+      witness,
+      executeScenario,
+      stepWrapCapabilities: symbolOnlyRegistrations,
+    })).rejects.toMatchObject({ code: "invalid_capability" });
+
     const named = fixtureManifest();
     named.execution = { ...named.execution, stepWrapCapabilityId: "capability-a" };
     await expect(executeMeasurementRow(named, {
@@ -450,6 +507,13 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       witness,
       executeScenario,
       stepWrapCapabilities: { "capability-a": stepWrap, foreign: stepWrap },
+    })).rejects.toMatchObject({ code: "invalid_capability" });
+    const symbolAdditionalRegistrations: Record<string, NonNullable<RunnerOpts["stepWrap"]>> = { "capability-a": stepWrap };
+    Object.defineProperty(symbolAdditionalRegistrations, Symbol("inertAdditionalCapability"), { value: stepWrap, enumerable: false, configurable: true });
+    await expect(executeMeasurementRow(named, {
+      witness,
+      executeScenario,
+      stepWrapCapabilities: symbolAdditionalRegistrations,
     })).rejects.toMatchObject({ code: "invalid_capability" });
 
     const namedRepetition = fixtureManifest();
@@ -528,6 +592,25 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       { nested: { providerPort: 443 } },
       { nested: [{ deeper: { "ＯＰＥＮＡＩ＿ＡＰＩ＿ＢＡＳＥ": "https://provider.invalid" } }] },
       { nested: { "openai—api—base": "https://provider.invalid" } },
+      { nested: { cookie: "session=value" } },
+      { nested: { cookies: ["session=value"] } },
+      { nested: { session: "secret" } },
+      { nested: { sessionId: "secret" } },
+      { nested: { "x-session-id": "secret" } },
+      { nested: { jwt: "secret" } },
+      { nested: { assertion: "secret" } },
+      { nested: { passphrase: "secret" } },
+      { nested: { pass_phrase: "secret" } },
+      { nested: { passcode: "secret" } },
+      { nested: { certificate: "secret" } },
+      { nested: { client_cert: "secret" } },
+      { nested: { pem: "secret" } },
+      { nested: { proxy: "https://proxy.invalid" } },
+      { nested: { socket: "unix:/tmp/provider.sock" } },
+      { nested: { websocket: "wss://provider.invalid" } },
+      { nested: [{ deeper: { "ＳＥＳＳＩＯＮＩＤ": "secret" } }] },
+      { nested: [{ deeper: { "ＪＷＴ": "secret" } }] },
+      { nested: [{ deeper: { "ＰＲＯＸＹ": "https://proxy.invalid" } }] },
     ];
     for (const extraBody of forbiddenBodies) {
       const { witness, requests } = witnessReturning();
@@ -539,7 +622,14 @@ describe("measurement workload boundary — machinery-only structural fixtures",
 
     const { witness, requests } = witnessReturning();
     await exerciseProvider(fixtureManifest(), witness, (config) => {
-      config.extraBody = { seed: 42, top_p: 0.95, inputTokensEstimate: 10, measurement: { rowOrdinal: 1 } };
+      config.extraBody = {
+        seed: 42,
+        top_p: 0.95,
+        inputTokensEstimate: 10,
+        maxInputTokens: 100,
+        maxOutputTokens: 20,
+        measurement: { rowOrdinal: 1 },
+      };
     });
     expect(requests).toHaveLength(1);
   });

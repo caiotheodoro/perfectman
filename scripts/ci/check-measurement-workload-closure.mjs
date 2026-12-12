@@ -488,10 +488,23 @@ function scanText(file, text) {
       || ts.isSetAccessorDeclaration(parent)
       || ts.isEnumMember(parent)) && parent.name === node) return true;
     // In `export { local as eval }` the right-hand name is only an export key.
-    // Shorthand `export { eval }` has no propertyName and remains a local use.
+    // Shorthand runtime `export { eval }` has no propertyName and remains a
+    // local use, but an explicit per-specifier type export does not create or
+    // read a runtime binding.
     if (ts.isExportSpecifier(parent) && parent.propertyName !== undefined && parent.name === node) return true;
+    if (ts.isExportSpecifier(parent) && parent.name === node && parent.isTypeOnly) return true;
     // In `import { eval as local }` the left-hand name is only the imported key.
     if (ts.isImportSpecifier(parent) && parent.propertyName === node) return true;
+    // In mixed imports such as `import { type process, nanoid }`, a specifier
+    // explicitly marked `type` creates no runtime binding at all. Suppress that
+    // type-only spelling while leaving shorthand/aliased runtime imports such as
+    // `import { process }` and `import { x as process }` fail-closed references.
+    if (ts.isImportSpecifier(parent) && parent.name === node && parent.isTypeOnly) return true;
+    // Type-only import-equals and pure type binding declarations do not create
+    // runtime bindings either. Suppressing only their declaration names does
+    // not suppress later executable uses of the same spelling.
+    if (ts.isImportEqualsDeclaration(parent) && parent.name === node && parent.isTypeOnly) return true;
+    if ((ts.isTypeAliasDeclaration(parent) || ts.isInterfaceDeclaration(parent) || ts.isTypeParameterDeclaration(parent)) && parent.name === node) return true;
     return false;
   }
 
@@ -527,8 +540,41 @@ function scanText(file, text) {
     return false;
   }
 
+  function scanImportEquals(node) {
+    if (!ts.isExternalModuleReference(node.moduleReference)) return;
+    // TypeScript's static `import x = require("...")` is a real runtime
+    // module edge even though the `require` spelling is part of the import
+    // grammar rather than an executable identifier reference. TypeScript's
+    // explicit `import type x = require("...")` form remains type-only. This
+    // scan is deliberately AST-deep rather than statement-top-level-only:
+    // TypeScript also parses import-equals declarations inside namespaces.
+    const expression = node.moduleReference.expression;
+    if (ts.isStringLiteralLike(expression)) {
+      addImportLike(expression.text, expression, !node.isTypeOnly, node.isTypeOnly);
+    } else {
+      // Error-tolerant TypeScript parsing can produce a nonliteral external
+      // module reference even though valid TypeScript require-import syntax
+      // is string-literal-only. Never invent a specifier for it and never
+      // silently omit it from the exact source inventory.
+      ambientFindings.push({ kind: "unsupported-import-equals-module-reference", ...position(node.moduleReference) });
+    }
+  }
+
   function walk(node, inType = false) {
     const nowInType = inType || ts.isTypeNode(node) || isTypeOnlyImportExport(node);
+    if (ts.isImportEqualsDeclaration(node)) scanImportEquals(node);
+    if (ts.isImportTypeNode(node)) {
+      // Inline type-position imports are type inventory edges, never runtime
+      // closure. Their LiteralType wrapper is the TypeScript 5.x AST shape;
+      // accept a direct string-literal argument too for parser-compatible
+      // robustness without turning nonliteral/computed forms into inventory.
+      const literal = ts.isLiteralTypeNode(node.argument) ? node.argument.literal : node.argument;
+      if (ts.isStringLiteralLike(literal)) {
+        typeEdges.push({ spec: literal.text, ...position(node) });
+      } else {
+        ambientFindings.push({ kind: "unsupported-inline-import-type-module-reference", ...position(node) });
+      }
+    }
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
       dynamicImports.push({ ...position(node), text: node.getText(sf).slice(0, 160) });
     }
@@ -933,7 +979,15 @@ function selfTest() {
   const scanned = scanText(fixture, `
 import type { X } from "type-only";
 import { type Y, value } from "mixed";
+import runtimeEquals = require("runtime-equals");
+import type typeEquals = require("type-equals");
+namespace ImportEqualsNestedFixture { import nestedRuntimeEquals = require("nested-runtime-equals"); export const nestedUse = nestedRuntimeEquals; }
 export type { Z } from "type-export";
+type InlineImportTypeFixture = import("inline-type-fixture").InlineType;
+void (0 as unknown as InlineImportTypeFixture | undefined);
+void runtimeEquals;
+type TypeEqualsUse = typeof typeEquals;
+void (0 as unknown as TypeEqualsUse | undefined);
 const ok = "import('comment-like text is not an AST call')";
 async function bad() { return import("ollama"); }
 const env = process.env.X;
@@ -986,8 +1040,18 @@ export { typedSurface as eval };
   const typeSpecs = scanned.typeEdges.map((edge) => edge.spec);
   const failures = [];
   if (!runtimeSpecs.includes("mixed")) failures.push("mixed value import was not a runtime edge");
-  if (runtimeSpecs.includes("type-only") || runtimeSpecs.includes("type-export")) failures.push("type-only import/export became a runtime edge");
-  if (!typeSpecs.includes("type-only") || !typeSpecs.includes("type-export") || !typeSpecs.includes("mixed")) failures.push("type closure edges missing");
+  if (!runtimeSpecs.includes("runtime-equals")) failures.push("runtime import-equals require was not a runtime edge");
+  if (!runtimeSpecs.includes("nested-runtime-equals")) failures.push("namespace-nested runtime import-equals require was not a runtime edge");
+  if (runtimeSpecs.includes("type-only") || runtimeSpecs.includes("type-export") || runtimeSpecs.includes("type-equals") || runtimeSpecs.includes("inline-type-fixture")) failures.push("type-only import/export became a runtime edge");
+  if (!typeSpecs.includes("type-only") || !typeSpecs.includes("type-export") || !typeSpecs.includes("mixed") || !typeSpecs.includes("type-equals") || !typeSpecs.includes("inline-type-fixture")) failures.push("type closure edges missing");
+  const malformedImportEqualsScan = scanText(fixture, "import malformedEquals = require(computedSpecifier);");
+  if (!malformedImportEqualsScan.ambientFindings.some((finding) => finding.kind === "unsupported-import-equals-module-reference")) {
+    failures.push("nonliteral import-equals module reference did not fail closed");
+  }
+  const malformedInlineImportTypeScan = scanText(fixture, "type MalformedInline = import(computedSpecifier).Type;");
+  if (!malformedInlineImportTypeScan.ambientFindings.some((finding) => finding.kind === "unsupported-inline-import-type-module-reference")) {
+    failures.push("nonliteral inline import-type module reference did not fail closed");
+  }
   if (scanned.dynamicImports.length !== 1) failures.push("exactly one AST dynamic import was not detected");
   for (const root of ["process", "global", "globalThis", "eval", "Function", "Reflect", "fetch", "WebSocket", "require", "createRequire"]) {
     if (!scanned.ambientFindings.some((finding) => finding.kind === `ambient-root:${root}`)) failures.push(`ambient root ${root} finding missing`);
@@ -1004,7 +1068,15 @@ export { typedSurface as eval };
   }
   const benignKeyScan = scanText(fixture, `
 import type { process as typeOnlyProcess } from "type-only-process";
+import { type process, type global as typeOnlyGlobal, value as benignValue } from "mixed-benign-type";
+import type process = require("type-equals-process");
 import { global as importedGlobalKey, constructor as importedConstructorKey } from "key-fixture";
+export { type process };
+void benignValue;
+type process = string;
+interface global { typeOnly: true }
+function typeParameterFixture<process>(): process | undefined { return undefined; }
+void typeParameterFixture;
 const keySurface = { global: 1, process: 2, eval: 3, constructor: 4 };
 type KeySurfaceType = { global: string; process: string; constructor: string };
 type ConstructorTypeQuery = typeof keySurface.constructor;

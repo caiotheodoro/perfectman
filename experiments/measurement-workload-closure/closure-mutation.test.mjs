@@ -187,6 +187,52 @@ test("negative mutation matrix (machinery-only)", async (t) => {
     expectFailure(st, "forbidden external", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nimport "better-sqlite3";\n`), /forbidden-external|forbidden closure entry/u);
   });
 
+  await t.test("TypeScript runtime import-equals require is a source closure edge and fails before inventory write", (st) => {
+    expectRegeneratedFailure(st, "TS runtime import-equals require", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nimport mutationCp = require("node:child_process");\nvoid mutationCp;\n`), /unreviewed-builtin:node:child_process|forbidden closure entry/u);
+  });
+
+  await t.test("namespace-nested TypeScript runtime import-equals require is also a source closure edge", (st) => {
+    expectRegeneratedFailure(st, "TS namespace-nested runtime import-equals require", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nnamespace MutationImportEqualsNested { import cp = require("node:child_process"); export const nestedUse = cp; }\nvoid MutationImportEqualsNested;\n`), /unreviewed-builtin:node:child_process|forbidden closure entry/u);
+  });
+
+  await t.test("exported TypeScript runtime import-equals require is also a source closure edge", (st) => {
+    expectRegeneratedFailure(st, "TS exported runtime import-equals require", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nexport import mutationExportedCp = require("node:child_process");\nvoid mutationExportedCp;\n`), /unreviewed-builtin:node:child_process|forbidden closure entry/u);
+  });
+
+  await t.test("TypeScript nonliteral import-equals module reference fails closed before inventory write", (st) => {
+    expectRegeneratedFailure(st, "TS nonliteral import-equals require", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nconst mutationSpecifier = "node:child_process";\nimport mutationCpNonliteral = require(mutationSpecifier);\nvoid mutationCpNonliteral;\n`), /unsupported-import-equals-module-reference|forbidden workload ambient capability/u);
+  });
+
+  await t.test("TypeScript import-equals positive forms remain exact without becoming ambient require uses", async (st) => {
+    expectRegeneratedSuccess(st, "TS runtime import-equals reviewed external positive", (root) => mutateText(root, "packages/shared/src/utils/id.ts", (text) => `${text}\nimport mutationNanoid = require("nanoid");\nvoid mutationNanoid;\n`));
+    expectRegeneratedSuccess(st, "TS type-only import-equals positive", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nimport type mutationCpType = require("node:child_process");\ntype MutationCpTypeOnly = typeof mutationCpType;\nvoid (0 as unknown as MutationCpTypeOnly | undefined);\n`));
+    expectRegeneratedSuccess(st, "TS type-only import-equals ambient-root-named positive", (root) => mutateText(root, "packages/shared/src/utils/id.ts", (text) => `${text}\nimport type process = require("nanoid");\ntype MutationImportEqualsProcessType = typeof process;\nvoid (0 as unknown as MutationImportEqualsProcessType | undefined);\n`));
+  });
+
+  await t.test("mixed shorthand type-only import specifiers do not count as executable ambient roots", async (st) => {
+    expectRegeneratedSuccess(st, "mixed shorthand type-only process import positive", (root) => mutateText(root, "packages/shared/src/utils/id.ts", (text) => `${text}\nimport { type process, nanoid as mutationNanoidMixed } from "nanoid";\nvoid mutationNanoidMixed;\ntype MutationTypeProcessUse = process;\nvoid (0 as unknown as MutationTypeProcessUse | undefined);\n`));
+    expectRegeneratedSuccess(st, "mixed aliased type-only process import positive", (root) => mutateText(root, "packages/shared/src/utils/id.ts", (text) => `${text}\nimport { type process as mutationTypeProcess, nanoid as mutationNanoidAliasedMixed } from "nanoid";\nvoid mutationNanoidAliasedMixed;\ntype MutationAliasedTypeProcessUse = mutationTypeProcess;\nvoid (0 as unknown as MutationAliasedTypeProcessUse | undefined);\n`));
+    expectRegeneratedSuccess(st, "mixed shorthand type-only process export positive", (root) => mutateText(root, "packages/shared/src/utils/id.ts", (text) => `${text}\nimport { type process } from "nanoid";\nexport { type process };\n`));
+    expectRegeneratedSuccess(st, "pure type binding ambient-root-name positive", (root) => mutateText(root, "packages/shared/src/utils/id.ts", (text) => `${text}\ntype process = string;\ninterface global { mutationTypeOnly: true }\nfunction mutationTypeParameterFixture<process>(): process | undefined { return undefined; }\nvoid mutationTypeParameterFixture;\n`));
+    expectRegeneratedFailure(st, "mixed shorthand runtime process import", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nimport { process, nanoid as mutationNanoidRuntimeMixed } from "nanoid";\nvoid mutationNanoidRuntimeMixed;\n`), /ambient-root:process/u);
+    expectRegeneratedFailure(st, "aliased runtime process import", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nimport { nanoid as process } from "nanoid";\nvoid process;\n`), /ambient-root:process/u);
+  });
+
+  await t.test("inline import-type dependencies are inventoried without entering runtime closure", (st) => {
+    const root = makeFixture();
+    st.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\ntype MutationInlineImportType = import("@perfectman/server/measurement").LLMConfig;\nvoid (0 as unknown as MutationInlineImportType | undefined);\n`);
+    const write = runChecker(root, ["--write"]);
+    assert.equal(write.status, 0, `${write.stdout}\n${write.stderr}`);
+    const inventory = JSON.parse(fs.readFileSync(path.join(root, "experiments/measurement-workload-closure/closure.json"), "utf8"));
+    assert.ok(inventory.runtimeClosure.source.typeEdges.some((edge) => edge.importer === "packages/measurement-workload/src/index.ts" && edge.specifier === "@perfectman/server/measurement"), "inline import type missing from typeEdges");
+    assert.equal(inventory.runtimeClosure.source.edges.filter((edge) => edge.importer === "packages/measurement-workload/src/index.ts" && edge.specifier === "@perfectman/server/measurement").length, 1, "inline import type added a second runtime edge beyond the existing explicit runtime surface import");
+  });
+
+  await t.test("nonliteral inline import-type module reference fails closed before inventory write", (st) => {
+    expectRegeneratedFailure(st, "nonliteral inline import type", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nconst mutationInlineSpecifier = "@perfectman/server/measurement";\ntype MutationMalformedInlineImportType = import(mutationInlineSpecifier).LLMConfig;\nvoid (0 as unknown as MutationMalformedInlineImportType | undefined);\n`), /unsupported-inline-import-type-module-reference|forbidden workload ambient capability/u);
+  });
+
   await t.test("broad eval surface fails closed", (st) => {
     expectFailure(st, "broad eval", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => text.replaceAll("@perfectman/eval/measurement", "@perfectman/eval")), /broad-workspace-surface|forbidden closure entry/u);
   });
