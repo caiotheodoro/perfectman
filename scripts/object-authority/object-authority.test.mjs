@@ -121,6 +121,42 @@ test("valid exact commit derives, materializes, verifies, and validates a self-e
   assert.equal(JSON.parse(cli.stdout).format, "perfectman-object-authority-manifest-v1");
 });
 
+test("explicit closure completeness fails closed while an existing zero-byte file remains valid authority", () => {
+  const repo = initRepo();
+  put(repo, "controlled.txt", "alpha\n");
+  put(repo, "dir/nested.txt", "nested\n");
+  put(repo, "empty.bin", Buffer.alloc(0));
+  const commit = commitAll(repo, "closure completeness fixture");
+
+  expectCode(() => deriveManifest(repo, commit, { closurePaths: ["missing.txt"] }), "missing-closure-entry");
+  expectCode(() => deriveManifest(repo, commit, { closurePaths: ["missing-dir"] }), "missing-closure-entry");
+  expectCode(() => deriveManifest(repo, commit, { closurePaths: ["controlled.txt", "missing-dir/nested.txt"] }), "missing-closure-entry");
+  expectCode(() => deriveManifest(repo, commit, { closurePaths: ["controled.txt"] }), "missing-closure-entry");
+  expectCode(() => materializeCommit(repo, commit, freshRoot(), { closurePaths: ["controled.txt"] }), "missing-closure-entry");
+
+  const empty = deriveManifest(repo, commit, { closurePaths: ["empty.bin"] });
+  assert.equal(empty.entries.length, 1);
+  assert.equal(empty.entries[0].path, "empty.bin");
+  assert.equal(empty.entries[0].bytes, 0);
+  const directory = deriveManifest(repo, commit, { closurePaths: ["dir"] });
+  assert.deepEqual(directory.entries.map((entry) => entry.path), ["dir/nested.txt"]);
+});
+
+test("legitimate NFC, binary, empty, and executable immutable bytes materialize without false-positive rejection", () => {
+  const repo = initRepo();
+  const binary = Buffer.from([0, 1, 127, 128, 255, 10]);
+  put(repo, "café.txt", "canonical NFC filename\n");
+  put(repo, "binary.bin", binary);
+  put(repo, "empty.txt", "");
+  put(repo, "run.sh", "#!/bin/sh\nexit 0\n", 0o755);
+  const commit = commitAll(repo, "legitimate byte fixture");
+  const root = freshRoot();
+  const materialized = materializeCommit(repo, commit, root);
+  assert.equal(materialized.verification.ok, true);
+  assert.deepEqual(readFileSync(join(root, "binary.bin")), binary);
+  assert.equal(readFileSync(join(root, "empty.txt")).length, 0);
+});
+
 test("wrong object types and branch, HEAD, short, uppercase, and zero object-id substitution fail closed", () => {
   const { repo, commit } = createValidFixture();
   for (const bad of [commit.slice(0, 39), "HEAD", "main", ZERO, commit.toUpperCase(), `${commit}extra`]) {
@@ -262,6 +298,7 @@ test("publication comparator validates local ancestry and byte equality without 
   put(repo, "frozen/input.txt", "same bytes\n");
   put(repo, "frozen/closure-spec.json", "{\"paths\":[\"frozen/input.txt\"]}\n");
   const freeze = commitAll(repo, "freeze fixture");
+  expectCode(() => comparePublication(repo, freeze, freeze, ["frozen/input.txt"]), "publication-commit-equality");
   put(repo, "publication/report.json", "{\"copied\":true}\n");
   const publication = commitAll(repo, "publication fixture");
   const compared = comparePublication(repo, freeze, publication, ["frozen/input.txt", "frozen/closure-spec.json"]);

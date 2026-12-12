@@ -235,8 +235,9 @@ function treeMayContainClosure(treePath, closure) {
   return closure.some((prefix) => prefix === treePath || prefix.startsWith(`${treePath}/`) || treePath.startsWith(`${prefix}/`));
 }
 
-function scanTreeObject(repo, tree, prefix, closure, out, depth) {
+function scanTreeObject(repo, tree, prefix, closure, out, depth, directories) {
   if (depth > 256) fail("malformed-tree-object", "tree recursion exceeds the fixed depth limit");
+  if (prefix) directories.add(prefix);
   const bytes = readObjectBytes(repo, tree, "tree");
   const names = new Set();
   for (const raw of parseTreeEntries(bytes)) {
@@ -246,7 +247,7 @@ function scanTreeObject(repo, tree, prefix, closure, out, depth) {
     if (raw.rawMode === "40000") {
       if (treeMayContainClosure(path, closure)) {
         validateCanonicalPath(path, "closure tree path");
-        scanTreeObject(repo, raw.object, path, closure, out, depth + 1);
+        scanTreeObject(repo, raw.object, path, closure, out, depth + 1, directories);
       }
       continue;
     }
@@ -262,8 +263,19 @@ function scanTreeObject(repo, tree, prefix, closure, out, depth) {
 function scanFlatTree(repo, tree, closure = null) {
   validateExactObjectId(tree, "tree object id");
   const out = [];
-  scanTreeObject(repo, tree, "", closure, out, 0);
-  return out;
+  const directories = new Set();
+  scanTreeObject(repo, tree, "", closure, out, 0, directories);
+  return { records: out, directories };
+}
+
+function assertClosureComplete(closure, flat, directories) {
+  if (closure === null) return;
+  for (const prefix of closure) {
+    const matchedEntry = flat.some((record) => record.path === prefix || record.path.startsWith(`${prefix}/`));
+    if (!matchedEntry && !directories.has(prefix)) {
+      fail("missing-closure-entry", `explicit closure file or directory prefix is absent from the immutable commit tree: ${prefix}`, { path: prefix });
+    }
+  }
 }
 
 function entryClone(entry) {
@@ -305,7 +317,9 @@ export function deriveManifest(repo, commit, options = {}) {
   assertNoReplacementRefs(repo);
   const closure = normalizeClosure(options.closurePaths);
   const tree = commitTreeId(repo, commit);
-  const flat = scanFlatTree(repo, tree, closure);
+  const scanned = scanFlatTree(repo, tree, closure);
+  const flat = scanned.records;
+  assertClosureComplete(closure, flat, scanned.directories);
   const selected = [];
 
   for (const record of flat) {
@@ -578,6 +592,9 @@ function assertCommit(repo, objectId, label) {
 export function comparePublication(repo, freezeCommit, publicationCommit, paths) {
   assertCommit(repo, freezeCommit, "freeze commit");
   assertCommit(repo, publicationCommit, "publication commit");
+  if (freezeCommit === publicationCommit) {
+    fail("publication-commit-equality", "Stage 0 publication comparison requires a distinct first publication commit descending from the outcome-free freeze commit; equality is rejected rather than treated as publication ancestry");
+  }
   if (!Array.isArray(paths) || paths.length === 0) fail("invalid-publication-paths", "publication comparison requires at least one explicit path");
   const comparePaths = [...new Set(paths.map((path) => validateCanonicalPath(path, "publication comparison path")))].sort(comparePathBytes);
 
