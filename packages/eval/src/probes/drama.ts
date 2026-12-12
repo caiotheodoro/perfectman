@@ -135,6 +135,14 @@ export type ActRateReading = {
   conflictingActStartedIds: string[];
   /** Audit detail for those ids, retained even when a copy is reaction-excluded or outside a scene opening. */
   conflictingActStartedRows: Array<{ actId: string; copies: number; atMs: number[]; actors: string[]; scenes: string[]; verbs: string[] }>;
+  /** Act ids whose repeated contact beats are not field-for-field identical. They never silently choose a winning contact row. */
+  conflictingActBeatIds: string[];
+  /** Audit detail for contradictory contact rows. Byte-identical accidental copies are deduped and are not listed. */
+  conflictingActBeatRows: Array<{ actId: string; copies: number; atMs: number[]; scenes: string[]; owedShapes: string[]; witnessShapes: string[] }>;
+  /** Act ids whose repeated done rows are not field-for-field identical. They never silently choose a winning ledger ending. */
+  conflictingActDoneIds: string[];
+  /** Audit detail for contradictory done rows. Byte-identical accidental copies are deduped and are not listed. */
+  conflictingActDoneRows: Array<{ actId: string; copies: number; atMs: number[]; outcomes: string[]; owedMissedShapes: string[] }>;
   /** Conflicting direct evidence about the quiet initial scene, when present. */
   sceneEvidenceConflicts: string[];
   /** Acts stamped outside every opening of the scene id they carry. */
@@ -190,18 +198,116 @@ function reactionActIds(
 
   const ledgers = ledgerOf(events);
   const ordered = orderedEvents(events);
+  const orderPositions = new Map<DramaEvent, number>();
+  ordered.forEach((event, index) => {
+    if (!orderPositions.has(event)) orderPositions.set(event, index);
+  });
+  const orderPosition = (event: DramaEvent): number => orderPositions.get(event) ?? -1;
   const rows = ordered.flatMap((event, index) => (event.kind === "act_reaction" ? [{ event, index }] : []));
-  const actIdCounts = new Map<string, number>();
-  for (const e of events) if (e.kind === "act_started") actIdCounts.set(e.actId, (actIdCounts.get(e.actId) ?? 0) + 1);
+  // ADR-0030 dedupes accidental exact log repetition. Count distinct field-for-field shapes, not raw rows:
+  // byte-identical copies are one candidate; differing copies remain duplicate/conflicting identity evidence.
+  const actIdShapes = new Map<string, Set<string>>();
+  for (const e of events) {
+    if (e.kind !== "act_started") continue;
+    actIdShapes.set(e.actId, (actIdShapes.get(e.actId) ?? new Set<string>()).add(canonicalJson(e)));
+  }
   const deadlineOf = (role: "target" | "witness"): number => (role === "target" ? TARGET_DEADLINE_MS : WITNESS_DEADLINE_MS);
   const actorDebtKey = (actId: string, who: string): string => `${actId}\0${who}`;
-  // Both clocks are independent order evidence for the same emitted stream. They need not agree in magnitude or exact
-  // latency, but a strict inversion is contradiction, not a choice of whichever ordering favors the exemption.
-  const strictOrderInversion = (a: { atMs: number; hotelAt?: number }, b: { atMs: number; hotelAt?: number }): boolean => {
-    if (a.hotelAt === undefined || b.hotelAt === undefined || !Number.isSafeInteger(a.hotelAt) || !Number.isSafeInteger(b.hotelAt)) return false;
-    const hotelDelta = b.hotelAt - a.hotelAt;
+  const sequenceOf = (event: unknown): number | undefined => {
+    const seq = event !== null && typeof event === "object" ? (event as { seq?: unknown }).seq : undefined;
+    return typeof seq === "number" && Number.isSafeInteger(seq) ? seq : undefined;
+  };
+  // Both clocks and FRM-4's connection sequence are independent order evidence for the same emitted stream. They need
+  // not agree in magnitude or exact latency, but strict disagreement is contradiction, not a choice of whichever ordering favors the exemption.
+  const strictOrderInversion = (a: { atMs: number; hotelAt?: number; seq?: unknown }, b: { atMs: number; hotelAt?: number; seq?: unknown }): boolean => {
+    const hotelDelta = a.hotelAt !== undefined && b.hotelAt !== undefined && Number.isSafeInteger(a.hotelAt) && Number.isSafeInteger(b.hotelAt) ? b.hotelAt - a.hotelAt : 0;
     const frameDelta = b.atMs - a.atMs;
-    return (hotelDelta < 0 && frameDelta > 0) || (hotelDelta > 0 && frameDelta < 0);
+    const aSeq = sequenceOf(a);
+    const bSeq = sequenceOf(b);
+    const seqDelta = aSeq !== undefined && bSeq !== undefined ? bSeq - aSeq : 0;
+    const deltas = [hotelDelta, frameDelta, seqDelta];
+    return deltas.some((delta) => delta < 0) && deltas.some((delta) => delta > 0);
+  };
+  /** Direct visible evidence that `later` follows `earlier`; equality on every clock/order witness is not evidence of following. */
+  const visiblyAfter = (later: DramaEvent, earlier: DramaEvent): boolean => {
+    const hotelDelta =
+      later.hotelAt !== undefined && earlier.hotelAt !== undefined && Number.isSafeInteger(later.hotelAt) && Number.isSafeInteger(earlier.hotelAt)
+        ? later.hotelAt - earlier.hotelAt
+        : 0;
+    const laterSeq = sequenceOf(later);
+    const earlierSeq = sequenceOf(earlier);
+    const seqDelta = laterSeq !== undefined && earlierSeq !== undefined ? laterSeq - earlierSeq : 0;
+    return hotelDelta > 0 || later.atMs > earlier.atMs || seqDelta > 0 || orderPosition(later) > orderPosition(earlier);
+  };
+  /** SCENE-4/DEATH-7 revive evidence usable for reaction lifecycle: the cut must list this actor as revived, carry the
+   * same scene transition, and be visibly ordered no later than the revive. A bare or early actor_revive row is malformed
+   * contract evidence and cannot close a death span for a numerator-erasing exemption. */
+  const contractCoherentRevive = (event: Extract<DramaEvent, { kind: "actor_revive" }>): boolean =>
+    event.scene !== undefined &&
+    event.prev !== undefined &&
+    events.some(
+      (cut) =>
+        cut.kind === "scene_cut" &&
+        cut.scene === event.scene &&
+        cut.prev === event.prev &&
+        cut.revived.includes(event.actor) &&
+        !visiblyAfter(cut, event) &&
+        !strictOrderInversion(cut, event),
+    );
+  const legitimateRevives = new Set(events.filter((event): event is Extract<DramaEvent, { kind: "actor_revive" }> => event.kind === "actor_revive" && contractCoherentRevive(event)));
+  const lifecycleEvents = events.filter((event) => event.kind !== "actor_revive" || legitimateRevives.has(event));
+  const lives = lifelinesOf(lifecycleEvents, isHuman);
+  // Contract lifecycle frames carry the hotel clock too. Evaluate lifelines on both clocks rather than letting a
+  // hostile stream make death/removal invisible by moving only one timestamp; exact log repetition changes neither.
+  const hotelClockEvents = lifecycleEvents.flatMap((event) =>
+    event.hotelAt !== undefined && Number.isSafeInteger(event.hotelAt) ? [{ ...event, atMs: event.hotelAt }] : [],
+  );
+  const hotelClockLives = lifelinesOf(hotelClockEvents, isHuman);
+  /** Whether a candidate act can be execution of this accepted planner reaction. Equality is possible in one tick; strict precedence is not. */
+  const candidateBeforeReaction = (candidate: ActStartedEvent, reaction: ReactionEvent): boolean => {
+    const hotelDelta = candidate.hotelAt !== undefined && reaction.hotelAt !== undefined && Number.isSafeInteger(candidate.hotelAt) && Number.isSafeInteger(reaction.hotelAt) ? candidate.hotelAt - reaction.hotelAt : 0;
+    const frameDelta = candidate.atMs - reaction.atMs;
+    const candidateSeq = sequenceOf(candidate);
+    const reactionSeq = sequenceOf(reaction);
+    const seqDelta = candidateSeq !== undefined && reactionSeq !== undefined ? candidateSeq - reactionSeq : 0;
+    const deltas = [hotelDelta, frameDelta, seqDelta];
+    return deltas.some((delta) => delta < 0) && deltas.every((delta) => delta <= 0);
+  };
+  /** Visible death/removal of `who` strictly between two frames. Unlike reactor state, an initiator's interruption
+   * cannot be healed before contact: FRM-3/FRM-1 would have aborted the act, so a later contact row is impossible even
+   * when a revive row also exists. Contradictory clocks only make this fail closed because both directions are visible. */
+  const lifecycleInterruptBetween = (who: string, start: DramaEvent, end: DramaEvent): boolean =>
+    events.some((event) => {
+      const interrupts =
+        (event.kind === "actor_death" && event.actor === who) ||
+        (event.kind === "actor_gone" && event.actor === who) ||
+        (event.kind === "scene_cut" && event.removed.includes(who)) ||
+        (event.kind === "act_done" && event.outcome === "landed" && event.verb !== undefined && rungIndex(event.verb) === KILL_RUNG && event.with === who);
+      return interrupts && visiblyAfter(event, start) && visiblyAfter(end, event);
+    });
+  /** Lifecycle state immediately before this event in the visible frame order. Strictly earlier spans come from
+   * `lifelinesOf`; same-instant death/revive/removal rows are then applied in emission order, so a death ordered before
+   * a purported payment is impossible evidence while a contract-coherent revive ordered before it remains legitimate. */
+  const unavailableBefore = (who: string, point: DramaEvent): boolean => {
+    const pointIndex = orderPosition(point);
+    let dead = lives.deadAt(who, point.atMs - 0.5);
+    let gone = lives.goneAt(who, point.atMs - 0.5);
+    const pointSeq = sequenceOf(point);
+    for (const event of ordered) {
+      if (event === point || event.atMs !== point.atMs) continue;
+      const eventSeq = sequenceOf(event);
+      // FRM-4 sequence is the connection's own order. When both rows carry it, it decides a same-instant tie even if
+      // extraction canonicalized display order; otherwise the input's visible order remains the only same-instant evidence.
+      const beforePoint = eventSeq !== undefined && pointSeq !== undefined ? eventSeq < pointSeq : orderPosition(event) < pointIndex;
+      if (!beforePoint) continue;
+      if (event.kind === "actor_death" && event.actor === who) dead = true;
+      else if (event.kind === "actor_revive" && legitimateRevives.has(event) && event.actor === who) dead = false;
+      else if (event.kind === "actor_gone" && event.actor === who) gone = true;
+      else if (event.kind === "scene_cut" && event.removed.includes(who)) gone = true;
+      else if (event.kind === "act_done" && event.outcome === "landed" && event.verb !== undefined && rungIndex(event.verb) === KILL_RUNG && event.with === who) dead = true;
+    }
+    const hotelDeadOrGone = point.hotelAt !== undefined && Number.isSafeInteger(point.hotelAt) && hotelClockLives.unavailableAt(who, point.hotelAt);
+    return dead || gone || hotelDeadOrGone;
   };
 
   /**
@@ -215,15 +321,36 @@ function reactionActIds(
     const ledger = ledgers.get(r.actId);
     const trigger = ledger?.started;
     const beat = ledger?.beat;
-    if (trigger === undefined || beat === undefined) return invalid("missing_contact_debt");
+    if (ledger === undefined || trigger === undefined || beat === undefined) return invalid("missing_contact_debt");
+    // FRM-1 permits one ordered contact beat and exactly one done. Exact repetitions are accidental log duplication,
+    // but any differing copy contradicts the identity of the contact/debt/end evidence. Neither first nor later row may win silently.
+    if (new Set((ledger.beats.length > 0 ? ledger.beats : [beat]).map((row) => canonicalJson(row))).size !== 1) return invalid("contradictory_duplicate_contact", true);
+    if (ledger.dones.length > 1 && new Set(ledger.dones.map((row) => canonicalJson(row))).size !== 1) return invalid("contradictory_duplicate_done", true);
     // A numerator-erasing exemption is revision-2 evidence: the contract scene must be explicit on every row used
     // here. The room fallback exists for pre-contract measurement only and must not launder a missing scene id.
     if (trigger.scene === undefined || beat.scene === undefined || r.scene === undefined || trigger.scene !== r.scene || beat.scene !== r.scene) return invalid("scene_mismatch", true);
     if (trigger.actor === r.who) return invalid("original_actor_not_owed", true);
     // The triggering frame itself must be a possible contract act/contact. This is validation of contradictory evidence,
     // not inference of a debt: no reaction can be owed by an act shape the hotel could never have started, by a human,
-    // or by a non-contact revision-2 beat row.
+    // by an actor already dead/gone, or by a non-contact revision-2 beat row. Wire ids make humans positive and actors
+    // negative; humans may be principals/witnesses but are never sidecar-driven act initiators.
+    if (isHuman(trigger.actor)) return invalid("human_cannot_initiate_act", true);
+    if (unavailableBefore(trigger.actor, trigger)) return invalid("unavailable_trigger_actor", true);
+    // Contact is the instant REA-2 computes the witness set and creates the debt. A principal or reactor already dead/gone
+    // then cannot truthfully appear in that evidence, even if a later revive makes the payment itself temporally possible.
+    if (unavailableBefore(trigger.actor, beat) || lifecycleInterruptBetween(trigger.actor, trigger, beat)) return invalid("trigger_actor_unavailable_before_contact", true);
+    if (unavailableBefore(r.who, beat)) return invalid("reactor_unavailable_at_contact", true);
     if (isHuman(r.who)) return invalid("human_cannot_owe_reaction", true);
+    // DEATH-2/REA-10: a reactor that is already dead, gone or removed cannot accept a planner command or execute a
+    // later table step. The one contract-legitimate exception is the target's own table `die` step: the hotel emits
+    // actor_death and then that lethal reaction at the same instant for the same act. A legitimate revive otherwise closes
+    // the death span, so this does not freeze actors forever.
+    const ownLethalTableStep =
+      r.source === "table" &&
+      r.reaction === "die" &&
+      tableReactionLabel(trigger.verb, r.role).label === "die" &&
+      events.some((event) => event.kind === "actor_death" && event.actor === r.who && event.actId === r.actId && event.atMs <= r.atMs);
+    if (!ownLethalTableStep && unavailableBefore(r.who, r)) return invalid("reactor_unavailable_before_reaction", true);
     const triggerTargetMode = TARGET_MODE_BY_VERB[trigger.verb];
     if (triggerTargetMode === "required" && trigger.with === undefined) return invalid("trigger_target_required_missing", true);
     if (triggerTargetMode === "none" && trigger.with !== undefined) return invalid("trigger_target_forbidden_present", true);
@@ -235,6 +362,15 @@ function reactionActIds(
     // REA-10 keys an obligation by (act_id, who). A target row plus a witness row for one actor, or any repeated row,
     // is internally impossible. Fail closed: no command-payment ambiguity may be resolved in the actor's favor.
     if (rowsForActor.length !== 1 || new Set(rowsForActor.map((d) => d.role)).size !== 1) return invalid("contradictory_duplicate_debt", true);
+
+    // FRM-1 makes act_done the final act frame. A reaction after it is impossible, and REA-10's owed_missed key is
+    // (act_id, who): if the done row still says this reactor missed the debt, the stream contradicts the purported payment.
+    const done = ledger.done;
+    if (done !== undefined) {
+      if (strictOrderInversion(done, r)) return invalid("contract_clock_order_contradiction", true);
+      if (visiblyAfter(r, done)) return invalid("reaction_after_act_done", true);
+      if ((done.owedMissed ?? []).some((missed) => missed.who === r.who)) return invalid("contradictory_owed_missed_reaction", true);
+    }
 
     // An owed row is authoritative for conditional membership, but it is not license to accept evidence contradicted
     // by the very same act frame or by unconditional verb-table rules. In particular the choreography of hug/kiss has a
@@ -343,21 +479,36 @@ function reactionActIds(
     rejectMany("candidate_missing_contract_clock", incompleteClock);
     const clockedSolo = solo.filter((a) => a.hotelAt !== undefined && Number.isSafeInteger(a.hotelAt));
     if (clockedSolo.length === 0) continue;
-    const invertedClock = clockedSolo.filter((a) => strictOrderInversion(beat, a));
+    const invertedClock = clockedSolo.filter((a) => strictOrderInversion(beat, a) || strictOrderInversion(r, a));
     rejectMany("contract_clock_order_contradiction", invertedClock);
-    const orderConsistent = clockedSolo.filter((a) => !strictOrderInversion(beat, a));
+    const inverted = new Set<ActStartedEvent>(invertedClock);
+    const orderConsistent = clockedSolo.filter((a) => !inverted.has(a));
     if (orderConsistent.length === 0) continue;
-    const afterContact = orderConsistent.filter((a) => gapMs(beat, a).ms >= 0);
-    if (afterContact.length === 0) {
-      rejectMany("candidate_before_contact", orderConsistent);
-      continue;
-    }
+    const beforeContact = orderConsistent.filter((a) => gapMs(beat, a).ms < 0);
+    rejectMany("candidate_before_contact", beforeContact);
+    const impossibleContact = new Set<ActStartedEvent>(beforeContact);
+    const contactPossible = orderConsistent.filter((a) => !impossibleContact.has(a));
+    if (contactPossible.length === 0) continue;
+    // The candidate is itself an act initiation by the reactor. A death/removal between command acceptance and the
+    // purported execution makes that execution impossible even though the accepted command may already have spent the debt.
+    const unavailableCandidates = contactPossible.filter((a) => unavailableBefore(a.actor, a));
+    rejectMany("candidate_unavailable_actor", unavailableCandidates);
+    const unavailable = new Set<ActStartedEvent>(unavailableCandidates);
+    const lifecyclePossible = contactPossible.filter((a) => !unavailable.has(a));
+    if (lifecyclePossible.length === 0) continue;
+    // REA-3 emits the planner reaction when the qualifying command is accepted and only then executes it. The 500 ms
+    // pairing window is associative, not symmetric causality: an act strictly before that acceptance cannot be its execution.
+    const beforeAcceptance = lifecyclePossible.filter((a) => candidateBeforeReaction(a, r));
+    rejectMany("candidate_before_planner_reaction", beforeAcceptance);
+    const impossible = new Set<ActStartedEvent>(beforeAcceptance);
+    const afterContact = lifecyclePossible.filter((a) => !impossible.has(a));
+    if (afterContact.length === 0) continue;
     if (afterContact.length !== 1) {
       rejectMany("ambiguous_command_act", afterContact);
       continue;
     }
     const only = afterContact[0]!;
-    if ((actIdCounts.get(only.actId) ?? 0) !== 1) {
+    if ((actIdShapes.get(only.actId)?.size ?? 0) !== 1) {
       rejectMany("duplicate_act_id", [only]);
       continue;
     }
@@ -384,11 +535,56 @@ function canonicalJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
+/** Conflicting same-id contact rows. Exact copies are accidental repetition; differing copies are visible contradictory evidence. */
+function conflictingActBeatRows(events: readonly DramaEvent[]): ActRateReading["conflictingActBeatRows"] {
+  const groups = new Map<string, Array<Extract<DramaEvent, { kind: "act_beat" }>>>();
+  for (const event of events) {
+    if (event.kind !== "act_beat") continue;
+    groups.set(event.actId, [...(groups.get(event.actId) ?? []), event]);
+  }
+  const conflicting: ActRateReading["conflictingActBeatRows"] = [];
+  for (const [actId, rows] of groups) {
+    if (rows.length < 2) continue;
+    const shapes = rows.map((row) => canonicalJson(row));
+    if (new Set(shapes).size === 1) continue;
+    conflicting.push({
+      actId,
+      copies: rows.length,
+      atMs: rows.map((row) => row.atMs),
+      scenes: [...new Set(rows.map((row) => sceneOf(row)))].sort(),
+      owedShapes: [...new Set(rows.map((row) => canonicalJson(row.owed)))].sort(),
+      witnessShapes: [...new Set(rows.map((row) => canonicalJson(row.witnesses)))].sort(),
+    });
+  }
+  return conflicting.sort((a, b) => a.actId.localeCompare(b.actId));
+}
+
 /**
  * Conflicting same-id start rows. Exact field-for-field copies are the only deduped case: they are treated as accidental
  * log repetition of one row. Any differing timestamp, actor, scene, verb or other field means the id cannot denote one
  * clean physical act; the affected ids are surfaced and the act-rate verdict is indeterminate rather than choosing a copy.
  */
+function conflictingActDoneRows(events: readonly DramaEvent[]): ActRateReading["conflictingActDoneRows"] {
+  const groups = new Map<string, Array<Extract<DramaEvent, { kind: "act_done" }>>>();
+  for (const event of events) {
+    if (event.kind !== "act_done") continue;
+    groups.set(event.actId, [...(groups.get(event.actId) ?? []), event]);
+  }
+  const conflicting: ActRateReading["conflictingActDoneRows"] = [];
+  for (const [actId, rows] of groups) {
+    if (rows.length < 2) continue;
+    if (new Set(rows.map((row) => canonicalJson(row))).size === 1) continue;
+    conflicting.push({
+      actId,
+      copies: rows.length,
+      atMs: rows.map((row) => row.atMs),
+      outcomes: [...new Set(rows.map((row) => row.outcome))].sort(),
+      owedMissedShapes: [...new Set(rows.map((row) => canonicalJson(row.owedMissed ?? [])))].sort(),
+    });
+  }
+  return conflicting.sort((a, b) => a.actId.localeCompare(b.actId));
+}
+
 function conflictingActStartedRows(events: readonly DramaEvent[]): ActRateReading["conflictingActStartedRows"] {
   const groups = new Map<string, ActStartedEvent[]>();
   for (const event of events) {
@@ -450,11 +646,16 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): { ope
       return { openings, conflicts };
     }
     const stateRows = events.filter((e): e is Extract<DramaEvent, { kind: "drama_state" }> => e.kind === "drama_state" && e.scene !== undefined);
+    const scenesByStateInstant = new Map<number, Set<string>>();
+    for (const state of stateRows) scenesByStateInstant.set(state.atMs, (scenesByStateInstant.get(state.atMs) ?? new Set<string>()).add(state.scene!));
+    const simultaneous = [...scenesByStateInstant.entries()].filter(([, sceneSet]) => sceneSet.size > 1);
+    if (simultaneous.length > 0) {
+      for (const [atMs, sceneSet] of simultaneous) conflicts.push(`simultaneous_direct_state_scene_conflict:atMs=${atMs};scenes=${[...sceneSet].sort().join(",")}`);
+      return { openings, conflicts };
+    }
     const compressedStates: Array<{ scene: string; atMs: number }> = [];
-    let simultaneousStateConflict = false;
     for (const state of stateRows) {
       const previous = compressedStates[compressedStates.length - 1];
-      if (previous !== undefined && previous.atMs === state.atMs && previous.scene !== state.scene) simultaneousStateConflict = true;
       if (previous?.scene !== state.scene) compressedStates.push({ scene: state.scene!, atMs: state.atMs });
     }
     const directScenes = [...new Set(compressedStates.map((s) => s.scene))];
@@ -462,7 +663,7 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): { ope
     // Consecutive repeats are compressed away, so any remaining duplicate scene id is non-contiguous reuse. SCENE-1
     // forbids that in the current contract; it is contradictory evidence, not a direct transition chain to trust.
     const reusedDirectScene = directScenes.length !== compressedStates.length;
-    const contradictoryNoCut = simultaneousStateConflict || reusedDirectScene || unsupportedExplicit.length > 0 || (explicitEvidenceScenes.length > 1 && compressedStates.length < 2);
+    const contradictoryNoCut = reusedDirectScene || unsupportedExplicit.length > 0 || (explicitEvidenceScenes.length > 1 && compressedStates.length < 2);
     if (contradictoryNoCut) {
       const detail = explicitEvidenceScenes.join(",");
       conflicts.push(`contradictory_explicit_scene_ids_without_cut:${detail}`);
@@ -564,6 +765,8 @@ export function actRate(input: DramaProbeInput): ActRateReading {
   const openingRead = sceneOpenings(input, scenes);
   const openingsByScene = openingRead.openings;
   const duplicateConflicts = conflictingActStartedRows(input.events);
+  const beatConflicts = conflictingActBeatRows(input.events);
+  const doneConflicts = conflictingActDoneRows(input.events);
   const runEnd = input.durationMs ?? (input.events.length === 0 ? 0 : Math.max(...input.events.map((e) => e.atMs)));
   const byScene = new Map<string, ActStartedEvent[]>();
   const outsideOpeningsActIds: string[] = [];
@@ -659,6 +862,10 @@ export function actRate(input: DramaProbeInput): ActRateReading {
     malformedReactionPayments: reactions.malformed,
     conflictingActStartedIds: duplicateConflicts.map((row) => row.actId),
     conflictingActStartedRows: duplicateConflicts,
+    conflictingActBeatIds: beatConflicts.map((row) => row.actId),
+    conflictingActBeatRows: beatConflicts,
+    conflictingActDoneIds: doneConflicts.map((row) => row.actId),
+    conflictingActDoneRows: doneConflicts,
     sceneEvidenceConflicts: openingRead.conflicts,
     outsideOpeningsActIds: allOutside,
   };

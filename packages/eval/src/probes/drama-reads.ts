@@ -97,7 +97,12 @@ export type ActLedger = {
   started?: ActStartedEvent;
   /** The first contact; the clock of every deadline. An act that never made contact has none and is not judged for reactions. */
   beat?: ActBeatEvent;
+  /** Every contact row carrying this id, including repeated rows. Contract fraud/conflict detection needs the copies;
+   * `beat` remains only the first row and is never evidence that a later contradictory row did not exist. */
+  beats: ActBeatEvent[];
   done?: ActDoneEvent;
+  /** Every done row carrying this id. FRM-1 permits exactly one; copies must be exact log repetition to be deduped. */
+  dones: ActDoneEvent[];
   reactions: ActReactionEvent[];
 };
 
@@ -107,7 +112,7 @@ export function ledgerOf(events: readonly DramaEvent[]): Map<string, ActLedger> 
   const of = (actId: string): ActLedger => {
     const known = ledgers.get(actId);
     if (known !== undefined) return known;
-    const fresh: ActLedger = { actId, reactions: [] };
+    const fresh: ActLedger = { actId, beats: [], dones: [], reactions: [] };
     ledgers.set(actId, fresh);
     return fresh;
   };
@@ -116,12 +121,18 @@ export function ledgerOf(events: readonly DramaEvent[]): Map<string, ActLedger> 
       case "act_started":
         of(e.actId).started ??= e;
         break;
-      case "act_beat":
-        of(e.actId).beat ??= e;
+      case "act_beat": {
+        const ledger = of(e.actId);
+        ledger.beats.push(e);
+        ledger.beat ??= e;
         break;
-      case "act_done":
-        of(e.actId).done ??= e;
+      }
+      case "act_done": {
+        const ledger = of(e.actId);
+        ledger.dones.push(e);
+        ledger.done ??= e;
         break;
+      }
       case "act_reaction":
         of(e.actId).reactions.push(e);
         break;
@@ -155,7 +166,13 @@ export type DeadSpan = { from: number; to: number; via: DeathVia };
 
 export type Lifelines = {
   spans: ReadonlyMap<string, readonly DeadSpan[]>;
+  /** First visible removal (`actor_gone`, or `scene_cut.removed`) in run-relative ms. Removal has no revive path in the act contract. */
+  removedAt: ReadonlyMap<string, number>;
   deadAt: (ref: string, atMs: number) => boolean;
+  /** Strictly removed before this instant. Equality is not treated as prior removal; same-instant ordering is handled by callers that have frame order. */
+  goneAt: (ref: string, atMs: number) => boolean;
+  /** Dead in a death span or already visibly removed: unable to accept or execute a reaction command. */
+  unavailableAt: (ref: string, atMs: number) => boolean;
 };
 
 /**
@@ -184,6 +201,15 @@ export function lifelinesOf(events: readonly DramaEvent[], isHuman: (ref: string
     const explicit = (marks.get(victim) ?? []).some((m) => m.mark === "die" && m.atMs >= from && m.atMs <= done.atMs);
     if (!explicit) add(victim, { atMs: done.atMs, mark: "die", via: "kill" });
   }
+  const removedAt = new Map<string, number>();
+  const removeAt = (ref: string, atMs: number): void => {
+    if (isHuman(ref)) return;
+    removedAt.set(ref, Math.min(removedAt.get(ref) ?? Infinity, atMs));
+  };
+  for (const e of events) {
+    if (e.kind === "actor_gone") removeAt(e.actor, e.atMs);
+    if (e.kind === "scene_cut") for (const ref of e.removed) removeAt(ref, e.atMs);
+  }
   const spans = new Map<string, DeadSpan[]>();
   for (const [ref, list] of marks) {
     const out: DeadSpan[] = [];
@@ -198,9 +224,14 @@ export function lifelinesOf(events: readonly DramaEvent[], isHuman: (ref: string
     if (open !== undefined) out.push({ from: open.from, to: Infinity, via: open.via });
     spans.set(ref, out);
   }
+  const deadAt = (ref: string, atMs: number): boolean => (spans.get(ref) ?? []).some((s) => s.from < atMs && atMs < s.to);
+  const goneAt = (ref: string, atMs: number): boolean => (removedAt.get(ref) ?? Infinity) < atMs;
   return {
     spans,
-    deadAt: (ref, atMs) => (spans.get(ref) ?? []).some((s) => s.from < atMs && atMs < s.to),
+    removedAt,
+    deadAt,
+    goneAt,
+    unavailableAt: (ref, atMs) => deadAt(ref, atMs) || goneAt(ref, atMs),
   };
 }
 

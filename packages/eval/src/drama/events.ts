@@ -97,6 +97,8 @@ export type ActBeatEvent = EventBase & {
   witnesses: string[];
   owed: Array<OwedDebt & { dueAt?: number }>;
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 export type ActReactionEvent = EventBase & {
@@ -109,6 +111,8 @@ export type ActReactionEvent = EventBase & {
   /** `table` or `planner`; both count. */
   source?: string;
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 export type ActDoneEvent = EventBase & {
@@ -128,6 +132,8 @@ export type ActDoneEvent = EventBase & {
   owedMissed?: OwedDebt[];
   downgraded?: string[];
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 export type ActorDeathEvent = EventBase & {
@@ -138,6 +144,8 @@ export type ActorDeathEvent = EventBase & {
   actId?: string;
   killer?: string;
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 /** A dead actor stands up at a scene cut. */
@@ -148,6 +156,17 @@ export type ActorReviveEvent = EventBase & {
   prev?: string;
   x?: number;
   y?: number;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
+};
+
+/** An actor avatar left the run or room. In the dialect-2 death machine `reason:"died"` is permadeath removal. */
+export type ActorGoneEvent = EventBase & {
+  kind: "actor_gone";
+  actor: string;
+  reason?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 /** A killed human is down for `ms`; they are not dead. */
@@ -174,6 +193,8 @@ export type SceneCutEvent = EventBase & {
   prev?: string;
   revived: string[];
   removed: string[];
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 export type DramaStateEvent = EventBase & {
@@ -253,6 +274,7 @@ export type DramaEvent =
   | ActDoneEvent
   | ActorDeathEvent
   | ActorReviveEvent
+  | ActorGoneEvent
   | HumanDownEvent
   | HumanUpEvent
   | SceneCutEvent
@@ -287,10 +309,11 @@ const KIND_ORDER: Record<DramaEventKind, number> = {
   act_done: 6,
   human_up: 7,
   scene_cut: 8,
-  actor_revive: 9,
-  drama_state: 10,
-  body_act: 11,
-  speech: 12,
+  actor_gone: 9,
+  actor_revive: 10,
+  drama_state: 11,
+  body_act: 12,
+  speech: 13,
 };
 
 /** A command, the hotel's echo of it and the sidecar's copy of it are one event inside this window (each source counts once). */
@@ -378,6 +401,10 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
   const stamped = (d: Json): { hotelAt?: number } => {
     const at = finite(d["at"]);
     return at !== undefined ? { hotelAt: at } : {};
+  };
+  const sequenced = (d: Json): { seq?: number } => {
+    const seq = finite(d["seq"]);
+    return seq !== undefined ? { seq } : {};
   };
 
   const roomOf = new Map<string, string>();
@@ -565,6 +592,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           beat: text(d["beat"]) ?? "contact",
           witnesses,
           owed,
+          ...sequenced(d),
           ...sceneOfAct(actId),
         });
         break;
@@ -586,6 +614,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           role,
           reaction,
           ...(source !== undefined ? { source } : {}),
+          ...sequenced(d),
           ...sceneOfAct(actId),
         });
         break;
@@ -612,6 +641,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(text(d["detail"]) ? { detail: String(d["detail"]) } : {}),
           ...(missed !== undefined ? { owedMissed: missed } : {}),
           ...(downgraded !== undefined ? { downgraded } : {}),
+          ...sequenced(d),
           ...sceneOfAct(actId),
         });
         break;
@@ -671,6 +701,21 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(actId !== undefined ? { actId } : {}),
           ...(d["killer"] !== undefined && d["killer"] !== null ? { killer: who(d["killer"]) } : {}),
           ...(text(d["scene"]) ? { scene: String(d["scene"]) } : {}),
+          ...sequenced(d),
+        });
+        break;
+      }
+      case "actor_gone": {
+        if (d["actor"] === undefined) break;
+        const actor = who(d["actor"]);
+        out.push({
+          kind: "actor_gone",
+          atMs: f.atMs - start,
+          ...stamped(d),
+          ...withRoom(f.room ?? roomOf.get(actor)),
+          actor,
+          ...(text(d["reason"]) ? { reason: String(d["reason"]) } : {}),
+          ...sequenced(d),
         });
         break;
       }
@@ -689,6 +734,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(text(d["prev"]) ? { prev: String(d["prev"]) } : {}),
           ...(x !== undefined ? { x } : {}),
           ...(y !== undefined ? { y } : {}),
+          ...sequenced(d),
         });
         break;
       }
@@ -734,6 +780,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(text(d["prev"]) ? { prev: String(d["prev"]) } : {}),
           revived: whoList(d["revived"]) ?? [],
           removed: whoList(d["removed"]) ?? [],
+          ...sequenced(d),
         });
         break;
       }
