@@ -26,7 +26,7 @@
     "test:measurement-runtime": "node --test experiments/measurement-runtime/test/live-envelope.test.mjs",
     "test:object-authority": "node --test scripts/object-authority/object-authority.test.mjs",
     "test:gate": "node scripts/audit-tests.mjs --check && node scripts/docs-lint.mjs --check && node scripts/ci/check-live-quickstart.mjs && node scripts/ci/check-provenance-manifest.mjs && node scripts/ci/experiment-evidence-boundary.mjs && node scripts/ci/live-signal-limitations.mjs --check && pnpm test:measurement-runtime && pnpm check:measurement-template && pnpm check:live-envelope-fixture && node scripts/ci/check-readme-numbers.mjs && node scripts/docs-decisions-index.mjs --check && pnpm --filter @perfectman/hotel check:director",
-    "test:all": "pnpm test && pnpm test:object-authority && pnpm test:gate && pnpm check:sampled-decision && pnpm check:stakes && pnpm test:replication-power-serialization && pnpm test:replication-prefreeze-machinery && pnpm check:replication-prefreeze && pnpm check:replication",
+    "test:all": "pnpm test && pnpm test:object-authority && pnpm test:gate && pnpm check:sampled-decision && pnpm check:stakes && pnpm test:replication-power-serialization && pnpm test:replication-prefreeze-machinery && pnpm test:replication-row-manifest && pnpm check:replication-row-manifest && pnpm check:replication-prefreeze && pnpm check:replication",
     "test:watch": "vitest",
     "lint": "pnpm -r typecheck && node --max-old-space-size=4096 ./node_modules/eslint/bin/eslint.js .",
     "video": "node packages/eval/dist/cli/video.js",
@@ -40,7 +40,10 @@
     "check:replication-prefreeze": "node experiments/decision-gate/replication/check-prefreeze.mjs",
     "check:replication": "node experiments/decision-gate/replication/check-replication.mjs && node experiments/decision-gate/replication/report-replication.mjs --check",
     "test:replication-power-serialization": "node --test experiments/decision-gate/replication/power-serialization.test.mjs",
-    "test:replication-prefreeze-machinery": "node --test experiments/decision-gate/replication/pilot-prefreeze.test.mjs && node --test experiments/decision-gate/replication/prefreeze-mutation-matrix.test.mjs"
+    "test:replication-prefreeze-machinery": "node --test experiments/decision-gate/replication/pilot-prefreeze.test.mjs && node --test experiments/decision-gate/replication/prefreeze-mutation-matrix.test.mjs",
+    "compile:replication-row-manifest": "node experiments/decision-gate/replication/plan-compiler/compile-row-manifest.mjs",
+    "check:replication-row-manifest": "node experiments/decision-gate/replication/plan-compiler/check-row-manifest.mjs",
+    "test:replication-row-manifest": "node --test experiments/decision-gate/replication/row-manifest.test.mjs"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^2.0.0",
