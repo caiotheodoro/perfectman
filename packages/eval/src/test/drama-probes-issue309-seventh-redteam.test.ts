@@ -159,6 +159,38 @@ describe("issue #309 seventh-pass direct state evidence boundaries", () => {
 describe("issue #309 seventh-pass initial-scene and revive closure", () => {
   const reusedActs = (): Ev[] => [105_000, 110_000, 115_000].map((t, i) => started(`cry${i}`, "sofia", "cry", t));
 
+  it("does not choose one of several contradictory pre-cut act scenes as the quiet initial opening", () => {
+    const events: Ev[] = [
+      started("pre-a", "sofia", "cry", 1000),
+      { ...started("pre-b", "sofia", "cry", 2000), scene: "3.2" },
+      cut(60_000, "3.3"),
+      cut(100_000, "3.1", "3.3"),
+      ...reusedActs(),
+    ];
+    const r = row(events, 150_000);
+    const ev = r.evidence as RateEvidence;
+    expect(r.verdict).toBe("indeterminate");
+    expect(ev.sceneEvidenceConflicts).toEqual(expect.arrayContaining([expect.stringContaining("initial_scene_act_scene_conflict:scenes=3.1,3.2")]));
+    expect(ev.perScene["3.1"]?.openings).toEqual([{ fromMs: 100_000, toMs: 150_000, openedBy: "explicit-cut", closedBy: "run-end" }]);
+  });
+
+  it("keeps unanimous pre-cut act-scene evidence as the weaker quiet-opening fallback", () => {
+    const events: Ev[] = [
+      started("pre-a", "sofia", "cry", 1000),
+      started("pre-b", "sofia", "cry", 2000),
+      cut(60_000, "3.3"),
+      cut(100_000, "3.1", "3.3"),
+      ...reusedActs(),
+    ];
+    const r = row(events, 150_000);
+    const ev = r.evidence as RateEvidence;
+    expect(ev.sceneEvidenceConflicts).toEqual([]);
+    expect(ev.perScene["3.1"]?.openings).toEqual([
+      { fromMs: 0, toMs: 60_000, openedBy: "implicit-run-start", closedBy: "scene-cut" },
+      { fromMs: 100_000, toMs: 150_000, openedBy: "explicit-cut", closedBy: "run-end" },
+    ]);
+  });
+
   it("makes decisive state/cut sequence contradictions indeterminate with machine-readable audit", () => {
     const r = row([state(40_000, "3.1", { seq: 10 }), cut(60_000, "3.2", "3.1", { seq: 5 }), cut(100_000, "3.1", "3.2", { seq: 6 }), ...reusedActs()], 120_000);
     const ev = r.evidence as RateEvidence;

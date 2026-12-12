@@ -1133,7 +1133,10 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): Scene
     for (const scene of [...active.keys()]) close(scene, atMs, closedBy, closeEvent);
   };
 
-  const firstPreCutAct = events.find((e): e is ActStartedEvent => e.kind === "act_started" && strictlyBefore(e, firstCut));
+  const preCutActs = events.filter((e): e is ActStartedEvent => e.kind === "act_started" && strictlyBefore(e, firstCut));
+  const preCutActScenes = [...new Set(preCutActs.map((act) => sceneOf(act)))].sort();
+  if (preCutActScenes.length > 1) addConflict(`initial_scene_act_scene_conflict:scenes=${preCutActScenes.join(",")}`);
+  const firstPreCutAct = preCutActs[0];
   for (const act of events.filter((e): e is ActStartedEvent => e.kind === "act_started")) {
     if (orderRelation(act, firstCut) === "conflict") addConflict(`initial_scene_act_cut_order_conflict:actId=${act.actId};evidence=${orderEvidence(act, firstCut)}`);
   }
