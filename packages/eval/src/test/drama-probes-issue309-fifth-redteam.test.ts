@@ -130,10 +130,20 @@ describe("issue #309 fifth-pass impossible actor and reaction lifecycle regressi
     expect({ passed: r.passed, measured: r.measured, reactionActs: ev.reactionActs, malformed: ev.malformedReactionPayments }).toEqual({ passed: true, measured: 3, reactionActs: 1, malformed: [] });
   });
 
-  it("fails closed when the hotel clock puts death before payment even if the wrapper clock does not", () => {
+  it("fails closed when the hotel clock contradicts the wrapper order for death before payment", () => {
     const deathOnHotelClock = death("sofia", 2000);
     (deathOnHotelClock as { hotelAt?: number }).hotelAt = hotelAt(1200);
-    expectRejectedAttack([...completeFixture(), deathOnHotelClock], "reactor_unavailable_before_reaction");
+    const r = row([...completeFixture(), deathOnHotelClock]);
+    const ev = r.evidence as RateEvidence;
+    expect({ passed: r.passed, verdict: r.verdict ?? "fail", measured: r.measured, codes: r.codes, reactionActs: ev.reactionActs, rejections: rejectionReasons(ev), malformed: malformedReasons(ev) }).toEqual({
+      passed: false,
+      verdict: "indeterminate",
+      measured: 4,
+      codes: [],
+      reactionActs: 0,
+      rejections: ["reactor_lifecycle_order_contradiction"],
+      malformed: ["reactor_lifecycle_order_contradiction"],
+    });
   });
 
   it("rejects a table payment by a reactor visibly dead or gone before it", () => {
@@ -322,10 +332,11 @@ describe("issue #309 fifth-pass duplicate evidence regression", () => {
     const events = order === "valid-first" ? contactConflictFixture(validContact(), emptyContact()) : contactConflictFixture(emptyContact(), validContact());
     const r = row(events);
     const ev = r.evidence as RateEvidence;
-    expect({ passed: r.passed, measured: r.measured, codes: r.codes, reactionActs: ev.reactionActs, rejections: rejectionReasons(ev), malformed: malformedReasons(ev) }).toEqual({
+    expect({ passed: r.passed, verdict: r.verdict ?? "fail", measured: r.measured, codes: r.codes, reactionActs: ev.reactionActs, rejections: rejectionReasons(ev), malformed: malformedReasons(ev) }).toEqual({
       passed: false,
+      verdict: "indeterminate",
       measured: 4,
-      codes: ["D6"],
+      codes: [],
       reactionActs: 0,
       rejections: ["contradictory_duplicate_contact"],
       malformed: ["contradictory_duplicate_contact"],
@@ -355,9 +366,11 @@ describe("issue #309 fifth-pass duplicate evidence regression", () => {
     const events = [...completeFixture(), ...(order === "clean-first" ? [clean, missed] : [missed, clean])];
     const r = row(events);
     const ev = r.evidence as RateEvidence;
-    expect({ passed: r.passed, measured: r.measured, reactionActs: ev.reactionActs, rejections: rejectionReasons(ev), malformed: malformedReasons(ev) }).toEqual({
+    expect({ passed: r.passed, verdict: r.verdict ?? "fail", measured: r.measured, codes: r.codes, reactionActs: ev.reactionActs, rejections: rejectionReasons(ev), malformed: malformedReasons(ev) }).toEqual({
       passed: false,
+      verdict: "indeterminate",
       measured: 4,
+      codes: [],
       reactionActs: 0,
       rejections: ["contradictory_duplicate_done"],
       malformed: ["contradictory_duplicate_done"],

@@ -200,6 +200,8 @@ export type SceneCutEvent = EventBase & {
 export type DramaStateEvent = EventBase & {
   kind: "drama_state";
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
   enabled?: boolean;
   calm?: boolean;
   paused?: boolean;
@@ -797,6 +799,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(typeof d["paused"] === "boolean" ? { paused: d["paused"] } : {}),
           ...(pausedUntil !== undefined ? { pausedUntil } : {}),
           optIn: whoList(d["opt_in"]) ?? [],
+          ...sequenced(d),
         });
         break;
       }

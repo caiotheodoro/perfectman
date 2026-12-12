@@ -145,6 +145,25 @@ export type ActRateReading = {
   conflictingActDoneRows: Array<{ actId: string; copies: number; atMs: number[]; outcomes: string[]; owedMissedShapes: string[] }>;
   /** Conflicting direct evidence about the quiet initial scene, when present. */
   sceneEvidenceConflicts: string[];
+  /** Pairwise contradictions between wrapper, hotel-clock and FRM-4 sequence order for valid rows competing to spend one debt. */
+  paymentOrderConflicts: Array<{
+    actId: string;
+    who: string;
+    first: { reaction: string; source?: string; atMs: number; hotelAt?: number; seq?: number };
+    second: { reaction: string; source?: string; atMs: number; hotelAt?: number; seq?: number };
+    evidence: string;
+  }>;
+  /** Lifecycle/death/removal rows whose order relative to a payment or candidate is contradicted by the independent order evidence. */
+  lifecycleOrderConflicts: Array<{
+    actor: string;
+    point: { kind: string; actId?: string; atMs: number; hotelAt?: number; seq?: number };
+    lifecycle: { kind: string; atMs: number; hotelAt?: number; seq?: number };
+    evidence: string;
+  }>;
+  /** Candidate acts whose exclusion depends on resolving contradictory ledger/order evidence. They are never counted as valid exclusions, but bound the counterfactual range. */
+  conflictAffectedCandidateActIds: string[];
+  /** Lowest same-verb rate possible if every conflict-affected otherwise-nearby candidate were exempted. Exposed only as an uncertainty bound, never as the measurement. */
+  conflictLowerBoundMeasured: number;
   /** Acts stamped outside every opening of the scene id they carry. */
   outsideOpeningsActIds: string[];
 };
@@ -177,6 +196,52 @@ function tableReactionLabel(verb: string, role: "target" | "witness"): { label?:
   return { label: labels.length === 1 ? labels[0] : undefined, ambiguous: labels.length !== 1 };
 }
 
+
+type OrderWitness = { atMs: number; hotelAt?: number; seq?: unknown };
+type OrderRelation = "before" | "after" | "tie" | "conflict";
+
+function sequenceOf(event: unknown): number | undefined {
+  const seq = event !== null && typeof event === "object" ? (event as { seq?: unknown }).seq : undefined;
+  return typeof seq === "number" && Number.isSafeInteger(seq) ? seq : undefined;
+}
+
+function orderDeltas(a: OrderWitness, b: OrderWitness): { frameDelta: number; hotelDelta: number; seqDelta: number } {
+  const hotelDelta = a.hotelAt !== undefined && b.hotelAt !== undefined && Number.isSafeInteger(a.hotelAt) && Number.isSafeInteger(b.hotelAt) ? b.hotelAt - a.hotelAt : 0;
+  const frameDelta = b.atMs - a.atMs;
+  const aSeq = sequenceOf(a);
+  const bSeq = sequenceOf(b);
+  const seqDelta = aSeq !== undefined && bSeq !== undefined ? bSeq - aSeq : 0;
+  return { frameDelta, hotelDelta, seqDelta };
+}
+
+function sequenceIdentityConflict(a: OrderWitness, b: OrderWitness): boolean {
+  const aSeq = sequenceOf(a);
+  const bSeq = sequenceOf(b);
+  return aSeq !== undefined && aSeq === bSeq && canonicalJson(a) !== canonicalJson(b);
+}
+
+/** Positive deltas mean `a` precedes `b`. Missing dimensions are absent evidence, never zeros that contradict a present dimension. */
+function orderRelation(a: OrderWitness, b: OrderWitness): OrderRelation {
+  // FRM-4 sequence numbers are connection-frame identities as well as ordering evidence. Two field-for-field distinct
+  // rows cannot share one sequence number; only an exact accidental repetition may. Do not let input order break that tie.
+  if (sequenceIdentityConflict(a, b)) return "conflict";
+  const deltas = orderDeltas(a, b);
+  const present = [deltas.frameDelta, deltas.hotelDelta, deltas.seqDelta].filter((delta) => delta !== 0);
+  if (present.some((delta) => delta < 0) && present.some((delta) => delta > 0)) return "conflict";
+  if (present.some((delta) => delta > 0)) return "before";
+  if (present.some((delta) => delta < 0)) return "after";
+  return "tie";
+}
+
+function orderEvidence(a: OrderWitness, b: OrderWitness): string {
+  const deltas = orderDeltas(a, b);
+  return `wrapperDeltaMs=${deltas.frameDelta};hotelDeltaMs=${deltas.hotelDelta};sequenceDelta=${deltas.seqDelta}${sequenceIdentityConflict(a, b) ? ";sequenceCollision=equal" : ""}`;
+}
+
+function strictOrderInversion(a: OrderWitness, b: OrderWitness): boolean {
+  return orderRelation(a, b) === "conflict";
+}
+
 /**
  * Acts that are a reaction the contract proves it owes. A `cmd:act` reaction exempts exactly one nearby act only when the
  * referenced triggering act's contact beat lists this reactor as an owed target/witness, the reaction is inside that role's
@@ -192,7 +257,13 @@ function reactionActIds(
   acts: readonly ActStartedEvent[],
   events: readonly DramaEvent[],
   isHuman: (ref: string) => boolean,
-): { excluded: Set<string>; rejected: ActRateReading["rejectedReactionExclusions"]; malformed: ActRateReading["malformedReactionPayments"] } {
+): {
+  excluded: Set<string>;
+  rejected: ActRateReading["rejectedReactionExclusions"];
+  malformed: ActRateReading["malformedReactionPayments"];
+  paymentOrderConflicts: ActRateReading["paymentOrderConflicts"];
+  lifecycleOrderConflicts: ActRateReading["lifecycleOrderConflicts"];
+} {
   type ReactionEvent = Extract<DramaEvent, { kind: "act_reaction" }>;
   type PaymentAssessment = { valid: boolean; spends: boolean; relevant: boolean; reason: string };
 
@@ -213,31 +284,11 @@ function reactionActIds(
   }
   const deadlineOf = (role: "target" | "witness"): number => (role === "target" ? TARGET_DEADLINE_MS : WITNESS_DEADLINE_MS);
   const actorDebtKey = (actId: string, who: string): string => `${actId}\0${who}`;
-  const sequenceOf = (event: unknown): number | undefined => {
-    const seq = event !== null && typeof event === "object" ? (event as { seq?: unknown }).seq : undefined;
-    return typeof seq === "number" && Number.isSafeInteger(seq) ? seq : undefined;
-  };
-  // Both clocks and FRM-4's connection sequence are independent order evidence for the same emitted stream. They need
-  // not agree in magnitude or exact latency, but strict disagreement is contradiction, not a choice of whichever ordering favors the exemption.
-  const strictOrderInversion = (a: { atMs: number; hotelAt?: number; seq?: unknown }, b: { atMs: number; hotelAt?: number; seq?: unknown }): boolean => {
-    const hotelDelta = a.hotelAt !== undefined && b.hotelAt !== undefined && Number.isSafeInteger(a.hotelAt) && Number.isSafeInteger(b.hotelAt) ? b.hotelAt - a.hotelAt : 0;
-    const frameDelta = b.atMs - a.atMs;
-    const aSeq = sequenceOf(a);
-    const bSeq = sequenceOf(b);
-    const seqDelta = aSeq !== undefined && bSeq !== undefined ? bSeq - aSeq : 0;
-    const deltas = [hotelDelta, frameDelta, seqDelta];
-    return deltas.some((delta) => delta < 0) && deltas.some((delta) => delta > 0);
-  };
-  /** Direct visible evidence that `later` follows `earlier`; equality on every clock/order witness is not evidence of following. */
+  /** Direct visible evidence that `later` follows `earlier`; contradictory order evidence is not a silent win for either direction. */
   const visiblyAfter = (later: DramaEvent, earlier: DramaEvent): boolean => {
-    const hotelDelta =
-      later.hotelAt !== undefined && earlier.hotelAt !== undefined && Number.isSafeInteger(later.hotelAt) && Number.isSafeInteger(earlier.hotelAt)
-        ? later.hotelAt - earlier.hotelAt
-        : 0;
-    const laterSeq = sequenceOf(later);
-    const earlierSeq = sequenceOf(earlier);
-    const seqDelta = laterSeq !== undefined && earlierSeq !== undefined ? laterSeq - earlierSeq : 0;
-    return hotelDelta > 0 || later.atMs > earlier.atMs || seqDelta > 0 || orderPosition(later) > orderPosition(earlier);
+    if (strictOrderInversion(earlier, later)) return false;
+    const relation = orderRelation(earlier, later);
+    return relation === "before" || (relation === "tie" && orderPosition(later) > orderPosition(earlier));
   };
   /** SCENE-4/DEATH-7 revive evidence usable for reaction lifecycle: the cut must list this actor as revived, carry the
    * same scene transition, and be visibly ordered no later than the revive. A bare or early actor_revive row is malformed
@@ -264,42 +315,98 @@ function reactionActIds(
   );
   const hotelClockLives = lifelinesOf(hotelClockEvents, isHuman);
   /** Whether a candidate act can be execution of this accepted planner reaction. Equality is possible in one tick; strict precedence is not. */
-  const candidateBeforeReaction = (candidate: ActStartedEvent, reaction: ReactionEvent): boolean => {
-    const hotelDelta = candidate.hotelAt !== undefined && reaction.hotelAt !== undefined && Number.isSafeInteger(candidate.hotelAt) && Number.isSafeInteger(reaction.hotelAt) ? candidate.hotelAt - reaction.hotelAt : 0;
-    const frameDelta = candidate.atMs - reaction.atMs;
-    const candidateSeq = sequenceOf(candidate);
-    const reactionSeq = sequenceOf(reaction);
-    const seqDelta = candidateSeq !== undefined && reactionSeq !== undefined ? candidateSeq - reactionSeq : 0;
-    const deltas = [hotelDelta, frameDelta, seqDelta];
-    return deltas.some((delta) => delta < 0) && deltas.every((delta) => delta <= 0);
-  };
+  const candidateBeforeReaction = (candidate: ActStartedEvent, reaction: ReactionEvent): boolean => orderRelation(candidate, reaction) === "before";
   /** Visible death/removal of `who` strictly between two frames. Unlike reactor state, an initiator's interruption
    * cannot be healed before contact: FRM-3/FRM-1 would have aborted the act, so a later contact row is impossible even
    * when a revive row also exists. Contradictory clocks only make this fail closed because both directions are visible. */
-  const lifecycleInterruptBetween = (who: string, start: DramaEvent, end: DramaEvent): boolean =>
-    events.some((event) => {
+  const lifecycleInterruptBetween = (who: string, start: DramaEvent, end: DramaEvent): { interrupt: boolean; conflict: boolean } => {
+    let interrupt = false;
+    let conflict = false;
+    for (const event of events) {
       const interrupts =
         (event.kind === "actor_death" && event.actor === who) ||
         (event.kind === "actor_gone" && event.actor === who) ||
         (event.kind === "scene_cut" && event.removed.includes(who)) ||
         (event.kind === "act_done" && event.outcome === "landed" && event.verb !== undefined && rungIndex(event.verb) === KILL_RUNG && event.with === who);
-      return interrupts && visiblyAfter(event, start) && visiblyAfter(end, event);
+      if (!interrupts) continue;
+      const startRelation = orderRelation(start, event);
+      const endRelation = orderRelation(event, end);
+      if (startRelation === "conflict" || endRelation === "conflict") {
+        interrupt = true;
+        conflict = true;
+        recordLifecycleOrderConflict(who, startRelation === "conflict" ? start : end, event);
+        continue;
+      }
+      if (visiblyAfter(event, start) && visiblyAfter(end, event)) interrupt = true;
+    }
+    return { interrupt, conflict };
+  };
+  const lifecycleOrderConflicts: ActRateReading["lifecycleOrderConflicts"] = [];
+  const lifecycleConflictKeys = new Set<string>();
+  const eventOrderSummary = (event: DramaEvent): { kind: string; actId?: string; atMs: number; hotelAt?: number; seq?: number } => ({
+    kind: event.kind,
+    ...("actId" in event && typeof event.actId === "string" ? { actId: event.actId } : {}),
+    atMs: event.atMs,
+    ...(event.hotelAt !== undefined ? { hotelAt: event.hotelAt } : {}),
+    ...(sequenceOf(event) !== undefined ? { seq: sequenceOf(event)! } : {}),
+  });
+  const recordLifecycleOrderConflict = (who: string, point: DramaEvent, lifecycle: DramaEvent): void => {
+    const key = `${who}\0${orderPosition(point)}\0${orderPosition(lifecycle)}`;
+    if (lifecycleConflictKeys.has(key)) return;
+    lifecycleConflictKeys.add(key);
+    lifecycleOrderConflicts.push({
+      actor: who,
+      point: eventOrderSummary(point),
+      lifecycle: eventOrderSummary(lifecycle),
+      evidence: orderEvidence(lifecycle, point),
     });
-  /** Lifecycle state immediately before this event in the visible frame order. Strictly earlier spans come from
-   * `lifelinesOf`; same-instant death/revive/removal rows are then applied in emission order, so a death ordered before
-   * a purported payment is impossible evidence while a contract-coherent revive ordered before it remains legitimate. */
-  const unavailableBefore = (who: string, point: DramaEvent): boolean => {
+  };
+  /** Lifecycle state immediately before this event. Wrapper order is used only when the independent hotel clock and
+   * FRM-4 sequence do not contradict it; exact simultaneous rows without sequence evidence keep the historic input-order
+   * tie rule. A death/removal whose sequence contradicts a later wrapper stamp is not invisible merely because the
+   * wrapper timestamps differ: the contradiction is audited and the purported live payment fails closed. */
+  const unavailableBefore = (who: string, point: DramaEvent): { unavailable: boolean; conflict: boolean } => {
     const pointIndex = orderPosition(point);
     let dead = lives.deadAt(who, point.atMs - 0.5);
     let gone = lives.goneAt(who, point.atMs - 0.5);
-    const pointSeq = sequenceOf(point);
+    let conflict = false;
+    const applicable: DramaEvent[] = [];
+    const relevantLifecycle = (event: DramaEvent): boolean =>
+      (event.kind === "actor_death" && event.actor === who) ||
+      (event.kind === "actor_revive" && legitimateRevives.has(event) && event.actor === who) ||
+      (event.kind === "actor_gone" && event.actor === who) ||
+      (event.kind === "scene_cut" && event.removed.includes(who)) ||
+      (event.kind === "act_done" && event.outcome === "landed" && event.verb !== undefined && rungIndex(event.verb) === KILL_RUNG && event.with === who);
     for (const event of ordered) {
-      if (event === point || event.atMs !== point.atMs) continue;
-      const eventSeq = sequenceOf(event);
-      // FRM-4 sequence is the connection's own order. When both rows carry it, it decides a same-instant tie even if
-      // extraction canonicalized display order; otherwise the input's visible order remains the only same-instant evidence.
-      const beforePoint = eventSeq !== undefined && pointSeq !== undefined ? eventSeq < pointSeq : orderPosition(event) < pointIndex;
-      if (!beforePoint) continue;
+      if (event === point || !relevantLifecycle(event)) continue;
+      const relation = orderRelation(event, point);
+      if (relation === "conflict") {
+        conflict = true;
+        recordLifecycleOrderConflict(who, point, event);
+        continue;
+      }
+      const beforePoint = relation === "before" || (relation === "tie" && orderPosition(event) < pointIndex);
+      if (beforePoint) applicable.push(event);
+    }
+    // Ordering contradictions between lifecycle rows themselves are decisive too: a death/revive pair can both be
+    // consistently before the payment while contradicting one another, in which case no input-order fallback may decide
+    // whether the actor was live. Audit the pair and fail closed rather than silently sorting it into a convenient state.
+    for (let left = 0; left < applicable.length; left += 1) {
+      for (let right = left + 1; right < applicable.length; right += 1) {
+        const a = applicable[left]!;
+        const b = applicable[right]!;
+        if (orderRelation(a, b) !== "conflict") continue;
+        conflict = true;
+        recordLifecycleOrderConflict(who, a, b);
+      }
+    }
+    applicable.sort((a, b) => {
+      const relation = orderRelation(a, b);
+      if (relation === "before") return -1;
+      if (relation === "after") return 1;
+      return orderPosition(a) - orderPosition(b);
+    });
+    for (const event of applicable) {
       if (event.kind === "actor_death" && event.actor === who) dead = true;
       else if (event.kind === "actor_revive" && legitimateRevives.has(event) && event.actor === who) dead = false;
       else if (event.kind === "actor_gone" && event.actor === who) gone = true;
@@ -307,7 +414,7 @@ function reactionActIds(
       else if (event.kind === "act_done" && event.outcome === "landed" && event.verb !== undefined && rungIndex(event.verb) === KILL_RUNG && event.with === who) dead = true;
     }
     const hotelDeadOrGone = point.hotelAt !== undefined && Number.isSafeInteger(point.hotelAt) && hotelClockLives.unavailableAt(who, point.hotelAt);
-    return dead || gone || hotelDeadOrGone;
+    return { unavailable: dead || gone || hotelDeadOrGone || conflict, conflict };
   };
 
   /**
@@ -324,8 +431,9 @@ function reactionActIds(
     if (ledger === undefined || trigger === undefined || beat === undefined) return invalid("missing_contact_debt");
     // FRM-1 permits one ordered contact beat and exactly one done. Exact repetitions are accidental log duplication,
     // but any differing copy contradicts the identity of the contact/debt/end evidence. Neither first nor later row may win silently.
-    if (new Set((ledger.beats.length > 0 ? ledger.beats : [beat]).map((row) => canonicalJson(row))).size !== 1) return invalid("contradictory_duplicate_contact", true);
-    if (ledger.dones.length > 1 && new Set(ledger.dones.map((row) => canonicalJson(row))).size !== 1) return invalid("contradictory_duplicate_done", true);
+    const beatRows = ledger.beats.length > 0 ? ledger.beats : [beat];
+    if (new Set(beatRows.map((row) => decisiveActBeatKey(row))).size !== 1) return invalid("contradictory_duplicate_contact", true);
+    if (ledger.dones.length > 1 && new Set(ledger.dones.map((row) => decisiveActDoneKey(row))).size !== 1) return invalid("contradictory_duplicate_done", true);
     // A numerator-erasing exemption is revision-2 evidence: the contract scene must be explicit on every row used
     // here. The room fallback exists for pre-contract measurement only and must not launder a missing scene id.
     if (trigger.scene === undefined || beat.scene === undefined || r.scene === undefined || trigger.scene !== r.scene || beat.scene !== r.scene) return invalid("scene_mismatch", true);
@@ -335,11 +443,17 @@ function reactionActIds(
     // by an actor already dead/gone, or by a non-contact revision-2 beat row. Wire ids make humans positive and actors
     // negative; humans may be principals/witnesses but are never sidecar-driven act initiators.
     if (isHuman(trigger.actor)) return invalid("human_cannot_initiate_act", true);
-    if (unavailableBefore(trigger.actor, trigger)) return invalid("unavailable_trigger_actor", true);
+    const triggerStartAvailability = unavailableBefore(trigger.actor, trigger);
+    if (triggerStartAvailability.unavailable) return invalid(triggerStartAvailability.conflict ? "trigger_lifecycle_order_contradiction" : "unavailable_trigger_actor", true);
     // Contact is the instant REA-2 computes the witness set and creates the debt. A principal or reactor already dead/gone
     // then cannot truthfully appear in that evidence, even if a later revive makes the payment itself temporally possible.
-    if (unavailableBefore(trigger.actor, beat) || lifecycleInterruptBetween(trigger.actor, trigger, beat)) return invalid("trigger_actor_unavailable_before_contact", true);
-    if (unavailableBefore(r.who, beat)) return invalid("reactor_unavailable_at_contact", true);
+    const triggerContactAvailability = unavailableBefore(trigger.actor, beat);
+    const triggerInterruption = lifecycleInterruptBetween(trigger.actor, trigger, beat);
+    if (triggerContactAvailability.unavailable || triggerInterruption.interrupt) {
+      return invalid(triggerContactAvailability.conflict || triggerInterruption.conflict ? "trigger_lifecycle_order_contradiction" : "trigger_actor_unavailable_before_contact", true);
+    }
+    const reactorContactAvailability = unavailableBefore(r.who, beat);
+    if (reactorContactAvailability.unavailable) return invalid(reactorContactAvailability.conflict ? "reactor_lifecycle_order_contradiction" : "reactor_unavailable_at_contact", true);
     if (isHuman(r.who)) return invalid("human_cannot_owe_reaction", true);
     // DEATH-2/REA-10: a reactor that is already dead, gone or removed cannot accept a planner command or execute a
     // later table step. The one contract-legitimate exception is the target's own table `die` step: the hotel emits
@@ -349,8 +463,13 @@ function reactionActIds(
       r.source === "table" &&
       r.reaction === "die" &&
       tableReactionLabel(trigger.verb, r.role).label === "die" &&
-      events.some((event) => event.kind === "actor_death" && event.actor === r.who && event.actId === r.actId && event.atMs <= r.atMs);
-    if (!ownLethalTableStep && unavailableBefore(r.who, r)) return invalid("reactor_unavailable_before_reaction", true);
+      events.some((event) => {
+        if (event.kind !== "actor_death" || event.actor !== r.who || event.actId !== r.actId) return false;
+        const relation = orderRelation(event, r);
+        return relation === "before" || relation === "tie";
+      });
+    const reactorPaymentAvailability = unavailableBefore(r.who, r);
+    if (!ownLethalTableStep && reactorPaymentAvailability.unavailable) return invalid(reactorPaymentAvailability.conflict ? "reactor_lifecycle_order_contradiction" : "reactor_unavailable_before_reaction", true);
     const triggerTargetMode = TARGET_MODE_BY_VERB[trigger.verb];
     if (triggerTargetMode === "required" && trigger.with === undefined) return invalid("trigger_target_required_missing", true);
     if (triggerTargetMode === "none" && trigger.with !== undefined) return invalid("trigger_target_forbidden_present", true);
@@ -391,10 +510,17 @@ function reactionActIds(
     if (debt.dueAt === undefined || !Number.isSafeInteger(debt.dueAt)) return invalid("missing_debt_deadline", true);
     if (beat.hotelAt === undefined || r.hotelAt === undefined || !Number.isSafeInteger(beat.hotelAt) || !Number.isSafeInteger(r.hotelAt)) return invalid("debt_deadline_incomparable", true);
     if (trigger.hotelAt === undefined || !Number.isSafeInteger(trigger.hotelAt)) return invalid("missing_contract_clock", true);
-    if (beat.hotelAt < trigger.hotelAt || beat.atMs < trigger.atMs || strictOrderInversion(trigger, beat) || strictOrderInversion(beat, r)) return invalid("contract_clock_order_contradiction", true);
+    const reversedOrConflicted = (earlier: DramaEvent, later: DramaEvent): boolean => {
+      const relation = orderRelation(earlier, later);
+      return relation === "after" || relation === "conflict";
+    };
+    if (reversedOrConflicted(trigger, beat) || strictOrderInversion(beat, r)) return invalid("contract_clock_order_contradiction", true);
 
     const gap = r.hotelAt - beat.hotelAt;
     if (gap < 0 || gap > deadlineOf(r.role)) return invalid("outside_reaction_deadline", true);
+    // A row inside the hotel deadline but sequenced before contact is still impossible FRM-1 evidence. Keep the historic
+    // deadline diagnostic for plain pre-contact rows, while closing sequence-only reversals that deadline arithmetic cannot see.
+    if (orderRelation(beat, r) === "after") return invalid("contract_clock_order_contradiction", true);
     // REA-1/REA-10 leave no shorter or longer per-row deadline: the row must be exactly contact plus the role's fixed
     // deadline. A mismatch, an expired row, or missing clock evidence is contradiction/incomparability, never proof.
     if (debt.dueAt !== beat.hotelAt + deadlineOf(r.role)) return invalid("contradictory_debt_deadline", true);
@@ -417,17 +543,61 @@ function reactionActIds(
   };
 
   const assessments = new Map<number, PaymentAssessment>();
+  for (const { event, index } of rows) assessments.set(index, assessPayment(event));
+
+  // REA-10 allows exactly one response to spend `(act_id, who)`, but the spender cannot be chosen from wrapper time plus
+  // input position when hotel time or FRM-4 sequence contradict it. Exact byte-for-byte copies are one accidental log row;
+  // distinct valid payment rows are partially ordered by every ordering witness. A unique possible earliest row spends.
+  // If contradictory evidence leaves several possible earliest rows, none is certified as the spender and a command whose
+  // exemption depends on that choice is rejected as order conflict rather than silently greened.
+  const paymentOrderConflicts: ActRateReading["paymentOrderConflicts"] = [];
   const spentByActor = new Map<string, number>();
+  type ValidPaymentRow = { event: ReactionEvent; index: number; key: string; shape: string };
+  const validByKey = new Map<string, ValidPaymentRow[]>();
   for (const { event, index } of rows) {
-    const assessment = assessPayment(event);
-    if (assessment.valid) {
-      const key = actorDebtKey(event.actId, event.who);
-      if (!spentByActor.has(key)) {
-        assessment.spends = true;
-        spentByActor.set(key, index);
+    if (!assessments.get(index)!.valid) continue;
+    const key = actorDebtKey(event.actId, event.who);
+    const row: ValidPaymentRow = { event, index, key, shape: canonicalJson(event) };
+    validByKey.set(key, [...(validByKey.get(key) ?? []), row]);
+  }
+  const paymentSummary = (event: ReactionEvent): { reaction: string; source?: string; atMs: number; hotelAt?: number; seq?: number } => ({
+    reaction: event.reaction,
+    ...(event.source !== undefined ? { source: event.source } : {}),
+    atMs: event.atMs,
+    ...(event.hotelAt !== undefined ? { hotelAt: event.hotelAt } : {}),
+    ...(sequenceOf(event) !== undefined ? { seq: sequenceOf(event)! } : {}),
+  });
+  const definitePaymentBefore = (a: ValidPaymentRow, b: ValidPaymentRow): boolean => {
+    const relation = orderRelation(a.event, b.event);
+    return relation === "before" || (relation === "tie" && orderPosition(a.event) < orderPosition(b.event));
+  };
+  const paymentOrderStates = new Map<string, { representatives: ValidPaymentRow[]; unresolved: boolean }>();
+  for (const [key, validRows] of validByKey) {
+    const byShape = new Map<string, ValidPaymentRow>();
+    for (const row of validRows) if (!byShape.has(row.shape)) byShape.set(row.shape, row);
+    const representatives = [...byShape.values()];
+    for (let left = 0; left < representatives.length; left += 1) {
+      for (let right = left + 1; right < representatives.length; right += 1) {
+        const a = representatives[left]!;
+        const b = representatives[right]!;
+        if (orderRelation(a.event, b.event) !== "conflict") continue;
+        paymentOrderConflicts.push({
+          actId: a.event.actId,
+          who: a.event.who,
+          first: paymentSummary(a.event),
+          second: paymentSummary(b.event),
+          evidence: orderEvidence(a.event, b.event),
+        });
       }
     }
-    assessments.set(index, assessment);
+    const possibleEarliest = representatives.filter((row) => !representatives.some((other) => other !== row && definitePaymentBefore(other, row)));
+    const unresolved = possibleEarliest.length !== 1;
+    paymentOrderStates.set(key, { representatives, unresolved });
+    if (!unresolved) {
+      const spender = possibleEarliest[0]!;
+      assessments.get(spender.index)!.spends = true;
+      spentByActor.set(key, spender.index);
+    }
   }
   const malformed = rows.flatMap(({ event, index }) => {
     const assessment = assessments.get(index)!;
@@ -461,7 +631,14 @@ function reactionActIds(
       reject(assessment.reason);
       continue;
     }
-    if (!assessment.spends || spentByActor.get(actorDebtKey(r.actId, r.who)) !== index) {
+    const paymentKey = actorDebtKey(r.actId, r.who);
+    const orderState = paymentOrderStates.get(paymentKey);
+    if (orderState?.unresolved) {
+      const certainlyEarlier = orderState.representatives.some((other) => other.event !== r && definitePaymentBefore(other, { event: r, index, key: paymentKey, shape: canonicalJson(r) }));
+      reject(certainlyEarlier ? "debt_already_paid" : "contradictory_payment_order");
+      continue;
+    }
+    if (!assessment.spends || spentByActor.get(paymentKey) !== index) {
       reject("debt_already_paid");
       continue;
     }
@@ -480,19 +657,30 @@ function reactionActIds(
     const clockedSolo = solo.filter((a) => a.hotelAt !== undefined && Number.isSafeInteger(a.hotelAt));
     if (clockedSolo.length === 0) continue;
     const invertedClock = clockedSolo.filter((a) => strictOrderInversion(beat, a) || strictOrderInversion(r, a));
-    rejectMany("contract_clock_order_contradiction", invertedClock);
-    const inverted = new Set<ActStartedEvent>(invertedClock);
-    const orderConsistent = clockedSolo.filter((a) => !inverted.has(a));
+    if (invertedClock.length > 0) {
+      // A contradicted candidate is not merely removed from contention: if it is real it can create ambiguity, and if it
+      // is impossible another row may be unique. Choosing the resolution that leaves a unique clean candidate would green
+      // the exemption from contradictory evidence, so the whole pairing attempt fails closed.
+      rejectMany("contract_clock_order_contradiction", clockedSolo);
+      continue;
+    }
+    const orderConsistent = clockedSolo;
     if (orderConsistent.length === 0) continue;
-    const beforeContact = orderConsistent.filter((a) => gapMs(beat, a).ms < 0);
+    const beforeContact = orderConsistent.filter((a) => orderRelation(beat, a) === "after");
     rejectMany("candidate_before_contact", beforeContact);
     const impossibleContact = new Set<ActStartedEvent>(beforeContact);
     const contactPossible = orderConsistent.filter((a) => !impossibleContact.has(a));
     if (contactPossible.length === 0) continue;
     // The candidate is itself an act initiation by the reactor. A death/removal between command acceptance and the
     // purported execution makes that execution impossible even though the accepted command may already have spent the debt.
-    const unavailableCandidates = contactPossible.filter((a) => unavailableBefore(a.actor, a));
-    rejectMany("candidate_unavailable_actor", unavailableCandidates);
+    const candidateAvailability = new Map<ActStartedEvent, { unavailable: boolean; conflict: boolean }>(contactPossible.map((a) => [a, unavailableBefore(a.actor, a)]));
+    const conflictedCandidates = contactPossible.filter((a) => candidateAvailability.get(a)!.conflict);
+    if (conflictedCandidates.length > 0) {
+      rejectMany("candidate_lifecycle_order_contradiction", contactPossible);
+      continue;
+    }
+    const unavailableCandidates = contactPossible.filter((a) => candidateAvailability.get(a)!.unavailable);
+    for (const a of unavailableCandidates) rejectMany("candidate_unavailable_actor", [a]);
     const unavailable = new Set<ActStartedEvent>(unavailableCandidates);
     const lifecyclePossible = contactPossible.filter((a) => !unavailable.has(a));
     if (lifecyclePossible.length === 0) continue;
@@ -514,7 +702,7 @@ function reactionActIds(
     }
     excluded.add(only.actId);
   }
-  return { excluded, rejected, malformed };
+  return { excluded, rejected, malformed, paymentOrderConflicts, lifecycleOrderConflicts };
 }
 
 function orderedEvents(events: readonly DramaEvent[]): DramaEvent[] {
@@ -533,6 +721,52 @@ function canonicalJson(value: unknown): string {
       .join(",")}}`;
   }
   return JSON.stringify(value);
+}
+
+/** The contact fields on which debt validity, ordering or reaction-scope measurement can depend. The legacy room echo is audit evidence but does not choose a different measurement when the explicit contract scene agrees. */
+function decisiveActBeatKey(row: Extract<DramaEvent, { kind: "act_beat" }>): string {
+  return canonicalJson({
+    actId: row.actId,
+    beat: row.beat,
+    witnesses: row.witnesses,
+    owed: row.owed,
+    scene: row.scene,
+    atMs: row.atMs,
+    hotelAt: row.hotelAt,
+    seq: row.seq,
+  });
+}
+
+/** The done fields on which act finality, missed debt, lifecycle identity, ordering or outcome measurement can depend. */
+function decisiveActDoneKey(row: Extract<DramaEvent, { kind: "act_done" }>): string {
+  return canonicalJson({
+    actId: row.actId,
+    outcome: row.outcome,
+    verb: row.verb,
+    actor: row.actor,
+    with: row.with,
+    answer: row.answer,
+    reason: row.reason,
+    detail: row.detail,
+    owedMissed: row.owedMissed,
+    downgraded: row.downgraded,
+    scene: row.scene,
+    atMs: row.atMs,
+    hotelAt: row.hotelAt,
+    seq: row.seq,
+  });
+}
+
+/** Whether repeated contact rows disagree on any fact that can change debt validity or act-rate measurement, rather than only on nonsemantic legacy audit metadata. */
+function decisiveActBeatConflict(events: readonly DramaEvent[], actId: string): boolean {
+  const rows = events.filter((event): event is Extract<DramaEvent, { kind: "act_beat" }> => event.kind === "act_beat" && event.actId === actId);
+  return new Set(rows.map(decisiveActBeatKey)).size > 1;
+}
+
+/** Whether repeated done rows disagree on any fact that can change finality, missed-debt or ordering measurement. */
+function decisiveActDoneConflict(events: readonly DramaEvent[], actId: string): boolean {
+  const rows = events.filter((event): event is Extract<DramaEvent, { kind: "act_done" }> => event.kind === "act_done" && event.actId === actId);
+  return new Set(rows.map(decisiveActDoneKey)).size > 1;
 }
 
 /** Conflicting same-id contact rows. Exact copies are accidental repetition; differing copies are visible contradictory evidence. */
@@ -617,12 +851,49 @@ function conflictingActStartedRows(events: readonly DramaEvent[]): ActRateReadin
  * all, legacy scene/room keys share the whole observed span, as before. Reused scene ids accumulate every opening instead
  * of collapsing to the first one (a measurement fallback only: SCENE-1 makes reuse outside the current valid contract).
  */
-function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): { openings: Map<string, SceneOpening[]>; conflicts: string[] } {
+
+/** Stable event order under every present ordering dimension. Exact evidence ties retain log order; contradictory rows are
+ * left in that input order because callers fail closed on the conflict rather than relying on the reconstruction. */
+function orderingAwareSort<T extends OrderWitness>(rows: readonly T[]): T[] {
+  return rows
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) => {
+      const relation = orderRelation(a.row, b.row);
+      if (relation === "before") return -1;
+      if (relation === "after") return 1;
+      return a.index - b.index;
+    })
+    .map(({ row }) => row);
+}
+
+type SceneOpeningBoundary = { openEvent?: DramaEvent; closeEvent?: DramaEvent };
+type SceneOpeningRead = { openings: Map<string, SceneOpening[]>; conflicts: string[]; bounds: Map<SceneOpening, SceneOpeningBoundary> };
+
+function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): SceneOpeningRead {
   const events = orderedEvents(input.events);
-  const cuts = events.filter((e): e is Extract<DramaEvent, { kind: "scene_cut" }> => e.kind === "scene_cut");
+  const cuts = orderingAwareSort(events.filter((e): e is Extract<DramaEvent, { kind: "scene_cut" }> => e.kind === "scene_cut"));
   const runEnd = input.durationMs ?? (events.length === 0 ? 0 : Math.max(...events.map((e) => e.atMs)));
   const openings = new Map<string, SceneOpening[]>();
+  const bounds = new Map<SceneOpening, SceneOpeningBoundary>();
   const conflicts: string[] = [];
+  const addOpening = (scene: string, opening: SceneOpening, openEvent?: DramaEvent, closeEvent?: DramaEvent): void => {
+    openings.set(scene, [...(openings.get(scene) ?? []), opening]);
+    bounds.set(opening, {
+      ...(openEvent !== undefined ? { openEvent } : {}),
+      ...(closeEvent !== undefined ? { closeEvent } : {}),
+    });
+  };
+  const pairwiseCutConflicts = (rows: readonly DramaEvent[], label: string): void => {
+    for (let left = 0; left < rows.length; left += 1) {
+      for (let right = left + 1; right < rows.length; right += 1) {
+        const a = rows[left]!;
+        const b = rows[right]!;
+        if (orderRelation(a, b) !== "conflict") continue;
+        conflicts.push(`${label}:${orderEvidence(a, b)}`);
+      }
+    }
+  };
+  pairwiseCutConflicts(cuts, "scene_cut_order_conflict");
   if (cuts.length === 0) {
     // SCENE-2 makes an explicit scene id current-contract identity evidence, not just a legacy room key. Distinct
     // explicit ids in a stream with no cut cannot each inherit the whole run opening: without direct transition evidence
@@ -643,20 +914,21 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): { ope
     );
     if (missingExplicitSceneActs > 0 && (explicitEvidenceScenes.length > 0 || currentContractEvidence)) {
       conflicts.push(explicitEvidenceScenes.length > 0 ? "mixed_explicit_and_missing_scene_evidence_without_cut" : "missing_current_contract_scene_evidence_without_cut");
-      return { openings, conflicts };
+      return { openings, conflicts, bounds };
     }
-    const stateRows = events.filter((e): e is Extract<DramaEvent, { kind: "drama_state" }> => e.kind === "drama_state" && e.scene !== undefined);
+    const stateRows = orderingAwareSort(events.filter((e): e is Extract<DramaEvent, { kind: "drama_state" }> => e.kind === "drama_state" && e.scene !== undefined));
+    pairwiseCutConflicts(stateRows, "scene_state_order_conflict");
     const scenesByStateInstant = new Map<number, Set<string>>();
     for (const state of stateRows) scenesByStateInstant.set(state.atMs, (scenesByStateInstant.get(state.atMs) ?? new Set<string>()).add(state.scene!));
     const simultaneous = [...scenesByStateInstant.entries()].filter(([, sceneSet]) => sceneSet.size > 1);
     if (simultaneous.length > 0) {
       for (const [atMs, sceneSet] of simultaneous) conflicts.push(`simultaneous_direct_state_scene_conflict:atMs=${atMs};scenes=${[...sceneSet].sort().join(",")}`);
-      return { openings, conflicts };
+      return { openings, conflicts, bounds };
     }
-    const compressedStates: Array<{ scene: string; atMs: number }> = [];
+    const compressedStates: Array<{ scene: string; atMs: number; event: Extract<DramaEvent, { kind: "drama_state" }> }> = [];
     for (const state of stateRows) {
       const previous = compressedStates[compressedStates.length - 1];
-      if (previous?.scene !== state.scene) compressedStates.push({ scene: state.scene!, atMs: state.atMs });
+      if (previous?.scene !== state.scene) compressedStates.push({ scene: state.scene!, atMs: state.atMs, event: state });
     }
     const directScenes = [...new Set(compressedStates.map((s) => s.scene))];
     const unsupportedExplicit = explicitEvidenceScenes.filter((scene) => directScenes.length > 0 && !directScenes.includes(scene));
@@ -667,42 +939,61 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): { ope
     if (contradictoryNoCut) {
       const detail = explicitEvidenceScenes.join(",");
       conflicts.push(`contradictory_explicit_scene_ids_without_cut:${detail}`);
-      return { openings, conflicts };
+      return { openings, conflicts, bounds };
     }
 
     if (compressedStates.length > 1) {
+      const firstState = compressedStates[0]!;
+      const orderAgainstFirstState = actRows.map((act) => ({ act, relation: orderRelation(act, firstState.event) }));
+      const contradictedAct = orderAgainstFirstState.find(({ relation }) => relation === "conflict");
+      if (contradictedAct !== undefined) {
+        conflicts.push(`first_direct_state_order_conflict:actId=${contradictedAct.act.actId};evidence=${orderEvidence(contradictedAct.act, firstState.event)}`);
+        return { openings, conflicts, bounds };
+      }
+      const earlierAct = orderAgainstFirstState.find(({ relation }) => relation === "before")?.act;
+      if (firstState.atMs > 0 && earlierAct !== undefined) {
+        // NEG-9 makes drama_state run-start/resume/change evidence. A first state stamped after act evidence cannot be
+        // retroactively certified as the run-start scene; treating it as such would manufacture a complete opening from a fragment.
+        conflicts.push(`late_first_direct_state_scene_evidence:atMs=${firstState.atMs};earliestActAtMs=${earlierAct.atMs};scene=${firstState.scene}`);
+        return { openings, conflicts, bounds };
+      }
       // A `drama_state.scene` change is direct transition evidence (for example after a resume) even when the cut frame
       // itself is absent. Use only its ordered transitions; acts outside those intervals still fail closed below.
       let activeScene = compressedStates[0]!.scene;
       let activeFrom = 0;
+      let activeEvent: DramaEvent | undefined = compressedStates[0]!.event;
       for (const transition of compressedStates.slice(1)) {
-        openings.set(activeScene, [
-          ...(openings.get(activeScene) ?? []),
+        addOpening(
+          activeScene,
           { fromMs: activeFrom, toMs: Math.max(transition.atMs, activeFrom), openedBy: activeFrom === 0 ? "implicit-run-start" : "direct-state-transition", closedBy: "direct-state-transition" },
-        ]);
+          activeEvent,
+          transition.event,
+        );
         activeScene = transition.scene;
         activeFrom = transition.atMs;
+        activeEvent = transition.event;
       }
-      openings.set(activeScene, [
-        ...(openings.get(activeScene) ?? []),
+      addOpening(
+        activeScene,
         { fromMs: activeFrom, toMs: runEnd, openedBy: activeFrom === 0 ? "implicit-run-start" : "direct-state-transition", closedBy: "run-end" },
-      ]);
-      return { openings, conflicts };
+        activeEvent,
+      );
+      return { openings, conflicts, bounds };
     }
 
-    for (const scene of scenes) openings.set(scene, [{ fromMs: 0, toMs: runEnd, openedBy: "implicit-legacy", closedBy: "run-end" }]);
-    return { openings, conflicts };
+    for (const scene of scenes) addOpening(scene, { fromMs: 0, toMs: runEnd, openedBy: "implicit-legacy", closedBy: "run-end" });
+    return { openings, conflicts, bounds };
   }
 
-  const active = new Map<string, { fromMs: number; openedBy: SceneOpening["openedBy"] }>();
-  const close = (scene: string, atMs: number, closedBy: SceneOpening["closedBy"]): void => {
+  const active = new Map<string, { fromMs: number; openedBy: SceneOpening["openedBy"]; openEvent?: DramaEvent }>();
+  const close = (scene: string, atMs: number, closedBy: SceneOpening["closedBy"], closeEvent?: DramaEvent): void => {
     const open = active.get(scene);
     if (open === undefined) return;
-    openings.set(scene, [...(openings.get(scene) ?? []), { fromMs: open.fromMs, toMs: Math.max(atMs, open.fromMs), openedBy: open.openedBy, closedBy }]);
+    addOpening(scene, { fromMs: open.fromMs, toMs: Math.max(atMs, open.fromMs), openedBy: open.openedBy, closedBy }, open.openEvent, closeEvent);
     active.delete(scene);
   };
-  const closeAll = (atMs: number): void => {
-    for (const scene of [...active.keys()]) close(scene, atMs, "scene-cut");
+  const closeAll = (atMs: number, closeEvent: DramaEvent): void => {
+    for (const scene of [...active.keys()]) close(scene, atMs, "scene-cut", closeEvent);
   };
 
   const firstCut = cuts[0]!;
@@ -739,15 +1030,50 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): { ope
   if (initialScene !== undefined) active.set(initialScene, { fromMs: 0, openedBy: "implicit-run-start" });
 
   for (const cut of cuts) {
-    closeAll(cut.atMs);
-    active.set(cut.scene, { fromMs: cut.atMs, openedBy: "explicit-cut" });
+    closeAll(cut.atMs, cut);
+    active.set(cut.scene, { fromMs: cut.atMs, openedBy: "explicit-cut", openEvent: cut });
   }
   for (const scene of [...active.keys()]) close(scene, runEnd, "run-end");
-  return { openings, conflicts };
+  return { openings, conflicts, bounds };
 }
 
-function insideOpenings(atMs: number, openings: readonly SceneOpening[], runEnd: number): boolean {
-  return openings.some((o) => atMs >= o.fromMs && (atMs < o.toMs || (atMs === o.toMs && o.toMs === runEnd)));
+function insideOpenings(
+  act: ActStartedEvent,
+  openings: readonly SceneOpening[],
+  bounds: ReadonlyMap<SceneOpening, SceneOpeningBoundary>,
+  runEnd: number,
+  conflict: (detail: string) => void,
+): boolean {
+  return openings.some((opening) => {
+    // Start with the historical wrapper interval, including the run-end instant. Boundary events below may overturn only
+    // that exact/uncertain edge when independent order evidence proves which side of the cut the act belongs to.
+    let inside = act.atMs >= opening.fromMs && (act.atMs < opening.toMs || (act.atMs === opening.toMs && opening.toMs === runEnd));
+    let contradictory = false;
+    const boundary = bounds.get(opening);
+    if (boundary?.openEvent !== undefined) {
+      const relation = orderRelation(boundary.openEvent, act);
+      if (relation === "conflict") {
+        contradictory = true;
+        conflict(`scene_order_conflict:actId=${act.actId};boundary=open;evidence=${orderEvidence(boundary.openEvent, act)}`);
+      } else if (relation === "after") {
+        inside = false;
+      } else if (relation === "before" && act.atMs >= opening.fromMs) {
+        inside = true;
+      }
+    }
+    if (boundary?.closeEvent !== undefined) {
+      const relation = orderRelation(boundary.closeEvent, act);
+      if (relation === "conflict") {
+        contradictory = true;
+        conflict(`scene_order_conflict:actId=${act.actId};boundary=close;evidence=${orderEvidence(boundary.closeEvent, act)}`);
+      } else if (relation === "before") {
+        inside = false;
+      } else if (relation === "after" && act.atMs <= opening.toMs) {
+        inside = true;
+      }
+    }
+    return inside && !contradictory;
+  });
 }
 
 /**
@@ -770,11 +1096,36 @@ export function actRate(input: DramaProbeInput): ActRateReading {
   const runEnd = input.durationMs ?? (input.events.length === 0 ? 0 : Math.max(...input.events.map((e) => e.atMs)));
   const byScene = new Map<string, ActStartedEvent[]>();
   const outsideOpeningsActIds: string[] = [];
+  const sceneOrderConflictDetails = new Set<string>();
+  const insideScene = new Map<ActStartedEvent, boolean>();
   for (const a of acts) {
     const scene = sceneOf(a);
     byScene.set(scene, [...(byScene.get(scene) ?? []), a]);
-    if (!insideOpenings(a.atMs, openingsByScene.get(scene) ?? [], runEnd)) outsideOpeningsActIds.push(a.actId);
+    const inside = insideOpenings(a, openingsByScene.get(scene) ?? [], openingRead.bounds, runEnd, (detail) => sceneOrderConflictDetails.add(detail));
+    insideScene.set(a, inside);
+    if (!inside) outsideOpeningsActIds.push(a.actId);
   }
+  openingRead.conflicts.push(...[...sceneOrderConflictDetails].sort());
+
+  /** Numerator-only recomputation used as a lower/upper verdict bound under unresolved contradictory evidence. It never
+   * becomes the reported measurement; it only establishes whether every contractually possible reading has the same band outcome. */
+  const measuredForExclusions = (excludedIds: ReadonlySet<string>): number => {
+    let peak = 0;
+    for (const [scene, sceneActs] of byScene) {
+      const openings = openingsByScene.get(scene) ?? [];
+      const windowMs = openings.reduce((sum, o) => sum + Math.max(o.toMs - o.fromMs, 0), 0);
+      if (windowMs < MIN_SCENE_MS) continue;
+      const minutes = windowMs / MINUTE_MS;
+      const repetition = new Map<string, number>();
+      for (const a of sceneActs) {
+        if (excludedIds.has(a.actId) || !insideScene.get(a)) continue;
+        const key = `${a.actor}\0${a.verb}`;
+        repetition.set(key, (repetition.get(key) ?? 0) + 1);
+      }
+      for (const count of repetition.values()) peak = Math.max(peak, ratio(count, minutes));
+    }
+    return peak;
+  };
 
   const perScene: Record<string, SceneActRate> = {};
   const unjudgedScenes: string[] = [];
@@ -791,9 +1142,9 @@ export function actRate(input: DramaProbeInput): ActRateReading {
     const perActorWork = new Map<string, { total: number; verbs: Map<string, number> }>();
     // Outside-opening identity is independent of reaction exclusion: both are reasons an act is not counted, and composing
     // them must not make the malformed scene/time alignment disappear from evidence.
-    const outside = sceneActs.filter((a) => !insideOpenings(a.atMs, openings, runEnd)).map((a) => a.actId);
+    const outside = sceneActs.filter((a) => !insideScene.get(a)).map((a) => a.actId);
     for (const a of sceneActs) {
-      if (reactions.excluded.has(a.actId) || !insideOpenings(a.atMs, openings, runEnd)) continue;
+      if (reactions.excluded.has(a.actId) || !insideScene.get(a)) continue;
       const work = perActorWork.get(a.actor) ?? { total: 0, verbs: new Map<string, number>() };
       work.total += 1;
       work.verbs.set(a.verb, (work.verbs.get(a.verb) ?? 0) + 1);
@@ -850,6 +1201,31 @@ export function actRate(input: DramaProbeInput): ActRateReading {
       worstVerb = scenePeakVerb;
     }
   }
+  const contradictionDependentReasons = new Set([
+    "contradictory_duplicate_contact",
+    "contradictory_duplicate_done",
+    "contradictory_payment_order",
+    "contract_clock_order_contradiction",
+    "trigger_lifecycle_order_contradiction",
+    "reactor_lifecycle_order_contradiction",
+    "candidate_lifecycle_order_contradiction",
+  ]);
+  const decisiveContactConflictIds = new Set(beatConflicts.filter((conflict) => decisiveActBeatConflict(input.events, conflict.actId)).map((conflict) => conflict.actId));
+  const decisiveDoneConflictIds = new Set(doneConflicts.filter((conflict) => decisiveActDoneConflict(input.events, conflict.actId)).map((conflict) => conflict.actId));
+  const conflictAffectedCandidateActIds = [
+    ...new Set(
+      reactions.rejected
+        .filter((row) => {
+          if (!contradictionDependentReasons.has(row.reason)) return false;
+          if (row.reason === "contradictory_duplicate_contact") return decisiveContactConflictIds.has(row.triggeringActId);
+          if (row.reason === "contradictory_duplicate_done") return decisiveDoneConflictIds.has(row.triggeringActId);
+          return true;
+        })
+        .map((row) => row.actId),
+    ),
+  ].sort();
+  const conflictLowerBoundMeasured =
+    conflictAffectedCandidateActIds.length === 0 ? measured : measuredForExclusions(new Set([...reactions.excluded, ...conflictAffectedCandidateActIds]));
   return {
     measured,
     worstScene,
@@ -867,6 +1243,10 @@ export function actRate(input: DramaProbeInput): ActRateReading {
     conflictingActDoneIds: doneConflicts.map((row) => row.actId),
     conflictingActDoneRows: doneConflicts,
     sceneEvidenceConflicts: openingRead.conflicts,
+    paymentOrderConflicts: reactions.paymentOrderConflicts,
+    lifecycleOrderConflicts: reactions.lifecycleOrderConflicts,
+    conflictAffectedCandidateActIds,
+    conflictLowerBoundMeasured,
     outsideOpeningsActIds: allOutside,
   };
 }
@@ -1166,16 +1546,22 @@ export function runDramaProbes(input: DramaProbeInput): DramaProbeResult[] {
   const dead = deadSpeech(input);
   const consent = consentViolation(input);
 
-  const actRateBandPassed = rate.measured >= PROBE_BANDS["act-rate"]![0] && rate.measured <= PROBE_BANDS["act-rate"]![1];
-  const structurallyUnknowable = rate.conflictingActStartedIds.length > 0 || rate.sceneEvidenceConflicts.length > 0;
+  const actRateBand = PROBE_BANDS["act-rate"]!;
+  const inActRateBand = (value: number): boolean => value >= actRateBand[0] && value <= actRateBand[1];
+  const actRateBandPassed = inActRateBand(rate.measured);
+  const contradictionChangesVerdict = rate.conflictAffectedCandidateActIds.length > 0 && !actRateBandPassed && inActRateBand(rate.conflictLowerBoundMeasured);
+  const structurallyUnknowable = rate.conflictingActStartedIds.length > 0 || rate.sceneEvidenceConflicts.length > 0 || contradictionChangesVerdict;
   const actRateIndeterminate = structurallyUnknowable || ((rate.unjudgedScenes.length > 0 || rate.outsideOpeningsActIds.length > 0) && actRateBandPassed);
+  const actRateNote = contradictionChangesVerdict
+    ? "indeterminate: contradictory ledger/order evidence changes whether this act-rate row passes; no winning reading was chosen"
+    : "indeterminate: at least one act is outside a judgable scene opening or in a scene open for less than a minute";
   const actRateRow = result(
     "act-rate",
     "Same-verb acts started per scene-minute (busiest actor, busiest scene)",
     rate.measured,
     { ...rate },
     (passed) => (passed ? [] : ["D6"]),
-    actRateIndeterminate ? "indeterminate: at least one act is outside a judgable scene opening or in a scene open for less than a minute" : undefined,
+    actRateIndeterminate ? actRateNote : undefined,
   );
   if (actRateIndeterminate) {
     // Backwards compatibility: `passed` stays boolean and is false here so legacy consumers fail closed, while

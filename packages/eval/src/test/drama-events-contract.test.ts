@@ -147,9 +147,9 @@ describe("extractDramaEvents on the act contract: blocked and aborted acts", () 
   });
 
   it("reads both drama_state frames: the room's scene, calm, pause and opt-in set as refs", () => {
-    expect(of(events, "drama_state").map((e) => [e.scene, e.calm, e.paused, e.optIn, e.pausedUntil])).toEqual([
-      ["7.2", false, false, ["h:9"], undefined],
-      ["7.2", false, true, ["h:9"], 1730000900000],
+    expect(of(events, "drama_state").map((e) => [e.scene, e.calm, e.paused, e.optIn, e.pausedUntil, e.seq])).toEqual([
+      ["7.2", false, false, ["h:9"], undefined, 120],
+      ["7.2", false, true, ["h:9"], 1730000900000, 218],
     ]);
   });
 });
@@ -160,13 +160,13 @@ describe("extractDramaEvents on the act contract: death, revive, scene cut and t
 
   it("reads actor_death with its cause, act, killer and scene", () => {
     expect(of(killed, "actor_death")).toEqual([
-      { kind: "actor_death", atMs: 120_183, hotelAt: 1730000200180, room: "12", actor: "person-2", cause: "kill", actId: "a20", killer: "person-1", scene: "7.2", seq: 230 },
+      { kind: "actor_death", atMs: 120_183, hotelAt: 1730000200180, room: "12", actor: "person-2", cause: "kill", actId: "a20", killer: "person-1", scene: "7.2", seq: 303 },
     ]);
   });
 
   it("reads scene_cut with its revived and removed actors, then the revive it causes", () => {
-    expect(of(killed, "scene_cut")).toEqual([{ kind: "scene_cut", atMs: 180_002, hotelAt: 1730000260000, scene: "7.3", prev: "7.2", revived: ["person-2"], removed: [], seq: 250 }]);
-    expect(of(killed, "actor_revive")).toEqual([{ kind: "actor_revive", atMs: 180_003, hotelAt: 1730000260000, room: "12", actor: "person-2", scene: "7.3", prev: "7.2", x: 5, y: 6, seq: 251 }]);
+    expect(of(killed, "scene_cut")).toEqual([{ kind: "scene_cut", atMs: 180_002, hotelAt: 1730000260000, scene: "7.3", prev: "7.2", revived: ["person-2"], removed: [], seq: 307 }]);
+    expect(of(killed, "actor_revive")).toEqual([{ kind: "actor_revive", atMs: 180_003, hotelAt: 1730000260000, room: "12", actor: "person-2", scene: "7.3", prev: "7.2", x: 5, y: 6, seq: 308 }]);
     const order = killed.filter((e) => e.kind === "scene_cut" || e.kind === "actor_revive").map((e) => e.kind);
     expect(order).toEqual(["scene_cut", "actor_revive"]);
   });
