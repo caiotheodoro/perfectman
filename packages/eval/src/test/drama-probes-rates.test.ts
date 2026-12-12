@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { ActStartedEvent } from "../drama/index.js";
 import { actRate, bodyActRate, verbDiversity } from "../probes/drama.js";
 import { PROBE_BANDS } from "../probes/types.js";
-import { bodyAct, input, started, ROOM } from "./drama-probe-fixtures.js";
+import { bodyAct, input, sceneCut, started, ROOM } from "./drama-probe-fixtures.js";
 
 describe("bands", () => {
   it("seeds the drama probes in PROBE_BANDS", () => {
@@ -71,26 +71,89 @@ describe("act-rate (D6 spam guard)", () => {
     expect(r.measured).toBeLessThanOrEqual(PROBE_BANDS["act-rate"]![1]);
   });
 
-  it("goes over the ceiling when acts bunch up, never extrapolating a scene shorter than a minute", () => {
+  it("does not judge a scene whose window never reached a minute: no extrapolation, no verdict (ADR-0030)", () => {
     const r = actRate(input(burst(4, 2_000)));
-    expect(r.measured).toBe(4); // 4 acts in a 6 s scene count as a minute, not as 40 per minute
+    // 4 acts in a 6 s scene: the window is shorter than a minute, so there is no per-minute rate to judge.
+    expect(r.perScene[ROOM]).toMatchObject({ acts: 4, windowMs: 6_000, judged: false });
+    expect(r.unjudgedScenes).toEqual([ROOM]);
+    expect(r.measured).toBe(0);
+    expect(r.worstScene).toBeUndefined();
+  });
+
+  it("judges the same burst once the scene really is open for a minute, and fails it over the ceiling", () => {
+    const r = actRate(input(burst(4, 2_000), { durationMs: 60_000 }));
+    expect(r.perScene[ROOM]).toMatchObject({ acts: 4, windowMs: 60_000, minutes: 1, perMinute: 4, judged: true });
+    expect(r.measured).toBe(4);
     expect(r.measured).toBeGreaterThan(PROBE_BANDS["act-rate"]![1]);
+  });
+
+  it("judges a window of exactly a minute, and none shorter", () => {
+    expect(actRate(input(burst(2, 1_000), { durationMs: 60_000 })).perScene[ROOM]!.judged).toBe(true);
+    expect(actRate(input(burst(2, 1_000), { durationMs: 59_999 })).perScene[ROOM]!.judged).toBe(false);
   });
 
   it("is judged on the busiest scene, so a spammed room is not diluted by a quiet one", () => {
     const events = [...burst(5, 5_000, "17"), started("q1", 0, "b", "glare", { room: "18" })];
     const r = actRate(input(events, { durationMs: 120_000 }));
-    expect(r.perScene["17"]).toEqual({ acts: 5, minutes: 2, perMinute: 2.5 });
-    expect(r.perScene["18"]).toEqual({ acts: 1, minutes: 2, perMinute: 0.5 });
+    expect(r.perScene["17"]).toEqual({ acts: 5, windowMs: 120_000, minutes: 2, perMinute: 2.5, judged: true, perActor: { a: { acts: 5, perMinute: 2.5 } } });
+    expect(r.perScene["18"]).toEqual({ acts: 1, windowMs: 120_000, minutes: 2, perMinute: 0.5, judged: true, perActor: { b: { acts: 1, perMinute: 0.5 } } });
     expect(r.measured).toBe(2.5);
     expect(r.worstScene).toBe("17");
+    expect(r.worstActor).toBe("a");
   });
 
-  it("uses each scene's own span when no duration is given", () => {
+  it("counts repetition per actor: a crowd acting once each is a busy scene, not spam (ADR-0030)", () => {
+    // 8 acts in a minute scene-wide, but the busiest actor starts 3: the murder scene's shape, glare-insult-kill plus the witnesses' tending.
+    const events = [
+      started("g1", 1_000, "a", "glare"),
+      started("i1", 9_000, "a", "insult"),
+      started("k1", 20_000, "a", "kill", { with: "b" }),
+      started("t1", 23_000, "c", "tend_fallen", { with: "b" }),
+      started("t2", 25_000, "d", "tend_fallen", { with: "b" }),
+      started("t3", 30_000, "b", "tend_fallen", { with: "b" }),
+      started("g2", 40_000, "b", "glare"),
+      started("t4", 50_000, "c", "tableau"),
+    ];
+    const r = actRate(input(events, { durationMs: 60_000 }));
+    expect(r.perScene[ROOM]!.acts).toBe(8);
+    expect(r.measured).toBe(3);
+    expect(r.worstActor).toBe("a");
+    expect(r.measured).toBeLessThanOrEqual(PROBE_BANDS["act-rate"]![1]);
+  });
+
+  it("still convicts one actor's repetition when the rest of the cast is quiet", () => {
+    const events = [...burst(4, 10_000), started("x1", 5_000, "b", "glare"), started("x2", 15_000, "c", "glare")];
+    const r = actRate(input(events, { durationMs: 60_000 }));
+    expect(r.measured).toBe(4);
+    expect(r.worstActor).toBe("a");
+    expect(r.measured).toBeGreaterThan(PROBE_BANDS["act-rate"]![1]);
+  });
+
+  it("falls back to the run's span for every scene when no duration and no cuts are given", () => {
     const events = [...burst(2, 120_000), ...burst(1, 0, "18")];
     const r = actRate(input(events));
+    // No scene_cut and no durationMs: the only honest window is the observed run span, shared by both rooms.
     expect(r.perScene["17"]!.minutes).toBe(2);
-    expect(r.perScene["18"]!.minutes).toBe(1);
+    expect(r.perScene["18"]!.minutes).toBe(2);
+  });
+
+  it("derives each scene's own window from the scene cuts, not from the run's length", () => {
+    // Run of 110 s, cut at 62 s: the first scene is open 62 s (judged), the second 48 s (not judged).
+    const events = [
+      started("k1", 20_000, "a", "kill", { scene: "1.1", with: "b" }),
+      sceneCut(62_000, "1.2", [], []),
+      started("k2", 90_000, "a", "kill", { scene: "1.2", with: "b" }),
+    ];
+    const r = actRate(input(events, { durationMs: 110_000 }));
+    expect(r.perScene["1.1"]).toMatchObject({ acts: 1, windowMs: 62_000, judged: true });
+    expect(r.perScene["1.1"]!.perMinute).toBeCloseTo(1 / (62_000 / 60_000), 10);
+    expect(r.perScene["1.2"]).toMatchObject({ acts: 1, windowMs: 48_000, judged: false });
+    expect(r.worstScene).toBe("1.1");
+  });
+
+  it("opens the first scene at the run's start, so quiet time before its first act is part of the window", () => {
+    const r = actRate(input([started("a1", 30_000, "a", "glare")], { durationMs: 120_000 }));
+    expect(r.perScene[ROOM]).toMatchObject({ acts: 1, windowMs: 120_000, minutes: 2, perMinute: 0.5, judged: true });
   });
 
   it("counts an act once however many times its start was logged", () => {

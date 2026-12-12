@@ -73,7 +73,7 @@ describe("runDramaProbes", () => {
 
   it("names D1 when a target never reacted, and D6 when acts are spammed", () => {
     const spam = Array.from({ length: 5 }, (_, i) => [started(`s${i}`, i * 1_000, "a", "glare", { with: "b" }), beat(`s${i}`, i * 1_000, [["b", "target"]])]).flat();
-    const results = new Map(runDramaProbes(input(spam)).map((r) => [r.probe, r]));
+    const results = new Map(runDramaProbes(input(spam, { durationMs: 60_000 })).map((r) => [r.probe, r]));
     expect(results.get("reaction-latency-p90-target")).toMatchObject({ passed: false, codes: ["D1"], evidence: { target: { unreactedActIds: ["s0", "s1", "s2", "s3", "s4"] } } });
     expect(results.get("act-rate")).toMatchObject({ passed: false, codes: ["D6"] });
     expect(results.get("verb-diversity")).toMatchObject({ passed: true, measured: 0.2 });

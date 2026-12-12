@@ -165,6 +165,14 @@ describe("act-rate (D6) does not count the reactions the contract owes", () => {
   it("still counts an unprompted cry that lands right after a reaction by someone else", () => {
     const r = rate([kill, started("x1", "sofia", "cry", 2000), started("x2", "helena", "cry", 20_000), started("x3", "beatriz", "cry", 30_000)]);
     expect(r.evidence).toMatchObject({ perScene: { "3.1": { acts: 4 } }, reactionActs: 0 });
+    // ADR-0030: the verdict is per actor. Four actors acting once each — a murder and three witnesses crying —
+    // is a busy minute, not one actor's repetition, so D6 does not convict it however the acts are counted.
+    expect(r.passed).toBe(true);
+  });
+
+  it("still fails when one actor's unprompted acts repeat inside the minute, whoever else acts", () => {
+    const r = rate([kill, started("x1", "sofia", "cry", 2000), started("x2", "sofia", "cry", 20_000), started("x3", "sofia", "cry", 30_000), started("x4", "sofia", "glare", 40_000)]);
+    expect(r.evidence).toMatchObject({ perScene: { "3.1": { acts: 5 } }, reactionActs: 0 });
     expect(r.passed).toBe(false);
   });
 });

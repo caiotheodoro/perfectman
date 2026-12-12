@@ -36,7 +36,7 @@ import { checkProbe, PROBE_BANDS } from "./types.js";
 export type { DramaProbeInput, DramaProbeResult } from "./drama-reads.js";
 
 const MINUTE_MS = 60_000;
-/** A scene shorter than this counts as this long, so one act in a quiet scene is not extrapolated to dozens a minute. */
+/** A scene whose window never reached this long is not judged for a per-minute rate: shorter windows are evidence, never extrapolated (ADR-0030). */
 const MIN_SCENE_MS = MINUTE_MS;
 const MIN_ACTS_FOR_DIVERSITY = 5;
 /** What a target that never reacted counts as in the latency percentile: finite, so it survives JSON, and far past any band. */
@@ -78,12 +78,26 @@ export function bodyActRate(input: DramaProbeInput): BodyActRateReading {
 
 // ── act-rate ─────────────────────────────────────────────────────────────────
 
-export type SceneActRate = { acts: number; minutes: number; perMinute: number };
+export type SceneActRate = {
+  acts: number;
+  /** The scene's own window in ms: from the cut that opened it (or run start) to the cut that closed it (or run end). */
+  windowMs: number;
+  minutes: number;
+  /** The busiest actor's rate in this scene: the reading D6 judges (ADR-0030). */
+  perMinute: number;
+  /** False when the window never reached a minute: no per-minute rate is extrapolated from it (ADR-0030), so the scene is evidence, not a verdict. */
+  judged: boolean;
+  /** Acts per minute broken down by actor. D6 is repetition: one actor starting the same kind of act again and again, never a crowd being busy once each. */
+  perActor: Record<string, { acts: number; perMinute: number }>;
+};
 export type ActRateReading = {
-  /** Acts started per minute in the busiest scene. */
+  /** Acts started per minute by the busiest actor of the busiest judged scene. */
   measured: number;
   worstScene: string | undefined;
+  worstActor: string | undefined;
   perScene: Record<string, SceneActRate>;
+  /** Scenes with acts whose window was shorter than a minute and so were not judged. */
+  unjudgedScenes: string[];
   /** Acts left out of the rate because they paid a reaction another act owed. */
   reactionActs: number;
 };
@@ -108,31 +122,77 @@ function reactionActIds(acts: readonly ActStartedEvent[], events: readonly Drama
 }
 
 /**
- * `act_started` per scene-minute (D6). The busiest scene is the reading: spam in one scene is not diluted by a quiet one.
- * A blocked act has no `act_started` and is not an act here (FRM-2); an aborted one started and counts. An act that pays
- * a reaction another act owed is not counted (`reactionActs` in the evidence): D1 demands it, so D6 cannot also punish it.
+ * The window a scene was open, in ms: from the `scene_cut` that opened it (run start when none did) to the
+ * `scene_cut` that closed it (run end when none did). Run end is `durationMs` when given, else the last event's
+ * stamp — a fallback that misses quiet time after it, documented in ADR-0030. A cut closes the scene its `prev`
+ * names; a cut without `prev` closes whatever scene was open, so it ends any scene it does not open.
+ */
+function sceneWindowMs(input: DramaProbeInput, scene: string): number {
+  const cuts = input.events.filter((e): e is Extract<DramaEvent, { kind: "scene_cut" }> => e.kind === "scene_cut");
+  const runEnd = input.durationMs ?? (input.events.length === 0 ? 0 : Math.max(...input.events.map((e) => e.atMs)));
+  const opened = cuts.filter((c) => c.scene === scene).map((c) => c.atMs);
+  const open = opened.length === 0 ? 0 : Math.min(...opened);
+  const closed = cuts.filter((c) => c.atMs >= open && c.scene !== scene && (c.prev === undefined || c.prev === scene)).map((c) => c.atMs);
+  const close = closed.length === 0 ? runEnd : Math.min(...closed);
+  return Math.max(close - open, 0);
+}
+
+/**
+ * `act_started` per scene-minute per actor (D6). The busiest actor of the busiest judged scene is the reading: spam in one
+ * scene is not diluted by a quiet one, and one actor's repetition is never diluted by the rest of the cast. The count is per
+ * actor because D6 is repetition — the same actor starting acts again and again until they stop meaning anything; a crowd in
+ * which everyone acts once is a busy scene, not spam, and the ladder's own budgets already bound what a scene as a whole may
+ * physically do (ADR-0030). A scene is judged on its own window — the time it was actually open, not the length of the whole
+ * run — and only when that window reached a minute: a shorter window is never extrapolated into a per-minute verdict, so a
+ * brief scene's acts are evidence (`judged: false`), not a rate. A blocked act has no `act_started` and is not an act here
+ * (FRM-2); an aborted one started and counts. An act that pays a reaction another act owed is not counted (`reactionActs` in
+ * the evidence): D1 demands it, so D6 cannot also punish it.
  */
 export function actRate(input: DramaProbeInput): ActRateReading {
   const acts = actsOf(input.events);
   const owed = reactionActIds(acts, input.events);
-  const sceneOfAct = new Map(acts.map((a) => [a.actId, sceneOf(a)]));
-  const sceneOfEvent = (e: DramaEvent): string => ("actId" in e && e.actId !== undefined ? sceneOfAct.get(e.actId) : undefined) ?? sceneOf(e);
-  const counts = new Map<string, number>();
-  for (const a of acts) if (!owed.has(a.actId)) counts.set(sceneOf(a), (counts.get(sceneOf(a)) ?? 0) + 1);
+  const counts = new Map<string, Map<string, number>>();
+  for (const a of acts) {
+    if (owed.has(a.actId)) continue;
+    const scene = sceneOf(a);
+    const inScene = counts.get(scene) ?? new Map<string, number>();
+    inScene.set(a.actor, (inScene.get(a.actor) ?? 0) + 1);
+    counts.set(scene, inScene);
+  }
   const perScene: Record<string, SceneActRate> = {};
+  const unjudgedScenes: string[] = [];
   let measured = 0;
   let worstScene: string | undefined;
-  for (const [scene, n] of counts) {
-    const windowMs = input.durationMs ?? spanMs(input.events.filter((e) => sceneOfEvent(e) === scene));
-    const minutes = Math.max(windowMs, MIN_SCENE_MS) / MINUTE_MS;
-    const perMinute = n / minutes;
-    perScene[scene] = { acts: n, minutes, perMinute };
-    if (worstScene === undefined || perMinute > measured) {
-      measured = perMinute;
+  let worstActor: string | undefined;
+  for (const [scene, inScene] of counts) {
+    const windowMs = sceneWindowMs(input, scene);
+    const minutes = windowMs / MINUTE_MS;
+    const judged = windowMs >= MIN_SCENE_MS;
+    const perActor: SceneActRate["perActor"] = {};
+    let acts = 0;
+    let scenePeak = 0;
+    let scenePeakActor: string | undefined;
+    for (const [actor, n] of inScene) {
+      acts += n;
+      const rate = ratio(n, minutes);
+      perActor[actor] = { acts: n, perMinute: rate };
+      if (scenePeakActor === undefined || rate > scenePeak) {
+        scenePeak = rate;
+        scenePeakActor = actor;
+      }
+    }
+    perScene[scene] = { acts, windowMs, minutes, perMinute: scenePeak, judged, perActor };
+    if (!judged) {
+      unjudgedScenes.push(scene);
+      continue;
+    }
+    if (worstScene === undefined || scenePeak > measured) {
+      measured = scenePeak;
       worstScene = scene;
+      worstActor = scenePeakActor;
     }
   }
-  return { measured, worstScene, perScene, reactionActs: owed.size };
+  return { measured, worstScene, worstActor, perScene, unjudgedScenes, reactionActs: owed.size };
 }
 
 // ── verb-diversity ───────────────────────────────────────────────────────────
@@ -432,7 +492,14 @@ export function runDramaProbes(input: DramaProbeInput): DramaProbeResult[] {
 
   return [
     result("body-act-rate", "Body acts per actor-minute", bodyActs.measured, { ...bodyActs }, noCodes),
-    result("act-rate", "Acts started per scene-minute (busiest scene)", rate.measured, { ...rate }, (passed) => (passed ? [] : ["D6"])),
+    result(
+      "act-rate",
+      "Acts started per scene-minute (busiest actor, busiest scene)",
+      rate.measured,
+      { ...rate },
+      (passed) => (passed ? [] : ["D6"]),
+      rate.worstScene === undefined && rate.unjudgedScenes.length > 0 ? "not judged: every scene with acts was open for less than a minute" : undefined,
+    ),
     result("reaction-latency-p90-target", "p90 ms from contact to the target's reaction", latency.target.p90, { ...latency }, () => latency.codes),
     result("reaction-latency-p90-witness", "p90 ms from contact to witnesses' reactions", latency.witness.p90, { ...latency.witness, clock: latency.clock, d1ActIds: latency.d1ActIds }, noCodes),
     result("witness-coverage", "Acts every owed witness reacted to", coverage.measured, { ...coverage }, (passed) => (passed ? [] : ["D1"]), coverage.judged === 0 ? "no act owed a witness a reaction" : undefined),
