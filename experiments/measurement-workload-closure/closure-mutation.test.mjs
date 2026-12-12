@@ -64,6 +64,16 @@ function expectRegeneratedFailure(t, name, mutate, pattern) {
   assert.match(`${write.stdout}\n${write.stderr}`, pattern, `${name}: expected regenerate failure pattern`);
 }
 
+function expectRegeneratedSuccess(t, name, mutate) {
+  const root = makeFixture();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  mutate(root);
+  const write = runChecker(root, ["--write"]);
+  assert.equal(write.status, 0, `${name}: positive regenerate control failed\n${write.stdout}\n${write.stderr}`);
+  const check = runChecker(root);
+  assert.equal(check.status, 0, `${name}: positive normal-check control failed\n${check.stdout}\n${check.stderr}`);
+}
+
 function mutateInventory(root, mutate) {
   const file = path.join(root, "experiments/measurement-workload-closure/closure.json");
   const document = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -74,6 +84,51 @@ function mutateInventory(root, mutate) {
 function mutateText(root, file, mutate) {
   const target = path.join(root, file);
   fs.writeFileSync(target, mutate(fs.readFileSync(target, "utf8")));
+}
+
+function mutatePackageJson(root, packagePath, mutate) {
+  mutateText(root, `${packagePath}/package.json`, (text) => {
+    const document = JSON.parse(text);
+    mutate(document);
+    return `${JSON.stringify(document, null, 2)}\n`;
+  });
+}
+
+function mutateLockfileImporter(root, importer, mutateBlock) {
+  mutateText(root, "pnpm-lock.yaml", (text) => {
+    const marker = `  ${importer}:\n`;
+    const start = text.indexOf(marker);
+    assert.notEqual(start, -1, `fixture did not find importer ${importer}`);
+    const nextPackage = text.indexOf("\n  packages/", start + marker.length);
+    const packagesSection = text.indexOf("\npackages:\n", start + marker.length);
+    const end = nextPackage >= 0 ? nextPackage : packagesSection;
+    assert.notEqual(end, -1, `fixture did not find end of importer ${importer}`);
+    const block = text.slice(start, end);
+    const mutated = mutateBlock(block);
+    assert.notEqual(mutated, block, `fixture did not mutate importer ${importer}`);
+    return text.slice(0, start) + mutated + text.slice(end);
+  });
+}
+
+function mutateSharedZodImporter(root, specifier, version) {
+  mutateLockfileImporter(root, "packages/shared", (block) => {
+    const original = "      zod:\n        specifier: ^4.6.7\n        version: 4.6.7";
+    assert.ok(block.includes(original), "fixture did not inspect the intended packages/shared zod importer");
+    return block.replace(original, `      zod:\n        specifier: ${specifier}\n        version: ${version}`);
+  });
+}
+
+function addZodPackageResolution(root, version) {
+  mutateText(root, "pnpm-lock.yaml", (text) => {
+    const entry = `\n  zod@${version}:\n    resolution: {integrity: sha512-fixture-only-not-a-real-package}\n`;
+    const mutated = text.replace("\nsnapshots:\n", `${entry}\nsnapshots:\n`);
+    assert.notEqual(mutated, text, "fixture did not add zod package resolution");
+    return mutated;
+  });
+}
+
+function addSnapshotKey(root, key) {
+  mutateText(root, "pnpm-lock.yaml", (text) => `${text}\n  ${key}: {}\n`);
 }
 
 function expectFailure(t, name, mutate, pattern) {
@@ -154,6 +209,14 @@ test("negative mutation matrix (machinery-only)", async (t) => {
     ["regenerated destructured process env", "const { env: mutationDestructuredEnv } = process; mutationDestructuredEnv.X;", /ambient-root:/u],
     ["regenerated destructured global fetch", "const { fetch: mutationFetch } = globalThis; mutationFetch(\"https://example.invalid\");", /ambient-root:/u],
     ["regenerated globalThis alias process", "const mutationG = globalThis; mutationG.process.env.X;", /ambient-root:/u],
+    ["regenerated Node global process exit", "global.process.exit(1);", /ambient-root:global/u],
+    ["regenerated Node global element process exit", "global[\"process\"].exit(1);", /ambient-root:global/u],
+    ["regenerated Node global alias process", "const mutationNodeGlobalAlias = global; mutationNodeGlobalAlias.process.exit(1);", /ambient-root:global/u],
+    ["regenerated Node global fetch", "global.fetch(\"https://example.invalid\");", /ambient-root:global/u],
+    ["regenerated Node global eval", "global.eval(\"1+1\");", /ambient-root:global/u],
+    ["regenerated Node global builtin module", "const mutationCpThroughGlobal = global.process.getBuiltinModule(\"node:child_process\"); mutationCpThroughGlobal.execSync(\"true\");", /ambient-root:global/u],
+    ["regenerated Node global reflection Function", "const mutationFThroughGlobal = global.Reflect.construct(global.Function, [\"return 1\"]); mutationFThroughGlobal();", /ambient-root:global/u],
+    ["regenerated Node global passed as value", "function mutationGlobalSink(x){ return x; } mutationGlobalSink(global).process.exit(1);", /ambient-root:global/u],
     ["regenerated globalThis indirect eval", "(0, globalThis.eval)(\"1+1\");", /ambient-root:/u],
     ["regenerated Reflect apply eval", "Reflect.apply(eval, null, [\"1+1\"]);", /ambient-root:/u],
     ["regenerated Reflect construct Function", "Reflect.construct(Function, [\"return 1\"]);", /ambient-root:/u],
@@ -202,6 +265,30 @@ test("negative mutation matrix (machinery-only)", async (t) => {
     expectRegeneratedFailure(st, "unsupported export", (root) => mutateText(root, "packages/server/package.json", (text) =>
       text.replace("\"./measurement\": {\n      \"import\": \"./dist/measurement.js\",\n      \"types\": \"./dist/measurement.d.ts\"\n    }", "\"./measurement\": [\"./dist/measurement.js\"]")), /unsupported-package-exports|unresolved closure edge/u);
   });
+
+  for (const [name, target, escapedFiles] of [
+    ["parent traversal export target", "./dist/../escaped.js", true],
+    ["repeated separator export target", "./dist//measurement.js", false],
+    ["dot segment export target", "./dist/./measurement.js", false],
+    ["nested parent traversal export target", "./dist/sub/../../escaped.js", true],
+    ["backslash export target alias", "./dist\\measurement.js", false],
+    ["percent-encoded traversal export target", "./dist/%2e%2e/escaped.js", false],
+    ["dot-only segment export target", "./dist/.../escaped.js", false],
+    ["trailing-dot segment export target", "./dist/measurement.js./../escaped.js", false],
+    ["absolute export target", "/dist/measurement.js", false],
+  ]) {
+    await t.test(`${name} is rejected before package-export path joining`, (st) => {
+      expectRegeneratedFailure(st, name, (root) => {
+        mutatePackageJson(root, "packages/server", (document) => {
+          document.exports["./measurement"].import = target;
+        });
+        if (escapedFiles) {
+          fs.writeFileSync(path.join(root, "packages/server/escaped.ts"), "export const escaped = true;\n");
+          fs.writeFileSync(path.join(root, "packages/server/escaped.js"), "export const escaped = true;\n");
+        }
+      }, /noncanonical-export-target|export-target-not-relative|unsupported-package-exports/u);
+    });
+  }
 
   await t.test("workload root export substitution is authoritative and fails closed", (st) => {
     expectRegeneratedFailure(st, "workload root export", (root) => mutateText(root, "packages/measurement-workload/package.json", (text) =>
@@ -301,6 +388,57 @@ test("negative mutation matrix (machinery-only)", async (t) => {
     }, /version\/specifier inconsistency|outside caret specifier/u);
   });
 
+  await t.test("distinct high-precision exact versions are not collapsed by JavaScript Number", (st) => {
+    expectRegeneratedFailure(st, "high-precision exact mismatch", (root) => {
+      const specifier = "9007199254740993.0.0";
+      const locked = "9007199254740992.0.0";
+      mutatePackageJson(root, "packages/shared", (document) => {
+        document.dependencies.zod = specifier;
+      });
+      mutateSharedZodImporter(root, specifier, locked);
+      addZodPackageResolution(root, locked);
+      addSnapshotKey(root, `zod@${locked}`);
+    }, /does not exactly equal specifier|version\/specifier inconsistency/u);
+  });
+
+  await t.test("leading-zero exact semver components are invalid rather than numerically equal", (st) => {
+    expectRegeneratedFailure(st, "leading-zero exact version", (root) => {
+      mutatePackageJson(root, "packages/shared", (document) => {
+        document.dependencies.zod = "04.6.7";
+      });
+      mutateSharedZodImporter(root, "04.6.7", "4.6.7");
+    }, /unsupported production specifier|unsupported, malformed, or non-exact locked version|version\/specifier inconsistency/u);
+  });
+
+  for (const locked of [
+    "4.6.7()",
+    "4.6.7(zod)",
+    "4.6.7(zod@04.6.7)",
+    "4.6.7(zod@4.6.7",
+    "4.6.7(zod@4.6.7)trailing",
+  ]) {
+    await t.test(`malformed or empty peer suffix ${locked} fails closed`, (st) => {
+      expectRegeneratedFailure(st, `malformed peer suffix ${locked}`, (root) => {
+        mutateSharedZodImporter(root, "^4.6.7", locked);
+        addSnapshotKey(root, `zod@${locked}`);
+      }, /unsupported, malformed, or non-exact locked version\/peer suffix|unsupported, malformed, or non-exact version\/peer suffix|version\/specifier inconsistency/u);
+    });
+  }
+
+  for (const [specifier, locked] of [
+    ["^0.2.3", "0.3.0"],
+    ["^0.0.3", "0.0.4"],
+  ]) {
+    await t.test(`zero-major caret upper bound violation ${specifier} -> ${locked} fails closed`, (st) => {
+      expectRegeneratedFailure(st, `caret upper violation ${specifier} ${locked}`, (root) => {
+        mutatePackageJson(root, "packages/shared", (document) => {
+          document.dependencies.zod = specifier;
+        });
+        mutateSharedZodImporter(root, specifier, locked);
+      }, /outside caret specifier|version\/specifier inconsistency/u);
+    });
+  }
+
   await t.test("unexplained workload production importer entry fails closed", (st) => {
     expectRegeneratedFailure(st, "extra workload importer entry", (root) => {
       mutateText(root, "pnpm-lock.yaml", (text) => text.replace(
@@ -329,6 +467,43 @@ test("negative mutation matrix (machinery-only)", async (t) => {
         .replace("  packages/measurement-workload:", "  packages/zz: {}\n\n  packages/measurement-workload:"));
     }, /duplicate workspace package name|ambiguous duplicate workspace package name|duplicate-workspace-package-name/u);
   });
+});
+
+test("exact decimal and zero-major caret positive controls regenerate and check successfully", async (t) => {
+  for (const [specifier, locked, synthetic] of [
+    ["4.6.7", "4.6.7", false],
+    ["9007199254740993.0.0", "9007199254740993.0.0", true],
+    ["^0.2.3", "0.2.4", true],
+    ["^0.0.3", "0.0.3", true],
+  ]) {
+    await t.test(`${specifier} satisfied exactly by ${locked}`, (st) => {
+      expectRegeneratedSuccess(st, `positive lockfile control ${specifier} ${locked}`, (root) => {
+        mutatePackageJson(root, "packages/shared", (document) => {
+          document.dependencies.zod = specifier;
+        });
+        mutateSharedZodImporter(root, specifier, locked);
+        if (synthetic) {
+          addZodPackageResolution(root, locked);
+          addSnapshotKey(root, `zod@${locked}`);
+        }
+      });
+    });
+  }
+});
+
+test("concrete simple multi-peer and nested pnpm peer suffixes regenerate and check successfully", async (t) => {
+  for (const locked of [
+    "4.6.7(zod@4.6.7)",
+    "4.6.7(zod@4.6.7)(nanoid@5.1.16)",
+    "4.6.7(zod@4.6.7(nanoid@5.1.16))(nanoid@5.1.16)",
+  ]) {
+    await t.test(`concrete peer suffix ${locked}`, (st) => {
+      expectRegeneratedSuccess(st, `positive peer suffix ${locked}`, (root) => {
+        mutateSharedZodImporter(root, "^4.6.7", locked);
+        addSnapshotKey(root, `zod@${locked}`);
+      });
+    });
+  }
 });
 
 test("consistent cyclic workspace production links regenerate and check successfully", (t) => {

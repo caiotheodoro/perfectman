@@ -116,8 +116,11 @@ export type MeasurementCallResult = {
     outputTokens: number;
   };
   latencyMs: number;
+  /** Provider-reported actual execution model; may legitimately differ after routing/fallback. */
   model: string;
+  /** Optional reporter metadata. When present it must exactly equal the row-bound request model. */
   requestedModel?: string;
+  /** Provider-reported routed model; may legitimately differ from the request. */
   routedModel?: string;
   fallbackAttempts?: number;
   finishReason?: string;
@@ -230,7 +233,12 @@ function canonicalize(value: unknown): string {
     return JSON.stringify(value);
   }
   if (Array.isArray(value)) {
-    const extraKeys = Object.keys(value).filter((key) => !/^(?:0|[1-9][0-9]*)$/u.test(key) || Number(key) >= value.length);
+    const ownNames = Object.getOwnPropertyNames(value);
+    const hiddenKeys = ownNames.filter((key) => key !== "length" && Object.getOwnPropertyDescriptor(value, key)?.enumerable !== true);
+    if (hiddenKeys.length > 0) {
+      throw new Error("canonical JSON rejects arrays with hidden non-enumerable string-keyed properties");
+    }
+    const extraKeys = ownNames.filter((key) => key !== "length" && (!/^(?:0|[1-9][0-9]*)$/u.test(key) || Number(key) >= value.length));
     if (extraKeys.length > 0 || Object.getOwnPropertySymbols(value).length > 0) {
       throw new Error("canonical JSON rejects arrays with non-index or symbol-keyed properties");
     }
@@ -243,10 +251,14 @@ function canonicalize(value: unknown): string {
   }
   if (isPlainObject(value)) {
     if (Object.getOwnPropertySymbols(value).length > 0) throw new Error("canonical JSON rejects symbol-keyed object input");
+    const ownNames = Object.getOwnPropertyNames(value);
+    if (ownNames.some((key) => Object.getOwnPropertyDescriptor(value, key)?.enumerable !== true)) {
+      throw new Error("canonical JSON rejects objects with hidden non-enumerable string-keyed properties");
+    }
     // Legacy measurement-runtime compatibility uses JavaScript's deterministic
     // UTF-16 code-unit sort here. Changing it to UTF-8 byte order would change
     // row-id digests for non-ASCII keys, so this ordering is intentional.
-    const keys = Object.keys(value).sort();
+    const keys = ownNames.sort();
     const parts: string[] = [];
     for (const key of keys) {
       parts.push(`${JSON.stringify(key)}:${canonicalize(value[key])}`);
@@ -420,7 +432,7 @@ class HostWitnessLLMProvider implements LLMProvider {
         { cause: error },
       );
     }
-    validateWitnessResult(result, this.rowId, ordinal);
+    validateWitnessResult(result, this.rowId, ordinal, request.model.modelName);
     return {
       content: result.content,
       usage: {
@@ -534,7 +546,7 @@ function validateKeyedCapability(
   if (registrations !== undefined && !isPlainObject(registrations)) {
     throw new MeasurementWorkloadError("invalid_capability", `${label} capability registrations must be a plain keyed object`);
   }
-  const keys = registrations === undefined ? [] : Object.keys(registrations).sort();
+  const keys = registrations === undefined ? [] : Object.getOwnPropertyNames(registrations).sort();
   if (manifestId === undefined) {
     if (keys.length > 0) {
       throw new MeasurementWorkloadError("invalid_capability", `${label} capability registration(s) supplied without a manifest id: ${keys.join(", ")}`);
@@ -573,7 +585,7 @@ function validateCallRequest(request: MeasurementCallRequest, inputAgentId: stri
   rejectSecretOrTransportKeys(request, "witness request");
 }
 
-function validateWitnessResult(result: MeasurementCallResult, rowId: string, ordinal: number): void {
+function validateWitnessResult(result: MeasurementCallResult, rowId: string, ordinal: number, requestedModel: string): void {
   if (!isPlainObject(result)) throw new MeasurementWorkloadError("invalid_witness_result", "witness result must be a plain object", { rowId, ordinal });
   requireExactKeys(result, RESULT_KEYS, "witness result", "invalid_witness_result");
   if (result.kind !== "perfectman-measurement-call-result" || result.schemaVersion !== 1) {
@@ -597,6 +609,19 @@ function validateWitnessResult(result: MeasurementCallResult, rowId: string, ord
     if (result[key] !== undefined && typeof result[key] !== "string") {
       throw new MeasurementWorkloadError("invalid_witness_result", `witness result ${key} must be a string when present`, { rowId, ordinal });
     }
+  }
+  // requestedModel is optional in the wire schema because some witness
+  // implementations genuinely do not report it. When it is present, however,
+  // it is a claim about the configured request rather than observed routing,
+  // so it must exactly equal the row-bound request model. model/routedModel
+  // remain unbound here because legitimate providers may report routed or
+  // fallback execution names.
+  if (result.requestedModel !== undefined && result.requestedModel !== requestedModel) {
+    throw new MeasurementWorkloadError(
+      "invalid_witness_result",
+      `witness result requestedModel ${result.requestedModel} does not exactly equal request model ${requestedModel}`,
+      { rowId, ordinal },
+    );
   }
   if (result.fallbackAttempts !== undefined && (!Number.isSafeInteger(result.fallbackAttempts) || result.fallbackAttempts < 0)) {
     throw new MeasurementWorkloadError("invalid_witness_result", "witness result fallbackAttempts must be a nonnegative safe integer when present", { rowId, ordinal });
@@ -680,7 +705,11 @@ function requireExactKeys(
   label: string,
   code: "invalid_manifest" | "invalid_capability" | "invalid_witness_result" = "invalid_manifest",
 ): void {
-  const keys = Object.keys(value).sort();
+  // Exact-shape validation must see hidden own string keys too; otherwise a
+  // non-enumerable foreign field could bypass the same boundary that rejects
+  // its enumerable spelling. Allowed optional keys are still type-checked by
+  // the caller when present.
+  const keys = Object.getOwnPropertyNames(value).sort();
   const want = [...allowed].sort();
   const extra = keys.filter((key) => !want.includes(key));
   if (extra.length > 0) {
@@ -720,26 +749,33 @@ function requireJsonObject(value: unknown, label: string): Record<string, unknow
 }
 
 function normalizedKeyText(key: string): string {
-  return key.toLowerCase().replace(/[^a-z0-9]+/gu, "");
+  return key.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/gu, "");
 }
 
 function isSecretOrTransportKey(key: string): boolean {
-  // Contiguous lowercase alphanumeric normalization intentionally ignores
-  // camel/snake/uppercase/delimiter boundaries. Provider wire authority is not
-  // measurement data, so ordinary compounds such as OPENAI_BASEURL,
-  // openai_baseurl, apiendpoint, APIENDPOINT, baseuri, and BASEURI all reduce
-  // to the same forbidden url/uri/endpoint substrings. This is conservative:
-  // fields such as imageUrl are rejected even though this repository's actual
-  // image input uses mediaType/base64, and tokenCount-style estimate metadata
-  // may be rejected when spelled with singular token. The accepted measurement
-  // token estimate uses the plural inputTokensEstimate spelling and is kept
-  // deliberately compatible with the existing provider prompt contract.
+  // Unicode compatibility normalization (NFKC), lowercasing, and contiguous
+  // ASCII alphanumeric reduction intentionally ignore compatibility,
+  // camel/snake/uppercase, and delimiter boundaries. Provider wire authority is
+  // not measurement data, so ordinary compounds such as OPENAI_BASEURL,
+  // openai_baseurl, apiendpoint, APIENDPOINT, baseuri, BASEURI, and their
+  // fullwidth compatibility variants reduce to forbidden url/uri/endpoint
+  // substrings. Accepted measurement token metadata is limited to exactly the
+  // schema spellings inputTokensEstimate, maxInputTokens, and maxOutputTokens.
+  // Those narrow exceptions do not generalize: bare tokens, accessTokens,
+  // refreshTokens, tokenCount, and every other token-containing spelling fail
+  // closed because they are ambiguous credential/material containers in a
+  // provider-wire object. Broad substring rejection is intentional here:
+  // benign-looking security is rejected because it contains uri, and imageUrl
+  // is rejected although this repository's actual image input uses
+  // mediaType/base64. The boundary prefers these visible false positives over
+  // transport or credential aliasing.
+  if (key === "inputTokensEstimate" || key === "maxInputTokens" || key === "maxOutputTokens") return false;
   const normalized = normalizedKeyText(key);
   if (normalized.includes("secret") || normalized.includes("password") || normalized.includes("authorization")) return true;
   if (normalized.includes("credentials") || normalized.includes("bearer")) return true;
   if (normalized.includes("privatekey") || normalized.includes("accesskey")) return true;
   if (normalized.includes("apikey")) return true;
-  if (/token(?!s)/u.test(normalized)) return true;
+  if (normalized.includes("token")) return true;
   if (normalized.includes("url") || normalized.includes("uri") || normalized.includes("endpoint")) return true;
   return false;
 }

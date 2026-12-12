@@ -356,6 +356,14 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       stepWrapCapabilities: { foreign: stepWrap },
     })).rejects.toMatchObject({ code: "invalid_capability" });
 
+    const hiddenRegistrations = {};
+    Object.defineProperty(hiddenRegistrations, "foreign", { value: stepWrap, enumerable: false, configurable: true });
+    await expect(executeMeasurementRow(fixtureManifest(), {
+      witness,
+      executeScenario,
+      stepWrapCapabilities: hiddenRegistrations,
+    })).rejects.toMatchObject({ code: "invalid_capability" });
+
     const named = fixtureManifest();
     named.execution = { ...named.execution, stepWrapCapabilityId: "capability-a" };
     await expect(executeMeasurementRow(named, {
@@ -405,6 +413,9 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       { nested: [{ deeper: { PROVIDER_ENDPOINT_URI: "https://provider.invalid" } }] },
       { nested: { clientSecret: "secret" } },
       { nested: { accessToken: "secret" } },
+      { nested: { accessTokens: ["secret"] } },
+      { nested: { refreshTokens: { current: "secret" } } },
+      { nested: { tokens: "secret" } },
       { nested: { OPENAI_BASEURL: "https://provider.invalid" } },
       { nested: { openai_baseurl: "https://provider.invalid" } },
       { nested: { apiendpoint: "https://provider.invalid" } },
@@ -417,6 +428,10 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       { nested: { access_key: "secret" } },
       { nested: { credentials: "secret" } },
       { nested: { bearer: "secret" } },
+      { nested: { "ＯＰＥＮＡＩ＿ＢＡＳＥＵＲＬ": "https://provider.invalid" } },
+      { nested: { "ＢＡＳＥＵＲＬ": "https://provider.invalid" } },
+      { nested: [{ deeper: [{ "ＡＣＣＥＳＳＴＯＫＥＮＳ": ["secret"] }] }] },
+      { nested: { "ＩＮＰＵＴＴＯＫＥＮＳＥＳＴＩＭＡＴＥ": 10 } },
     ];
     for (const extraBody of forbiddenBodies) {
       const { witness, requests } = witnessReturning();
@@ -433,6 +448,31 @@ describe("measurement workload boundary — machinery-only structural fixtures",
     expect(requests).toHaveLength(1);
   });
 
+  it("rejects hidden non-enumerable own data on arrays and objects instead of silently dropping it", async () => {
+    const hiddenArray = [1];
+    Object.defineProperty(hiddenArray, "hidden", { value: 2, enumerable: false, configurable: true });
+    expect(() => canonicalJson(hiddenArray)).toThrow(/hidden non-enumerable/u);
+
+    const hiddenIndexArray = [1];
+    Object.defineProperty(hiddenIndexArray, "0", { value: 2, enumerable: false, configurable: true });
+    expect(() => canonicalJson(hiddenIndexArray)).toThrow(/hidden non-enumerable/u);
+
+    const hiddenObject: Record<string, unknown> = { visible: 1 };
+    Object.defineProperty(hiddenObject, "hidden", { value: 2, enumerable: false, configurable: true });
+    expect(() => canonicalJson(hiddenObject)).toThrow(/hidden non-enumerable/u);
+
+    const manifest = fixtureManifest();
+    Object.assign(manifest.scenario, { hiddenArray, hiddenObject });
+    const { witness } = witnessReturning();
+    await expect(executeMeasurementRow(manifest, {
+      witness,
+      executeScenario: () => Promise.resolve(fixtureArtifact()),
+    })).rejects.toMatchObject({ code: "invalid_manifest" });
+
+    expect(canonicalJson([1])).toBe("[1]");
+    expect(canonicalJson({ visible: 1 })).toBe("{\"visible\":1}");
+  });
+
   it("rejects sparse arrays explicitly at every hole length without rejecting dense canonical JSON", () => {
     const lengthened = [1];
     lengthened.length = 3;
@@ -446,6 +486,25 @@ describe("measurement workload boundary — machinery-only structural fixtures",
     prototypeless["b"] = 1;
     prototypeless["a"] = [true];
     expect(canonicalJson(prototypeless)).toBe("{\"a\":[true],\"b\":1}");
+  });
+
+  it("binds present witness requestedModel exactly while allowing actual routing names to differ", async () => {
+    const foreignRequested = witnessReturning((_request, result) => {
+      result.requestedModel = "foreign-requested-model";
+    });
+    await expect(exerciseProvider(fixtureManifest(), foreignRequested.witness)).rejects.toMatchObject({ code: "invalid_witness_result" });
+    expect(foreignRequested.requests).toHaveLength(1);
+
+    const routingNames = witnessReturning((_request, result) => {
+      result.model = "foreign-actual-model";
+      result.routedModel = "foreign-routed-model";
+    });
+    await exerciseProvider(fixtureManifest(), routingNames.witness);
+    expect(routingNames.requests).toHaveLength(1);
+
+    const omitted = witnessReturning();
+    await exerciseProvider(fixtureManifest(), omitted.witness);
+    expect(omitted.requests).toHaveLength(1);
   });
 
   it("rejects malformed optional witness result fields and accepts exactly typed present fields", async () => {
@@ -464,6 +523,12 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       await expect(exerciseProvider(fixtureManifest(), harness.witness)).rejects.toMatchObject({ code: "invalid_witness_result" });
       expect(harness.requests).toHaveLength(1);
     }
+
+    const hiddenForeign = witnessReturning((_request, result) => {
+      Object.defineProperty(result, "hiddenForeign", { value: true, enumerable: false, configurable: true });
+    });
+    await expect(exerciseProvider(fixtureManifest(), hiddenForeign.witness)).rejects.toMatchObject({ code: "invalid_witness_result" });
+    expect(hiddenForeign.requests).toHaveLength(1);
 
     const valid = witnessReturning((_request, result) => {
       result.requestedModel = "fixture-model";

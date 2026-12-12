@@ -675,8 +675,9 @@ export function scenarioToConfig(
   };
 }
 
-/** Builds the LLM config for local/frontier runs (DeepSeek or any
- *  OpenAI-compatible endpoint). Secrets come from env vars only. */
+/** Builds a measurement-only persona prompt profile fixture. This is not an
+ * LLM transport configuration and has no endpoint, credential, or environment
+ * fallback; provider construction remains an explicit host capability. */
 function genericProfile(persona: import("@perfectman/shared").PersonaConfig): PersonaPromptProfile {
   return {
     personaId: persona.id,

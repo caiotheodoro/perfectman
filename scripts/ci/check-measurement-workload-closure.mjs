@@ -113,10 +113,32 @@ function unsupportedExports(reason) {
   return { unsupported: reason };
 }
 
+function canonicalPackageExportTarget(target) {
+  // Package export targets are resolved lexically before path.join. Accept only
+  // an already-canonical POSIX relative spelling so normalization cannot turn a
+  // declared dist target into a different inventoried file. This deliberately
+  // rejects empty/dot/dotdot segments, repeated separators, backslashes,
+  // percent-encoded lexical aliases, URL-significant/query/fragment characters,
+  // whitespace/control/non-ASCII characters, drive/stream-like colons, and
+  // dot-only/trailing-dot aliases even when a particular host runtime or
+  // filesystem would treat some of them as ordinary filenames.
+  if (!target.startsWith("./")) return false;
+  if (/[^\x21-\x7e]/u.test(target) || /[\\%:?#]/u.test(target)) return false;
+  const segments = target.split("/");
+  if (segments[0] !== "." || segments.length < 3) return false;
+  return segments.slice(1).every((segment) =>
+    segment.length > 0
+    && !/^\.+$/u.test(segment)
+    && !segment.endsWith(".")
+    && !/^[A-Za-z]:$/u.test(segment)
+  );
+}
+
 function exportTargetValue(value) {
   if (typeof value === "string") {
     if (!value.startsWith("./")) return unsupportedExports("export-target-not-relative");
     if (value.includes("*")) return unsupportedExports("pattern-export-unsupported");
+    if (!canonicalPackageExportTarget(value)) return unsupportedExports("noncanonical-export-target");
     return { target: value };
   }
   if (Array.isArray(value) || value === null || typeof value !== "object") {
@@ -319,7 +341,7 @@ function scanText(file, text) {
   // lexically. Object/type member keys are not references merely because their
   // property spelling matches a root (for example the measurement surface's
   // eval property); shorthand properties and binding identifiers remain refs.
-  const AMBIENT_ROOTS = new Set(["process", "globalThis", "eval", "Function", "Reflect", "fetch", "WebSocket", "require", "createRequire"]);
+  const AMBIENT_ROOTS = new Set(["process", "global", "globalThis", "eval", "Function", "Reflect", "fetch", "WebSocket", "require", "createRequire"]);
 
   function isPropertyKeyRatherThanReference(node) {
     const parent = node.parent;
@@ -487,8 +509,64 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
+function parseVersionCoreAt(text, start) {
+  const match = /^([0-9]+)\.([0-9]+)\.([0-9]+)/u.exec(text.slice(start));
+  if (!match) return null;
+  if (match.slice(1).some((component) => component.length > 1 && component.startsWith("0"))) return null;
+  return {
+    components: [BigInt(match[1]), BigInt(match[2]), BigInt(match[3])],
+    baseVersion: match[0],
+    end: start + match[0].length,
+  };
+}
+
+function parsePeerGroup(text, start) {
+  if (text[start] !== "(") return null;
+  let position = start + 1;
+  const nameMatch = /^(?:@[A-Za-z0-9._~-]+\/[A-Za-z0-9._~-]+|[A-Za-z0-9._~-]+)@/u.exec(text.slice(position));
+  if (!nameMatch) return null;
+  const peerName = nameMatch[0].slice(0, -1);
+  position += nameMatch[0].length;
+  const versionStart = position;
+  const core = parseVersionCoreAt(text, position);
+  if (!core) return null;
+  position = core.end;
+  while (text[position] === "(") {
+    const nested = parsePeerGroup(text, position);
+    if (!nested) return null;
+    position = nested.end;
+  }
+  if (text[position] !== ")") return null;
+  return {
+    peer: `${peerName}@${text.slice(versionStart, position)}`,
+    end: position + 1,
+  };
+}
+
+// Validate the concrete pnpm peer-suffix grammar used in this lockfile instead
+// of blindly stripping a trailing parenthesis pair. The supported production
+// version contract remains exact x.y.z; each suffix is one or more nonempty,
+// balanced parenthesized peerName@x.y.z occurrences, recursively allowing the
+// same concrete peer suffixes on those peer versions. Anything empty,
+// unbalanced, malformed, prerelease/range-like, or otherwise outside that
+// documented subset is rejected rather than approximated.
+function parsePeerSuffixedVersion(version) {
+  const text = String(version);
+  const core = parseVersionCoreAt(text, 0);
+  if (!core) return null;
+  let position = core.end;
+  const peers = [];
+  while (position < text.length) {
+    const group = parsePeerGroup(text, position);
+    if (!group) return null;
+    peers.push(group.peer);
+    position = group.end;
+  }
+  return { baseVersion: core.baseVersion, components: core.components, peers };
+}
+
 function stripPeerSuffix(version) {
-  return String(version).replace(/\(.*\)$/u, "");
+  return parsePeerSuffixedVersion(version)?.baseVersion ?? null;
 }
 
 function lockKey(name, version) {
@@ -496,14 +574,14 @@ function lockKey(name, version) {
 }
 
 function parseSimpleVersion(version) {
-  const match = /^([0-9]+)\.([0-9]+)\.([0-9]+)$/u.exec(version);
-  if (!match) return null;
-  return [Number(match[1]), Number(match[2]), Number(match[3])];
+  const parsed = parseVersionCoreAt(String(version), 0);
+  return parsed !== null && parsed.end === String(version).length ? parsed.components : null;
 }
 
 function compareSimpleVersions(left, right) {
   for (let index = 0; index < 3; index += 1) {
-    if (left[index] !== right[index]) return left[index] - right[index];
+    if (left[index] < right[index]) return -1;
+    if (left[index] > right[index]) return 1;
   }
   return 0;
 }
@@ -512,20 +590,21 @@ function compareSimpleVersions(left, right) {
 // workspace:* production specifiers. Do not pretend to solve arbitrary semver:
 // every other range/operator is a consistency failure rather than a guess.
 function simpleVersionSatisfiesSpecifier(specifier, lockedVersionWithPeerSuffix) {
-  const lockedVersion = stripPeerSuffix(lockedVersionWithPeerSuffix);
-  const locked = parseSimpleVersion(lockedVersion);
-  if (!locked) return { ok: false, reason: `unsupported or non-exact locked version ${JSON.stringify(lockedVersionWithPeerSuffix)}` };
+  const parsedLocked = parsePeerSuffixedVersion(lockedVersionWithPeerSuffix);
+  if (!parsedLocked) return { ok: false, reason: `unsupported, malformed, or non-exact locked version/peer suffix ${JSON.stringify(lockedVersionWithPeerSuffix)}` };
+  const lockedVersion = parsedLocked.baseVersion;
+  const locked = parsedLocked.components;
   if (specifier.startsWith("^")) {
     const base = parseSimpleVersion(specifier.slice(1));
     if (!base) return { ok: false, reason: `unsupported caret specifier ${JSON.stringify(specifier)}` };
     if (compareSimpleVersions(locked, base) < 0) return { ok: false, reason: `locked version ${lockedVersion} is below caret base ${specifier}` };
     const upper = [...base];
-    if (base[0] > 0) {
-      upper[0] += 1; upper[1] = 0; upper[2] = 0;
-    } else if (base[1] > 0) {
-      upper[1] += 1; upper[2] = 0;
+    if (base[0] > 0n) {
+      upper[0] += 1n; upper[1] = 0n; upper[2] = 0n;
+    } else if (base[1] > 0n) {
+      upper[1] += 1n; upper[2] = 0n;
     } else {
-      upper[2] += 1;
+      upper[2] += 1n;
     }
     if (compareSimpleVersions(locked, upper) >= 0) return { ok: false, reason: `locked version ${lockedVersion} is outside caret specifier ${specifier}` };
     return { ok: true };
@@ -548,8 +627,12 @@ function externalProductionClosure(startPackagePath, lock, manifests, consistenc
 
   function addExternal(name, version, dependencyPath, dependencyKind) {
     const key = lockKey(name, version);
-    const baseKey = lockKey(name, stripPeerSuffix(version));
-    const base = lock.packages?.[baseKey];
+    const parsedVersion = parsePeerSuffixedVersion(version);
+    if (!parsedVersion) {
+      fail(`external production entry ${key} has an unsupported, malformed, or non-exact version/peer suffix`);
+    }
+    const baseKey = lockKey(name, parsedVersion?.baseVersion ?? version);
+    const base = parsedVersion ? lock.packages?.[baseKey] : null;
     if (!externals.has(key)) {
       if (!base) fail(`external production entry ${key} has no lockfile package resolution at ${baseKey}`);
       if (typeof base?.resolution?.integrity !== "string" || base.resolution.integrity.length === 0) {
@@ -678,6 +761,13 @@ const cp = process.getBuiltinModule("node:child_process");
 const { env: destructuredEnv } = process; destructuredEnv.X;
 const { fetch: destructuredFetch } = globalThis; destructuredFetch("https://example.invalid");
 const mutationG = globalThis; mutationG.process.env.X;
+const mutationNodeGlobal = global; mutationNodeGlobal.process.env.X;
+global.process.exit(1);
+global["process"].exit(1);
+global.fetch("https://example.invalid");
+global.eval("1+1");
+const cpThroughGlobal = global.process.getBuiltinModule("node:child_process"); cpThroughGlobal.execSync("true");
+const FThroughGlobal = global.Reflect.construct(global.Function, ["return 1"]); FThroughGlobal();
 Reflect.apply(eval, null, ["1+1"]);
 Reflect.construct(Function, ["return 1"]);
 new WebSocket("wss://example.invalid");
@@ -693,7 +783,7 @@ export { typedSurface as eval };
   if (runtimeSpecs.includes("type-only") || runtimeSpecs.includes("type-export")) failures.push("type-only import/export became a runtime edge");
   if (!typeSpecs.includes("type-only") || !typeSpecs.includes("type-export") || !typeSpecs.includes("mixed")) failures.push("type closure edges missing");
   if (scanned.dynamicImports.length !== 1) failures.push("exactly one AST dynamic import was not detected");
-  for (const root of ["process", "globalThis", "eval", "Function", "Reflect", "fetch", "WebSocket", "require", "createRequire"]) {
+  for (const root of ["process", "global", "globalThis", "eval", "Function", "Reflect", "fetch", "WebSocket", "require", "createRequire"]) {
     if (!scanned.ambientFindings.some((finding) => finding.kind === `ambient-root:${root}`)) failures.push(`ambient root ${root} finding missing`);
   }
   // Two executable eval identifier references exist (`(0, eval)` and the
@@ -702,6 +792,20 @@ export { typedSurface as eval };
   // a third finding.
   if (scanned.ambientFindings.filter((finding) => finding.kind === "ambient-root:eval").length !== 2) {
     failures.push("eval property/export key distinction failed");
+  }
+  const benignKeyScan = scanText(fixture, `
+import type { process as typeOnlyProcess } from "type-only-process";
+import { global as importedGlobalKey } from "key-fixture";
+const keySurface = { global: 1, process: 2, eval: 3 };
+type KeySurfaceType = { global: string; process: string };
+export { keySurface as global };
+const commentAndStringOnly = "global.process.exit(1); process.fetch eval";
+// global.process.exit(1); globalThis.fetch("https://example.invalid")
+void keySurface;
+void importedGlobalKey;
+`);
+  if (benignKeyScan.ambientFindings.length !== 0) {
+    failures.push(`property/comment/string/type-only ambient spellings were falsely rejected: ${JSON.stringify(benignKeyScan.ambientFindings)}`);
   }
   return failures;
 }
