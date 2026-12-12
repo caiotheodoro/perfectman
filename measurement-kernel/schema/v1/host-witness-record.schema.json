@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schema": "http://json-schema.org/draft-07/schema#",
   "schemaVersion": 1,
   "contractKind": "perfectman-host-witness-record-v1",
   "title": "Authoritative host witness transcript record",
@@ -43,7 +43,8 @@
       "type": "string"
     },
     "ingestedAt": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^(?:(?!0000)[0-9]{4}-(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12][0-9]|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[13579][26]|[2468][048])|(?:0[48]|[13579][26]|[2468][048])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$"
     },
     "rawFrameSha256": {
       "type": "string"
@@ -146,145 +147,405 @@
           ]
         },
         "payload": {
-          "type": "object"
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {}
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "servedModelId",
+                "inputDigest",
+                "maxOutputTokens",
+                "sampling"
+              ],
+              "properties": {
+                "servedModelId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "inputDigest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "maxOutputTokens": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "sampling": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "temperatureMilli",
+                    "topPMilli"
+                  ],
+                  "properties": {
+                    "temperatureMilli": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "topPMilli": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "eventOrdinal"
+              ],
+              "properties": {
+                "eventOrdinal": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "acceptedModelCalls"
+              ],
+              "properties": {
+                "acceptedModelCalls": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scenarioComplete",
+                "acceptedModelCalls"
+              ],
+              "properties": {
+                "scenarioComplete": {
+                  "const": true
+                },
+                "acceptedModelCalls": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "errorClass"
+              ],
+              "properties": {
+                "errorClass": {
+                  "enum": [
+                    "boot-failure",
+                    "unexpected-exit",
+                    "agent-version-mismatch",
+                    "output-write-attempt",
+                    "network-route-attempt"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "noteClass"
+              ],
+              "properties": {
+                "noteClass": {
+                  "enum": [
+                    "machinery-control",
+                    "synthetic-marker"
+                  ]
+                }
+              }
+            }
+          ]
         }
       },
-      "x-discriminatedPayload": {
-        "discriminator": "witnessKind",
-        "payloadProperty": "payload",
-        "contracts": {
-          "row-open-ack": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [],
-            "properties": {}
-          },
-          "model-call-request": {
-            "type": "object",
-            "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
             "required": [
-              "servedModelId",
-              "inputDigest",
-              "maxOutputTokens",
-              "sampling"
+              "witnessKind"
             ],
             "properties": {
-              "servedModelId": {
-                "type": "string",
-                "minLength": 1
-              },
-              "inputDigest": {
-                "type": "string",
-                "pattern": "^[0-9a-f]{64}$"
-              },
-              "maxOutputTokens": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 9007199254740991
-              },
-              "sampling": {
+              "witnessKind": {
+                "const": "row-open-ack"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "payload"
+            ],
+            "properties": {
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "witnessKind"
+            ],
+            "properties": {
+              "witnessKind": {
+                "const": "model-call-request"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "payload"
+            ],
+            "properties": {
+              "payload": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "temperatureMilli",
-                  "topPMilli"
+                  "servedModelId",
+                  "inputDigest",
+                  "maxOutputTokens",
+                  "sampling"
                 ],
                 "properties": {
-                  "temperatureMilli": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 1000
+                  "servedModelId": {
+                    "type": "string",
+                    "minLength": 1
                   },
-                  "topPMilli": {
+                  "inputDigest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "maxOutputTokens": {
                     "type": "integer",
-                    "minimum": 0,
-                    "maximum": 1000
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "sampling": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "temperatureMilli",
+                      "topPMilli"
+                    ],
+                    "properties": {
+                      "temperatureMilli": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "topPMilli": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      }
+                    }
                   }
                 }
               }
             }
-          },
-          "scenario-event": {
-            "type": "object",
-            "additionalProperties": false,
+          }
+        },
+        {
+          "if": {
             "required": [
-              "eventOrdinal"
+              "witnessKind"
             ],
             "properties": {
-              "eventOrdinal": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 9007199254740991
+              "witnessKind": {
+                "const": "scenario-event"
               }
             }
           },
-          "scenario-complete": {
-            "type": "object",
-            "additionalProperties": false,
+          "then": {
             "required": [
-              "acceptedModelCalls"
+              "payload"
             ],
             "properties": {
-              "acceptedModelCalls": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "eventOrdinal"
+                ],
+                "properties": {
+                  "eventOrdinal": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "witnessKind"
+            ],
+            "properties": {
+              "witnessKind": {
+                "const": "scenario-complete"
               }
             }
           },
-          "row-close-request": {
-            "type": "object",
-            "additionalProperties": false,
+          "then": {
             "required": [
-              "scenarioComplete",
-              "acceptedModelCalls"
+              "payload"
             ],
             "properties": {
-              "scenarioComplete": {
-                "const": true
-              },
-              "acceptedModelCalls": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "acceptedModelCalls"
+                ],
+                "properties": {
+                  "acceptedModelCalls": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "witnessKind"
+            ],
+            "properties": {
+              "witnessKind": {
+                "const": "row-close-request"
               }
             }
           },
-          "world-error": {
-            "type": "object",
-            "additionalProperties": false,
+          "then": {
             "required": [
-              "errorClass"
+              "payload"
             ],
             "properties": {
-              "errorClass": {
-                "enum": [
-                  "boot-failure",
-                  "unexpected-exit",
-                  "agent-version-mismatch",
-                  "output-write-attempt",
-                  "network-route-attempt"
-                ]
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scenarioComplete",
+                  "acceptedModelCalls"
+                ],
+                "properties": {
+                  "scenarioComplete": {
+                    "const": true
+                  },
+                  "acceptedModelCalls": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "witnessKind"
+            ],
+            "properties": {
+              "witnessKind": {
+                "const": "world-error"
               }
             }
           },
-          "fixture-note": {
-            "type": "object",
-            "additionalProperties": false,
+          "then": {
             "required": [
-              "noteClass"
+              "payload"
             ],
             "properties": {
-              "noteClass": {
-                "enum": [
-                  "machinery-control",
-                  "synthetic-marker"
-                ]
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "errorClass"
+                ],
+                "properties": {
+                  "errorClass": {
+                    "enum": [
+                      "boot-failure",
+                      "unexpected-exit",
+                      "agent-version-mismatch",
+                      "output-write-attempt",
+                      "network-route-attempt"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "witnessKind"
+            ],
+            "properties": {
+              "witnessKind": {
+                "const": "fixture-note"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "payload"
+            ],
+            "properties": {
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "noteClass"
+                ],
+                "properties": {
+                  "noteClass": {
+                    "enum": [
+                      "machinery-control",
+                      "synthetic-marker"
+                    ]
+                  }
+                }
               }
             }
           }
         }
-      }
+      ]
     },
     "invalidationReason": {
       "type": [
@@ -295,6 +556,5 @@
     "recordSha256": {
       "type": "string"
     }
-  },
-  "x-chain-rule": "recordSha256 is sha256 of canonical record without recordSha256; prevRecordSha256 forms the host-local chain"
+  }
 }

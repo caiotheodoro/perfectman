@@ -1,4 +1,6 @@
+use perfectman_measurement_kernel::capability::capability_digest;
 use perfectman_measurement_kernel::cpu::CpuLedger;
+use perfectman_measurement_kernel::custody::{artifacts_json, collect_output_artifacts};
 use perfectman_measurement_kernel::error::InvalidationReason;
 use perfectman_measurement_kernel::fixture_epoch::{
     run_fixture_epoch, Expectation, FixtureEpochConfig,
@@ -6,7 +8,9 @@ use perfectman_measurement_kernel::fixture_epoch::{
 use perfectman_measurement_kernel::inventory::{
     parse_inventory, validate_controlled_relative_path, verify_inventory_files,
 };
-use perfectman_measurement_kernel::json::{canonical_json, obj, parse_strict_json, s, Json};
+use perfectman_measurement_kernel::json::{
+    canonical_json, obj, parse_strict_json, parse_strict_jsonl, s, Json,
+};
 use perfectman_measurement_kernel::row::RowKey;
 use perfectman_measurement_kernel::schema::validate_embedded_schema;
 use perfectman_measurement_kernel::seal::verify_epoch_output;
@@ -206,16 +210,91 @@ fn strict_json_rejects_duplicate_nested_keys_and_non_integer_numbers() {
     let duplicate = br#"{"outer":{"x":1,"x":2}}"#;
     let error = parse_strict_json(duplicate).unwrap_err();
     assert_eq!(error.reason, InvalidationReason::DuplicateJsonKey);
-    let float = br#"{"x":1.5}"#;
-    assert_eq!(
-        parse_strict_json(float).unwrap_err().reason,
-        InvalidationReason::TypeMismatch
-    );
+    for non_integer_lexeme in [
+        br#"{"x":1.5}"#.as_slice(),
+        br#"{"x":1.0}"#.as_slice(),
+        br#"{"x":1e0}"#.as_slice(),
+    ] {
+        assert_eq!(
+            parse_strict_json(non_integer_lexeme).unwrap_err().reason,
+            InvalidationReason::TypeMismatch
+        );
+    }
     let overflow = br#"{"x":9223372036854775808}"#;
     assert_eq!(
         parse_strict_json(overflow).unwrap_err().reason,
         InvalidationReason::TypeMismatch
     );
+}
+
+#[test]
+fn standard_composition_keywords_have_exact_boolean_semantics() {
+    let one_of = r#"{"oneOf":[{"type":"string"},{"minLength":1}]}"#;
+    let error = validate_embedded_schema(one_of, &s("x")).unwrap_err();
+    assert_eq!(error.detail_class, "schema:oneOf-multiple-matched");
+    let disjoint_one_of = r#"{"oneOf":[{"const":"a"},{"const":"b"}]}"#;
+    validate_embedded_schema(disjoint_one_of, &s("a")).unwrap();
+    let error = validate_embedded_schema(disjoint_one_of, &s("c")).unwrap_err();
+    assert_eq!(error.detail_class, "schema:oneOf-zero-matched");
+
+    let not_schema = r#"{"not":{"const":"forbidden"}}"#;
+    validate_embedded_schema(not_schema, &s("allowed")).unwrap();
+    assert_eq!(
+        validate_embedded_schema(not_schema, &s("forbidden"))
+            .unwrap_err()
+            .detail_class,
+        "schema:not-matched"
+    );
+    let unique_schema = r#"{"type":"array","uniqueItems":true}"#;
+    let unique_values = parse_strict_json(br#"["a","b"]"#).unwrap();
+    let duplicate_values = parse_strict_json(br#"["a","a"]"#).unwrap();
+    validate_embedded_schema(unique_schema, &unique_values).unwrap();
+    assert_eq!(
+        validate_embedded_schema(unique_schema, &duplicate_values)
+            .unwrap_err()
+            .detail_class,
+        "schema:unique-items-duplicate"
+    );
+
+    let conditional = r#"{"if":{"required":["kind"],"properties":{"kind":{"const":"a"}}},"then":{"required":["x"]},"else":{"required":["y"]}}"#;
+    let valid_then = parse_strict_json(br#"{"kind":"a","x":1}"#).unwrap();
+    let valid_else = parse_strict_json(br#"{"kind":"b","y":1}"#).unwrap();
+    let invalid_then = parse_strict_json(br#"{"kind":"a"}"#).unwrap();
+    let invalid_else = parse_strict_json(br#"{"kind":"b"}"#).unwrap();
+    validate_embedded_schema(conditional, &valid_then).unwrap();
+    validate_embedded_schema(conditional, &valid_else).unwrap();
+    assert!(validate_embedded_schema(conditional, &invalid_then).is_err());
+    assert!(validate_embedded_schema(conditional, &invalid_else).is_err());
+
+    let common =
+        parse_strict_json(include_str!("../schema/v1/common.schema.json").as_bytes()).unwrap();
+    let timestamp_pattern = common.as_object().unwrap()["properties"]
+        .as_object()
+        .unwrap()["canonicalTimestamp"]
+        .as_object()
+        .unwrap()["pattern"]
+        .as_str()
+        .unwrap();
+    let timestamp_schema = canonical_json(&obj([
+        ("type", s("string")),
+        ("pattern", s(timestamp_pattern)),
+    ]));
+    for valid in [
+        "0001-01-01T00:00:00.000Z",
+        "2024-02-29T23:59:59.999Z",
+        "2000-02-29T00:00:00.000Z",
+    ] {
+        validate_embedded_schema(&timestamp_schema, &s(valid)).unwrap();
+    }
+    for invalid in [
+        "2026-99-99T99:99:99.999Z",
+        "2023-02-29T00:00:00.000Z",
+        "1900-02-29T00:00:00.000Z",
+        "0000-01-01T00:00:00.000Z",
+        "2024-01-01T00:00:60.000Z",
+    ] {
+        assert!(validate_embedded_schema(&timestamp_schema, &s(invalid)).is_err());
+    }
 }
 
 #[test]
@@ -785,6 +864,80 @@ fn output_chmod_only_evasion_is_detected() {
     assert_eq!(error.detail_class, "sealed-artifact-mode-mismatch");
 }
 
+#[cfg(unix)]
+#[test]
+fn output_root_chmod_only_mutation_is_typed() {
+    use std::os::unix::fs::PermissionsExt;
+    let (_root, summary) = run_ops("tamper-root-chmod", VALID_OPS, Expectation::Pass);
+    let mut permissions = fs::metadata(&summary.output_root).unwrap().permissions();
+    permissions.set_mode(0o777);
+    fs::set_permissions(&summary.output_root, permissions).unwrap();
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(error.reason, InvalidationReason::OutputCustodyViolation);
+    assert_eq!(error.detail_class, "sealed-output-root-mode-mismatch");
+}
+
+#[cfg(unix)]
+#[test]
+fn symlinked_inventory_input_root_and_nested_parent_fail_closed() {
+    use std::os::unix::fs::symlink;
+
+    let (_root, config) = write_case("input-root-symlink", VALID_OPS);
+    let real = unique_root("input-root-real");
+    fs::create_dir(&real).unwrap();
+    for name in [
+        "inventory.json",
+        "script.json",
+        "synthetic-input.bin",
+        "workload-image.bin",
+        "inference-image.bin",
+    ] {
+        fs::copy(
+            config.inventory_path.parent().unwrap().join(name),
+            real.join(name),
+        )
+        .unwrap();
+    }
+    let link = unique_root("input-root-link");
+    symlink(&real, &link).unwrap();
+    let mut symlinked = config.clone();
+    symlinked.inventory_path = link.join("inventory.json");
+    symlinked.script_path = link.join("script.json");
+    symlinked.output_root = unique_root("input-root-symlink-output");
+    let error = run_fixture_epoch(&symlinked).unwrap_err();
+    assert_eq!(error.reason, InvalidationReason::InventoryPathAttack);
+    assert_eq!(error.detail_class, "input-root-symlink-rejected");
+    assert!(!symlinked.output_root.exists());
+
+    // A nested parent symlink beneath an otherwise real controlled root is
+    // likewise rejected before the controlled final file open.
+    let nested = _root.join("nested");
+    let outside = unique_root("nested-parent-outside");
+    fs::create_dir(&outside).unwrap();
+    fs::copy(
+        _root.join("synthetic-input.bin"),
+        outside.join("synthetic-input.bin"),
+    )
+    .unwrap();
+    symlink(&outside, &nested).unwrap();
+    let mut inventory = parse_strict_json(&fs::read(&config.inventory_path).unwrap()).unwrap();
+    let inventory_object = json_object_mut(&mut inventory);
+    let entries = match inventory_object.get_mut("entries") {
+        Some(Json::Array(entries)) => entries,
+        _ => panic!("entries must be array"),
+    };
+    for entry in entries {
+        let entry = json_object_mut(entry);
+        if entry.get("path").and_then(Json::as_str) == Some("synthetic-input.bin") {
+            entry.insert("path".to_owned(), s("nested/synthetic-input.bin"));
+        }
+    }
+    let inventory = parse_inventory(inventory).unwrap();
+    let error = verify_inventory_files(&inventory, &_root).unwrap_err();
+    assert_eq!(error.reason, InvalidationReason::InventoryPathAttack);
+    assert_eq!(error.detail_class, "parent-not-real-directory");
+}
+
 #[test]
 fn fixture_cannot_claim_isolation_or_measurement_admissibility() {
     let (_root, config) = write_case("fixture-isolation-claim", VALID_OPS);
@@ -842,6 +995,268 @@ fn schema_contracts_have_no_required_but_undeclared_closed_fields_recursively() 
 
 fn write_json_artifact(path: &std::path::Path, value: &Json) {
     fs::write(path, format!("{}\n", canonical_json(value))).unwrap();
+}
+
+fn json_object_mut(value: &mut Json) -> &mut std::collections::BTreeMap<String, Json> {
+    match value {
+        Json::Object(object) => object,
+        _ => panic!("value must be an object"),
+    }
+}
+
+fn rewrite_anchored_transcript(root: &std::path::Path, genesis: &str) -> (String, String, u64) {
+    let path = root.join("transcript/host-witness.jsonl");
+    let mut records = parse_strict_jsonl(&fs::read(&path).unwrap()).unwrap();
+    let mut prior = genesis.to_owned();
+    for record in &mut records {
+        let object = json_object_mut(record);
+        object.insert("prevRecordSha256".to_owned(), s(&prior));
+        object.remove("recordSha256");
+        let recomputed = sha256_hex(canonical_json(&Json::Object(object.clone())).as_bytes());
+        object.insert("recordSha256".to_owned(), s(&recomputed));
+        prior = recomputed;
+    }
+    let mut bytes = Vec::new();
+    for record in &records {
+        bytes.extend_from_slice(canonical_json(record).as_bytes());
+        bytes.push(b'\n');
+    }
+    fs::write(&path, &bytes).unwrap();
+    (prior, sha256_hex(&bytes), bytes.len() as u64)
+}
+
+fn reanchor_epoch_output(root: &std::path::Path) {
+    let capability_path = root.join("control/capability-report.json");
+    let capability = parse_strict_json(&fs::read(&capability_path).unwrap()).unwrap();
+    let capability_digest = capability_digest(&capability).unwrap();
+    let schema_bundle =
+        parse_strict_json(&fs::read(root.join("control/schema-bundle.json")).unwrap()).unwrap();
+    let seal_path = root.join("seal/epoch-seal.json");
+    let mut seal = parse_strict_json(&fs::read(&seal_path).unwrap()).unwrap();
+    let epoch_id = seal
+        .get("epochId")
+        .and_then(Json::as_str)
+        .unwrap()
+        .to_owned();
+    let inventory_digest = seal
+        .get("inputInventoryDigest")
+        .and_then(Json::as_str)
+        .unwrap()
+        .to_owned();
+    let genesis_document = obj([
+        ("domain", s("perfectman-host-witness-genesis-v1")),
+        ("epochId", s(epoch_id)),
+        ("inventoryDigest", s(inventory_digest)),
+        ("capabilityReportDigest", s(&capability_digest)),
+        (
+            "schemaBundleDigest",
+            schema_bundle
+                .get("schemaBundleDigest")
+                .cloned()
+                .unwrap_or(Json::Null),
+        ),
+    ]);
+    let genesis = sha256_hex(canonical_json(&genesis_document).as_bytes());
+    let (tip, transcript_sha256, transcript_len) = rewrite_anchored_transcript(root, &genesis);
+    let artifacts = artifacts_json(&collect_output_artifacts(root, false).unwrap());
+    {
+        let seal_object = json_object_mut(&mut seal);
+        seal_object.insert("artifacts".to_owned(), artifacts);
+        seal_object.insert("capabilityReportDigest".to_owned(), s(&capability_digest));
+        let transcript = match seal_object.get_mut("transcript") {
+            Some(Json::Object(transcript)) => transcript,
+            _ => panic!("seal transcript must be object"),
+        };
+        transcript.insert("genesisSha256".to_owned(), s(genesis));
+        transcript.insert("tipSha256".to_owned(), s(tip));
+        transcript.insert("sha256".to_owned(), s(transcript_sha256));
+        transcript.insert(
+            "bytes".to_owned(),
+            perfectman_measurement_kernel::json::i(transcript_len as i64),
+        );
+    }
+    write_json_artifact(&seal_path, &seal);
+}
+
+fn mutate_json_object_file(
+    path: &std::path::Path,
+    mutate: impl Fn(&mut std::collections::BTreeMap<String, Json>),
+) {
+    let mut value = parse_strict_json(&fs::read(path).unwrap()).unwrap();
+    mutate(json_object_mut(&mut value));
+    write_json_artifact(path, &value);
+}
+
+fn backend_object_mut<'a>(
+    capability: &'a mut std::collections::BTreeMap<String, Json>,
+    name: &str,
+) -> &'a mut std::collections::BTreeMap<String, Json> {
+    let backends = match capability.get_mut("backends") {
+        Some(Json::Array(backends)) => backends,
+        _ => panic!("capability backends must be array"),
+    };
+    for backend in backends.iter_mut() {
+        let matches = backend.get("backend").and_then(Json::as_str) == Some(name);
+        if matches {
+            return json_object_mut(backend);
+        }
+    }
+    panic!("missing backend {name}");
+}
+
+fn verify_consistently_reanchored_mutation(
+    label: &str,
+    mutate_capability: impl Fn(&mut std::collections::BTreeMap<String, Json>),
+    mutate_seal: impl Fn(&mut std::collections::BTreeMap<String, Json>),
+) -> Result<(), perfectman_measurement_kernel::error::KernelError> {
+    let (_root, summary) = run_ops(label, VALID_OPS, Expectation::Pass);
+    mutate_json_object_file(
+        &summary.output_root.join("control/capability-report.json"),
+        mutate_capability,
+    );
+    mutate_json_object_file(
+        &summary.output_root.join("seal/epoch-seal.json"),
+        mutate_seal,
+    );
+    reanchor_epoch_output(&summary.output_root);
+    verify_epoch_output(&summary.output_root)
+}
+
+#[test]
+fn consistently_reanchored_output_rewrites_cannot_launder_backend_ontology() {
+    let control = verify_consistently_reanchored_mutation("reanchored-control", |_| {}, |_| {});
+    assert!(control.is_ok(), "unmodified re-anchored control must pass");
+
+    let fixture_isolation = verify_consistently_reanchored_mutation(
+        "reanchored-fixture-isolation",
+        |capability| {
+            backend_object_mut(capability, "fixture")
+                .insert("hardwareIsolation".to_owned(), Json::Bool(true));
+        },
+        |seal| {
+            seal.insert("hardwareIsolation".to_owned(), Json::Bool(true));
+        },
+    )
+    .unwrap_err();
+    assert_eq!(
+        fixture_isolation.detail_class,
+        "capability-backend-state-not-closed-v1"
+    );
+
+    let invented_class = verify_consistently_reanchored_mutation(
+        "reanchored-invented-class",
+        |capability| {
+            backend_object_mut(capability, "fixture")
+                .insert("isolationClass".to_owned(), s("invented-class"));
+        },
+        |_| {},
+    )
+    .unwrap_err();
+    assert_eq!(
+        invented_class.detail_class,
+        "capability-backend-state-not-closed-v1"
+    );
+
+    let zero_usable = verify_consistently_reanchored_mutation(
+        "reanchored-zero-usable",
+        |capability| {
+            backend_object_mut(capability, "fixture")
+                .insert("usable".to_owned(), Json::Bool(false));
+        },
+        |_| {},
+    )
+    .unwrap_err();
+    assert_eq!(
+        zero_usable.detail_class,
+        "capability-backend-state-not-closed-v1"
+    );
+
+    let two_usable = verify_consistently_reanchored_mutation(
+        "reanchored-two-usable",
+        |capability| {
+            backend_object_mut(capability, "firecracker")
+                .insert("usable".to_owned(), Json::Bool(true));
+        },
+        |_| {},
+    )
+    .unwrap_err();
+    assert_eq!(
+        two_usable.detail_class,
+        "capability-backend-state-not-closed-v1"
+    );
+
+    let firecracker_laundering = verify_consistently_reanchored_mutation(
+        "reanchored-firecracker-laundering",
+        |capability| {
+            let firecracker = backend_object_mut(capability, "firecracker");
+            firecracker.insert("available".to_owned(), Json::Bool(true));
+            firecracker.insert("usable".to_owned(), Json::Bool(true));
+            firecracker.insert("hardwareIsolation".to_owned(), Json::Bool(true));
+        },
+        |seal| {
+            seal.insert("sealType".to_owned(), s("valid-complete"));
+            seal.insert("hardwareIsolation".to_owned(), Json::Bool(true));
+            seal.insert("scientificAdmissibility".to_owned(), s("not-established"));
+        },
+    )
+    .unwrap_err();
+    assert_eq!(
+        firecracker_laundering.detail_class,
+        "capability-backend-state-not-closed-v1"
+    );
+
+    let availability_incoherent = verify_consistently_reanchored_mutation(
+        "reanchored-firecracker-availability-incoherent",
+        |capability| {
+            let firecracker = backend_object_mut(capability, "firecracker");
+            let available = firecracker
+                .get("available")
+                .and_then(Json::as_bool)
+                .expect("generated availability bit");
+            firecracker.insert("available".to_owned(), Json::Bool(!available));
+        },
+        |_| {},
+    )
+    .unwrap_err();
+    assert_eq!(
+        availability_incoherent.detail_class,
+        "capability-firecracker-availability-incoherent"
+    );
+
+    let binary_evidence_incoherent = verify_consistently_reanchored_mutation(
+        "reanchored-firecracker-binary-evidence-incoherent",
+        |capability| {
+            let firecracker = backend_object_mut(capability, "firecracker");
+            let binary = match firecracker.get_mut("binary") {
+                Some(value) => json_object_mut(value),
+                None => panic!("generated firecracker binary object"),
+            };
+            if binary.get("present").and_then(Json::as_bool) == Some(true) {
+                binary.insert("sha256".to_owned(), Json::Null);
+            } else {
+                binary.insert("path".to_owned(), s("/invented/firecracker"));
+            }
+        },
+        |_| {},
+    )
+    .unwrap_err();
+    assert_eq!(
+        binary_evidence_incoherent.detail_class,
+        "capability-firecracker-binary-evidence-incoherent"
+    );
+
+    let zero_embedded_digest = verify_consistently_reanchored_mutation(
+        "reanchored-zero-report-digest",
+        |capability| {
+            capability.insert("reportDigest".to_owned(), s("0".repeat(64)));
+        },
+        |_| {},
+    )
+    .unwrap_err();
+    assert_eq!(
+        zero_embedded_digest.detail_class,
+        "capability-report-digest-mismatch"
+    );
 }
 
 fn verify_with_seal_mutation(
@@ -1102,6 +1517,7 @@ fn schema_objects_and_arrays_are_recursively_exact_or_discriminated() {
                 let discriminated_payload_position = path.ends_with("/properties/payload");
                 assert!(
                     object.get("additionalProperties").and_then(Json::as_bool) == Some(false)
+                        || object.contains_key("oneOf")
                         || discriminated_payload_position,
                     "{file}:{path} is a coarse object outside the discriminated payload contract"
                 );

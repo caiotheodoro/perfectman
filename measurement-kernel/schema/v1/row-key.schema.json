@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schema": "http://json-schema.org/draft-07/schema#",
   "schemaVersion": 1,
   "contractKind": "perfectman-row-key-v1",
   "title": "Versioned row-key transport",
@@ -48,6 +48,5 @@
       "minimum": 0,
       "maximum": 9007199254740991
     }
-  },
-  "x-row-id-rule": "rowId is row-<first32 sha256> over exactly the unwrapped six design fields, not this versioned transport wrapper"
+  }
 }

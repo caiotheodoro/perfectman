@@ -338,17 +338,36 @@ fn inventory_error(class: &'static str) -> KernelError {
     )
 }
 
+pub fn validate_inventory_input_root_anchor(input_root: &Path) -> KernelResult<()> {
+    let meta = fs::symlink_metadata(input_root).map_err(|_| {
+        KernelError::new(
+            InvalidationReason::InventoryPathAttack,
+            "input-root-not-directory",
+            "inventory input root is missing or cannot be inspected without following symlinks",
+        )
+    })?;
+    if meta.file_type().is_symlink() {
+        return Err(KernelError::new(
+            InvalidationReason::InventoryPathAttack,
+            "input-root-symlink-rejected",
+            "inventory input root anchor is a symlink and is rejected fail-closed",
+        ));
+    }
+    if !meta.is_dir() {
+        return Err(KernelError::new(
+            InvalidationReason::InventoryPathAttack,
+            "input-root-not-directory",
+            "inventory input root is not a real directory",
+        ));
+    }
+    Ok(())
+}
+
 pub fn verify_inventory_files(
     inventory: &ArtifactInventory,
     input_root: &Path,
 ) -> KernelResult<()> {
-    if !input_root.is_dir() {
-        return Err(KernelError::new(
-            InvalidationReason::InventoryPathAttack,
-            "input-root-not-directory",
-            "inventory input root is not a directory",
-        ));
-    }
+    validate_inventory_input_root_anchor(input_root)?;
     for entry in &inventory.entries {
         verify_inventory_entry(entry, input_root)?;
     }
@@ -406,6 +425,10 @@ fn verify_inventory_entry(entry: &InventoryEntry, input_root: &Path) -> KernelRe
 }
 
 fn validate_real_parents(root: &Path, path: &Path) -> KernelResult<()> {
+    // Every parent component beneath the caller-supplied real input root is
+    // inspected with symlink_metadata. This closes nested parent symlinks in
+    // the controlled tree. Ancestors above the operator-supplied root are not
+    // claimed as controlled input namespace and are documented as out of scope.
     let relative = path
         .strip_prefix(root)
         .map_err(|_| path_error("outside-input-root"))?;

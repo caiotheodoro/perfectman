@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schema": "http://json-schema.org/draft-07/schema#",
   "schemaVersion": 1,
   "contractKind": "perfectman-epoch-seal-v1",
   "title": "Final epoch seal",
@@ -11,6 +11,7 @@
     "epochId",
     "sealType",
     "artifacts",
+    "outputRoot",
     "transcript",
     "capabilityReportDigest",
     "inputInventoryDigest",
@@ -29,9 +30,6 @@
     },
     "sealType": {
       "enum": [
-        "valid-complete",
-        "invalid-terminal",
-        "incomplete-no-analysis",
         "fixture-pass",
         "fixture-attack-rejected"
       ]
@@ -199,7 +197,8 @@
           "const": "same-row-id-reuse-prohibited-new-attempt-requires-governance"
         },
         "observedAt": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^(?:(?!0000)[0-9]{4}-(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12][0-9]|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[13579][26]|[2468][048])|(?:0[48]|[13579][26]|[2468][048])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$"
         },
         "timestampAuthority": {
           "const": "self_asserted_not_external"
@@ -215,14 +214,26 @@
       }
     },
     "hardwareIsolation": {
-      "type": "boolean"
+      "const": false
     },
     "scientificAdmissibility": {
-      "enum": [
-        "machinery-only-never-measurement",
-        "not-established"
-      ]
+      "const": "machinery-only-never-measurement"
+    },
+    "outputRoot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryType",
+        "mode"
+      ],
+      "properties": {
+        "entryType": {
+          "const": "directory"
+        },
+        "mode": {
+          "const": 448
+        }
+      }
     }
-  },
-  "x-circularity-rule": "the seal does not include or authenticate itself; exact artifact inventory excludes seal/epoch-seal.json"
+  }
 }

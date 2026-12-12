@@ -3,8 +3,8 @@ use crate::cpu::CpuLedger;
 use crate::custody::OutputCustody;
 use crate::error::{InvalidationReason, KernelError, KernelResult};
 use crate::inventory::{
-    inventory_input_root, parse_inventory, verify_inventory_files, ArtifactInventory,
-    InventoryEntry,
+    inventory_input_root, parse_inventory, validate_inventory_input_root_anchor,
+    verify_inventory_files, ArtifactInventory, InventoryEntry,
 };
 use crate::json::{
     arr, b, canonical_json, exact_keys, i, obj, parse_strict_json, required_bool, required_i64,
@@ -245,13 +245,15 @@ pub fn run_fixture_epoch(config: &FixtureEpochConfig) -> KernelResult<FixtureEpo
         ));
     }
     let schema_bundle = load_schema_bundle(&config.schema_dir)?;
+    let input_root = inventory_input_root(&config.inventory_path);
+    validate_inventory_input_root_anchor(&input_root)?;
     let inventory_bytes = crate::controlled_fs::read_file_no_follow(
         &config.inventory_path,
         InvalidationReason::SchemaViolation,
         "inventory-read",
     )?;
     let inventory = parse_inventory(parse_strict_json(&inventory_bytes)?)?;
-    verify_inventory_files(&inventory, &inventory_input_root(&config.inventory_path))?;
+    verify_inventory_files(&inventory, &input_root)?;
     let script_bytes = crate::controlled_fs::read_file_no_follow(
         &config.script_path,
         InvalidationReason::SchemaViolation,

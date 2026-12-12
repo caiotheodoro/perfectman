@@ -36,8 +36,16 @@ fn validate_node(schema: &Json, instance: &Json, path: &str) -> KernelResult<()>
                 | "minItems"
                 | "maxItems"
                 | "pattern"
-        ) && !key.starts_with("x-")
-        {
+                | "oneOf"
+                | "allOf"
+                | "if"
+                | "then"
+                | "else"
+                | "contains"
+                | "not"
+                | "uniqueItems"
+                | "$comment"
+        ) {
             return Err(schema_error(path, "unsupported-schema-feature"));
         }
     }
@@ -85,9 +93,7 @@ fn validate_node(schema: &Json, instance: &Json, path: &str) -> KernelResult<()>
                     }
                 }
             }
-            if object.get("additionalProperties").and_then(Json::as_bool) == Some(false)
-                && !object.contains_key("x-discriminatedObject")
-            {
+            if object.get("additionalProperties").and_then(Json::as_bool) == Some(false) {
                 for key in instance_object.keys() {
                     if properties.is_none_or(|props| !props.contains_key(key)) {
                         return Err(schema_error(path, "foreign-field"));
@@ -109,6 +115,19 @@ fn validate_node(schema: &Json, instance: &Json, path: &str) -> KernelResult<()>
             if let Some(child_schema) = object.get("items") {
                 for (index, item) in items.iter().enumerate() {
                     validate_node(child_schema, item, &format!("{path}[{index}]"))?;
+                }
+            }
+            if let Some(contains_schema) = object.get("contains") {
+                crate::json::require_object(contains_schema, "json-schema-contains")?;
+                if !items.iter().any(|item| node_valid(contains_schema, item)) {
+                    return Err(schema_error(path, "contains-no-item"));
+                }
+            }
+            if object.get("uniqueItems").and_then(Json::as_bool) == Some(true) {
+                for (index, item) in items.iter().enumerate() {
+                    if items[..index].contains(item) {
+                        return Err(schema_error(path, "unique-items-duplicate"));
+                    }
                 }
             }
         }
@@ -143,55 +162,77 @@ fn validate_node(schema: &Json, instance: &Json, path: &str) -> KernelResult<()>
         }
         Json::Bool(_) | Json::Null => {}
     }
-    // Versioned kernel extension for exact discriminated contracts. The
-    // generic object validation above first closes the carrier object; these
-    // rules then select the exact contract named by a machine-readable enum
-    // discriminator. Unknown or missing discriminators fail closed rather
-    // than falling back to a coarse payload/object type.
-    if let Json::Object(instance_object) = instance {
-        if let Some(spec) = object
-            .get("x-discriminatedObject")
-            .and_then(Json::as_object)
-        {
-            let discriminator = spec
-                .get("discriminator")
-                .and_then(Json::as_str)
-                .unwrap_or("op");
-            let contracts = spec.get("contracts").and_then(Json::as_object);
-            let selected = instance_object
-                .get(discriminator)
-                .and_then(Json::as_str)
-                .and_then(|kind| contracts?.get(kind));
-            let contract =
-                selected.ok_or_else(|| schema_error(path, "discriminator-contract-missing"))?;
-            validate_node(contract, instance, path)?;
+    // Standard applicator composition. These keywords mean exactly what the
+    // declared JSON Schema draft says for the schema language used in v1:
+    // `allOf` requires every subschema, `oneOf` requires exactly one, and
+    // `if`/`then`/`else` are conditional applicators. Evaluation is boolean,
+    // not an `or`-classification shortcut.
+    if let Some(all_of) = object.get("allOf") {
+        let schemas = all_of
+            .as_array()
+            .ok_or_else(|| schema_error(path, "bad-schema-allOf"))?;
+        if schemas.is_empty() {
+            return Err(schema_error(path, "bad-schema-allOf"));
         }
-        if let Some(spec) = object
-            .get("x-discriminatedPayload")
-            .and_then(Json::as_object)
-        {
-            let discriminator = spec
-                .get("discriminator")
-                .and_then(Json::as_str)
-                .unwrap_or("kind");
-            let payload_property = spec
-                .get("payloadProperty")
-                .and_then(Json::as_str)
-                .unwrap_or("payload");
-            let contracts = spec.get("contracts").and_then(Json::as_object);
-            let selected = instance_object
-                .get(discriminator)
-                .and_then(Json::as_str)
-                .and_then(|kind| contracts?.get(kind));
-            let contract = selected
-                .ok_or_else(|| schema_error(path, "payload-discriminator-contract-missing"))?;
-            let payload = instance_object
-                .get(payload_property)
-                .ok_or_else(|| schema_error(path, "discriminated-payload-missing"))?;
-            validate_node(contract, payload, &format!("{path}.{payload_property}"))?;
+        for (index, child) in schemas.iter().enumerate() {
+            validate_node(child, instance, &format!("{path}/allOf[{index}]"))?;
+        }
+    }
+    if let Some(one_of) = object.get("oneOf") {
+        let schemas = one_of
+            .as_array()
+            .ok_or_else(|| schema_error(path, "bad-schema-oneOf"))?;
+        if schemas.is_empty() {
+            return Err(schema_error(path, "bad-schema-oneOf"));
+        }
+        let matches = schemas
+            .iter()
+            .filter(|child| node_valid(child, instance))
+            .count();
+        if matches == 0 {
+            return Err(schema_error(path, "oneOf-zero-matched"));
+        }
+        if matches != 1 {
+            return Err(schema_error(path, "oneOf-multiple-matched"));
+        }
+    }
+    if let Some(not_schema) = object.get("not") {
+        crate::json::require_object(not_schema, "json-schema-not")?;
+        if node_valid(not_schema, instance) {
+            return Err(schema_error(path, "not-matched"));
+        }
+    }
+    if let Some(if_schema) = object.get("if") {
+        crate::json::require_object(if_schema, "json-schema-if")?;
+        let condition_passed = node_valid(if_schema, instance);
+        if condition_passed {
+            if let Some(then_schema) = object.get("then") {
+                validate_node(then_schema, instance, &format!("{path}/then"))?;
+            }
+        } else if let Some(else_schema) = object.get("else") {
+            validate_node(else_schema, instance, &format!("{path}/else"))?;
+        }
+    } else {
+        // Without `if`, `then` and `else` have no validation effect under the
+        // standard conditional-applicator semantics.
+        if object.contains_key("then") {
+            crate::json::require_object(
+                object.get("then").expect("presence checked"),
+                "json-schema-then",
+            )?;
+        }
+        if object.contains_key("else") {
+            crate::json::require_object(
+                object.get("else").expect("presence checked"),
+                "json-schema-else",
+            )?;
         }
     }
     Ok(())
+}
+
+fn node_valid(schema: &Json, instance: &Json) -> bool {
+    validate_node(schema, instance, "$").is_ok()
 }
 
 fn type_matches(kind: &str, instance: &Json) -> bool {
@@ -206,13 +247,13 @@ fn type_matches(kind: &str, instance: &Json) -> bool {
     }
 }
 
+const CANONICAL_TIMESTAMP_PATTERN: &str = r#"^(?:(?!0000)[0-9]{4}-(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12][0-9]|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[13579][26]|[2468][048])|(?:0[48]|[13579][26]|[2468][048])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{3}Z$"#;
+
 fn pattern_matches(pattern: &str, text: &str) -> bool {
     match pattern {
         "^[0-9a-f]{64}$" => is_sha256_hex(text),
         "^row-[0-9a-f]{32}$" => is_row_id(text),
-        "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$" => {
-            is_canonical_timestamp(text)
-        }
+        CANONICAL_TIMESTAMP_PATTERN => is_canonical_timestamp(text),
         // The v1 contracts use no other patterns. Unknown patterns fail closed.
         _ => false,
     }

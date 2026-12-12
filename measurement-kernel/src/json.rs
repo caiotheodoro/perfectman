@@ -533,7 +533,7 @@ pub fn is_row_id(value: &str) -> bool {
 }
 
 pub fn is_canonical_timestamp(value: &str) -> bool {
-    // Exact shape YYYY-MM-DDTHH:MM:SS.sssZ plus basic calendar/range validation.
+    // Exact shape YYYY-MM-DDTHH:MM:SS.sssZ plus Gregorian calendar/range validation. Leap-second notation is outside the v1 canonical transport profile.
     let bytes = value.as_bytes();
     if bytes.len() != 24
         || bytes[4] != b'-'
@@ -558,7 +558,7 @@ pub fn is_canonical_timestamp(value: &str) -> bool {
     let hour = parse(11..13);
     let minute = parse(14..16);
     let second = parse(17..19);
-    if year == 0 || !(1..=12).contains(&month) || hour > 23 || minute > 59 || second > 60 {
+    if year == 0 || !(1..=12).contains(&month) || hour > 23 || minute > 59 || second > 59 {
         return false;
     }
     let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
