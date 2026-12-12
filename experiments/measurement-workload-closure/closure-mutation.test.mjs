@@ -233,6 +233,101 @@ test("negative mutation matrix (machinery-only)", async (t) => {
     expectRegeneratedFailure(st, "nonliteral inline import type", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\nconst mutationInlineSpecifier = "@perfectman/server/measurement";\ntype MutationMalformedInlineImportType = import(mutationInlineSpecifier).LLMConfig;\nvoid (0 as unknown as MutationMalformedInlineImportType | undefined);\n`), /unsupported-inline-import-type-module-reference|forbidden workload ambient capability/u);
   });
 
+  await t.test("empty named static imports/re-exports are runtime closure edges and fail closed", async (st) => {
+    // In native ESM, `import {} from "x"` and `export {} from "x"` bind or
+    // re-export no names but still resolve, load, and instantiate the target
+    // module with its entire transitive closure. The empty elements array
+    // must never erase the edge from either source or dist scanning.
+    for (const [name, snippet, pattern] of [
+      ["empty import forbidden builtin node:child_process", 'import {} from "node:child_process";', /unreviewed-builtin:node:child_process/u],
+      ["empty re-export forbidden builtin node:child_process", 'export {} from "node:child_process";', /unreviewed-builtin:node:child_process/u],
+      ["empty import bare fs builtin", 'import {} from "fs";', /unreviewed-builtin:fs/u],
+      ["empty re-export bare fs builtin", 'export {} from "fs";', /unreviewed-builtin:fs/u],
+      ["whitespace-and-comment empty import builtin", 'import /* x */ { } /* y */ from "node:child_process";', /unreviewed-builtin:node:child_process/u],
+      ["newline-and-tab empty re-export builtin", 'export {\n\t} from\n"node:child_process";', /unreviewed-builtin:node:child_process/u],
+      ["empty import unreviewed external ws", 'import {} from "ws";', /unreviewed-runtime-external/u],
+      ["empty re-export unreviewed external ws", 'export {} from "ws";', /unreviewed-runtime-external/u],
+      ["empty import forbidden external ai", 'import {} from "ai";', /unreviewed-runtime-external|forbidden/u],
+      ["default-plus-empty-named builtin import", 'import mutationDefEmpty, {} from "node:child_process";\nvoid mutationDefEmpty;', /unreviewed-builtin:node:child_process/u],
+      ["export-star-as-namespace builtin", 'export * as mutationNsEmpty from "node:child_process";', /unreviewed-builtin:node:child_process/u],
+    ]) {
+      await st.test(`${name} fails closed after regeneration`, (sst) => {
+        expectRegeneratedFailure(sst, name, (root) => mutateSourceAndDist(root, snippet), pattern);
+      });
+    }
+
+    for (const [name, edge] of [
+      ["empty import", "import"],
+      ["empty re-export", "export"],
+    ]) {
+      await st.test(`${name} of relative module with forbidden transitive closure fails closed`, (sst) => {
+        expectRegeneratedFailure(sst, `${name} relative evil transitive`, (root) => {
+          fs.writeFileSync(path.join(root, "packages/measurement-workload/dist/evil.js"), 'import fs from "node:fs";\nexport const evil = fs;\n');
+          fs.writeFileSync(path.join(root, "packages/measurement-workload/src/evil.ts"), 'import fs from "node:fs";\nexport const evil = fs;\n');
+          mutateSourceAndDist(root, `${edge} {} from "./evil.js";`);
+        }, /unreviewed-builtin:node:fs/u);
+      });
+    }
+  });
+
+  await t.test("empty named clause positive controls inventory exact files/edges", async (st) => {
+    for (const [name, edge] of [
+      ["empty import", "import"],
+      ["empty re-export", "export"],
+    ]) {
+      await st.test(`${name} of allowable relative module regenerates and inventories the file/edge`, (sst) => {
+        const root = makeFixture();
+        sst.after(() => fs.rmSync(root, { recursive: true, force: true }));
+        fs.writeFileSync(path.join(root, "packages/measurement-workload/dist/harmless-empty-target.js"), "export const harmlessEmptyTarget = 1;\n");
+        fs.writeFileSync(path.join(root, "packages/measurement-workload/src/harmless-empty-target.ts"), "export const harmlessEmptyTarget = 1;\n");
+        mutateSourceAndDist(root, `${edge} {} from "./harmless-empty-target.js";`);
+        const write = runChecker(root, ["--write"]);
+        assert.equal(write.status, 0, `${write.stdout}\n${write.stderr}`);
+        const inventory = JSON.parse(fs.readFileSync(path.join(root, "experiments/measurement-workload-closure/closure.json"), "utf8"));
+        assert.ok(inventory.runtimeClosure.dist.files.some((file) => file.path === "packages/measurement-workload/dist/harmless-empty-target.js"), "dist target file missing from inventory");
+        assert.ok(inventory.runtimeClosure.dist.edges.some((e) => e.specifier === "./harmless-empty-target.js" && e.resolved === "packages/measurement-workload/dist/harmless-empty-target.js"), "dist empty-clause edge missing from inventory");
+        assert.ok(inventory.runtimeClosure.source.files.some((file) => file.path === "packages/measurement-workload/src/harmless-empty-target.ts"), "source target file missing from inventory");
+        assert.ok(inventory.runtimeClosure.source.edges.some((e) => e.specifier === "./harmless-empty-target.js"), "source empty-clause edge missing from inventory");
+        const check = runChecker(root);
+        assert.equal(check.status, 0, `${check.stdout}\n${check.stderr}`);
+      });
+    }
+  });
+
+  await t.test("empty named clause exact reviewed positives and type-only distinctions", async (st) => {
+    expectRegeneratedSuccess(st, "empty clause reviewed builtin node:crypto positive", (root) => mutateSourceAndDist(root, 'import {} from "node:crypto";\nexport {} from "node:crypto";'));
+    expectRegeneratedSuccess(st, "empty clause reviewed externals nanoid/zod positive", (root) => {
+      for (const file of ["packages/shared/src/utils/id.ts", "packages/shared/dist/utils/id.js"]) {
+        fs.appendFileSync(path.join(root, file), '\nimport {} from "nanoid";\nexport {} from "zod";\nimport {} from "zod/v4/core";\n');
+      }
+    });
+    expectRegeneratedSuccess(st, "exact named positive controls unchanged", (root) => {
+      for (const file of ["packages/shared/src/utils/id.ts", "packages/shared/dist/utils/id.js"]) {
+        fs.appendFileSync(path.join(root, file), '\nimport { nanoid as mutationNanoidEmptyControl } from "nanoid";\nimport { z as mutationZodEmptyControl } from "zod";\nvoid mutationNanoidEmptyControl; void mutationZodEmptyControl;\n');
+      }
+    });
+    for (const [name, snippet] of [
+      ["import type empty clause", 'import type {} from "node:child_process";'],
+      ["export type empty clause", 'export type {} from "node:child_process";'],
+    ]) {
+      await st.test(`${name} remains a type-only edge, never runtime`, (sst) => {
+        const root = makeFixture();
+        sst.after(() => fs.rmSync(root, { recursive: true, force: true }));
+        mutateText(root, "packages/measurement-workload/src/index.ts", (text) => `${text}\n${snippet}\n`);
+        const write = runChecker(root, ["--write"]);
+        assert.equal(write.status, 0, `${write.stdout}\n${write.stderr}`);
+        const inventory = JSON.parse(fs.readFileSync(path.join(root, "experiments/measurement-workload-closure/closure.json"), "utf8"));
+        assert.ok(!inventory.runtimeClosure.source.edges.some((e) => e.specifier === "node:child_process"), `${name} falsely became a runtime edge`);
+        assert.ok(inventory.runtimeClosure.source.typeEdges.some((e) => e.specifier === "node:child_process" && e.importer === "packages/measurement-workload/src/index.ts"), `${name} type edge missing from inventory`);
+      });
+    }
+    expectRegeneratedSuccess(st, "fully type-only per-specifier nonempty clause stays type-only", (root) => {
+      for (const file of ["packages/shared/src/utils/id.ts", "packages/shared/dist/utils/id.js"]) {
+        fs.appendFileSync(path.join(root, file), '\nimport { type nanoid as mutationTypeOnlyNanoidSpelling } from "nanoid";\ntype MutationTypeOnlyNanoidUse = typeof mutationTypeOnlyNanoidSpelling;\nvoid (0 as unknown as MutationTypeOnlyNanoidUse | undefined);\n');
+      }
+    });
+  });
+
   await t.test("broad eval surface fails closed", (st) => {
     expectFailure(st, "broad eval", (root) => mutateText(root, "packages/measurement-workload/src/index.ts", (text) => text.replaceAll("@perfectman/eval/measurement", "@perfectman/eval")), /broad-workspace-surface|forbidden closure entry/u);
   });

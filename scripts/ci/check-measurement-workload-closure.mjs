@@ -440,7 +440,14 @@ function scanText(file, text) {
           if (clause.name) runtime = true;
           if (clause.namedBindings) {
             if (ts.isNamespaceImport(clause.namedBindings)) runtime = true;
-            else {
+            else if (clause.namedBindings.elements.length === 0) {
+              // `import {} from "x"` binds no names, but in native ESM the
+              // module is still resolved, loaded, and instantiated together
+              // with its entire transitive closure. The empty elements array
+              // must never erase this runtime edge. Only a whole-clause
+              // `import type` marker (handled above) makes it type-only.
+              runtime = true;
+            } else {
               runtime ||= clause.namedBindings.elements.some((element) => !element.isTypeOnly);
               type ||= clause.namedBindings.elements.some((element) => element.isTypeOnly);
             }
@@ -452,7 +459,12 @@ function scanText(file, text) {
     if (ts.isExportDeclaration(st) && st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier)) {
       let runtime = !st.isTypeOnly;
       let type = st.isTypeOnly;
-      if (runtime && st.exportClause && ts.isNamedExports(st.exportClause)) {
+      // `export {} from "x"` re-exports no names, but in native ESM the module
+      // is still resolved, loaded, and instantiated with its transitive
+      // closure. Only nonempty named export clauses participate in the
+      // per-specifier type-only distinction; the empty clause stays runtime
+      // unless the whole statement is `export type`.
+      if (runtime && st.exportClause && ts.isNamedExports(st.exportClause) && st.exportClause.elements.length > 0) {
         runtime = st.exportClause.elements.some((element) => !element.isTypeOnly);
         type ||= st.exportClause.elements.some((element) => element.isTypeOnly);
       }
@@ -979,6 +991,14 @@ function selfTest() {
   const scanned = scanText(fixture, `
 import type { X } from "type-only";
 import { type Y, value } from "mixed";
+import {} from "empty-import-fixture";
+import { } from "empty-spaced-import-fixture";
+import /*comment*/ {} /*comment*/ from "empty-comment-import-fixture";
+import type {} from "empty-type-import-fixture";
+export {} from "empty-export-fixture";
+export { } from "empty-spaced-export-fixture";
+export /*comment*/ {} /*comment*/ from "empty-comment-export-fixture";
+export type {} from "empty-type-export-fixture";
 import runtimeEquals = require("runtime-equals");
 import type typeEquals = require("type-equals");
 namespace ImportEqualsNestedFixture { import nestedRuntimeEquals = require("nested-runtime-equals"); export const nestedUse = nestedRuntimeEquals; }
@@ -1042,8 +1062,13 @@ export { typedSurface as eval };
   if (!runtimeSpecs.includes("mixed")) failures.push("mixed value import was not a runtime edge");
   if (!runtimeSpecs.includes("runtime-equals")) failures.push("runtime import-equals require was not a runtime edge");
   if (!runtimeSpecs.includes("nested-runtime-equals")) failures.push("namespace-nested runtime import-equals require was not a runtime edge");
-  if (runtimeSpecs.includes("type-only") || runtimeSpecs.includes("type-export") || runtimeSpecs.includes("type-equals") || runtimeSpecs.includes("inline-type-fixture")) failures.push("type-only import/export became a runtime edge");
-  if (!typeSpecs.includes("type-only") || !typeSpecs.includes("type-export") || !typeSpecs.includes("mixed") || !typeSpecs.includes("type-equals") || !typeSpecs.includes("inline-type-fixture")) failures.push("type closure edges missing");
+  for (const emptySpec of ["empty-import-fixture", "empty-spaced-import-fixture", "empty-comment-import-fixture", "empty-export-fixture", "empty-spaced-export-fixture", "empty-comment-export-fixture"]) {
+    if (!runtimeSpecs.includes(emptySpec)) failures.push(`empty named-clause module dependency ${emptySpec} was not a runtime edge`);
+  }
+  if (runtimeSpecs.includes("type-only") || runtimeSpecs.includes("type-export") || runtimeSpecs.includes("type-equals") || runtimeSpecs.includes("inline-type-fixture")
+    || runtimeSpecs.includes("empty-type-import-fixture") || runtimeSpecs.includes("empty-type-export-fixture")) failures.push("type-only import/export became a runtime edge");
+  if (!typeSpecs.includes("type-only") || !typeSpecs.includes("type-export") || !typeSpecs.includes("mixed") || !typeSpecs.includes("type-equals") || !typeSpecs.includes("inline-type-fixture")
+    || !typeSpecs.includes("empty-type-import-fixture") || !typeSpecs.includes("empty-type-export-fixture")) failures.push("type closure edges missing");
   const malformedImportEqualsScan = scanText(fixture, "import malformedEquals = require(computedSpecifier);");
   if (!malformedImportEqualsScan.ambientFindings.some((finding) => finding.kind === "unsupported-import-equals-module-reference")) {
     failures.push("nonliteral import-equals module reference did not fail closed");
