@@ -787,6 +787,77 @@ fn json_string_field<'a>(value: &'a Json, key: &str) -> Option<&'a str> {
     value.get(key).and_then(Json::as_str)
 }
 
+fn capability_bool_at(report: &Json, path: &[&str]) -> KernelResult<bool> {
+    let mut current = report;
+    for key in path {
+        current = current.get(key).ok_or_else(|| {
+            contract_error(
+                "cross-file-capability-report-incoherent",
+                "capability report lacks a field required by the closed v1 fixture artifact semantics",
+            )
+        })?;
+    }
+    current.as_bool().ok_or_else(|| {
+        contract_error(
+            "cross-file-capability-report-incoherent",
+            "capability report dependency field is not boolean",
+        )
+    })
+}
+
+/// Enforce only objective internal compatibility in the closed v1 fixture
+/// artifact set. This is not a verification-time reprobe and not physical host
+/// truth: the artifact set itself says that fixture-synthetic CPU accounting,
+/// diagnostic-only guest self reports, and the named filesystem custody
+/// primitives are the mechanisms on which this v1 output relies. A final
+/// artifact set may not simultaneously rely on those mechanisms and deny them.
+fn validate_v1_fixture_capability_dependencies(report: &Json) -> KernelResult<()> {
+    for (path, expected) in [
+        (&["cpuMeters", "fixtureSynthetic", "available"][..], true),
+        (&["cpuMeters", "fixtureSynthetic", "usable"][..], true),
+        (&["cpuMeters", "guestSelfReport", "available"][..], false),
+        (&["cpuMeters", "guestSelfReport", "usable"][..], false),
+        (
+            &["cpuMeters", "guestSelfReport", "diagnosticOnly"][..],
+            true,
+        ),
+        (&["filesystem", "exclusiveCreate"][..], true),
+        (&["filesystem", "noFollowOpen"][..], true),
+        (&["filesystem", "appendMode"][..], true),
+        (&["filesystem", "hardLinkCountObservation"][..], true),
+        (&["filesystem", "fsync"][..], true),
+        (&["filesystem", "controlledDirectoryValidation"][..], true),
+    ] {
+        if capability_bool_at(report, path)? != expected {
+            return Err(contract_error(
+                "cross-file-capability-report-incoherent",
+                "capability report contradicts a CPU, diagnostic, or custody mechanism required by the closed v1 fixture artifact set",
+            ));
+        }
+    }
+    let guest_blockers = report
+        .get("cpuMeters")
+        .and_then(|meters| meters.get("guestSelfReport"))
+        .and_then(|guest| guest.get("blockers"))
+        .and_then(Json::as_array)
+        .ok_or_else(|| {
+            contract_error(
+                "cross-file-capability-report-incoherent",
+                "guest self-report blocker list is missing",
+            )
+        })?;
+    if !guest_blockers
+        .iter()
+        .any(|blocker| blocker.as_str() == Some("no-guest-backend"))
+    {
+        return Err(contract_error(
+            "cross-file-capability-report-incoherent",
+            "v1 fixture artifacts cannot present guest self-reporting as available without the no-guest-backend blocker",
+        ));
+    }
+    Ok(())
+}
+
 /// Parse and schema-validate every sealed contract artifact and enforce the
 /// objective local cross-file coherence rules of the v1 contract. This is
 /// local contract coherence only: it proves nothing about physical host truth.
@@ -795,6 +866,7 @@ fn validate_contract_artifact_contents(
     seal_object: &std::collections::BTreeMap<String, Json>,
     seal_type: &str,
     inventory: &crate::inventory::ArtifactInventory,
+    capability_report: &Json,
 ) -> KernelResult<()> {
     let seal_epoch = json_string_field(&Json::Object(seal_object.clone()), "epochId")
         .unwrap_or("")
@@ -820,6 +892,35 @@ fn validate_contract_artifact_contents(
     let workload_image = required_inventory_role(inventory, "workload-image")?;
     let inference_image = required_inventory_role(inventory, "inference-image")?;
     let fixture_input = required_inventory_role(inventory, "fixture-input")?;
+
+    validate_v1_fixture_capability_dependencies(capability_report)?;
+    // The final-output v1 fixture contract is deliberately narrower than the
+    // generic inventory vocabulary: with `externalPinAuthority:absent` and the
+    // synthetic fixture state, entries may not self-strengthen into immutable
+    // git objects, pinned downloads, build outputs, or other external-looking
+    // custody/provenance classes. Future nonsynthetic artifact sets need a
+    // versioned contract rather than weakening this v1 fixture rule.
+    let inventory_entry_documents = inventory
+        .document
+        .get("entries")
+        .and_then(Json::as_array)
+        .ok_or_else(|| {
+            contract_error(
+                "cross-file-inventory-class-incoherent",
+                "inventory entry documents are unavailable for v1 fixture semantic validation",
+            )
+        })?;
+    for (entry, entry_document) in inventory.entries.iter().zip(inventory_entry_documents) {
+        if entry.custody_class != "fixture-generated"
+            || entry.provenance_class != "synthetic-fixture"
+            || entry_document.get("build") != Some(&Json::Null)
+        {
+            return Err(contract_error(
+                "cross-file-inventory-class-incoherent",
+                "v1 fixture inventory entries must remain fixture-generated/synthetic-fixture with null build evidence while external pin authority is absent",
+            ));
+        }
+    }
 
     // control/fixture-epoch-report.json
     let report = read_artifact_json(root, "control/fixture-epoch-report.json")?;
@@ -988,6 +1089,7 @@ fn validate_contract_artifact_contents(
     }
     let mut capability_rows: std::collections::HashMap<String, RowArtifactContext> =
         std::collections::HashMap::new();
+    let mut capability_ids = std::collections::HashSet::new();
     for capability in &capabilities {
         validate_artifact_schema(
             "row-capability.schema.json",
@@ -1017,7 +1119,17 @@ fn validate_contract_artifact_contents(
                 .get("maxModelCalls")
                 .and_then(Json::as_i64)
                 .unwrap_or(0),
+            attempt_index: capability
+                .get("attemptIndex")
+                .and_then(Json::as_i64)
+                .unwrap_or(-1),
         };
+        if !capability_ids.insert(context.capability_id.clone()) {
+            return Err(contract_error(
+                "cross-file-row-capability-duplicate",
+                "duplicate capability identity across row capabilities",
+            ));
+        }
         if world_roles
             .get(&context.workload_world_id)
             .map(String::as_str)
@@ -1066,14 +1178,50 @@ fn validate_contract_artifact_contents(
         )?;
         let row_id = json_string_field(row, "rowId").unwrap_or("");
         let capability_id = json_string_field(row, "capabilityId").unwrap_or("");
-        match capability_rows.get(row_id) {
-            Some(expected) if expected.capability_id == capability_id => {}
+        let expected_context = match capability_rows.get(row_id) {
+            Some(expected) if expected.capability_id == capability_id => expected,
             _ => {
                 return Err(contract_error(
                     "cross-file-row-capability-mismatch",
                     "operational row references an unknown or mismatched capability",
                 ))
             }
+        };
+        let row_key_value = row.get("rowKey").ok_or_else(|| {
+            contract_error(
+                "cross-file-row-key-preimage-mismatch",
+                "operational row lacks its embedded row-key preimage",
+            )
+        })?;
+        let row_key = crate::row::RowKey::from_json(row_key_value).map_err(|_| {
+            contract_error(
+                "cross-file-row-key-preimage-mismatch",
+                "operational row key is not the exact closed six-field v1 row-key preimage",
+            )
+        })?;
+        if row_key.row_id() != row_id {
+            return Err(contract_error(
+                "cross-file-row-key-preimage-mismatch",
+                "rowId does not recompute from the exact six-field row-key preimage",
+            ));
+        }
+        if row.get("attemptIndex").and_then(Json::as_i64) != Some(expected_context.attempt_index) {
+            return Err(contract_error(
+                "cross-file-row-attempt-index-mismatch",
+                "operational row attemptIndex does not equal the duplicated row capability attemptIndex",
+            ));
+        }
+        // v1 journalStateDigest is deliberately exact and boring: SHA-256 over
+        // the raw UTF-8/ASCII bytes of the row-id string itself, with no JSON
+        // string quotes, canonical object wrapper, domain separator, or row-key
+        // preimage. This zero-resistant rule is part of the versioned contract.
+        if json_string_field(row, "journalStateDigest")
+            != Some(sha256_hex(row_id.as_bytes()).as_str())
+        {
+            return Err(contract_error(
+                "cross-file-journal-state-digest-mismatch",
+                "journalStateDigest does not recompute as SHA-256 over the exact rowId string bytes",
+            ));
         }
         if !operational_rows.insert(row_id.to_owned()) {
             return Err(contract_error(
@@ -1148,9 +1296,20 @@ fn validate_contract_artifact_contents(
     // lifecycle/world-events.jsonl: replay the closed lifecycle machine for
     // every declared world. This is local transcript coherence, not host truth.
     let events = read_artifact_jsonl(root, "lifecycle/world-events.jsonl")?;
+    #[derive(Default)]
+    struct LifecycleRowFacts {
+        row_open: bool,
+        row_closing: bool,
+        row_closed: bool,
+        failed_terminal: bool,
+    }
     let mut lifecycle_states: std::collections::HashMap<String, String> = world_roles
         .keys()
         .map(|world_id| (world_id.clone(), "declared".to_owned()))
+        .collect();
+    let mut lifecycle_facts: std::collections::HashMap<String, LifecycleRowFacts> = world_roles
+        .keys()
+        .map(|world_id| (world_id.clone(), LifecycleRowFacts::default()))
         .collect();
     for (expected_seq, event) in (1i64..).zip(events.iter()) {
         validate_artifact_schema(
@@ -1198,6 +1357,16 @@ fn validate_contract_artifact_contents(
             ));
         }
         lifecycle_states.insert(world_id.to_owned(), to_state.to_owned());
+        let facts = lifecycle_facts
+            .get_mut(world_id)
+            .expect("declared world lifecycle facts");
+        match to_state {
+            "row-open" => facts.row_open = true,
+            "row-closing" => facts.row_closing = true,
+            "row-closed" => facts.row_closed = true,
+            "failed-terminal" => facts.failed_terminal = true,
+            _ => {}
+        }
     }
     for (world_id, state) in &lifecycle_states {
         if state != "sealed" {
@@ -1210,7 +1379,7 @@ fn validate_contract_artifact_contents(
         }
     }
 
-    verify_raw_witness_binding(
+    let row_witness_states = verify_raw_witness_binding(
         root,
         &seal_epoch,
         &capability_rows,
@@ -1218,6 +1387,67 @@ fn validate_contract_artifact_contents(
         seal_type,
         invalidation_document.as_ref(),
     )?;
+
+    // Cross-file terminal ontology closure. The lifecycle machine remains
+    // legal in isolation, including legitimate failed-terminal quarantine and
+    // sealed attack branches. These additional checks only reject objective
+    // contradictions among v1 artifacts: a pass cannot contain failed-terminal
+    // lifecycle evidence, valid row phase evidence cannot exist without the
+    // corresponding lifecycle branch, and lifecycle row-close evidence cannot
+    // be invented without the valid witness close that causes it in v1.
+    if seal_type == "fixture-pass" && lifecycle_facts.values().any(|facts| facts.failed_terminal) {
+        return Err(contract_error(
+            "cross-file-terminal-state-incoherent",
+            "fixture-pass cannot coexist with failed-terminal lifecycle evidence",
+        ));
+    }
+    for (row_id, context) in &capability_rows {
+        let witness = row_witness_states.get(row_id).copied().unwrap_or_default();
+        let workload_facts = lifecycle_facts
+            .get(&context.workload_world_id)
+            .expect("capability workload lifecycle facts");
+        let inference_facts = lifecycle_facts
+            .get(&context.inference_world_id)
+            .expect("capability inference lifecycle facts");
+        if !(workload_facts.row_open && inference_facts.row_open) {
+            return Err(contract_error(
+                "cross-file-lifecycle-row-witness-incoherent",
+                "serialized row capability exists without the corresponding row-open lifecycle branch in both worlds",
+            ));
+        }
+        if witness.closed && !(workload_facts.row_closing && inference_facts.row_closing) {
+            return Err(contract_error(
+                "cross-file-lifecycle-row-witness-incoherent",
+                "valid row-close witness evidence exists without the corresponding row-closing lifecycle branch",
+            ));
+        }
+        if (workload_facts.row_closing
+            || workload_facts.row_closed
+            || inference_facts.row_closing
+            || inference_facts.row_closed)
+            && !witness.closed
+        {
+            return Err(contract_error(
+                "cross-file-lifecycle-row-witness-incoherent",
+                "lifecycle row-close evidence exists without the valid witness close required by the v1 row ontology",
+            ));
+        }
+        if seal_type == "fixture-pass"
+            && !(witness.open_ack
+                && witness.closed
+                && workload_facts.row_open
+                && inference_facts.row_open
+                && workload_facts.row_closing
+                && inference_facts.row_closing
+                && workload_facts.row_closed
+                && inference_facts.row_closed)
+        {
+            return Err(contract_error(
+                "cross-file-lifecycle-row-witness-incoherent",
+                "fixture-pass row witness closure does not exactly cohere with row-open/row-closing/row-closed lifecycle evidence",
+            ));
+        }
+    }
     Ok(())
 }
 
@@ -1226,6 +1456,13 @@ struct RowArtifactContext {
     workload_world_id: String,
     inference_world_id: String,
     max_model_calls: i64,
+    attempt_index: i64,
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+struct RowWitnessCoherence {
+    open_ack: bool,
+    closed: bool,
 }
 
 fn lifecycle_transition_legal(from: &str, to: &str) -> bool {
@@ -1270,7 +1507,7 @@ fn verify_raw_witness_binding(
     model_calls: &[Json],
     seal_type: &str,
     invalidation_document: Option<&Json>,
-) -> KernelResult<()> {
+) -> KernelResult<std::collections::HashMap<String, RowWitnessCoherence>> {
     let raw = crate::custody::read_controlled_output_bytes(&root.join("transcript/frames.rawlen"))?;
     let mut frames: Vec<&[u8]> = Vec::new();
     let mut pos = 0usize;
@@ -1337,6 +1574,8 @@ fn verify_raw_witness_binding(
     }
 
     let mut row_states: std::collections::HashMap<String, RowWitnessState> =
+        std::collections::HashMap::new();
+    let mut witness_model_call_hostseqs: std::collections::HashMap<String, Vec<i64>> =
         std::collections::HashMap::new();
     let mut stream_last: std::collections::HashMap<(String, String), i64> =
         std::collections::HashMap::new();
@@ -1576,9 +1815,14 @@ fn verify_raw_witness_binding(
                         ));
                     }
                     state.accepted_calls += 1;
+                    witness_model_call_hostseqs
+                        .entry(row_id.clone())
+                        .or_default()
+                        .push(index as i64 + 1);
                 }
                 "scenario-complete" => {
-                    if state.scenario_complete
+                    if !state.acked
+                        || state.scenario_complete
                         || payload_i64(&frame, "acceptedModelCalls") != state.accepted_calls
                     {
                         return Err(contract_error(
@@ -1589,7 +1833,8 @@ fn verify_raw_witness_binding(
                     state.scenario_complete = true;
                 }
                 "row-close-request" => {
-                    if !state.scenario_complete
+                    if !state.acked
+                        || !state.scenario_complete
                         || payload_i64(&frame, "acceptedModelCalls") != state.accepted_calls
                     {
                         return Err(contract_error(
@@ -1645,6 +1890,24 @@ fn verify_raw_witness_binding(
             return Err(contract_error(
                 "cross-file-model-call-hostseq-mismatch",
                 "model response does not reference the corresponding valid host witness record",
+            ));
+        }
+        let ordinal = call
+            .get("modelCallOrdinal")
+            .and_then(Json::as_i64)
+            .unwrap_or(-1);
+        let expected_host_seq = witness_model_call_hostseqs
+            .get(json_string_field(call, "rowId").unwrap_or(""))
+            .and_then(|host_seqs| {
+                usize::try_from(ordinal - 1)
+                    .ok()
+                    .and_then(|position| host_seqs.get(position))
+            })
+            .copied();
+        if expected_host_seq != Some(host_seq) {
+            return Err(contract_error(
+                "cross-file-model-call-ordinal-order-mismatch",
+                "modelCallOrdinal n does not bind to the nth accepted model-call witness in host transcription order",
             ));
         }
         let frame = record.get("frame").cloned().unwrap_or(Json::Null);
@@ -1741,7 +2004,20 @@ fn verify_raw_witness_binding(
         }
         _ => {}
     }
-    Ok(())
+    let coherence = capability_rows
+        .keys()
+        .map(|row_id| {
+            let state = row_states.get(row_id);
+            (
+                row_id.clone(),
+                RowWitnessCoherence {
+                    open_ack: state.is_some_and(|state| state.acked),
+                    closed: state.is_some_and(|state| state.closed),
+                },
+            )
+        })
+        .collect();
+    Ok(coherence)
 }
 
 pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
@@ -1995,7 +2271,7 @@ pub fn verify_epoch_output(root: &Path) -> KernelResult<()> {
     // authoritative embedded schemas, raw witness bytes are decoded and bound
     // to the host transcript, and objective cross-file identity coherence is
     // enforced. This is local contract coherence, not physical host truth.
-    validate_contract_artifact_contents(root, object, seal_type, &inventory)?;
+    validate_contract_artifact_contents(root, object, seal_type, &inventory, &capability_report)?;
     Ok(())
 }
 

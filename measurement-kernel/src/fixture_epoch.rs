@@ -1633,6 +1633,13 @@ impl Runner {
                     .append_jsonl("mediation/model-calls.jsonl", &response)?;
             }
             WitnessKind::ScenarioComplete => {
+                if !row.acked {
+                    return Err(KernelError::new(
+                        InvalidationReason::WitnessOutOfOrder,
+                        "scenario-complete-before-open-ack",
+                        "scenario completion requires the row open acknowledgement phase evidence",
+                    ));
+                }
                 if row.scenario_complete {
                     return Err(KernelError::new(
                         InvalidationReason::WitnessReplay,
@@ -1660,7 +1667,8 @@ impl Runner {
                     .get("acceptedModelCalls")
                     .and_then(Json::as_i64)
                     .unwrap_or(-1);
-                if !row.scenario_complete || asserted != i64::from(row.accepted_calls) {
+                if !row.acked || !row.scenario_complete || asserted != i64::from(row.accepted_calls)
+                {
                     return Err(KernelError::new(
                         InvalidationReason::WitnessCountMismatch,
                         "row-close-count-mismatch",

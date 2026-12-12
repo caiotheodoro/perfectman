@@ -54,6 +54,13 @@ impl Json {
     pub fn get(&self, key: &str) -> Option<&Json> {
         self.as_object()?.get(key)
     }
+
+    pub fn get_mut(&mut self, key: &str) -> Option<&mut Json> {
+        match self {
+            Self::Object(value) => value.get_mut(key),
+            _ => None,
+        }
+    }
 }
 
 pub fn obj(entries: impl IntoIterator<Item = (impl Into<String>, Json)>) -> Json {

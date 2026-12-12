@@ -1042,15 +1042,16 @@ fn reanchor_epoch_output(root: &std::path::Path) {
         .and_then(Json::as_str)
         .unwrap()
         .to_owned();
-    let inventory_digest = seal
-        .get("inputInventoryDigest")
-        .and_then(Json::as_str)
-        .unwrap()
-        .to_owned();
+    let inventory_digest = parse_inventory(
+        parse_strict_json(&fs::read(root.join("control/artifact-inventory.json")).unwrap())
+            .unwrap(),
+    )
+    .unwrap()
+    .digest;
     let genesis_document = obj([
         ("domain", s("perfectman-host-witness-genesis-v1")),
         ("epochId", s(epoch_id)),
-        ("inventoryDigest", s(inventory_digest)),
+        ("inventoryDigest", s(inventory_digest.clone())),
         ("capabilityReportDigest", s(&capability_digest)),
         (
             "schemaBundleDigest",
@@ -1067,6 +1068,7 @@ fn reanchor_epoch_output(root: &std::path::Path) {
         let seal_object = json_object_mut(&mut seal);
         seal_object.insert("artifacts".to_owned(), artifacts);
         seal_object.insert("capabilityReportDigest".to_owned(), s(&capability_digest));
+        seal_object.insert("inputInventoryDigest".to_owned(), s(&inventory_digest));
         let transcript = match seal_object.get_mut("transcript") {
             Some(Json::Object(transcript)) => transcript,
             _ => panic!("seal transcript must be object"),
@@ -2620,4 +2622,604 @@ fn consistently_reanchored_wire_order_removal_and_canonical_policy_lies_fail() {
         error.detail_class.contains("stream-order") || error.detail_class.contains("witness-order"),
         "unexpected classification {error}"
     );
+}
+
+fn write_jsonl_values(path: &Path, rows: &[Json]) {
+    let mut bytes = Vec::new();
+    for row in rows {
+        bytes.extend_from_slice(canonical_json(row).as_bytes());
+        bytes.push(b'\n');
+    }
+    fs::write(path, bytes).unwrap();
+}
+
+#[test]
+fn reanchored_row_key_attempt_and_journal_identity_attacks_fail() {
+    let control = verify_after_artifact_mutation("row-identity-control", |_| {});
+    assert!(control.is_ok(), "re-anchored positive control must verify");
+
+    let rowkey_lie = verify_after_artifact_mutation("rowkey-preimage-lie", |root| {
+        rewrite_jsonl_artifact(&root.join("rows/row-operational.jsonl"), |row| {
+            let row_key = match row.get_mut("rowKey") {
+                Some(value) => json_object_mut(value),
+                None => panic!("operational row must contain rowKey"),
+            };
+            row_key.insert("experimentId".to_owned(), s("fixture-exp-lie"));
+        });
+    })
+    .unwrap_err();
+    assert_eq!(
+        rowkey_lie.detail_class,
+        "cross-file-row-key-preimage-mismatch"
+    );
+
+    let attempt_op_lie = verify_after_artifact_mutation("attempt-op-lie", |root| {
+        rewrite_jsonl_artifact(&root.join("rows/row-operational.jsonl"), |row| {
+            json_object_mut(row).insert(
+                "attemptIndex".to_owned(),
+                perfectman_measurement_kernel::json::i(1),
+            );
+        });
+    })
+    .unwrap_err();
+    assert_eq!(
+        attempt_op_lie.detail_class,
+        "cross-file-row-attempt-index-mismatch"
+    );
+
+    let attempt_cap_lie = verify_after_artifact_mutation("attempt-cap-lie", |root| {
+        rewrite_jsonl_artifact(&root.join("rows/capabilities.jsonl"), |capability| {
+            json_object_mut(capability).insert(
+                "attemptIndex".to_owned(),
+                perfectman_measurement_kernel::json::i(1),
+            );
+        });
+    })
+    .unwrap_err();
+    assert_eq!(
+        attempt_cap_lie.detail_class,
+        "cross-file-row-attempt-index-mismatch"
+    );
+
+    let journal_zero = verify_after_artifact_mutation("journaldigest-zero", |root| {
+        rewrite_jsonl_artifact(&root.join("rows/row-operational.jsonl"), |row| {
+            json_object_mut(row).insert("journalStateDigest".to_owned(), s("0".repeat(64)));
+        });
+    })
+    .unwrap_err();
+    assert_eq!(
+        journal_zero.detail_class,
+        "cross-file-journal-state-digest-mismatch"
+    );
+}
+
+fn rewrite_lifecycle_branch(root: &Path, mode: &str) {
+    let path = root.join("lifecycle/world-events.jsonl");
+    let events = parse_strict_jsonl(&fs::read(&path).unwrap()).unwrap();
+    let mut by_world: std::collections::BTreeMap<String, Vec<Json>> =
+        std::collections::BTreeMap::new();
+    for event in events {
+        let world_id = event
+            .get("worldId")
+            .and_then(Json::as_str)
+            .unwrap()
+            .to_owned();
+        by_world.entry(world_id).or_default().push(event);
+    }
+    let mut rewritten = Vec::new();
+    for (_world_id, world_events) in by_world {
+        let mut branch = match mode {
+            "no-row" => world_events
+                .into_iter()
+                .filter(|event| {
+                    !matches!(
+                        event.get("toState").and_then(Json::as_str),
+                        Some("row-open") | Some("row-closing") | Some("row-closed")
+                    )
+                })
+                .collect::<Vec<_>>(),
+            "failed-terminal" => world_events
+                .into_iter()
+                .filter(|event| {
+                    !matches!(
+                        event.get("toState").and_then(Json::as_str),
+                        Some("row-closing")
+                            | Some("row-closed")
+                            | Some("stopping")
+                            | Some("destroyed")
+                    )
+                })
+                .collect::<Vec<_>>(),
+            _ => unreachable!(),
+        };
+        for event in &mut branch {
+            let to_state = event
+                .get("toState")
+                .and_then(Json::as_str)
+                .unwrap_or("")
+                .to_owned();
+            match (mode, to_state.as_str()) {
+                ("no-row", "stopping") | ("no-row", "failed-terminal") => {
+                    json_object_mut(event).insert("fromState".to_owned(), s("ready"));
+                }
+                ("failed-terminal", "row-open") => {
+                    json_object_mut(event).insert("toState".to_owned(), s("failed-terminal"));
+                }
+                ("failed-terminal", "quarantined-for-seal") => {
+                    json_object_mut(event).insert("fromState".to_owned(), s("failed-terminal"));
+                }
+                _ => {}
+            }
+        }
+        rewritten.extend(branch);
+    }
+    for (index, event) in rewritten.iter_mut().enumerate() {
+        json_object_mut(event).insert(
+            "eventSeq".to_owned(),
+            perfectman_measurement_kernel::json::i(index as i64 + 1),
+        );
+    }
+    write_jsonl_values(&path, &rewritten);
+}
+
+#[test]
+fn reanchored_lifecycle_row_witness_terminal_ontology_attacks_fail() {
+    let no_row =
+        verify_after_artifact_mutation("lifecycle-no-row-branch-despite-witness-row", |root| {
+            rewrite_lifecycle_branch(root, "no-row");
+        })
+        .unwrap_err();
+    assert_eq!(
+        no_row.detail_class,
+        "cross-file-lifecycle-row-witness-incoherent"
+    );
+
+    let failed_pass =
+        verify_after_artifact_mutation("lifecycle-failed-terminal-in-fixture-pass", |root| {
+            rewrite_lifecycle_branch(root, "failed-terminal");
+        })
+        .unwrap_err();
+    assert_eq!(
+        failed_pass.detail_class,
+        "cross-file-terminal-state-incoherent"
+    );
+
+    // A legal transition mutation still fails in isolation, demonstrating that
+    // the new checks did not replace or weaken lifecycle-machine replay.
+    let illegal = verify_after_artifact_mutation("lifecycle-illegal-control", |root| {
+        rewrite_jsonl_artifact(&root.join("lifecycle/world-events.jsonl"), |event| {
+            if event.get("eventSeq").and_then(Json::as_i64) == Some(1) {
+                json_object_mut(event).insert("toState".to_owned(), s("sealed"));
+            }
+        });
+    })
+    .unwrap_err();
+    assert_eq!(
+        illegal.detail_class,
+        "cross-file-lifecycle-transition-illegal"
+    );
+
+    // Nearby terminal composition: even when the terminal output is a
+    // legitimate witness-replay attack, a serialized row capability cannot
+    // coexist with lifecycle evidence whose worlds never opened that row.
+    let (_attack_root, attack_summary) = run_ops(
+        "lifecycle-no-row-in-attack-output",
+        &attack_ops(r#"{"op":"replay-last-frame"}"#),
+        Expectation::Attack(InvalidationReason::WitnessReplay),
+    );
+    verify_epoch_output(&attack_summary.output_root).unwrap();
+    rewrite_lifecycle_branch(&attack_summary.output_root, "no-row");
+    reanchor_epoch_output(&attack_summary.output_root);
+    let attack_error = verify_epoch_output(&attack_summary.output_root).unwrap_err();
+    assert_eq!(
+        attack_error.detail_class,
+        "cross-file-lifecycle-row-witness-incoherent"
+    );
+}
+
+const TWO_CALL_OPS: &str = r#"{"op":"open-row","rowIndex":0},
+{"op":"model-call","rowIndex":0,"inputOrdinal":1,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"model-call","rowIndex":0,"inputOrdinal":2,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"scenario-complete","rowIndex":0,"streamSeqOverride":null},
+{"op":"close-row","rowIndex":0,"streamSeqOverride":null},
+{"op":"finish"}"#;
+
+fn write_model_calls(root: &Path, rows: &[Json]) {
+    write_jsonl_values(&root.join("mediation/model-calls.jsonl"), rows);
+}
+
+#[test]
+fn reanchored_mediation_ordinal_permutations_fail_and_multicall_control_passes() {
+    let (_root, summary) = run_ops("twocall-positive-control", TWO_CALL_OPS, Expectation::Pass);
+    verify_epoch_output(&summary.output_root).unwrap();
+    let mediation_path = summary.output_root.join("mediation/model-calls.jsonl");
+    let calls = parse_strict_jsonl(&fs::read(&mediation_path).unwrap()).unwrap();
+    assert_eq!(calls.len(), 2);
+
+    let (_root, summary) = run_ops("twocall-mediation-swapped", TWO_CALL_OPS, Expectation::Pass);
+    let mediation_path = summary.output_root.join("mediation/model-calls.jsonl");
+    let mut calls = parse_strict_jsonl(&fs::read(&mediation_path).unwrap()).unwrap();
+    let first_seq = calls[0].get("hostRequestSeq").cloned().unwrap();
+    let first_digest = calls[0].get("completionDigest").cloned().unwrap();
+    let second_seq = calls[1].get("hostRequestSeq").cloned().unwrap();
+    let second_digest = calls[1].get("completionDigest").cloned().unwrap();
+    json_object_mut(&mut calls[0]).insert("hostRequestSeq".to_owned(), second_seq);
+    json_object_mut(&mut calls[0]).insert("completionDigest".to_owned(), second_digest);
+    json_object_mut(&mut calls[1]).insert("hostRequestSeq".to_owned(), first_seq);
+    json_object_mut(&mut calls[1]).insert("completionDigest".to_owned(), first_digest);
+    write_model_calls(&summary.output_root, &calls);
+    reanchor_epoch_output(&summary.output_root);
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(
+        error.detail_class,
+        "cross-file-model-call-ordinal-order-mismatch"
+    );
+
+    let (_root, summary) = run_ops(
+        "twocall-mediation-reversed",
+        TWO_CALL_OPS,
+        Expectation::Pass,
+    );
+    let mediation_path = summary.output_root.join("mediation/model-calls.jsonl");
+    let mut calls = parse_strict_jsonl(&fs::read(&mediation_path).unwrap()).unwrap();
+    calls.reverse();
+    for (index, call) in calls.iter_mut().enumerate() {
+        json_object_mut(call).insert(
+            "modelCallOrdinal".to_owned(),
+            perfectman_measurement_kernel::json::i(index as i64 + 1),
+        );
+    }
+    write_model_calls(&summary.output_root, &calls);
+    reanchor_epoch_output(&summary.output_root);
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(
+        error.detail_class,
+        "cross-file-model-call-ordinal-order-mismatch"
+    );
+}
+
+fn nested_object_mut<'a>(
+    value: &'a mut Json,
+    path: &[&str],
+) -> &'a mut std::collections::BTreeMap<String, Json> {
+    if path.is_empty() {
+        return json_object_mut(value);
+    }
+    let child = json_object_mut(value)
+        .get_mut(path[0])
+        .expect("nested capability-report path");
+    nested_object_mut(child, &path[1..])
+}
+
+fn verify_capability_report_semantic_mutation(
+    label: &str,
+    mutate: impl Fn(&mut Json),
+) -> Result<(), perfectman_measurement_kernel::error::KernelError> {
+    let (_root, summary) = run_ops(label, VALID_OPS, Expectation::Pass);
+    let path = summary.output_root.join("control/capability-report.json");
+    let mut report = parse_strict_json(&fs::read(&path).unwrap()).unwrap();
+    mutate(&mut report);
+    let digest = capability_digest(&report).unwrap();
+    json_object_mut(&mut report).insert("reportDigest".to_owned(), s(digest));
+    write_json_artifact(&path, &report);
+    reanchor_epoch_output(&summary.output_root);
+    verify_epoch_output(&summary.output_root)
+}
+
+#[test]
+fn reanchored_cpu_guest_and_filesystem_capability_contradictions_fail() {
+    let control =
+        verify_capability_report_semantic_mutation("capability-dependency-control", |_| {});
+    assert!(
+        control.is_ok(),
+        "re-anchored capability control must verify"
+    );
+
+    for (label, leaf) in [
+        ("cpu-fixture-synthetic-unavailable", "available"),
+        ("cpu-fixture-synthetic-unusable", "usable"),
+    ] {
+        let result = verify_capability_report_semantic_mutation(label, move |report| {
+            nested_object_mut(report, &["cpuMeters", "fixtureSynthetic"])
+                .insert(leaf.to_owned(), Json::Bool(false));
+        })
+        .unwrap_err();
+        assert_eq!(
+            result.detail_class,
+            "cross-file-capability-report-incoherent"
+        );
+    }
+
+    let guest =
+        verify_capability_report_semantic_mutation("cpu-guest-diagnostic-false", |report| {
+            nested_object_mut(report, &["cpuMeters", "guestSelfReport"])
+                .insert("diagnosticOnly".to_owned(), Json::Bool(false));
+        })
+        .unwrap_err();
+    assert_eq!(
+        guest.detail_class,
+        "cross-file-capability-report-incoherent"
+    );
+
+    for key in [
+        "exclusiveCreate",
+        "noFollowOpen",
+        "appendMode",
+        "hardLinkCountObservation",
+        "fsync",
+        "controlledDirectoryValidation",
+    ] {
+        let result =
+            verify_capability_report_semantic_mutation("filesystem-safety-false", move |report| {
+                nested_object_mut(report, &["filesystem"])
+                    .insert(key.to_owned(), Json::Bool(false));
+            })
+            .unwrap_err();
+        assert_eq!(
+            result.detail_class,
+            "cross-file-capability-report-incoherent"
+        );
+    }
+}
+
+fn verify_inventory_class_mutation(
+    label: &str,
+    key: &str,
+    value: &str,
+) -> perfectman_measurement_kernel::error::KernelError {
+    let (_root, summary) = run_ops(label, VALID_OPS, Expectation::Pass);
+    mutate_json_object_file(
+        &summary.output_root.join("control/artifact-inventory.json"),
+        |inventory| {
+            let Some(Json::Array(entries)) = inventory.get_mut("entries") else {
+                panic!("inventory entries must be array")
+            };
+            for entry in entries {
+                json_object_mut(entry).insert(key.to_owned(), s(value));
+            }
+        },
+    );
+    reanchor_epoch_output(&summary.output_root);
+    verify_epoch_output(&summary.output_root).unwrap_err()
+}
+
+#[test]
+fn reanchored_inventory_provenance_and_custody_overclaims_fail() {
+    let custody = verify_inventory_class_mutation(
+        "inventory-custody-overclaim",
+        "custodyClass",
+        "immutable-git-object",
+    );
+    assert_eq!(
+        custody.detail_class,
+        "cross-file-inventory-class-incoherent"
+    );
+    let provenance = verify_inventory_class_mutation(
+        "inventory-provenance-overclaim",
+        "provenanceClass",
+        "revision-pinned-download",
+    );
+    assert_eq!(
+        provenance.detail_class,
+        "cross-file-inventory-class-incoherent"
+    );
+
+    // Nearby composition: even if the two class enum values remain the exact
+    // synthetic fixture values, invention of recipe/double-build evidence is
+    // still an impossible v1 fixture provenance strengthening.
+    let build_evidence =
+        verify_after_artifact_mutation("inventory-build-evidence-overclaim", |root| {
+            let inventory_path = root.join("control/artifact-inventory.json");
+            let mut inventory = parse_strict_json(&fs::read(&inventory_path).unwrap()).unwrap();
+            if let Some(Json::Array(entries)) = inventory.get_mut("entries") {
+                for entry in entries {
+                    json_object_mut(entry).insert(
+                    "build".to_owned(),
+                    obj([
+                        (
+                            "recipeSha256",
+                            s("1111111111111111111111111111111111111111111111111111111111111111"),
+                        ),
+                        ("builderVersion", s("fixture-builder-v1")),
+                        ("doubleBuildEqual", Json::Bool(true)),
+                    ]),
+                );
+                }
+            }
+            write_json_artifact(&inventory_path, &inventory);
+            reanchor_epoch_output(root);
+        })
+        .unwrap_err();
+    assert_eq!(
+        build_evidence.detail_class,
+        "cross-file-inventory-class-incoherent"
+    );
+}
+
+const ZERO_CALL_OPS: &str = r#"{"op":"open-row","rowIndex":0},
+{"op":"scenario-complete","rowIndex":0,"streamSeqOverride":null},
+{"op":"close-row","rowIndex":0,"streamSeqOverride":null},
+{"op":"finish"}"#;
+
+#[test]
+fn zero_call_control_passes_but_no_open_ack_pass_closure_fails() {
+    let (_root, summary) = run_ops(
+        "zero-call-positive-control",
+        ZERO_CALL_OPS,
+        Expectation::Pass,
+    );
+    verify_epoch_output(&summary.output_root).unwrap();
+    let rows = parse_strict_jsonl(
+        &fs::read(summary.output_root.join("rows/row-operational.jsonl")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        rows[0].get("hostAcceptedModelCalls").and_then(Json::as_i64),
+        Some(0)
+    );
+    assert!(
+        fs::read(summary.output_root.join("mediation/model-calls.jsonl"))
+            .unwrap()
+            .is_empty()
+    );
+
+    let (_root, summary) = run_ops(
+        "no-openack-zero-call-complete-close",
+        ZERO_CALL_OPS,
+        Expectation::Pass,
+    );
+    let mut records = parse_strict_jsonl(
+        &fs::read(summary.output_root.join("transcript/host-witness.jsonl")).unwrap(),
+    )
+    .unwrap();
+    records.remove(0);
+    for (index, record) in records.iter_mut().enumerate() {
+        let Some(frame) = json_object_mut(record).get_mut("frame") else {
+            panic!("zero-call records must retain embedded frames")
+        };
+        json_object_mut(frame).insert(
+            "streamSeq".to_owned(),
+            perfectman_measurement_kernel::json::i(index as i64 + 1),
+        );
+    }
+    write_host_records(&summary.output_root, &records);
+    let mut frames = Vec::new();
+    for record in &records {
+        let body = canonical_json(record.get("frame").expect("embedded frame"));
+        let mut wire = (body.len() as u32).to_be_bytes().to_vec();
+        wire.extend_from_slice(body.as_bytes());
+        frames.push(wire);
+    }
+    write_raw_frames(&summary.output_root, &frames);
+    resynchronize_host_wire_hashes(&summary.output_root);
+    reanchor_epoch_output(&summary.output_root);
+    let error = verify_epoch_output(&summary.output_root).unwrap_err();
+    assert_eq!(error.detail_class, "cross-file-witness-count-mismatch");
+}
+
+#[test]
+fn positive_multirow_multicall_control_verifies() {
+    let row0 = r#"{"op":"open-row","rowIndex":0},
+{"op":"model-call","rowIndex":0,"inputOrdinal":1,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"model-call","rowIndex":0,"inputOrdinal":2,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"scenario-complete","rowIndex":0,"streamSeqOverride":null},
+{"op":"close-row","rowIndex":0,"streamSeqOverride":null}"#;
+    let row1 = r#"{"op":"open-row","rowIndex":1},
+{"op":"model-call","rowIndex":1,"inputOrdinal":1,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"model-call","rowIndex":1,"inputOrdinal":2,"streamSeqOverride":null,"authTagMutation":false},
+{"op":"scenario-complete","rowIndex":1,"streamSeqOverride":null},
+{"op":"close-row","rowIndex":1,"streamSeqOverride":null}"#;
+    let script = script_text_with_rows(
+        2,
+        &format!("{row0},{row1},{{\"op\":\"finish\"}}"),
+        1_000_000,
+        10_000_000,
+    );
+    let (_root, mut config) = write_case_text("multirow-multicall-positive", script);
+    config.expect = Expectation::Pass;
+    let summary = run_fixture_epoch(&config).unwrap();
+    verify_epoch_output(&summary.output_root).unwrap();
+    assert_eq!(
+        parse_strict_jsonl(&fs::read(summary.output_root.join("rows/capabilities.jsonl")).unwrap())
+            .unwrap()
+            .len(),
+        2
+    );
+    assert_eq!(
+        parse_strict_jsonl(
+            &fs::read(summary.output_root.join("mediation/model-calls.jsonl")).unwrap()
+        )
+        .unwrap()
+        .len(),
+        4
+    );
+}
+
+fn mutate_schema_version_lexeme(root: &Path, relative: &str, spelling: &str) {
+    let path = root.join(relative);
+    let text = fs::read_to_string(&path).unwrap();
+    let mutated = text.replacen(
+        "\"schemaVersion\":1",
+        &format!("\"schemaVersion\":{spelling}"),
+        1,
+    );
+    assert_ne!(
+        text, mutated,
+        "{relative} did not contain an integer schemaVersion"
+    );
+    fs::write(&path, mutated).unwrap();
+}
+
+fn refresh_transcript_metadata_after_lexical_mutation(root: &Path) {
+    let bytes = fs::read(root.join("transcript/host-witness.jsonl")).unwrap();
+    mutate_json_object_file(&root.join("seal/epoch-seal.json"), |seal| {
+        let Some(Json::Object(transcript)) = seal.get_mut("transcript") else {
+            panic!("seal transcript must be object")
+        };
+        transcript.insert(
+            "bytes".to_owned(),
+            perfectman_measurement_kernel::json::i(bytes.len() as i64),
+        );
+        transcript.insert("sha256".to_owned(), s(sha256_hex(&bytes)));
+    });
+}
+
+#[test]
+fn decimal_and_exponent_integer_spellings_fail_in_every_final_artifact_class() {
+    let artifacts = [
+        "control/artifact-inventory.json",
+        "control/capability-report.json",
+        "control/fixture-epoch-report.json",
+        "control/schema-bundle.json",
+        "control/world-specs.jsonl",
+        "lifecycle/world-events.jsonl",
+        "mediation/model-calls.jsonl",
+        "rows/capabilities.jsonl",
+        "rows/row-operational.jsonl",
+    ];
+    for spelling in ["1.0", "1e0"] {
+        for relative in artifacts {
+            let result = verify_after_artifact_mutation("decimal-integer-artifact", move |root| {
+                mutate_schema_version_lexeme(root, relative, spelling);
+            });
+            assert!(
+                result.is_err(),
+                "{relative} accepted integer spelled {spelling}"
+            );
+        }
+
+        let result = verify_after_artifact_mutation("decimal-integer-transcript", move |root| {
+            mutate_schema_version_lexeme(root, "transcript/host-witness.jsonl", spelling);
+            refresh_transcript_metadata_after_lexical_mutation(root);
+        });
+        assert!(
+            result.is_err(),
+            "host transcript accepted integer spelled {spelling}"
+        );
+
+        // The seal is the root document and is not a member of its own artifact
+        // list; mutate it directly after generation. This is still the exact
+        // abstractly equivalent consistent instance because canonical numeric
+        // semantics are unchanged.
+        let (_root, summary) = run_ops("decimal-integer-seal", VALID_OPS, Expectation::Pass);
+        mutate_schema_version_lexeme(&summary.output_root, "seal/epoch-seal.json", spelling);
+        assert!(verify_epoch_output(&summary.output_root).is_err());
+
+        let attack = r#"{"op":"open-row","rowIndex":0},
+{"op":"scenario-event","rowIndex":0,"eventOrdinal":1,"streamSeqOverride":null},
+{"op":"replay-last-frame"}"#
+            .to_owned();
+        let (_root, summary) = run_ops(
+            "decimal-integer-invalidation",
+            &attack,
+            Expectation::Attack(InvalidationReason::WitnessReplay),
+        );
+        mutate_schema_version_lexeme(
+            &summary.output_root,
+            "invalidation/invalidation.json",
+            spelling,
+        );
+        refresh_seal_artifacts(&summary.output_root);
+        assert!(verify_epoch_output(&summary.output_root).is_err());
+    }
 }
