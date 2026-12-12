@@ -38,6 +38,11 @@ and uses no wall-clock input. Planning arithmetic is fixed at:
 
 These numbers are planning arithmetic only, not measurements.
 
+The confirmatory experiment identity string `exp5-replication-confirmatory-v1` is a
+compiler-introduced planning constant because no owner-authorized frozen confirmatory
+identity exists yet. It is provisional pending maintainer confirmation and is never, by
+itself, protocol registration, freeze evidence, or execution authorization.
+
 Execution ordering is one model at a time in the fixed order `qwen15`, then `llama1b`;
 cross-model interleaving is prohibited. Within a model the order is committed frame-cell
 order, then replicate order, then the deterministic seeded arm order produced by the
