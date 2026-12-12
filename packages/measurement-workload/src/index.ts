@@ -35,8 +35,18 @@ export const MEASUREMENT_WORKLOAD_CONTRACT = Object.freeze({
 
 export type MeasurementRowKey = {
   experimentId: string;
+  /**
+   * Allocation label only. A single-row workload has no independent executable
+   * arm input to compare against this field; behavioral arm differences must be
+   * represented explicitly in scenario/execution (for example an ablation).
+   */
   arm: string;
   sceneId: string;
+  /**
+   * Allocation label only. It is canonical row identity, not an independently
+   * executable replication dimension; replication behavior must be explicit in
+   * scenario/execution and seed binding.
+   */
   replicate: number;
   modelId: string;
   seed: number;
@@ -212,26 +222,33 @@ export function canonicalJson(value: unknown): string {
 }
 
 function canonicalize(value: unknown): string {
+  if (value === undefined) throw new Error("canonical JSON rejects undefined input; omit optional keys before execution");
   if (value === null) return "null";
   if (typeof value === "boolean" || typeof value === "string") return JSON.stringify(value);
   if (typeof value === "number") {
     if (!Number.isFinite(value)) throw new Error("canonical JSON rejects non-finite numbers");
     return JSON.stringify(value);
   }
-  if (Array.isArray(value)) return `[${value.map((entry) => canonicalize(entry)).join(",")}]`;
+  if (Array.isArray(value)) {
+    const extraKeys = Object.keys(value).filter((key) => !/^(?:0|[1-9][0-9]*)$/u.test(key) || Number(key) >= value.length);
+    if (extraKeys.length > 0 || Object.getOwnPropertySymbols(value).length > 0) {
+      throw new Error("canonical JSON rejects arrays with non-index or symbol-keyed properties");
+    }
+    return `[${value.map((entry) => canonicalize(entry)).join(",")}]`;
+  }
   if (isPlainObject(value)) {
+    if (Object.getOwnPropertySymbols(value).length > 0) throw new Error("canonical JSON rejects symbol-keyed object input");
     // Legacy measurement-runtime compatibility uses JavaScript's deterministic
     // UTF-16 code-unit sort here. Changing it to UTF-8 byte order would change
     // row-id digests for non-ASCII keys, so this ordering is intentional.
     const keys = Object.keys(value).sort();
     const parts: string[] = [];
     for (const key of keys) {
-      const entry = value[key];
-      if (entry === undefined) continue; // undefined is not JSON data; object omission is its canonical form
-      parts.push(`${JSON.stringify(key)}:${canonicalize(entry)}`);
+      parts.push(`${JSON.stringify(key)}:${canonicalize(value[key])}`);
     }
     return `{${parts.join(",")}}`;
   }
+  if (typeof value === "object") throw new Error("canonical JSON rejects non-plain object input such as Date, Map, Set, or class instances");
   throw new Error(`canonical JSON rejects ${typeof value}`);
 }
 
@@ -674,7 +691,9 @@ function requireNonnegativeNumber(value: unknown, label: string, rowId: string, 
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value) as unknown;
+  return prototype === Object.prototype || prototype === null;
 }
 
 function requireJsonObject(value: unknown, label: string): Record<string, unknown> {
@@ -702,8 +721,12 @@ function isSecretOrTransportKey(key: string): boolean {
   if (segments.includes("token") && !segments.includes("tokens")) return true;
   if (segments.includes("api") && segments.includes("key")) return true;
   if (normalized === "apikey" || normalized === "apikeyenv" || normalized.endsWith("apikey")) return true;
-  if (normalized === "url" || normalized === "uri" || normalized === "endpoint") return true;
-  if (normalized === "baseurl" || normalized === "endpointurl" || normalized === "endpointuri") return true;
+  // URLs, URIs, and endpoints are provider transport/routing authority rather
+  // than measurement data. Reject them as key segments in exact and compound
+  // spellings (camel, delimiter, and case variants all normalize here). This
+  // deliberately covers ordinary compounds such as openaiBaseUrl, apiEndpoint,
+  // and base_uri without relying on a list of probe strings.
+  if (segments.includes("url") || segments.includes("uri") || segments.includes("endpoint")) return true;
   return false;
 }
 

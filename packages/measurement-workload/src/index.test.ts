@@ -398,6 +398,12 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       { headers: { "proxy-authorization": "secret" } },
       { deep: { deeper: { X_API_KEY: "secret" } } },
       { nested: { endpoint_url: "https://provider.invalid" } },
+      { nested: { openaiBaseUrl: "https://provider.invalid" } },
+      { nested: { apiEndpoint: "https://provider.invalid" } },
+      { nested: { base_uri: "https://provider.invalid" } },
+      { nested: [{ deeper: { PROVIDER_ENDPOINT_URI: "https://provider.invalid" } }] },
+      { nested: { clientSecret: "secret" } },
+      { nested: { accessToken: "secret" } },
     ];
     for (const extraBody of forbiddenBodies) {
       const { witness, requests } = witnessReturning();
@@ -412,6 +418,35 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       config.extraBody = { seed: 42, top_p: 0.95, inputTokensEstimate: 10, measurement: { rowOrdinal: 1 } };
     });
     expect(requests).toHaveLength(1);
+  });
+
+  it("rejects non-plain and non-JSON-safe manifest input instead of silently canonicalizing it", async () => {
+    const { witness } = witnessReturning();
+    const capabilities = { witness, executeScenario: () => Promise.resolve(fixtureArtifact()) };
+    const mutations: Array<[string, unknown]> = [
+      ["date", new Date(0)],
+      ["map", new Map([["x", 1]])],
+      ["undefined", undefined],
+      ["function", () => 1],
+      ["symbol", Symbol("x")],
+      ["bigint", 1n],
+      ["non-finite", Number.POSITIVE_INFINITY],
+    ];
+    for (const [name, value] of mutations) {
+      const manifest = fixtureManifest();
+      Object.assign(manifest.scenario, { [`hidden-${name}`]: value });
+      await expect(executeMeasurementRow(manifest, capabilities)).rejects.toMatchObject({ code: "invalid_manifest" });
+    }
+
+    const symbolKeyed = fixtureManifest();
+    Object.assign(symbolKeyed.scenario, { [Symbol("hidden-symbol-key")]: 1 });
+    await expect(executeMeasurementRow(symbolKeyed, capabilities)).rejects.toMatchObject({ code: "invalid_manifest" });
+
+    const arrayWithExtraProperty = fixtureManifest();
+    const array = [1];
+    Object.assign(array, { extra: 1 });
+    Object.assign(arrayWithExtraProperty.scenario, { hiddenArray: array });
+    await expect(executeMeasurementRow(arrayWithExtraProperty, capabilities)).rejects.toMatchObject({ code: "invalid_manifest" });
   });
 
   it("invalidates the row when executor swallows terminal witness or cap failure", async () => {
@@ -487,7 +522,12 @@ describe("measurement workload boundary — machinery-only structural fixtures",
       execution: { llmMode: "mock", maxCallsPerRow: 20, pulseLimit: 1, seed: scenario!.seed },
     };
 
-    const result = await executeMeasurementRow(manifest, { witness: harness.witness });
+    // Imported repository fixtures contain optional fields whose values are
+    // JavaScript undefined. The workload must not silently canonicalize that
+    // non-JSON input, so this test explicitly serializes/parses a JSON fixture
+    // before handing it to the boundary.
+    const jsonManifest = JSON.parse(JSON.stringify(manifest)) as MeasurementInputManifest;
+    const result = await executeMeasurementRow(jsonManifest, { witness: harness.witness });
 
     expect(result.scenarioId).toBe(scenario!.id);
     expect(result.witness.callsAccepted).toBe(harness.requests.length);

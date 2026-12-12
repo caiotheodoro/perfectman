@@ -13,6 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { builtinModules, isBuiltin } from "node:module";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import YAML from "yaml";
@@ -67,20 +68,15 @@ const FORBIDDEN_WORKSPACE_PATHS = [
 ];
 
 const EMBEDDED_HOTEL_FEATURE_PATH = /(?:^|\/)(?:hotel-[^/]+|room-speech-arbiter|split-pulse-support|scene-stall)\.(?:ts|js)$/u;
-const FORBIDDEN_WORKLOAD_BUILTINS = new Set([
-  "node:fs",
-  "node:fs/promises",
-  "node:child_process",
-  "node:net",
-  "node:http",
-  "node:https",
-  "node:worker_threads",
-  "node:vm",
-  "node:module",
-  "node:process",
-  "node:os",
-  "node:repl",
-]);
+// Fail-closed runtime policy: the measurement closure currently needs exactly
+// node:crypto and exactly the reviewed nanoid/zod runtime packages. Every other
+// runtime builtin or external package is rejected as unreviewed capability,
+// rather than growing a denylist of transports, providers, dev tools, shells,
+// filesystems, or integration packages. This is a positive authorization list
+// for this closure, not a claim that the two packages are behaviorally safe.
+const ALLOWED_WORKLOAD_BUILTINS = new Set(["node:crypto"]);
+const REVIEWED_MEASUREMENT_RUNTIME_EXTERNALS = new Set(["nanoid", "zod"]);
+const BUILTIN_SPECIFIERS = new Set(builtinModules.flatMap((name) => [name, `node:${name}`]));
 
 const workspacePackageCache = new Map();
 
@@ -238,7 +234,7 @@ function resolveSpecifier(importer, spec, mode) {
   }
   const name = packageRoot(spec);
   if (name.startsWith("@perfectman/")) return resolveWorkspaceSpecifier(spec, mode);
-  if (spec.startsWith("node:")) return { kind: "builtin", spec };
+  if (isBuiltin(spec) || BUILTIN_SPECIFIERS.has(spec)) return { kind: "builtin", spec };
   return { kind: "external", spec, packageName: name };
 }
 
@@ -295,26 +291,40 @@ function scanText(file, text) {
     }
   }
 
+  // Direct/obvious ambient capability inventory. This is deliberately an AST
+  // inventory, not negative-capability proof: indirect computation, prototype
+  // mutation, host-provided malicious objects, and sufficiently transformed
+  // code cannot be excluded lexically. The direct forms that are in scope are
+  // fail-closed: process capability (not merely process.env), direct and
+  // globalThis eval/fetch/WebSocket/require/createRequire/Function forms,
+  // member/element/call spellings, simple aliases and object destructuring
+  // aliases, aliases to globalThis itself, comma-sequence indirect eval, and
+  // direct Reflect.apply/Reflect.construct laundering forms.
   const aliases = new Map();
-  function compact(text) {
-    return text.replace(/\s+/gu, "");
-  }
-  function collectAliases(node) {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
-      const initializer = compact(node.initializer.getText(sf));
-      for (const capability of ["eval", "require", "createRequire", "fetch", "WebSocket", "process", "Function"]) {
-        if (initializer === capability || initializer === `globalThis.${capability}` || initializer === `globalThis["${capability}"]` || initializer === `globalThis['${capability}']`) {
-          aliases.set(node.name.text, capability);
-        }
-      }
+
+  function accessChainWithoutAliases(expression) {
+    if (ts.isParenthesizedExpression(expression)) return accessChainWithoutAliases(expression.expression);
+    if (ts.isIdentifier(expression)) {
+      const aliased = aliases.get(expression.text);
+      return aliased ? { root: aliased.root, path: [...aliased.path] } : { root: expression.text, path: [] };
     }
-    ts.forEachChild(node, collectAliases);
+    if (ts.isPropertyAccessExpression(expression)) {
+      const base = accessChainWithoutAliases(expression.expression);
+      return base ? { root: base.root, path: [...base.path, expression.name.text] } : null;
+    }
+    if (ts.isElementAccessExpression(expression) && ts.isStringLiteralLike(expression.argumentExpression)) {
+      const base = accessChainWithoutAliases(expression.expression);
+      return base ? { root: base.root, path: [...base.path, expression.argumentExpression.text] } : null;
+    }
+    return null;
   }
-  collectAliases(sf);
 
   function accessChain(expression) {
     if (ts.isParenthesizedExpression(expression)) return accessChain(expression.expression);
-    if (ts.isIdentifier(expression)) return { root: aliases.get(expression.text) ?? expression.text, path: [] };
+    if (ts.isIdentifier(expression)) {
+      const aliased = aliases.get(expression.text);
+      return aliased ? { root: aliased.root, path: [...aliased.path] } : { root: expression.text, path: [] };
+    }
     if (ts.isPropertyAccessExpression(expression)) {
       const base = accessChain(expression.expression);
       return base ? { root: base.root, path: [...base.path, expression.name.text] } : null;
@@ -326,20 +336,79 @@ function scanText(file, text) {
     return null;
   }
 
+  function processPath(chain) {
+    if (!chain) return null;
+    if (chain.root === "process") return chain.path;
+    if (chain.root === "globalThis" && chain.path[0] === "process") return chain.path.slice(1);
+    return null;
+  }
+
+  function globalCapability(chain) {
+    if (!chain) return null;
+    if (chain.path.length === 0 && ["eval", "fetch", "WebSocket", "require", "createRequire", "Function"].includes(chain.root)) return chain.root;
+    if (chain.root === "globalThis" && chain.path.length === 1 && ["eval", "fetch", "WebSocket", "require", "createRequire", "Function"].includes(chain.path[0])) return chain.path[0];
+    return null;
+  }
+
+  function reflectCapability(chain) {
+    if (!chain) return null;
+    if (chain.root === "Reflect" && ["apply", "construct"].includes(chain.path[0])) return `reflect-${chain.path[0]}`;
+    if (chain.root === "globalThis" && chain.path[0] === "Reflect" && ["apply", "construct"].includes(chain.path[1])) return `reflect-${chain.path[1]}`;
+    return null;
+  }
+
+  function processCapabilityKind(chain) {
+    const pathAfterProcess = processPath(chain);
+    if (!pathAfterProcess) return null;
+    return pathAfterProcess[0] === "env" ? "process-env" : "process-capability";
+  }
+
+  function ambientCapability(chain) {
+    if (!chain) return null;
+    const processKind = processCapabilityKind(chain);
+    if (processKind) return processKind;
+    const capability = globalCapability(chain);
+    if (capability) return `ambient-global:${capability}`;
+    return reflectCapability(chain);
+  }
+
+  function bindingElementProperty(element) {
+    if (element.propertyName === undefined) return ts.isIdentifier(element.name) ? element.name.text : null;
+    if (ts.isIdentifier(element.propertyName) || ts.isStringLiteralLike(element.propertyName)) return element.propertyName.text;
+    return null;
+  }
+
+  function collectAliases(node) {
+    if (ts.isVariableDeclaration(node) && node.initializer) {
+      const initializer = accessChainWithoutAliases(node.initializer);
+      if (initializer && ts.isIdentifier(node.name)) {
+        // Keep the complete direct chain. Thus process.exit, globalThis.eval,
+        // and globalThis itself can all propagate through ordinary variables.
+        aliases.set(node.name.text, initializer);
+      }
+      if (initializer && ts.isObjectBindingPattern(node.name)) {
+        for (const element of node.name.elements) {
+          if (!ts.isIdentifier(element.name)) continue;
+          const property = bindingElementProperty(element);
+          if (property === null) continue;
+          const destructured = { root: initializer.root, path: [...initializer.path, property] };
+          aliases.set(element.name.text, destructured);
+          if (ambientCapability(destructured)) {
+            ambientFindings.push({ kind: `destructured-${ambientCapability(destructured)}`, ...position(element) });
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, collectAliases);
+  }
+  collectAliases(sf);
+
   function isOutermostAccess(node) {
     const parent = node.parent;
     return !parent || !(
       (ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) &&
       parent.expression === node
     );
-  }
-
-  function ambientCapability(chain) {
-    if (!chain) return null;
-    if ((chain.root === "process" && chain.path[0] === "env") || (chain.root === "globalThis" && chain.path[0] === "process" && chain.path[1] === "env")) {
-      return "process-env";
-    }
-    return null;
   }
 
   function commaSequenceFinal(expression) {
@@ -353,14 +422,16 @@ function scanText(file, text) {
 
   function callCapability(expression) {
     const sequenceFinal = commaSequenceFinal(expression);
-    if (sequenceFinal && ts.isIdentifier(sequenceFinal) && (sequenceFinal.text === "eval" || aliases.get(sequenceFinal.text) === "eval")) {
-      return "indirect-eval";
+    if (sequenceFinal) {
+      const sequenceChain = accessChain(sequenceFinal);
+      if (globalCapability(sequenceChain) === "eval") return "indirect-eval";
     }
     const chain = accessChain(expression);
     if (!chain) return null;
-    const direct = chain.path.length === 0 ? chain.root : null;
-    const globalNamed = chain.root === "globalThis" ? chain.path[0] : null;
-    const capability = direct ?? globalNamed;
+    if (processCapabilityKind(chain)) return "process";
+    const reflected = reflectCapability(chain);
+    if (reflected) return reflected;
+    const capability = globalCapability(chain);
     if (capability === "eval") return "eval";
     if (["fetch", "WebSocket", "require", "createRequire"].includes(capability)) return capability;
     return null;
@@ -369,8 +440,8 @@ function scanText(file, text) {
   function constructCapability(expression) {
     const chain = accessChain(expression);
     if (!chain) return null;
-    if ((chain.path.length === 0 && chain.root === "Function") || (chain.root === "globalThis" && chain.path[0] === "Function")) return "new-function";
-    if ((chain.path.length === 0 && chain.root === "WebSocket") || (chain.root === "globalThis" && chain.path[0] === "WebSocket")) return "new-websocket";
+    if (globalCapability(chain) === "Function") return "new-function";
+    if (globalCapability(chain) === "WebSocket") return "new-websocket";
     return null;
   }
 
@@ -453,8 +524,8 @@ function scanGraph(entries, mode) {
         if (!builtins.has(resolved.spec)) builtins.set(resolved.spec, []);
         builtins.get(resolved.spec).push({ file: fileRel, line: edge.line, spec: edge.spec });
         files.get(file).deps.push({ ...edge, resolved: resolved.spec });
-        if (FORBIDDEN_WORKLOAD_BUILTINS.has(resolved.spec)) {
-          ambientFindings.push({ file: fileRel, line: edge.line, column: edge.column, kind: `forbidden-builtin:${resolved.spec}` });
+        if (!ALLOWED_WORKLOAD_BUILTINS.has(resolved.spec)) {
+          ambientFindings.push({ file: fileRel, line: edge.line, column: edge.column, kind: `unreviewed-builtin:${resolved.spec}` });
         }
       } else {
         unresolved.push({ file: fileRel, line: edge.line, spec: edge.spec, reason: resolved.reason });
@@ -490,7 +561,12 @@ function scanGraph(entries, mode) {
     }
   }
   for (const [name, uses] of externals.entries()) {
-    if (forbiddenExternal(name)) forbiddenFindings.push({ kind: "forbidden-external", package: name, uses: uses.sort((a, b) => compareText(a.file, b.file) || a.line - b.line) });
+    const sortedUses = uses.sort((a, b) => compareText(a.file, b.file) || a.line - b.line);
+    if (!REVIEWED_MEASUREMENT_RUNTIME_EXTERNALS.has(name)) {
+      forbiddenFindings.push({ kind: "unreviewed-runtime-external", package: name, uses: sortedUses });
+    } else if (forbiddenExternal(name)) {
+      forbiddenFindings.push({ kind: "forbidden-external", package: name, uses: sortedUses });
+    }
   }
   for (const dep of edgeList) {
     if (dep.specifier === "@perfectman/server" || dep.specifier === "@perfectman/eval" || dep.specifier === "@perfectman/server/hotel") {
@@ -525,15 +601,23 @@ function lockKey(name, version) {
   return `${name}@${version}`;
 }
 
-function externalProductionClosure(startPackagePath, lock, manifests) {
+function externalProductionClosure(startPackagePath, lock, manifests, consistencyFailures) {
   const externals = new Map();
   const workspaceSeen = new Set();
   const externalSeen = new Set();
+  const packagesByName = workspacePackages();
+  const fail = (message) => consistencyFailures.add(`${startPackagePath}: ${message}`);
 
   function addExternal(name, version, dependencyPath, dependencyKind) {
     const key = lockKey(name, version);
+    const baseKey = lockKey(name, stripPeerSuffix(version));
+    const base = lock.packages?.[baseKey];
     if (!externals.has(key)) {
-      const base = lock.packages?.[lockKey(name, stripPeerSuffix(version))];
+      if (!base) fail(`external production entry ${key} has no lockfile package resolution at ${baseKey}`);
+      if (typeof base?.resolution?.integrity !== "string" || base.resolution.integrity.length === 0) {
+        fail(`external production entry ${key} lacks exact lockfile resolution integrity`);
+      }
+      if (!Object.hasOwn(lock.snapshots ?? {}, key)) fail(`external production entry ${key} has no exact lockfile snapshot`);
       externals.set(key, {
         package: name,
         version,
@@ -561,17 +645,51 @@ function externalProductionClosure(startPackagePath, lock, manifests) {
     if (workspaceSeen.has(packagePath)) return;
     workspaceSeen.add(packagePath);
     const manifest = manifests[packagePath];
-    if (!manifest) throw new Error(`missing workspace manifest ${packagePath}`);
+    if (!manifest) {
+      fail(`missing workspace manifest ${packagePath}`);
+      return;
+    }
     const importer = lock.importers?.[packagePath];
+    if (!importer) fail(`lockfile lacks importer entry ${packagePath}`);
     for (const section of ["dependencies", "optionalDependencies"]) {
       for (const [name, spec] of Object.entries(manifest[section] ?? {})) {
+        const locked = importer?.[section]?.[name];
+        if (!locked) {
+          fail(`lockfile importer ${packagePath} lacks ${section} entry ${name}`);
+          continue;
+        }
+        if (locked.specifier !== spec) {
+          fail(`lockfile importer ${packagePath} ${section}.${name} specifier ${JSON.stringify(locked.specifier)} does not exactly equal manifest specifier ${JSON.stringify(spec)}`);
+        }
+        if (typeof locked.version !== "string" || locked.version.length === 0) {
+          fail(`lockfile importer ${packagePath} ${section}.${name} lacks an exact version`);
+          continue;
+        }
         if (spec === "workspace:*" || spec.startsWith("workspace:")) {
-          const target = name.replace("@perfectman/", "packages/");
-          visitWorkspace(target, `${dependencyPath}>${name}`);
+          const targetInfo = packagesByName.get(name);
+          if (!targetInfo) {
+            fail(`workspace dependency ${packagePath} ${section}.${name} has no workspace package manifest/name mapping`);
+            continue;
+          }
+          if (!locked.version.startsWith("link:")) {
+            fail(`workspace dependency ${packagePath} ${section}.${name} version ${locked.version} is not a workspace link`);
+            continue;
+          }
+          const expectedLink = `link:${path.posix.relative(packagePath, targetInfo.packagePath)}`;
+          const actualTarget = path.posix.normalize(path.posix.join(packagePath, locked.version.slice("link:".length)));
+          if (locked.version !== expectedLink) {
+            fail(`workspace dependency ${packagePath} ${section}.${name} importer link ${locked.version} does not exactly equal expected ${expectedLink}`);
+          }
+          if (actualTarget !== targetInfo.packagePath) {
+            fail(`workspace dependency ${packagePath} ${section}.${name} link target ${actualTarget} does not resolve to ${targetInfo.packagePath}`);
+          }
+          visitWorkspace(targetInfo.packagePath, `${dependencyPath}>${name}`);
         } else {
-          const version = importer?.[section]?.[name]?.version;
-          if (!version) throw new Error(`lockfile importer ${packagePath} lacks ${section} entry ${name}`);
-          addExternal(name, String(version), `${dependencyPath}>${name}`, section);
+          if (locked.version.startsWith("link:")) {
+            fail(`external dependency ${packagePath} ${section}.${name} unexpectedly resolves to workspace link ${locked.version}`);
+            continue;
+          }
+          addExternal(name, String(locked.version), `${dependencyPath}>${name}`, section);
         }
       }
     }
@@ -595,9 +713,18 @@ const env = process.env.X;
 const env2 = globalThis.process.env.X;
 const env3 = process["env"].X;
 (0, eval)("1+1");
+(0, globalThis.eval)("1+1");
 globalThis.fetch("https://example.invalid");
 const r = require; r("x");
 const F = globalThis.Function; new F("return 1");
+process.exit(1);
+globalThis.process.exit(1);
+const cp = process.getBuiltinModule("node:child_process");
+const { env: destructuredEnv } = process; destructuredEnv.X;
+const { fetch: destructuredFetch } = globalThis; destructuredFetch("https://example.invalid");
+const mutationG = globalThis; mutationG.process.env.X;
+Reflect.apply(eval, null, ["1+1"]);
+Reflect.construct(Function, ["return 1"]);
 `);
   const runtimeSpecs = scanned.runtimeEdges.map((edge) => edge.spec);
   const typeSpecs = scanned.typeEdges.map((edge) => edge.spec);
@@ -606,10 +733,17 @@ const F = globalThis.Function; new F("return 1");
   if (runtimeSpecs.includes("type-only") || runtimeSpecs.includes("type-export")) failures.push("type-only import/export became a runtime edge");
   if (!typeSpecs.includes("type-only") || !typeSpecs.includes("type-export") || !typeSpecs.includes("mixed")) failures.push("type closure edges missing");
   if (scanned.dynamicImports.length !== 1) failures.push("exactly one AST dynamic import was not detected");
-  if (scanned.ambientFindings.filter((finding) => finding.kind === "process-env").length !== 3) failures.push("direct/globalThis/element process.env ambient findings missing");
+  if (scanned.ambientFindings.filter((finding) => finding.kind === "process-env").length < 3) failures.push("direct/globalThis/element process.env ambient findings missing");
+  if (!scanned.ambientFindings.some((finding) => finding.kind === "process-capability")) failures.push("ordinary process capability ambient finding missing");
+  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:process")) failures.push("process call ambient finding missing");
+  if (!scanned.ambientFindings.some((finding) => finding.kind === "destructured-process-env")) failures.push("destructured process env ambient finding missing");
+  if (!scanned.ambientFindings.some((finding) => finding.kind === "destructured-ambient-global:fetch")) failures.push("destructured global fetch ambient finding missing");
   if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:indirect-eval")) failures.push("indirect eval ambient finding missing");
+  if (scanned.ambientFindings.filter((finding) => finding.kind === "forbidden-call:indirect-eval").length < 2) failures.push("globalThis indirect eval ambient finding missing");
   if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:fetch")) failures.push("globalThis.fetch ambient finding missing");
   if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:require")) failures.push("require alias ambient finding missing");
+  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:reflect-apply")) failures.push("Reflect.apply ambient finding missing");
+  if (!scanned.ambientFindings.some((finding) => finding.kind === "forbidden-call:reflect-construct")) failures.push("Reflect.construct ambient finding missing");
   return failures;
 }
 
@@ -677,11 +811,12 @@ function buildInventory() {
     .map((pin) => ({ ...pin, importerPackages: pin.importerPackages.sort(compareText) }))
     .sort((a, b) => compareText(a.lockfileKey ?? `${a.package}\0missing`, b.lockfileKey ?? `${b.package}\0missing`));
 
+  const productionConsistencyFailures = new Set();
   const surfaceProductionClosures = {
-    "packages/server": externalProductionClosure("packages/server", lock, manifests),
-    "packages/eval": externalProductionClosure("packages/eval", lock, manifests),
+    "packages/server": externalProductionClosure("packages/server", lock, manifests, productionConsistencyFailures),
+    "packages/eval": externalProductionClosure("packages/eval", lock, manifests, productionConsistencyFailures),
   };
-  const workloadProductionClosure = externalProductionClosure("packages/measurement-workload", lock, manifests);
+  const workloadProductionClosure = externalProductionClosure("packages/measurement-workload", lock, manifests, productionConsistencyFailures);
 
   return {
     kind: "perfectman-measurement-workload-closure-inventory",
@@ -717,6 +852,7 @@ function buildInventory() {
     productionClosure: {
       workload: workloadProductionClosure,
       measurementSurfaceHosts: surfaceProductionClosures,
+      consistencyFailures: [...productionConsistencyFailures].sort(compareText),
       strictPackageClosureAchieved: false,
       blocker: "@perfectman/server and @perfectman/eval remain legacy compatibility packages whose production manifests include SQLite/Discord/Ollama/provider/web-adjacent dependencies; strict package extraction is outside this lane's completed runtime closure",
     },
@@ -755,7 +891,7 @@ function validateCommittedInventoryShape(document) {
   }
   requireKeys("residuals", document?.residuals, ["embeddedHotelFeatureFiles", "hotelLexicalFindings", "note"]);
   requireKeys("residuals.hotelLexicalFindings", document?.residuals?.hotelLexicalFindings, ["source", "dist"]);
-  requireKeys("productionClosure", document?.productionClosure, ["workload", "measurementSurfaceHosts", "strictPackageClosureAchieved", "blocker"]);
+  requireKeys("productionClosure", document?.productionClosure, ["workload", "measurementSurfaceHosts", "consistencyFailures", "strictPackageClosureAchieved", "blocker"]);
   requireKeys("selfTest", document?.selfTest, ["failures", "passed"]);
   return failures;
 }
@@ -772,8 +908,15 @@ function inventoryFailures(inventory) {
     if (!pin.version || !pin.lockfileKey || !pin.resolutionIntegrity) failures.push(`runtime external ${pin.package} lacks exact lockfile version/integrity mapping`);
   }
   for (const failure of inventory.selfTest.failures) failures.push(`checker self-test: ${failure}`);
+  for (const failure of inventory.productionClosure.consistencyFailures) failures.push(`production lockfile/importer consistency failure: ${failure}`);
   for (const entry of inventory.productionClosure.workload) {
+    if (!REVIEWED_MEASUREMENT_RUNTIME_EXTERNALS.has(entry.package)) {
+      failures.push(`workload production closure contains unreviewed external package ${entry.lockfileKey}`);
+    }
     if (entry.forbidden) failures.push(`workload production closure contains forbidden package ${entry.lockfileKey}`);
+    if (!entry.version || !entry.lockfileKey || !entry.resolutionIntegrity) {
+      failures.push(`workload production closure entry ${entry.lockfileKey} lacks exact lockfile version/resolution integrity`);
+    }
   }
   return failures;
 }

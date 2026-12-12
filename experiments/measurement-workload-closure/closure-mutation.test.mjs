@@ -136,11 +136,27 @@ test("negative mutation matrix (machinery-only)", async (t) => {
     ["regenerated indirect eval", "(0, eval)(\"1+1\");", /indirect-eval/u],
     ["regenerated direct eval", "eval(\"1+1\");", /forbidden-call:eval/u],
     ["regenerated globalThis fetch", "globalThis.fetch(\"https://example.invalid\");", /forbidden-call:fetch/u],
+    ["regenerated direct fetch", "fetch(\"https://example.invalid\");", /forbidden-call:fetch/u],
     ["regenerated element WebSocket", "new globalThis[\"WebSocket\"](\"wss://example.invalid\");", /new-websocket/u],
+    ["regenerated direct WebSocket", "new WebSocket(\"wss://example.invalid\");", /new-websocket/u],
     ["regenerated new Function", "new globalThis.Function(\"return 1\")();", /new-function/u],
+    ["regenerated direct new Function", "new Function(\"return 1\")();", /new-function/u],
     ["regenerated require alias", "const mutationRequireAlias = require; mutationRequireAlias(\"x\");", /forbidden-call:require/u],
     ["regenerated createRequire alias", "const mutationCreateRequireAlias = createRequire; mutationCreateRequireAlias(\"node:module\");", /forbidden-call:createRequire/u],
-    ["regenerated shell builtin import", "import \"node:child_process\";", /forbidden-builtin:node:child_process/u],
+    ["regenerated shell builtin import", "import \"node:child_process\";", /unreviewed-builtin:node:child_process/u],
+    ["regenerated dev builtin import", "import \"node:test\";", /unreviewed-builtin:node:test/u],
+    ["regenerated bare filesystem builtin import", "import \"fs\";", /unreviewed-builtin:fs/u],
+    ["regenerated process exit", "process.exit(1);", /process-capability|forbidden-call:process/u],
+    ["regenerated globalThis process exit", "globalThis.process.exit(1);", /process-capability|forbidden-call:process/u],
+    ["regenerated process element exit", "process[\"exit\"](1);", /process-capability|forbidden-call:process/u],
+    ["regenerated aliased process member call", "const mutationExit = process.exit; mutationExit(1);", /process-capability|forbidden-call:process/u],
+    ["regenerated process builtin module", "const mutationCp = process.getBuiltinModule(\"node:child_process\"); mutationCp.execSync(\"true\");", /process-capability|forbidden-call:process/u],
+    ["regenerated destructured process env", "const { env: mutationDestructuredEnv } = process; mutationDestructuredEnv.X;", /process-env/u],
+    ["regenerated destructured global fetch", "const { fetch: mutationFetch } = globalThis; mutationFetch(\"https://example.invalid\");", /fetch/u],
+    ["regenerated globalThis alias process", "const mutationG = globalThis; mutationG.process.env.X;", /process-env/u],
+    ["regenerated globalThis indirect eval", "(0, globalThis.eval)(\"1+1\");", /indirect-eval/u],
+    ["regenerated Reflect apply eval", "Reflect.apply(eval, null, [\"1+1\"]);", /reflect-apply/u],
+    ["regenerated Reflect construct Function", "Reflect.construct(Function, [\"return 1\"]);", /reflect-construct/u],
   ]) {
     await t.test(`${name} fails closed after inventory regeneration`, (st) => {
       expectRegeneratedFailure(st, name, (root) => mutateSourceAndDist(root, snippet), pattern);
@@ -189,5 +205,69 @@ test("negative mutation matrix (machinery-only)", async (t) => {
         "  packages/measurement-workload:\n    optionalDependencies:\n      better-sqlite3:\n        specifier: ^11.10.0\n        version: 11.10.0\n    devDependencies:",
       ));
     }, /workload production closure contains forbidden package better-sqlite3/u);
+  });
+
+  await t.test("ws transport package is unreviewed runtime/production closure and fails closed", (st) => {
+    expectRegeneratedFailure(st, "ws transport package", (root) => {
+      mutateSourceAndDist(root, "import \"ws\";");
+      mutateText(root, "packages/measurement-workload/package.json", (text) => {
+        const document = JSON.parse(text);
+        document.dependencies = { ws: "8.23.1" };
+        return `${JSON.stringify(document, null, 2)}\n`;
+      });
+      mutateText(root, "pnpm-lock.yaml", (text) => text.replace(
+        "  packages/measurement-workload:\n    devDependencies:",
+        "  packages/measurement-workload:\n    dependencies:\n      ws:\n        specifier: 8.23.1\n        version: 8.23.1\n    devDependencies:",
+      ));
+    }, /unreviewed-runtime-external|unreviewed external package ws@8\.23\.1/u);
+  });
+
+  await t.test("external production entry without lockfile package resolution or snapshot fails closed", (st) => {
+    expectRegeneratedFailure(st, "nonexistent fixture package", (root) => {
+      mutateText(root, "packages/measurement-workload/package.json", (text) => {
+        const document = JSON.parse(text);
+        document.optionalDependencies = { "nonexistent-fixture-package": "1.0.0" };
+        return `${JSON.stringify(document, null, 2)}\n`;
+      });
+      mutateText(root, "pnpm-lock.yaml", (text) => text.replace(
+        "  packages/measurement-workload:\n    devDependencies:",
+        "  packages/measurement-workload:\n    optionalDependencies:\n      nonexistent-fixture-package:\n        specifier: 1.0.0\n        version: 1.0.0\n    devDependencies:",
+      ));
+    }, /no lockfile package resolution|no exact lockfile snapshot|lacks exact lockfile resolution integrity/u);
+  });
+
+  await t.test("workspace importer link target mismatch fails closed", (st) => {
+    expectRegeneratedFailure(st, "workspace link mismatch", (root) => {
+      mutateText(root, "pnpm-lock.yaml", (text) => {
+        const marker = "  packages/server:\n    dependencies:\n      '@ai-sdk/openai-compatible':\n        specifier: ^3.0.35\n        version: 3.0.36(zod@4.6.7)\n      '@perfectman/engine':\n        specifier: workspace:*\n        version: link:../engine";
+        assert.ok(text.includes(marker), "fixture did not mutate the intended packages/server @perfectman/engine importer");
+        return text.replace(marker, marker.replace("link:../engine", "link:../hotel"));
+      });
+    }, /workspace link|importer link|link target/u);
+  });
+
+  await t.test("manifest production dependency missing from its importer fails closed", (st) => {
+    expectRegeneratedFailure(st, "missing importer dependency", (root) => {
+      mutateText(root, "packages/measurement-workload/package.json", (text) => {
+        const document = JSON.parse(text);
+        document.optionalDependencies = { zod: "4.6.7" };
+        return `${JSON.stringify(document, null, 2)}\n`;
+      });
+    }, /lacks optionalDependencies entry zod/u);
+  });
+
+  await t.test("lockfile importer specifier mismatch fails closed", (st) => {
+    expectRegeneratedFailure(st, "importer specifier mismatch", (root) => {
+      mutateText(root, "pnpm-lock.yaml", (text) => {
+        const marker = "  packages/server:\n    dependencies:\n      '@ai-sdk/openai-compatible':";
+        assert.ok(text.includes(marker), "fixture did not inspect the intended packages/server importer");
+        const serverStart = text.indexOf(marker);
+        const serverEnd = text.indexOf("\n  packages/", serverStart + marker.length);
+        const serverBlock = text.slice(serverStart, serverEnd);
+        const mutatedBlock = serverBlock.replace("      zod:\n        specifier: ^4.6.7\n        version: 4.6.7", "      zod:\n        specifier: ^9.9.9\n        version: 4.6.7");
+        assert.notEqual(mutatedBlock, serverBlock, "fixture did not mutate the intended zod importer specifier");
+        return text.slice(0, serverStart) + mutatedBlock + text.slice(serverEnd);
+      });
+    }, /specifier .*does not exactly equal manifest specifier/u);
   });
 });
