@@ -5,7 +5,7 @@
 
 import { DEFAULT_EMOTION_RISE_DELTA } from "@perfectman/shared";
 import type { AgentState, CommittedEvent, ExpectedSignal, RoleplayScenario, SocialEmotions } from "@perfectman/shared";
-import { normalizeWords } from "@perfectman/server";
+import { normalizeWords } from "@perfectman/server/measurement";
 import { buildMotiveIndex, motiveForEvent, isPrivateEvent, type MotiveIndex } from "../transcript/render-transcript.js";
 
 export type SignalOutcome = {

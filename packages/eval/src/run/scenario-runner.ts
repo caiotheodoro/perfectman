@@ -6,7 +6,14 @@
  */
 
 import { runEngineStep,type EngineAblation } from "@perfectman/engine";
-import type { LLMProvider,PersonaPromptProfile } from "@perfectman/server";
+import type {
+AgentConfig,
+LLMConfig,
+LLMProvider,
+PersonaPromptProfile,
+RepetitionPolicy,
+SimulationAppConfig
+} from "@perfectman/server/measurement";
 import {
 AgentConfigRegistry,
 AgentRuntime,
@@ -15,9 +22,7 @@ buildConfiguredSimulation,
 createLLMProvider,
 isEngineAuthoredMotive,
 llmBudget,
-personaPackToProfile,
-type AgentConfig,
-type SimulationAppConfig
+personaPackToProfile
 } from "@perfectman/server";
 import type { EngineSnapshot,EngineStepResult,OperatorEvent } from "@perfectman/shared";
 import {
@@ -197,7 +202,7 @@ function installResolvedPersonas(
 }
 
 export type RunnerOpts = {
-  providerFactory?: (llmConfig: import("@perfectman/server").LLMConfig, agentId: string) => LLMProvider;
+  providerFactory?: (llmConfig: LLMConfig, agentId: string) => LLMProvider;
   llmMode?: "mock" | "local";
   pulseLimit?: number;
   /** Run every pulse with these engine stages switched off (the mechanism-off arm). */
@@ -207,7 +212,7 @@ export type RunnerOpts = {
    * before the runtime acts on it. The bench and the gate never set it.
    */
   stepWrap?: (result: EngineStepResult, snapshot: EngineSnapshot) => EngineStepResult;
-  repetition?: import("@perfectman/server").RepetitionPolicy;
+  repetition?: RepetitionPolicy;
   /** Sampling seed for local-mode LLM calls; defaults to `benchSeed()` (PERFECTMAN_LLM_SEED or 42). */
   seed?: number;
   /** Explicit persona substrate. Omitting it uses the scenario's embedded bundle when present, otherwise the exact canonical registry. */
@@ -265,8 +270,8 @@ class TrackingRuntime {
 
   constructor(
     registry: AgentConfigRegistry,
-    factory: ((llmConfig: import("@perfectman/server").LLMConfig, agentId: string) => LLMProvider) | undefined,
-    repetition?: import("@perfectman/server").RepetitionPolicy,
+    factory: ((llmConfig: LLMConfig, agentId: string) => LLMProvider) | undefined,
+    repetition?: RepetitionPolicy,
   ) {
     this.inner = new AgentRuntime(
       undefined,
@@ -702,7 +707,7 @@ export function benchSeed(): number {
 export function localLLMConfig(
   pack: import("@perfectman/shared").PersonaPack | undefined,
   seed: number = benchSeed(),
-): import("@perfectman/server").LLMConfig {
+): LLMConfig {
   const provider = process.env.PERFECTMAN_LLM_PROVIDER ?? "local";
   const isDeepseek = provider === "deepseek";
   const baseUrl =

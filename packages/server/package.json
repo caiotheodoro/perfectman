@@ -11,6 +11,10 @@
     "./hotel": {
       "import": "./dist/hotel.js",
       "types": "./dist/hotel.d.ts"
+    },
+    "./measurement": {
+      "import": "./dist/measurement.js",
+      "types": "./dist/measurement.d.ts"
     }
   },
   "main": "./dist/index.js",

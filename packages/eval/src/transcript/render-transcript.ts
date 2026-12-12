@@ -17,7 +17,7 @@
 
 import type { CommittedEvent, PrivateMotiveSummaryPayload, RoleplayScenario } from "@perfectman/shared";
 import { PromptSection, getPersonaPackById } from "@perfectman/shared";
-import { isEngineAuthoredMotive } from "@perfectman/server";
+import { isEngineAuthoredMotive } from "@perfectman/server/measurement";
 
 export type TranscriptOptions = {
   /** `full` adds cast, channels and the seeded objectives/memories; `none` renders events only. */

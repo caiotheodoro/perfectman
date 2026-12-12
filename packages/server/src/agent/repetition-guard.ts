@@ -97,6 +97,15 @@ export type RepetitionPolicy = {
    * none of that, the shipped behavior.
    */
   script?: boolean;
+  /**
+   * Script-mode repair toggles. Undefined means the measurement-safe default
+   * (true). The product compatibility runtime may populate them from legacy
+   * environment variables; measurement callers must pass them explicitly.
+   */
+  fillerSilence?: boolean;
+  freeTrim?: boolean;
+  freeTrimRamble?: boolean;
+  repairFirst?: boolean;
   /** Called once per thing the guard did, so a run can count them (see {@link GuardKind}) and log what it did to which line ({@link GuardInfo}). A throw is swallowed. */
   onGuard?: (kind: GuardKind, info?: GuardInfo) => void;
 };
