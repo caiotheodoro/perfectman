@@ -9,8 +9,9 @@
  * Time is run-relative milliseconds, as `DramaEvent.atMs` is. A scene is the contract's `scene`
  * (`<run>.<n>`), not a room: the ladder, the 20 s spacing and the kill budget reset at a scene cut.
  * Reaction deadlines run from the contact (`act_beat`) and what is owed is `act_beat.owed`, never
- * inferred from the verb or the target; a probe prefers the hotel's own `at` and falls back to the
- * frame log's stamp, and says which in its evidence.
+ * inferred from the verb or the target; latency reads prefer the hotel's own `at` and fall back to the
+ * frame log's stamp for legacy/incomplete streams, and say which in their evidence. A numerator-erasing
+ * reaction exemption is stricter: it requires complete revision-2 debt and clock evidence.
  */
 import { verbTable } from "@perfectman/hotel";
 import { ACT_TARGET_MODE, type ActTargetMode, type ActVerb } from "@perfectman/shared";
@@ -83,8 +84,8 @@ export function bodyActRate(input: DramaProbeInput): BodyActRateReading {
 export type SceneOpening = {
   fromMs: number;
   toMs: number;
-  openedBy: "explicit-cut" | "implicit-run-start" | "implicit-legacy";
-  closedBy: "scene-cut" | "run-end";
+  openedBy: "explicit-cut" | "implicit-run-start" | "implicit-legacy" | "direct-state-transition";
+  closedBy: "scene-cut" | "run-end" | "direct-state-transition";
 };
 
 export type ActorActRate = {
@@ -155,9 +156,14 @@ const REPLACEABLE_REACTION_LABELS = new Set(["look_back", "watch", "freeze_gasp"
 /** REA-3 command kinds. The wire label is exactly `cmd:<k>`; suffixes such as `cmd:act:extra` are malformed lookalikes. */
 const QUALIFYING_COMMAND_KINDS = new Set(["face", "expression", "action", "sit", "walk", "move_room", "appearance", "act"]);
 
+/** The verb's published table entry, when the verb is in the vocabulary at all. */
+function tableVerbEntry(verb: string): (ReturnType<typeof verbTable>["verbs"][ActVerb]) | undefined {
+  return Object.prototype.hasOwnProperty.call(verbTable().verbs, verb) ? verbTable().verbs[verb as ActVerb] : undefined;
+}
+
 /** The single reaction label the published verb table assigns this verb/role, when the table is unambiguous. */
 function tableReactionLabel(verb: string, role: "target" | "witness"): { label?: string; ambiguous: boolean } {
-  const entry = Object.prototype.hasOwnProperty.call(verbTable().verbs, verb) ? verbTable().verbs[verb as ActVerb] : undefined;
+  const entry = tableVerbEntry(verb);
   const steps = entry?.roles[role === "target" ? "target" : "witnesses"] ?? [];
   const labels = [...new Set(steps.map((step) => step.reaction).filter((label): label is string => typeof label === "string" && label !== ""))];
   return { label: labels.length === 1 ? labels[0] : undefined, ambiguous: labels.length !== 1 };
@@ -177,6 +183,7 @@ function tableReactionLabel(verb: string, role: "target" | "witness"): { label?:
 function reactionActIds(
   acts: readonly ActStartedEvent[],
   events: readonly DramaEvent[],
+  isHuman: (ref: string) => boolean,
 ): { excluded: Set<string>; rejected: ActRateReading["rejectedReactionExclusions"]; malformed: ActRateReading["malformedReactionPayments"] } {
   type ReactionEvent = Extract<DramaEvent, { kind: "act_reaction" }>;
   type PaymentAssessment = { valid: boolean; spends: boolean; relevant: boolean; reason: string };
@@ -188,6 +195,14 @@ function reactionActIds(
   for (const e of events) if (e.kind === "act_started") actIdCounts.set(e.actId, (actIdCounts.get(e.actId) ?? 0) + 1);
   const deadlineOf = (role: "target" | "witness"): number => (role === "target" ? TARGET_DEADLINE_MS : WITNESS_DEADLINE_MS);
   const actorDebtKey = (actId: string, who: string): string => `${actId}\0${who}`;
+  // Both clocks are independent order evidence for the same emitted stream. They need not agree in magnitude or exact
+  // latency, but a strict inversion is contradiction, not a choice of whichever ordering favors the exemption.
+  const strictOrderInversion = (a: { atMs: number; hotelAt?: number }, b: { atMs: number; hotelAt?: number }): boolean => {
+    if (a.hotelAt === undefined || b.hotelAt === undefined || !Number.isSafeInteger(a.hotelAt) || !Number.isSafeInteger(b.hotelAt)) return false;
+    const hotelDelta = b.hotelAt - a.hotelAt;
+    const frameDelta = b.atMs - a.atMs;
+    return (hotelDelta < 0 && frameDelta > 0) || (hotelDelta > 0 && frameDelta < 0);
+  };
 
   /**
    * Whether this row is a contractual payment of the debt it names. This deliberately validates more than the old
@@ -201,25 +216,53 @@ function reactionActIds(
     const trigger = ledger?.started;
     const beat = ledger?.beat;
     if (trigger === undefined || beat === undefined) return invalid("missing_contact_debt");
-    if (sceneOf(trigger) !== sceneOf(r) || sceneOf(beat) !== sceneOf(r)) return invalid("scene_mismatch", true);
+    // A numerator-erasing exemption is revision-2 evidence: the contract scene must be explicit on every row used
+    // here. The room fallback exists for pre-contract measurement only and must not launder a missing scene id.
+    if (trigger.scene === undefined || beat.scene === undefined || r.scene === undefined || trigger.scene !== r.scene || beat.scene !== r.scene) return invalid("scene_mismatch", true);
     if (trigger.actor === r.who) return invalid("original_actor_not_owed", true);
+    // The triggering frame itself must be a possible contract act/contact. This is validation of contradictory evidence,
+    // not inference of a debt: no reaction can be owed by an act shape the hotel could never have started, by a human,
+    // or by a non-contact revision-2 beat row.
+    if (isHuman(r.who)) return invalid("human_cannot_owe_reaction", true);
+    const triggerTargetMode = TARGET_MODE_BY_VERB[trigger.verb];
+    if (triggerTargetMode === "required" && trigger.with === undefined) return invalid("trigger_target_required_missing", true);
+    if (triggerTargetMode === "none" && trigger.with !== undefined) return invalid("trigger_target_forbidden_present", true);
+    if (trigger.with !== undefined && trigger.with === trigger.actor) return invalid("trigger_target_is_actor", true);
+    if (beat.beat !== "contact") return invalid("non_contact_beat_evidence", true);
     const rowsForActor = beat.owed.filter((d) => d.who === r.who);
     const debt = rowsForActor.find((d) => d.role === r.role);
-    if (debt === undefined) return invalid("actor_not_owed");
+    if (debt === undefined) return invalid("actor_not_owed", true);
     // REA-10 keys an obligation by (act_id, who). A target row plus a witness row for one actor, or any repeated row,
     // is internally impossible. Fail closed: no command-payment ambiguity may be resolved in the actor's favor.
     if (rowsForActor.length !== 1 || new Set(rowsForActor.map((d) => d.role)).size !== 1) return invalid("contradictory_duplicate_debt", true);
 
-    const gap = gapMs(beat, r).ms;
-    if (gap < 0 || gap > deadlineOf(r.role)) return invalid("outside_reaction_deadline", true);
-    if (debt.dueAt !== undefined) {
-      // `due_at` is on the hotel clock and REA-1/REA-10 leave no shorter or longer per-row deadline: it must be exactly
-      // contact plus the role's fixed deadline. When the row exists, both frames must carry the hotel clock; a mismatch,
-      // an expired row, or missing clock evidence is contradiction/incomparability, never proof of payment.
-      if (beat.hotelAt === undefined || r.hotelAt === undefined) return invalid("debt_deadline_incomparable", true);
-      if (debt.dueAt !== beat.hotelAt + deadlineOf(r.role)) return invalid("contradictory_debt_deadline", true);
-      if (r.hotelAt > debt.dueAt) return invalid("outside_reaction_deadline", true);
+    // An owed row is authoritative for conditional membership, but it is not license to accept evidence contradicted
+    // by the very same act frame or by unconditional verb-table rules. In particular the choreography of hug/kiss has a
+    // witness `watch` step while their owed table says witness_ms:null/witness_when:"never"; that witness debt cannot exist.
+    const entry = tableVerbEntry(trigger.verb);
+    if (r.role === "witness") {
+      if (trigger.with === r.who) return invalid("witness_debtor_is_target_principal", true);
+      if (!beat.witnesses.includes(r.who)) return invalid("witness_not_in_witness_set", true);
+      if (entry !== undefined && (entry.owed.witness_ms === null || entry.owed.witness_when === "never")) return invalid("witness_debt_impossible_for_verb", true);
+    } else {
+      if (entry !== undefined && entry.owed.target_ms === null) return invalid("target_debt_impossible_for_verb", true);
+      if (trigger.with !== r.who) return invalid("target_debtor_not_target", true);
     }
+
+    // `due_at` is mandatory in revision 2. Absence is malformed evidence, not an optional proof object that lets the
+    // probe reconstruct a deadline. Because every valid exemption is therefore revision-2 evidence, the hotel `at` clock
+    // is mandatory too on the frames used to prove it; the ts_ms fallback remains only for non-exemption latency reads.
+    if (debt.dueAt === undefined || !Number.isSafeInteger(debt.dueAt)) return invalid("missing_debt_deadline", true);
+    if (beat.hotelAt === undefined || r.hotelAt === undefined || !Number.isSafeInteger(beat.hotelAt) || !Number.isSafeInteger(r.hotelAt)) return invalid("debt_deadline_incomparable", true);
+    if (trigger.hotelAt === undefined || !Number.isSafeInteger(trigger.hotelAt)) return invalid("missing_contract_clock", true);
+    if (beat.hotelAt < trigger.hotelAt || beat.atMs < trigger.atMs || strictOrderInversion(trigger, beat) || strictOrderInversion(beat, r)) return invalid("contract_clock_order_contradiction", true);
+
+    const gap = r.hotelAt - beat.hotelAt;
+    if (gap < 0 || gap > deadlineOf(r.role)) return invalid("outside_reaction_deadline", true);
+    // REA-1/REA-10 leave no shorter or longer per-row deadline: the row must be exactly contact plus the role's fixed
+    // deadline. A mismatch, an expired row, or missing clock evidence is contradiction/incomparability, never proof.
+    if (debt.dueAt !== beat.hotelAt + deadlineOf(r.role)) return invalid("contradictory_debt_deadline", true);
+    if (r.hotelAt > debt.dueAt) return invalid("outside_reaction_deadline", true);
 
     const expected = tableReactionLabel(trigger.verb, r.role);
     if (expected.label === undefined) return invalid("reaction_label_unknown", true);
@@ -260,8 +303,12 @@ function reactionActIds(
   const rejected: ActRateReading["rejectedReactionExclusions"] = [];
   for (const { event: r, index } of reactions) {
     // Keep the timing/actor candidate set independent of scene so a wrong-scene exemption attempt is auditable instead of
-    // disappearing before rejection reporting. Scene agreement is still enforced before anything can be exempted.
-    const nearby = acts.filter((a) => a.actor === r.who && a.actId !== r.actId && Math.abs(gapMs(r, a).ms) <= REACTION_ACT_WINDOW_MS);
+    // disappearing before rejection reporting. Scene agreement is still enforced before anything can be exempted. This
+    // discovery gap uses the hotel clock only when both safe-integer contract stamps exist; malformed non-integer/non-finite
+    // stamps must not erase the audit trail. Exemption itself still requires the safe-integer revision-2 clocks validated above/below.
+    const auditGapMs = (a: ActStartedEvent): number =>
+      r.hotelAt !== undefined && a.hotelAt !== undefined && Number.isSafeInteger(r.hotelAt) && Number.isSafeInteger(a.hotelAt) ? a.hotelAt - r.hotelAt : a.atMs - r.atMs;
+    const nearby = acts.filter((a) => a.actor === r.who && a.actId !== r.actId && Math.abs(auditGapMs(a)) <= REACTION_ACT_WINDOW_MS);
     const rejectMany = (reason: string, pool: readonly ActStartedEvent[]): void => {
       for (const a of pool) rejected.push({ actId: a.actId, triggeringActId: r.actId, who: r.who, reason });
     };
@@ -284,15 +331,25 @@ function reactionActIds(
     }
     // A contractually valid command row consumes the one owed response even when the stream does not let us pair it
     // with exactly one act. Otherwise an attacker could make the first pairing ambiguous and replay the same debt.
-    const wrongScene = nearby.filter((a) => sceneOf(a) !== sceneOf(r));
+    const wrongScene = nearby.filter((a) => a.scene === undefined || a.scene !== r.scene);
     rejectMany("scene_mismatch", wrongScene);
-    const sameScene = nearby.filter((a) => sceneOf(a) === sceneOf(r));
+    const sameScene = nearby.filter((a) => a.scene !== undefined && a.scene === r.scene);
     const solo = sameScene.filter(isSoloReactionAct);
     rejectMany("candidate_not_solo_act", sameScene.filter((a) => !isSoloReactionAct(a)));
     if (solo.length === 0) continue;
-    const afterContact = solo.filter((a) => gapMs(beat, a).ms >= 0);
+    // The candidate act_started is itself revision-2 evidence when used to erase numerator evidence. A missing hotel
+    // clock is malformed incompleteness, never something the exemption may silently reconstruct from the wrapper stamp.
+    const incompleteClock = solo.filter((a) => a.hotelAt === undefined || !Number.isSafeInteger(a.hotelAt));
+    rejectMany("candidate_missing_contract_clock", incompleteClock);
+    const clockedSolo = solo.filter((a) => a.hotelAt !== undefined && Number.isSafeInteger(a.hotelAt));
+    if (clockedSolo.length === 0) continue;
+    const invertedClock = clockedSolo.filter((a) => strictOrderInversion(beat, a));
+    rejectMany("contract_clock_order_contradiction", invertedClock);
+    const orderConsistent = clockedSolo.filter((a) => !strictOrderInversion(beat, a));
+    if (orderConsistent.length === 0) continue;
+    const afterContact = orderConsistent.filter((a) => gapMs(beat, a).ms >= 0);
     if (afterContact.length === 0) {
-      rejectMany("candidate_before_contact", solo);
+      rejectMany("candidate_before_contact", orderConsistent);
       continue;
     }
     if (afterContact.length !== 1) {
@@ -371,6 +428,67 @@ function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): { ope
   const openings = new Map<string, SceneOpening[]>();
   const conflicts: string[] = [];
   if (cuts.length === 0) {
+    // SCENE-2 makes an explicit scene id current-contract identity evidence, not just a legacy room key. Distinct
+    // explicit ids in a stream with no cut cannot each inherit the whole run opening: without direct transition evidence
+    // their ordering and durations are unknowable, so no clean measurement is manufactured from them.
+    const actRows = events.filter((e): e is ActStartedEvent => e.kind === "act_started");
+    const explicitEvidenceScenes = [...new Set(actRows.filter((e) => e.scene !== undefined).map((e) => e.scene!))].sort();
+    const missingExplicitSceneActs = actRows.filter((e) => e.scene === undefined).length;
+    // A sceneless act row is legacy only when the whole stream is pre-contract evidence. Revision-2 clock/debt fields
+    // or frames that did not exist before the contract make the omission current-contract incompleteness instead.
+    const currentContractEvidence = events.some((e) =>
+      e.hotelAt !== undefined ||
+      e.kind === "act_beat" ||
+      e.kind === "drama_state" ||
+      e.kind === "actor_revive" ||
+      e.kind === "human_down" ||
+      e.kind === "human_up" ||
+      e.kind === "consent_chip",
+    );
+    if (missingExplicitSceneActs > 0 && (explicitEvidenceScenes.length > 0 || currentContractEvidence)) {
+      conflicts.push(explicitEvidenceScenes.length > 0 ? "mixed_explicit_and_missing_scene_evidence_without_cut" : "missing_current_contract_scene_evidence_without_cut");
+      return { openings, conflicts };
+    }
+    const stateRows = events.filter((e): e is Extract<DramaEvent, { kind: "drama_state" }> => e.kind === "drama_state" && e.scene !== undefined);
+    const compressedStates: Array<{ scene: string; atMs: number }> = [];
+    let simultaneousStateConflict = false;
+    for (const state of stateRows) {
+      const previous = compressedStates[compressedStates.length - 1];
+      if (previous !== undefined && previous.atMs === state.atMs && previous.scene !== state.scene) simultaneousStateConflict = true;
+      if (previous?.scene !== state.scene) compressedStates.push({ scene: state.scene!, atMs: state.atMs });
+    }
+    const directScenes = [...new Set(compressedStates.map((s) => s.scene))];
+    const unsupportedExplicit = explicitEvidenceScenes.filter((scene) => directScenes.length > 0 && !directScenes.includes(scene));
+    // Consecutive repeats are compressed away, so any remaining duplicate scene id is non-contiguous reuse. SCENE-1
+    // forbids that in the current contract; it is contradictory evidence, not a direct transition chain to trust.
+    const reusedDirectScene = directScenes.length !== compressedStates.length;
+    const contradictoryNoCut = simultaneousStateConflict || reusedDirectScene || unsupportedExplicit.length > 0 || (explicitEvidenceScenes.length > 1 && compressedStates.length < 2);
+    if (contradictoryNoCut) {
+      const detail = explicitEvidenceScenes.join(",");
+      conflicts.push(`contradictory_explicit_scene_ids_without_cut:${detail}`);
+      return { openings, conflicts };
+    }
+
+    if (compressedStates.length > 1) {
+      // A `drama_state.scene` change is direct transition evidence (for example after a resume) even when the cut frame
+      // itself is absent. Use only its ordered transitions; acts outside those intervals still fail closed below.
+      let activeScene = compressedStates[0]!.scene;
+      let activeFrom = 0;
+      for (const transition of compressedStates.slice(1)) {
+        openings.set(activeScene, [
+          ...(openings.get(activeScene) ?? []),
+          { fromMs: activeFrom, toMs: Math.max(transition.atMs, activeFrom), openedBy: activeFrom === 0 ? "implicit-run-start" : "direct-state-transition", closedBy: "direct-state-transition" },
+        ]);
+        activeScene = transition.scene;
+        activeFrom = transition.atMs;
+      }
+      openings.set(activeScene, [
+        ...(openings.get(activeScene) ?? []),
+        { fromMs: activeFrom, toMs: runEnd, openedBy: activeFrom === 0 ? "implicit-run-start" : "direct-state-transition", closedBy: "run-end" },
+      ]);
+      return { openings, conflicts };
+    }
+
     for (const scene of scenes) openings.set(scene, [{ fromMs: 0, toMs: runEnd, openedBy: "implicit-legacy", closedBy: "run-end" }]);
     return { openings, conflicts };
   }
@@ -441,7 +559,7 @@ function insideOpenings(atMs: number, openings: readonly SceneOpening[], runEnd:
  */
 export function actRate(input: DramaProbeInput): ActRateReading {
   const acts = actsOf(input.events);
-  const reactions = reactionActIds(acts, input.events);
+  const reactions = reactionActIds(acts, input.events, humansOf(input));
   const scenes = [...new Set(acts.map((a) => sceneOf(a)))];
   const openingRead = sceneOpenings(input, scenes);
   const openingsByScene = openingRead.openings;

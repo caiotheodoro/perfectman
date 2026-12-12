@@ -69,8 +69,8 @@ describe("act-rate and verb-diversity count started acts only, per scene", () =>
     expect(actRate(input(events, { durationMs: 60_000 })).perScene["7.2"]).toMatchObject({ acts: 1 });
   });
 
-  it("reads the busiest scene, not the busiest room, counting each scene's acts apart", () => {
-    const burst = (scene: string, from: number) => Array.from({ length: 4 }, (_, i) => act(`${scene}-${i}`, from + i * 5 * S, "glare", scene));
+  it("reads the busiest legacy room keys apart when a pre-contract stream carries no explicit scene ids", () => {
+    const burst = (room: string, from: number) => Array.from({ length: 4 }, (_, i) => started(`${room}-${i}`, from + i * 5 * S, "a", "glare", { with: "b", room }));
     const r = actRate(input([...burst("7.2", 0), ...burst("7.3", 30 * S)], { durationMs: 60_000 }));
     expect(r.perScene["7.2"]).toMatchObject({ acts: 4 });
     expect(r.perScene["7.3"]).toMatchObject({ acts: 4 });

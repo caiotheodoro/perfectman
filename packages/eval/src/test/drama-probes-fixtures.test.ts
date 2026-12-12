@@ -134,19 +134,22 @@ describe("adversarial frames in the real wrapper", () => {
 
 describe("act-rate (D6) does not count the reactions the contract owes", () => {
   type Ev = Parameters<typeof runDramaProbes>[0]["events"][number];
+  const hotelAt = (atMs: number): number => 1_000_000 + atMs;
+  const roleDeadline = (role: "target" | "witness"): number => (role === "target" ? 1500 : 3000);
   const started = (actId: string, actor: string, verb: string, atMs: number, extra: Record<string, unknown> = {}): Ev =>
-    ({ kind: "act_started", actId, verb, actor, intensity: 1, scene: "3.1", room: "3", atMs, ...extra });
+    ({ kind: "act_started", actId, verb, actor, intensity: 1, scene: "3.1", room: "3", atMs, hotelAt: hotelAt(atMs), ...extra });
   const reaction = (actId: string, who: string, atMs: number, reaction: string, role: "target" | "witness" = "witness"): Extract<Ev, { kind: "act_reaction" }> =>
-    ({ kind: "act_reaction", actId, who, role, reaction, source: "planner", scene: "3.1", room: "3", atMs });
+    ({ kind: "act_reaction", actId, who, role, reaction, source: "planner", scene: "3.1", room: "3", atMs, hotelAt: hotelAt(atMs) });
   const contact = (actId: string, atMs: number, owed: Array<[string, "target" | "witness"]>): Ev => ({
     kind: "act_beat",
     actId,
     beat: "contact",
-    witnesses: owed.map(([who]) => who),
-    owed: owed.map(([who, role]) => ({ who, role })),
+    witnesses: owed.filter(([, role]) => role === "witness").map(([who]) => who),
+    owed: owed.map(([who, role]) => ({ who, role, dueAt: hotelAt(atMs) + roleDeadline(role) })),
     scene: "3.1",
     room: "3",
     atMs,
+    hotelAt: hotelAt(atMs),
   });
   const rate = (events: Ev[]) => runDramaProbes({ events, actorIds: ["ricardo", "otavio", "sofia", "beatriz", "helena"], durationMs: 60_000 }).find((r) => r.probe === "act-rate")!;
 

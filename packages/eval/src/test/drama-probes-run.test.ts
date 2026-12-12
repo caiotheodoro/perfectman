@@ -11,10 +11,10 @@ import { beat, bodyAct, death, done, input, reaction, speech, started } from "./
 
 describe("runDramaProbes", () => {
   const clean: DramaEvent[] = [
-    started("g", 0, "a", "glare", { with: "b" }),
+    started("g", 0, "a", "glare", { with: "b", scene: "17" }),
     beat("g", 100, [["b", "target"]]),
     reaction("g", 500, "b", "target"),
-    started("i", 10_000, "a", "insult", { with: "b" }),
+    started("i", 10_000, "a", "insult", { with: "b", scene: "17" }),
     beat("i", 10_300, [["b", "target"], ["c", "witness"]]),
     reaction("i", 10_800, "b", "target"),
     reaction("i", 11_300, "c"),
@@ -55,7 +55,7 @@ describe("runDramaProbes", () => {
 
   it("fails the probes a bad scene breaks and attaches evidence and D-codes", () => {
     const bad: DramaEvent[] = [
-      started("s", 0, "a", "slap", { with: "h:9" }),
+      started("s", 0, "a", "slap", { with: "h:9", scene: "17" }),
       beat("s", 300, [["c", "witness"]]),
       done("s", 3_300),
       death("b", 4_000),
@@ -127,7 +127,7 @@ describe("runDramaProbes", () => {
   });
 
   it("names D1 when a target never reacted, and D6 when acts are spammed", () => {
-    const spam = Array.from({ length: 5 }, (_, i) => [started(`s${i}`, i * 1_000, "a", "glare", { with: "b" }), beat(`s${i}`, i * 1_000, [["b", "target"]])]).flat();
+    const spam = Array.from({ length: 5 }, (_, i) => [started(`s${i}`, i * 1_000, "a", "glare", { with: "b", scene: "17" }), beat(`s${i}`, i * 1_000, [["b", "target"]])]).flat();
     const results = new Map(runDramaProbes(input(spam, { durationMs: 60_000 })).map((r) => [r.probe, r]));
     expect(results.get("reaction-latency-p90-target")).toMatchObject({ passed: false, codes: ["D1"], evidence: { target: { unreactedActIds: ["s0", "s1", "s2", "s3", "s4"] } } });
     expect(results.get("act-rate")).toMatchObject({ passed: false, codes: ["D6"] });

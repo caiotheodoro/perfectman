@@ -21,12 +21,18 @@ type RateEvidence = {
   }>;
 };
 
+const EPOCH = 1_000_000;
+const hotelAt = (atMs: number): number => EPOCH + atMs;
+const roleDeadline = (role: Role): number => (role === "target" ? 1500 : 3000);
 const started = (actId: string, actor: string, verb: string, atMs: number, extra: Record<string, unknown> = {}): Ev =>
-  ({ kind: "act_started", actId, verb, actor, intensity: 1, scene: "3.1", room: "3", atMs, ...extra });
-const contact = (actId: string, atMs: number, owed: Array<{ who: string; role: Role; dueAt?: number }>, extra: Record<string, unknown> = {}): Ev =>
-  ({ kind: "act_beat", actId, beat: "contact", witnesses: owed.filter((d) => d.role === "witness").map((d) => d.who), owed, scene: "3.1", room: "3", atMs, ...extra });
+  ({ kind: "act_started", actId, verb, actor, intensity: 1, scene: "3.1", room: "3", atMs, hotelAt: hotelAt(atMs), ...extra });
+const contact = (actId: string, atMs: number, owed: Array<{ who: string; role: Role; dueAt?: number }>, extra: Record<string, unknown> = {}): Ev => {
+  const beatHotelAt = typeof extra["hotelAt"] === "number" ? extra["hotelAt"] : hotelAt(atMs);
+  const completeOwed = owed.map((d) => ({ ...d, dueAt: d.dueAt ?? beatHotelAt + roleDeadline(d.role) }));
+  return { kind: "act_beat", actId, beat: "contact", witnesses: owed.filter((d) => d.role === "witness").map((d) => d.who), owed: completeOwed, scene: "3.1", room: "3", atMs, hotelAt: beatHotelAt, ...extra };
+};
 const reaction = (actId: string, who: string, role: Role, atMs: number, extra: Record<string, unknown> = {}): Ev =>
-  ({ kind: "act_reaction", actId, who, role, reaction: "cmd:act", source: "planner", scene: "3.1", room: "3", atMs, ...extra });
+  ({ kind: "act_reaction", actId, who, role, reaction: "cmd:act", source: "planner", scene: "3.1", room: "3", atMs, hotelAt: hotelAt(atMs), ...extra });
 const cut = (atMs: number, scene: string, prev?: string): Ev => ({ kind: "scene_cut", atMs, scene, ...(prev === undefined ? {} : { prev }), revived: [], removed: [] });
 const state = (atMs: number, scene: string): Ev => ({ kind: "drama_state", atMs, scene, optIn: [] });
 const revive = (atMs: number, scene: string, prev: string): Ev => ({ kind: "actor_revive", atMs, actor: "otavio", scene, prev });
@@ -68,10 +74,23 @@ describe("issue #309 third-pass REA-3 replaceability and debt integrity", () => 
     expect({ passed: r.passed, measured: r.measured, reactionActs: ev.reactionActs, rejected: ev.rejectedReactionExclusions }).toEqual({ passed: true, measured: 3, reactionActs: 1, rejected: [] });
   });
 
-  it.each(["glare", "insult", "shove", "slap", "punch", "kill", "die", "faint", "hug", "kiss"] as const)("still permits one replaceable witness-label command reaction for %s", (verb) => {
+  it.each(["glare", "insult", "shove", "slap", "punch", "kill", "die", "faint"] as const)("still permits one replaceable witness-label command reaction for %s", (verb) => {
     const r = row(owedShape(verb, "witness"));
     const ev = r.evidence as RateEvidence;
     expect({ passed: r.passed, measured: r.measured, reactionActs: ev.reactionActs, rejected: ev.rejectedReactionExclusions }).toEqual({ passed: true, measured: 3, reactionActs: 1, rejected: [] });
+  });
+
+  it.each(["hug", "kiss"] as const)("rejects an impossible %s witness debt despite the choreography's watch step", (verb) => {
+    const r = row(owedShape(verb, "witness"));
+    const ev = r.evidence as RateEvidence;
+    expect({ passed: r.passed, measured: r.measured, codes: r.codes, reactionActs: ev.reactionActs, reasons: reasons(ev) }).toEqual({
+      passed: false,
+      measured: 4,
+      codes: ["D6"],
+      reactionActs: 0,
+      reasons: ["witness_debt_impossible_for_verb"],
+    });
+    expect(ev.malformedReactionPayments).toEqual([{ actId: "trigger", who: "sofia", role: "witness", reaction: "cmd:act", reason: "witness_debt_impossible_for_verb" }]);
   });
 
   it("fails closed when one actor is impossibly owed both target and witness roles for one act", () => {
@@ -102,10 +121,10 @@ describe("issue #309 third-pass debt deadlines and payment ordering", () => {
     const reactionHotelAt = E + reactionAt;
     return [
       started("trigger", "ricardo", "insult", 1000, { with: "otavio", hotelAt: E + 1000 }),
-      contact("trigger", 1100, [owei("sofia", "witness", dueAt)], extra.omitBeatHotelAt === true ? {} : { hotelAt: beatHotelAt }),
+      contact("trigger", 1100, [owei("sofia", "witness", dueAt)], extra.omitBeatHotelAt === true ? { hotelAt: undefined } : { hotelAt: beatHotelAt }),
       started("cry0", "sofia", "cry", reactionAt, { hotelAt: reactionHotelAt }),
       ...[5000, 10_000, 15_000].map((t, i) => started(`cry${i + 1}`, "sofia", "cry", t, { hotelAt: E + t })),
-      reaction("trigger", "sofia", "witness", reactionAt, extra.omitReactionHotelAt === true ? {} : { hotelAt: reactionHotelAt }),
+      reaction("trigger", "sofia", "witness", reactionAt, extra.omitReactionHotelAt === true ? { hotelAt: undefined } : { hotelAt: reactionHotelAt }),
     ];
   };
 

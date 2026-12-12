@@ -18,21 +18,25 @@ type RateEvidence = {
   }>;
 };
 
+const EPOCH = 1_000_000;
+const hotelAt = (atMs: number): number => EPOCH + atMs;
+const roleDeadline = (role: "target" | "witness"): number => (role === "target" ? 1500 : 3000);
 const started = (actId: string, actor: string, verb: string, atMs: number, extra: Record<string, string | number | boolean> = {}): Ev =>
-  ({ kind: "act_started", actId, verb, actor, intensity: 1, scene: "3.1", room: "3", atMs, ...extra });
+  ({ kind: "act_started", actId, verb, actor, intensity: 1, scene: "3.1", room: "3", atMs, hotelAt: hotelAt(atMs), ...extra });
 const reaction = (actId: string, who: string, atMs: number, extra: Record<string, string> = {}): ReactionEv =>
-  ({ kind: "act_reaction", actId, who, role: "witness", reaction: "cmd:act", source: "planner", scene: "3.1", room: "3", atMs, ...extra });
+  ({ kind: "act_reaction", actId, who, role: "witness", reaction: "cmd:act", source: "planner", scene: "3.1", room: "3", atMs, hotelAt: hotelAt(atMs), ...extra });
 const tableReaction = (actId: string, who: string, atMs: number): Ev =>
-  ({ kind: "act_reaction", actId, who, role: "witness", reaction: "gasp", source: "table", scene: "3.1", room: "3", atMs });
+  ({ kind: "act_reaction", actId, who, role: "witness", reaction: "gasp", source: "table", scene: "3.1", room: "3", atMs, hotelAt: hotelAt(atMs) });
 const contact = (actId: string, atMs: number, owed: Array<[string, "target" | "witness"]> = [["sofia", "witness"]], extra: Record<string, string> = {}): Ev => ({
   kind: "act_beat",
   actId,
   beat: "contact",
   witnesses: owed.filter(([, role]) => role === "witness").map(([who]) => who),
-  owed: owed.map(([who, role]) => ({ who, role })),
+  owed: owed.map(([who, role]) => ({ who, role, dueAt: hotelAt(atMs) + roleDeadline(role) })),
   scene: "3.1",
   room: "3",
   atMs,
+  hotelAt: hotelAt(atMs),
   ...extra,
 });
 const cut = (atMs: number, scene: string, prev?: string): Ev => ({ kind: "scene_cut", atMs, scene, ...(prev === undefined ? {} : { prev }), revived: [], removed: [] });
@@ -77,7 +81,7 @@ describe("issue #309 second-pass adversarial reaction eligibility", () => {
     const table = evidenceOf(rateRow([trigger, owed, candidate, { ...reaction("trigger", "sofia", 1500), source: "table" }]));
     expect({ reactionActs: table.reactionActs, reasons: table.rejectedReactionExclusions.map((x) => x.reason) }).toEqual({ reactionActs: 0, reasons: ["reaction_not_planner_source"] });
 
-    const missingSource: Ev = { kind: "act_reaction", actId: "trigger", who: "sofia", role: "witness", reaction: "cmd:act", scene: "3.1", room: "3", atMs: 1500 };
+    const missingSource: Ev = { kind: "act_reaction", actId: "trigger", who: "sofia", role: "witness", reaction: "cmd:act", scene: "3.1", room: "3", atMs: 1500, hotelAt: hotelAt(1500) };
     const missing = evidenceOf(rateRow([trigger, owed, candidate, missingSource]));
     expect({ reactionActs: missing.reactionActs, reasons: missing.rejectedReactionExclusions.map((x) => x.reason) }).toEqual({ reactionActs: 0, reasons: ["reaction_not_planner_source"] });
 
