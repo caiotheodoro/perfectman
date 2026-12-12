@@ -55,6 +55,33 @@ function mutateSourceAndDist(root, snippet) {
   }
 }
 
+function writeFixtureFile(root, relativePath, text) {
+  const target = path.join(root, relativePath);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, text);
+}
+
+const TS_NODE_NEXT_SUBSTITUTION_FAMILIES = [
+  { label: "js-to-ts", specifierExtension: "js", sourceExtension: "ts" },
+  { label: "jsx-to-tsx", specifierExtension: "jsx", sourceExtension: "tsx" },
+  { label: "mjs-to-mts", specifierExtension: "mjs", sourceExtension: "mts" },
+  { label: "cjs-to-cts", specifierExtension: "cjs", sourceExtension: "cts" },
+];
+
+function appendSubstitutionImport(root, stem, specifierExtension) {
+  mutateSourceAndDist(root, `import {} from "./${stem}.${specifierExtension}";`);
+}
+
+function writeSubstitutionFixture(root, family, stem, options) {
+  const sourceDirectory = "packages/measurement-workload/src";
+  const distDirectory = "packages/measurement-workload/dist";
+  appendSubstitutionImport(root, stem, family.specifierExtension);
+  if (options.sourceImplementation !== undefined) writeFixtureFile(root, `${sourceDirectory}/${stem}.${family.sourceExtension}`, options.sourceImplementation);
+  if (options.sourceLiteral !== undefined) writeFixtureFile(root, `${sourceDirectory}/${stem}.${family.specifierExtension}`, options.sourceLiteral);
+  if (options.distLiteral !== undefined) writeFixtureFile(root, `${distDirectory}/${stem}.${family.specifierExtension}`, options.distLiteral);
+  if (options.distSourceSubstitute !== undefined) writeFixtureFile(root, `${distDirectory}/${stem}.${family.sourceExtension}`, options.distSourceSubstitute);
+}
+
 function expectRegeneratedFailure(t, name, mutate, pattern) {
   const root = makeFixture();
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -325,6 +352,118 @@ test("negative mutation matrix (machinery-only)", async (t) => {
       for (const file of ["packages/shared/src/utils/id.ts", "packages/shared/dist/utils/id.js"]) {
         fs.appendFileSync(path.join(root, file), '\nimport { type nanoid as mutationTypeOnlyNanoidSpelling } from "nanoid";\ntype MutationTypeOnlyNanoidUse = typeof mutationTypeOnlyNanoidSpelling;\nvoid (0 as unknown as MutationTypeOnlyNanoidUse | undefined);\n');
       }
+    });
+  });
+
+  await t.test("TypeScript NodeNext source extension substitution is authoritative and separate from dist", async (st) => {
+    const benignModule = (marker) => `export const ${marker} = 1;\n`;
+    const forbiddenFsModule = (marker) => `import fs from "node:fs";\nexport const ${marker} = fs;\n`;
+
+    for (const family of TS_NODE_NEXT_SUBSTITUTION_FAMILIES) {
+      await st.test(`${family.label} conflict: forbidden authoritative source implementation fails before inventory write`, (sst) => {
+        const stem = `shadow-forbidden-${family.label}`;
+        expectRegeneratedFailure(sst, `${family.label} forbidden authoritative implementation`, (root) => {
+          writeSubstitutionFixture(root, family, stem, {
+            sourceImplementation: forbiddenFsModule("forbiddenAuthoritative"),
+            sourceLiteral: benignModule("benignLiteralShadow"),
+            distLiteral: benignModule("benignDistLiteral"),
+          });
+        }, /unreviewed-builtin:node:fs/u);
+      });
+
+      await st.test(`${family.label} conflict: benign authoritative source implementation does not inventory the forbidden literal shadow`, (sst) => {
+        const root = makeFixture();
+        sst.after(() => fs.rmSync(root, { recursive: true, force: true }));
+        const stem = `shadow-benign-${family.label}`;
+        writeSubstitutionFixture(root, family, stem, {
+          sourceImplementation: benignModule("benignAuthoritative"),
+          sourceLiteral: forbiddenFsModule("forbiddenLiteralShadow"),
+          distLiteral: benignModule("benignDistLiteral"),
+          distSourceSubstitute: forbiddenFsModule("forbiddenDistSubstituteShadow"),
+        });
+        const write = runChecker(root, ["--write"]);
+        assert.equal(write.status, 0, `${family.label} positive conflict control failed\n${write.stdout}\n${write.stderr}`);
+        const inventory = JSON.parse(fs.readFileSync(path.join(root, "experiments/measurement-workload-closure/closure.json"), "utf8"));
+        const specifier = `./${stem}.${family.specifierExtension}`;
+        const sourceTarget = `packages/measurement-workload/src/${stem}.${family.sourceExtension}`;
+        const sourceShadow = `packages/measurement-workload/src/${stem}.${family.specifierExtension}`;
+        const distTarget = `packages/measurement-workload/dist/${stem}.${family.specifierExtension}`;
+        const distShadow = `packages/measurement-workload/dist/${stem}.${family.sourceExtension}`;
+        assert.equal(inventory.runtimeClosure.source.edges.find((edge) => edge.specifier === specifier)?.resolved, sourceTarget, `${family.label} source edge did not resolve to the authoritative TypeScript implementation`);
+        assert.ok(inventory.runtimeClosure.source.files.some((file) => file.path === sourceTarget), `${family.label} authoritative source implementation missing`);
+        assert.ok(!inventory.runtimeClosure.source.files.some((file) => file.path === sourceShadow), `${family.label} non-authoritative source literal shadow was inventoried`);
+        assert.equal(inventory.runtimeClosure.dist.edges.find((edge) => edge.specifier === specifier)?.resolved, distTarget, `${family.label} dist edge did not remain exact literal native resolution`);
+        assert.ok(inventory.runtimeClosure.dist.files.some((file) => file.path === distTarget), `${family.label} exact dist literal missing`);
+        assert.ok(!inventory.runtimeClosure.dist.files.some((file) => file.path === distShadow), `${family.label} dist mode incorrectly inventoried the TypeScript substitute`);
+        assert.equal(inventory.runtimeClosure.source.builtins["node:fs"], undefined, `${family.label} forbidden literal shadow entered source builtin closure`);
+        assert.equal(inventory.runtimeClosure.dist.builtins["node:fs"], undefined, `${family.label} forbidden dist substitute shadow entered dist builtin closure`);
+      });
+    }
+
+    await st.test("unconflicted valid positive controls resolve all four substitution families exactly", (sst) => {
+      const root = makeFixture();
+      sst.after(() => fs.rmSync(root, { recursive: true, force: true }));
+      for (const family of TS_NODE_NEXT_SUBSTITUTION_FAMILIES) {
+        const stem = `positive-${family.label}`;
+        writeSubstitutionFixture(root, family, stem, {
+          sourceImplementation: benignModule(`positive_${family.label.replaceAll("-", "_")}`),
+          distLiteral: benignModule(`positiveDist_${family.label.replaceAll("-", "_")}`),
+          distSourceSubstitute: forbiddenFsModule(`forbiddenDistPositiveShadow_${family.label.replaceAll("-", "_")}`),
+        });
+      }
+      const write = runChecker(root, ["--write"]);
+      assert.equal(write.status, 0, `unconflicted substitution positives failed\n${write.stdout}\n${write.stderr}`);
+      const inventory = JSON.parse(fs.readFileSync(path.join(root, "experiments/measurement-workload-closure/closure.json"), "utf8"));
+      for (const family of TS_NODE_NEXT_SUBSTITUTION_FAMILIES) {
+        const stem = `positive-${family.label}`;
+        const specifier = `./${stem}.${family.specifierExtension}`;
+        assert.equal(inventory.runtimeClosure.source.edges.find((edge) => edge.specifier === specifier)?.resolved, `packages/measurement-workload/src/${stem}.${family.sourceExtension}`, `${family.label} unconflicted source positive resolution mismatch`);
+        assert.equal(inventory.runtimeClosure.dist.edges.find((edge) => edge.specifier === specifier)?.resolved, `packages/measurement-workload/dist/${stem}.${family.specifierExtension}`, `${family.label} unconflicted dist positive resolution mismatch`);
+      }
+      const check = runChecker(root);
+      assert.equal(check.status, 0, `unconflicted substitution positive normal check failed\n${check.stdout}\n${check.stderr}`);
+    });
+
+    await st.test("type-only nearby controls remain inventory-only and do not instantiate either same-stem file", (sst) => {
+      const root = makeFixture();
+      sst.after(() => fs.rmSync(root, { recursive: true, force: true }));
+      const specifiers = [];
+      for (const family of TS_NODE_NEXT_SUBSTITUTION_FAMILIES) {
+        const stem = `typeonly-${family.label}`;
+        const specifier = `./${stem}.${family.specifierExtension}`;
+        specifiers.push(specifier);
+        writeFixtureFile(root, `packages/measurement-workload/src/${stem}.${family.sourceExtension}`, forbiddenFsModule("forbiddenTypeOnlyImplementation"));
+        writeFixtureFile(root, `packages/measurement-workload/src/${stem}.${family.specifierExtension}`, forbiddenFsModule("forbiddenTypeOnlyLiteral"));
+        fs.appendFileSync(path.join(root, "packages/measurement-workload/src/index.ts"), `\nimport type {} from ${JSON.stringify(specifier)};\n`);
+      }
+      const write = runChecker(root, ["--write"]);
+      assert.equal(write.status, 0, `type-only substitution controls failed\n${write.stdout}\n${write.stderr}`);
+      const inventory = JSON.parse(fs.readFileSync(path.join(root, "experiments/measurement-workload-closure/closure.json"), "utf8"));
+      for (const specifier of specifiers) {
+        assert.ok(inventory.runtimeClosure.source.typeEdges.some((edge) => edge.specifier === specifier), `${specifier} missing from type edge inventory`);
+        assert.ok(!inventory.runtimeClosure.source.edges.some((edge) => edge.specifier === specifier), `${specifier} falsely became a runtime edge`);
+      }
+      assert.ok(!inventory.runtimeClosure.source.files.some((file) => file.path.includes("typeonly-")), "type-only same-stem target was instantiated into runtime closure");
+    });
+
+    await st.test("forbidden transitive closure through the authoritative TypeScript file fails before inventory write", (sst) => {
+      const root = makeFixture();
+      sst.after(() => fs.rmSync(root, { recursive: true, force: true }));
+      const inventoryPath = path.join(root, "experiments/measurement-workload-closure/closure.json");
+      const before = fs.readFileSync(inventoryPath, "utf8");
+      const entryStem = "shadow-transitive-entry";
+      const leafStem = "shadow-transitive-leaf";
+      writeSubstitutionFixture(root, TS_NODE_NEXT_SUBSTITUTION_FAMILIES[0], entryStem, {
+        sourceImplementation: `import {} from "./${leafStem}.js";\nexport const transitiveEntry = 1;\n`,
+        sourceLiteral: benignModule("benignTransitiveEntryLiteral"),
+        distLiteral: benignModule("benignTransitiveDistEntry"),
+      });
+      writeFixtureFile(root, `packages/measurement-workload/src/${leafStem}.ts`, forbiddenFsModule("forbiddenTransitiveLeaf"));
+      writeFixtureFile(root, `packages/measurement-workload/src/${leafStem}.js`, benignModule("benignTransitiveLeafLiteral"));
+      const write = runChecker(root, ["--write"]);
+      assert.notEqual(write.status, 0, `authoritative transitive forbidden closure unexpectedly regenerated\n${write.stdout}\n${write.stderr}`);
+      assert.match(`${write.stdout}\n${write.stderr}`, /unreviewed-builtin:node:fs/u);
+      assert.equal(fs.readFileSync(inventoryPath, "utf8"), before, "failing authoritative transitive regeneration modified the committed inventory");
     });
   });
 

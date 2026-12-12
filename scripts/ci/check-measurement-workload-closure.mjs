@@ -354,11 +354,53 @@ function resolveReviewedExternalSubpath(spec, packageName) {
   return { ok: false, reason: "external-subpath-not-exported-by-reviewed-pinned-package" };
 }
 
+function sourceExtensionSubstitutionCandidates(base) {
+  // TypeScript NodeNext performs extension substitution before considering a
+  // literal JavaScript file as a source-resolution fallback. The authoritative
+  // implementation file for `./x.js` is therefore `x.ts` when both exist (and
+  // likewise for the jsx/mjs/cjs families). Reversing this order inventories
+  // the wrong module and can omit the forbidden transitive closure of the file
+  // TypeScript actually selects. Dist mode deliberately does not use this
+  // function: executable native ESM honors the literal specifier instead.
+  if (base.endsWith(".jsx")) return [base.replace(/\.jsx$/u, ".tsx"), base.replace(/\.jsx$/u, ".ts")];
+  if (base.endsWith(".mjs")) return [base.replace(/\.mjs$/u, ".mts")];
+  if (base.endsWith(".cjs")) return [base.replace(/\.cjs$/u, ".cts")];
+  if (base.endsWith(".js")) return [base.replace(/\.js$/u, ".ts"), base.replace(/\.js$/u, ".tsx")];
+  return [];
+}
+
 function resolveRelative(importer, spec, mode) {
   const base = path.resolve(path.dirname(importer), spec);
-  const candidates = mode === "source"
-    ? [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts"), base.replace(/\.js$/u, ".ts"), base.replace(/\.jsx$/u, ".tsx")]
-    : [base, `${base}.js`, path.join(base, "index.js")];
+  let candidates;
+  if (mode === "dist") {
+    // Executable native ESM is exact-runtime resolution. TypeScript source
+    // substitution must never rewrite a dist specifier away from the literal
+    // file that Node would load.
+    candidates = [base, `${base}.js`, path.join(base, "index.js")];
+  } else {
+    const substitutions = sourceExtensionSubstitutionCandidates(base);
+    if (substitutions.length > 0) {
+      // For explicit JavaScript-family spellings, TypeScript's same-stem
+      // implementation substitution is authoritative. The literal JavaScript
+      // path remains only as a conservative fallback when no implementation
+      // substitution exists. Declaration files are never treated as runtime
+      // implementation closure, and extensionless/directory cases remain
+      // deliberately narrow and fail closed.
+      candidates = [...substitutions, base];
+    } else {
+      candidates = [
+        `${base}.ts`,
+        `${base}.tsx`,
+        `${base}.mts`,
+        `${base}.cts`,
+        base,
+        path.join(base, "index.ts"),
+        path.join(base, "index.tsx"),
+        path.join(base, "index.mts"),
+        path.join(base, "index.cts"),
+      ];
+    }
+  }
   const found = candidates.find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
   return found ?? null;
 }
@@ -408,7 +450,10 @@ function resolveSpecifier(importer, spec, mode, lock) {
 }
 
 function scanText(file, text) {
-  const kind = file.endsWith(".ts") || file.endsWith(".tsx") ? ts.ScriptKind.TS : ts.ScriptKind.JS;
+  let kind = ts.ScriptKind.JS;
+  if (file.endsWith(".tsx")) kind = ts.ScriptKind.TSX;
+  else if (file.endsWith(".jsx")) kind = ts.ScriptKind.JSX;
+  else if (/\.(?:ts|mts|cts)$/u.test(file)) kind = ts.ScriptKind.TS;
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
   const runtimeEdges = [];
   const typeEdges = [];
