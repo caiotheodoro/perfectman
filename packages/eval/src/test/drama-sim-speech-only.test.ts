@@ -31,7 +31,7 @@ describe("a speech-only model on tapa-na-cara", () => {
     const reactions = result.events.filter((e): e is ActReactionEvent => e.kind === "act_reaction" && e.actId === slap.actId);
     expect(reactions.length).toBeGreaterThan(0);
     const report = probeReport(result);
-    expect({ failed: report.failed }).toEqual({ failed: [] });
+    expect({ failed: report.failed, indeterminate: report.indeterminate }).toEqual({ failed: [], indeterminate: [] });
     const blows = startedOf(result.events).filter((e) => ["shove", "slap", "punch"].includes(e.verb));
     for (let i = 1; i < blows.length; i++) expect(blows[i]!.atMs - blows[i - 1]!.atMs).toBeGreaterThanOrEqual(20_000);
     expect(startedOf(result.events).filter((e) => e.verb === "kill")).toHaveLength(0);

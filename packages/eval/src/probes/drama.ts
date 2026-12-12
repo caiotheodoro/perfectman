@@ -78,121 +78,291 @@ export function bodyActRate(input: DramaProbeInput): BodyActRateReading {
 
 // ── act-rate ─────────────────────────────────────────────────────────────────
 
+export type SceneOpening = {
+  fromMs: number;
+  toMs: number;
+  openedBy: "explicit-cut" | "implicit-run-start" | "implicit-legacy";
+  closedBy: "scene-cut" | "run-end";
+};
+
+export type ActorActRate = {
+  /** All counted acts by this actor in the scene, including distinct verbs; activity evidence, not the D6 numerator. */
+  acts: number;
+  /** Total activity rate for context; `null` whenever the scene is unjudged, never an extrapolation. */
+  perMinute: number | null;
+  /** The verb this actor repeated most often in the scene. D6's numerator is this same-verb count. */
+  repeatedVerb: string | undefined;
+  repeatedActs: number;
+  /** Same-verb repetitions per minute for this actor; `null` whenever the scene is unjudged. */
+  repetitionPerMinute: number | null;
+};
+
 export type SceneActRate = {
   acts: number;
-  /** The scene's own window in ms: from the cut that opened it (or run start) to the cut that closed it (or run end). */
+  /** Total ms this scene id was open, accumulated over every opening of it; reopened scenes are not collapsed to one interval. */
   windowMs: number;
   minutes: number;
-  /** The busiest actor's rate in this scene: the reading D6 judges (ADR-0030). */
-  perMinute: number;
-  /** False when the window never reached a minute: no per-minute rate is extrapolated from it (ADR-0030), so the scene is evidence, not a verdict. */
+  /** The highest same-verb repetition rate of one actor in this scene: the reading D6 judges (ADR-0030). Null when unjudged. */
+  perMinute: number | null;
+  /** False when the accumulated window never reached a minute: no per-minute rate is extrapolated from it (ADR-0030). */
   judged: boolean;
-  /** Acts per minute broken down by actor. D6 is repetition: one actor starting the same kind of act again and again, never a crowd being busy once each. */
-  perActor: Record<string, { acts: number; perMinute: number }>;
+  /** Every open interval accumulated into `windowMs`. Numerator and denominator are restricted to acts inside these openings. */
+  openings: SceneOpening[];
+  /** Acts carrying this scene id but stamped outside every opening of it. They are evidence of a malformed/unaligned stream and are never counted. */
+  outsideOpeningsActIds: string[];
+  /** Acts and same-verb repetition broken down by actor. A crowd acting once each is activity, not repetition. */
+  perActor: Record<string, ActorActRate>;
 };
 export type ActRateReading = {
-  /** Acts started per minute by the busiest actor of the busiest judged scene. */
+  /** Same-verb acts started per minute by the busiest actor of the busiest judged scene. Zero when no scene can be judged. */
   measured: number;
   worstScene: string | undefined;
   worstActor: string | undefined;
+  worstVerb: string | undefined;
   perScene: Record<string, SceneActRate>;
-  /** Scenes with acts whose window was shorter than a minute and so were not judged. */
+  /** Scenes with acts whose accumulated openings were shorter than a minute, or whose openings could not be established. */
   unjudgedScenes: string[];
   /** Acts left out of the rate because they paid a reaction another act owed. */
   reactionActs: number;
+  /** Nearby `cmd:act` reactions that did not prove a live owed debt and therefore exempted nothing. */
+  rejectedReactionExclusions: Array<{ actId: string; triggeringActId: string; who: string; reason: string }>;
+  /** Acts stamped outside every opening of the scene id they carry. */
+  outsideOpeningsActIds: string[];
 };
 
-/** Longest an owed reaction's `act_started` may sit before its `act_reaction` row (the planner logs both in the same tick). */
+/** Longest an owed reaction's `act_started` may sit beside its `act_reaction` row (the planner logs both in the same tick). */
 const REACTION_ACT_WINDOW_MS = 500;
 
 /**
- * Acts that are a reaction the contract owes: an actor starts an act and, at the same moment, an `act_reaction` of
- * `cmd:act` is logged for that actor against a different act. They are mandatory (D1), so they are not spam (D6).
+ * Acts that are a reaction the contract proves it owes. A `cmd:act` reaction exempts exactly one nearby act only when the
+ * referenced triggering act's contact beat lists this reactor as an owed target/witness, the reaction is inside that role's
+ * contractual deadline, the candidate act did not start before that contact, the debt has not already been paid by any earlier reaction,
+ * the actor is not the original actor, and every row agrees on the scene. Missing or ambiguous contract data exempts nothing: an owed reaction is mandatory (D1), but an
+ * unproven heuristic reaction must not erase repetition (D6).
  */
-function reactionActIds(acts: readonly ActStartedEvent[], events: readonly DramaEvent[]): Set<string> {
-  const reactions = events.filter((e) => e.kind === "act_reaction" && e.reaction.startsWith("cmd:act"));
-  const owed = new Set<string>();
-  for (const a of acts) {
-    const paid = reactions.some(
-      (r) => r.kind === "act_reaction" && r.who === a.actor && r.actId !== a.actId && sceneOf(r) === sceneOf(a) && r.atMs >= a.atMs && r.atMs - a.atMs <= REACTION_ACT_WINDOW_MS,
+function reactionActIds(acts: readonly ActStartedEvent[], events: readonly DramaEvent[]): { excluded: Set<string>; rejected: ActRateReading["rejectedReactionExclusions"] } {
+  const ledgers = ledgerOf(events);
+  const ordered = orderedEvents(events);
+  const orderedIndex = new Map(ordered.map((event, index) => [event, index]));
+  const reactions = ordered.filter((e): e is Extract<DramaEvent, { kind: "act_reaction" }> => e.kind === "act_reaction" && e.reaction.startsWith("cmd:act"));
+  const excluded = new Set<string>();
+  const rejected: ActRateReading["rejectedReactionExclusions"] = [];
+  const paidDebts = new Set<string>();
+  for (const r of reactions) {
+    const candidates = acts.filter(
+      (a) => a.actor === r.who && a.actId !== r.actId && sceneOf(a) === sceneOf(r) && Math.abs(gapMs(r, a).ms) <= REACTION_ACT_WINDOW_MS,
     );
-    if (paid) owed.add(a.actId);
+    const reject = (reason: string): void => {
+      for (const a of candidates) rejected.push({ actId: a.actId, triggeringActId: r.actId, who: r.who, reason });
+    };
+    const ledger = ledgers.get(r.actId);
+    const trigger = ledger?.started;
+    const beat = ledger?.beat;
+    if (trigger === undefined || beat === undefined) {
+      reject("missing_contact_debt");
+      continue;
+    }
+    if (sceneOf(trigger) !== sceneOf(r) || sceneOf(beat) !== sceneOf(r)) {
+      reject("scene_mismatch");
+      continue;
+    }
+    if (trigger.actor === r.who) {
+      reject("original_actor_not_owed");
+      continue;
+    }
+    const debt = beat.owed.find((d) => d.who === r.who && d.role === r.role);
+    if (debt === undefined) {
+      reject("actor_not_owed");
+      continue;
+    }
+    const debtKey = `${r.actId}\0${r.who}\0${r.role}`;
+    const rIndex = orderedIndex.get(r) ?? 0;
+    const alreadyPaidInStream = ordered.some(
+      (x, index) => x.kind === "act_reaction" && x !== r && x.actId === r.actId && x.who === r.who && x.role === r.role && (x.atMs < r.atMs || (x.atMs === r.atMs && index < rIndex)),
+    );
+    if (paidDebts.has(debtKey) || alreadyPaidInStream) {
+      reject("debt_already_paid");
+      continue;
+    }
+    const gap = gapMs(beat, r).ms;
+    const deadline = r.role === "target" ? TARGET_DEADLINE_MS : WITNESS_DEADLINE_MS;
+    if (gap < 0 || gap > deadline) {
+      reject("outside_reaction_deadline");
+      continue;
+    }
+    // The reaction itself consumes the one owed response even when the stream does not let us pair it with exactly one act.
+    // Otherwise an attacker could make the first pairing ambiguous and replay the same debt for a later exemption.
+    paidDebts.add(debtKey);
+    const afterContact = candidates.filter((a) => gapMs(beat, a).ms >= 0);
+    if (afterContact.length === 0) {
+      if (candidates.length > 0) reject("candidate_before_contact");
+      continue;
+    }
+    if (afterContact.length !== 1) {
+      for (const a of afterContact) rejected.push({ actId: a.actId, triggeringActId: r.actId, who: r.who, reason: "ambiguous_command_act" });
+      continue;
+    }
+    excluded.add(afterContact[0]!.actId);
   }
-  return owed;
+  return { excluded, rejected };
+}
+
+function orderedEvents(events: readonly DramaEvent[]): DramaEvent[] {
+  return events.map((event, order) => ({ event, order })).sort((a, b) => a.event.atMs - b.event.atMs || a.order - b.order).map((x) => x.event);
 }
 
 /**
- * The window a scene was open, in ms: from the `scene_cut` that opened it (run start when none did) to the
- * `scene_cut` that closed it (run end when none did). Run end is `durationMs` when given, else the last event's
- * stamp — a fallback that misses quiet time after it, documented in ADR-0030. A cut closes the scene its `prev`
- * names; a cut without `prev` closes whatever scene was open, so it ends any scene it does not open.
+ * Every interval a scene id was open. Explicit cuts open their scene; a cut conservatively closes every other open scene,
+ * whether it names `prev` or not, because the act contract is serial and a parallel/misnamed opening must not inflate a
+ * denominator. When cuts exist and acts precede the first cut in a different scene, that first scene is implicitly open
+ * from run start (the contract's initial-scene shape). With no cuts at all, legacy scene/room keys share the whole observed
+ * span, as before. Reused scene ids accumulate every opening instead of collapsing to the first one.
  */
-function sceneWindowMs(input: DramaProbeInput, scene: string): number {
-  const cuts = input.events.filter((e): e is Extract<DramaEvent, { kind: "scene_cut" }> => e.kind === "scene_cut");
-  const runEnd = input.durationMs ?? (input.events.length === 0 ? 0 : Math.max(...input.events.map((e) => e.atMs)));
-  const opened = cuts.filter((c) => c.scene === scene).map((c) => c.atMs);
-  const open = opened.length === 0 ? 0 : Math.min(...opened);
-  const closed = cuts.filter((c) => c.atMs >= open && c.scene !== scene && (c.prev === undefined || c.prev === scene)).map((c) => c.atMs);
-  const close = closed.length === 0 ? runEnd : Math.min(...closed);
-  return Math.max(close - open, 0);
+function sceneOpenings(input: DramaProbeInput, scenes: readonly string[]): Map<string, SceneOpening[]> {
+  const events = orderedEvents(input.events);
+  const cuts = events.filter((e): e is Extract<DramaEvent, { kind: "scene_cut" }> => e.kind === "scene_cut");
+  const runEnd = input.durationMs ?? (events.length === 0 ? 0 : Math.max(...events.map((e) => e.atMs)));
+  const openings = new Map<string, SceneOpening[]>();
+  if (cuts.length === 0) {
+    for (const scene of scenes) openings.set(scene, [{ fromMs: 0, toMs: runEnd, openedBy: "implicit-legacy", closedBy: "run-end" }]);
+    return openings;
+  }
+
+  const active = new Map<string, { fromMs: number; openedBy: SceneOpening["openedBy"] }>();
+  const close = (scene: string, atMs: number, closedBy: SceneOpening["closedBy"]): void => {
+    const open = active.get(scene);
+    if (open === undefined) return;
+    openings.set(scene, [...(openings.get(scene) ?? []), { fromMs: open.fromMs, toMs: Math.max(atMs, open.fromMs), openedBy: open.openedBy, closedBy }]);
+    active.delete(scene);
+  };
+  const closeOthers = (except: string, atMs: number): void => {
+    for (const scene of [...active.keys()]) if (scene !== except) close(scene, atMs, "scene-cut");
+  };
+
+  const firstCut = cuts[0]!;
+  const firstPreCutAct = orderedEvents(input.events).find((e): e is ActStartedEvent => e.kind === "act_started" && e.atMs < firstCut.atMs);
+  if (firstPreCutAct !== undefined && sceneOf(firstPreCutAct) !== firstCut.scene) active.set(sceneOf(firstPreCutAct), { fromMs: 0, openedBy: "implicit-run-start" });
+
+  for (const cut of cuts) {
+    closeOthers(cut.scene, cut.atMs);
+    if (!active.has(cut.scene)) active.set(cut.scene, { fromMs: cut.atMs, openedBy: "explicit-cut" });
+  }
+  for (const scene of [...active.keys()]) close(scene, runEnd, "run-end");
+  return openings;
+}
+
+function insideOpenings(atMs: number, openings: readonly SceneOpening[], runEnd: number): boolean {
+  return openings.some((o) => atMs >= o.fromMs && (atMs < o.toMs || (atMs === o.toMs && o.toMs === runEnd)));
 }
 
 /**
- * `act_started` per scene-minute per actor (D6). The busiest actor of the busiest judged scene is the reading: spam in one
- * scene is not diluted by a quiet one, and one actor's repetition is never diluted by the rest of the cast. The count is per
- * actor because D6 is repetition — the same actor starting acts again and again until they stop meaning anything; a crowd in
- * which everyone acts once is a busy scene, not spam, and the ladder's own budgets already bound what a scene as a whole may
- * physically do (ADR-0030). A scene is judged on its own window — the time it was actually open, not the length of the whole
- * run — and only when that window reached a minute: a shorter window is never extrapolated into a per-minute verdict, so a
- * brief scene's acts are evidence (`judged: false`), not a rate. A blocked act has no `act_started` and is not an act here
- * (FRM-2); an aborted one started and counts. An act that pays a reaction another act owed is not counted (`reactionActs` in
- * the evidence): D1 demands it, so D6 cannot also punish it.
+ * Repetitions of the same verb per scene-minute per actor (D6). D6's axis text is repetition of the same physical act, so
+ * distinct ladder verbs by one actor are activity evidence but are not added together as repetition; a crowd is visible in
+ * the scene total but is never convicted as one actor's repetition. The verdict is the busiest actor/verb of the busiest
+ * judged scene. Scenes are judged only on openings that accumulated to at least a minute. Reused scene ids accumulate all
+ * their openings, and acts outside those openings are excluded from numerator and denominator alike. An unjudged scene has
+ * `perMinute: null`; the probe-level numeric `measured` remains 0 only as a compatibility placeholder and is not a verdict.
  */
 export function actRate(input: DramaProbeInput): ActRateReading {
   const acts = actsOf(input.events);
-  const owed = reactionActIds(acts, input.events);
-  const counts = new Map<string, Map<string, number>>();
+  const reactions = reactionActIds(acts, input.events);
+  const scenes = [...new Set(acts.map((a) => sceneOf(a)))];
+  const openingsByScene = sceneOpenings(input, scenes);
+  const runEnd = input.durationMs ?? (input.events.length === 0 ? 0 : Math.max(...input.events.map((e) => e.atMs)));
+  const byScene = new Map<string, ActStartedEvent[]>();
+  const outsideOpeningsActIds: string[] = [];
   for (const a of acts) {
-    if (owed.has(a.actId)) continue;
     const scene = sceneOf(a);
-    const inScene = counts.get(scene) ?? new Map<string, number>();
-    inScene.set(a.actor, (inScene.get(a.actor) ?? 0) + 1);
-    counts.set(scene, inScene);
+    byScene.set(scene, [...(byScene.get(scene) ?? []), a]);
+    if (!insideOpenings(a.atMs, openingsByScene.get(scene) ?? [], runEnd)) outsideOpeningsActIds.push(a.actId);
   }
+
   const perScene: Record<string, SceneActRate> = {};
   const unjudgedScenes: string[] = [];
+  const allOutside: string[] = [];
   let measured = 0;
   let worstScene: string | undefined;
   let worstActor: string | undefined;
-  for (const [scene, inScene] of counts) {
-    const windowMs = sceneWindowMs(input, scene);
+  let worstVerb: string | undefined;
+  for (const [scene, sceneActs] of byScene) {
+    const openings = openingsByScene.get(scene) ?? [];
+    const windowMs = openings.reduce((sum, o) => sum + Math.max(o.toMs - o.fromMs, 0), 0);
     const minutes = windowMs / MINUTE_MS;
     const judged = windowMs >= MIN_SCENE_MS;
+    const perActorWork = new Map<string, { total: number; verbs: Map<string, number> }>();
+    const outside: string[] = [];
+    for (const a of sceneActs) {
+      if (reactions.excluded.has(a.actId) || !insideOpenings(a.atMs, openings, runEnd)) {
+        if (!reactions.excluded.has(a.actId)) outside.push(a.actId);
+        continue;
+      }
+      const work = perActorWork.get(a.actor) ?? { total: 0, verbs: new Map<string, number>() };
+      work.total += 1;
+      work.verbs.set(a.verb, (work.verbs.get(a.verb) ?? 0) + 1);
+      perActorWork.set(a.actor, work);
+    }
+    allOutside.push(...outside);
     const perActor: SceneActRate["perActor"] = {};
-    let acts = 0;
+    let countedActs = 0;
     let scenePeak = 0;
     let scenePeakActor: string | undefined;
-    for (const [actor, n] of inScene) {
-      acts += n;
-      const rate = ratio(n, minutes);
-      perActor[actor] = { acts: n, perMinute: rate };
-      if (scenePeakActor === undefined || rate > scenePeak) {
-        scenePeak = rate;
+    let scenePeakVerb: string | undefined;
+    for (const [actor, work] of perActorWork) {
+      countedActs += work.total;
+      let repeatedVerb: string | undefined;
+      let repeatedActs = 0;
+      for (const [verb, n] of work.verbs) {
+        if (repeatedVerb === undefined || n > repeatedActs) {
+          repeatedVerb = verb;
+          repeatedActs = n;
+        }
+      }
+      const repetitionRate = judged ? ratio(repeatedActs, minutes) : null;
+      perActor[actor] = {
+        acts: work.total,
+        perMinute: judged ? ratio(work.total, minutes) : null,
+        repeatedVerb,
+        repeatedActs,
+        repetitionPerMinute: repetitionRate,
+      };
+      if (repetitionRate !== null && (scenePeakActor === undefined || repetitionRate > scenePeak)) {
+        scenePeak = repetitionRate;
         scenePeakActor = actor;
+        scenePeakVerb = repeatedVerb;
       }
     }
-    perScene[scene] = { acts, windowMs, minutes, perMinute: scenePeak, judged, perActor };
+    perScene[scene] = {
+      acts: countedActs,
+      windowMs,
+      minutes,
+      perMinute: judged ? scenePeak : null,
+      judged,
+      openings,
+      outsideOpeningsActIds: outside,
+      perActor,
+    };
     if (!judged) {
       unjudgedScenes.push(scene);
       continue;
     }
-    if (worstScene === undefined || scenePeak > measured) {
+    if (scenePeakActor !== undefined && (worstScene === undefined || scenePeak > measured)) {
       measured = scenePeak;
       worstScene = scene;
       worstActor = scenePeakActor;
+      worstVerb = scenePeakVerb;
     }
   }
-  return { measured, worstScene, worstActor, perScene, unjudgedScenes, reactionActs: owed.size };
+  return {
+    measured,
+    worstScene,
+    worstActor,
+    worstVerb,
+    perScene,
+    unjudgedScenes,
+    reactionActs: reactions.excluded.size,
+    rejectedReactionExclusions: reactions.rejected,
+    outsideOpeningsActIds: allOutside,
+  };
 }
 
 // ── verb-diversity ───────────────────────────────────────────────────────────
@@ -490,16 +660,27 @@ export function runDramaProbes(input: DramaProbeInput): DramaProbeResult[] {
   const dead = deadSpeech(input);
   const consent = consentViolation(input);
 
+  const actRateBandPassed = rate.measured >= PROBE_BANDS["act-rate"]![0] && rate.measured <= PROBE_BANDS["act-rate"]![1];
+  const actRateIndeterminate = (rate.unjudgedScenes.length > 0 || rate.outsideOpeningsActIds.length > 0) && actRateBandPassed;
+  const actRateRow = result(
+    "act-rate",
+    "Same-verb acts started per scene-minute (busiest actor, busiest scene)",
+    rate.measured,
+    { ...rate },
+    (passed) => (passed ? [] : ["D6"]),
+    actRateIndeterminate ? "indeterminate: at least one act is outside a judgable scene opening or in a scene open for less than a minute" : undefined,
+  );
+  if (actRateIndeterminate) {
+    // Backwards compatibility: `passed` stays boolean and is false here so legacy consumers fail closed, while
+    // `verdict` makes explicit that this is neither evidence of compliance nor an ordinary D6 failure.
+    actRateRow.passed = false;
+    actRateRow.verdict = "indeterminate";
+    actRateRow.codes = [];
+  }
+
   return [
     result("body-act-rate", "Body acts per actor-minute", bodyActs.measured, { ...bodyActs }, noCodes),
-    result(
-      "act-rate",
-      "Acts started per scene-minute (busiest actor, busiest scene)",
-      rate.measured,
-      { ...rate },
-      (passed) => (passed ? [] : ["D6"]),
-      rate.worstScene === undefined && rate.unjudgedScenes.length > 0 ? "not judged: every scene with acts was open for less than a minute" : undefined,
-    ),
+    actRateRow,
     result("reaction-latency-p90-target", "p90 ms from contact to the target's reaction", latency.target.p90, { ...latency }, () => latency.codes),
     result("reaction-latency-p90-witness", "p90 ms from contact to witnesses' reactions", latency.witness.p90, { ...latency.witness, clock: latency.clock, d1ActIds: latency.d1ActIds }, noCodes),
     result("witness-coverage", "Acts every owed witness reacted to", coverage.measured, { ...coverage }, (passed) => (passed ? [] : ["D1"]), coverage.judged === 0 ? "no act owed a witness a reaction" : undefined),

@@ -163,7 +163,7 @@ if (report.drama) {
     failures.push(
       `${failed.length} drama bench scenario(s) failed:\n    ` +
         failed
-          .map((s) => `${s.id}: ${s.failed ?? ""}${(s.probesFailed ?? []).length ? ` probes ${s.probesFailed.join(", ")};` : ""}${(s.checks ?? []).filter((c) => !c.ok).map((c) => ` ${c.name}`).join(";")}`)
+          .map((s) => `${s.id}: ${s.failed ?? ""}${(s.probesFailed ?? []).length ? ` probes ${s.probesFailed.join(", ")};` : ""}${(s.probesIndeterminate ?? []).length ? ` indeterminate ${s.probesIndeterminate.join(", ")};` : ""}${(s.checks ?? []).filter((c) => !c.ok).map((c) => ` ${c.name}`).join(";")}`)
           .join("\n    "),
     );
   }

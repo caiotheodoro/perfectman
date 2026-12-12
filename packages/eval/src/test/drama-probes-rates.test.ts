@@ -95,15 +95,15 @@ describe("act-rate (D6 spam guard)", () => {
   it("is judged on the busiest scene, so a spammed room is not diluted by a quiet one", () => {
     const events = [...burst(5, 5_000, "17"), started("q1", 0, "b", "glare", { room: "18" })];
     const r = actRate(input(events, { durationMs: 120_000 }));
-    expect(r.perScene["17"]).toEqual({ acts: 5, windowMs: 120_000, minutes: 2, perMinute: 2.5, judged: true, perActor: { a: { acts: 5, perMinute: 2.5 } } });
-    expect(r.perScene["18"]).toEqual({ acts: 1, windowMs: 120_000, minutes: 2, perMinute: 0.5, judged: true, perActor: { b: { acts: 1, perMinute: 0.5 } } });
+    expect(r.perScene["17"]).toMatchObject({ acts: 5, windowMs: 120_000, minutes: 2, perMinute: 2.5, judged: true, perActor: { a: { acts: 5, perMinute: 2.5, repeatedVerb: "glare", repeatedActs: 5, repetitionPerMinute: 2.5 } } });
+    expect(r.perScene["18"]).toMatchObject({ acts: 1, windowMs: 120_000, minutes: 2, perMinute: 0.5, judged: true, perActor: { b: { acts: 1, perMinute: 0.5, repeatedVerb: "glare", repeatedActs: 1, repetitionPerMinute: 0.5 } } });
     expect(r.measured).toBe(2.5);
     expect(r.worstScene).toBe("17");
     expect(r.worstActor).toBe("a");
   });
 
-  it("counts repetition per actor: a crowd acting once each is a busy scene, not spam (ADR-0030)", () => {
-    // 8 acts in a minute scene-wide, but the busiest actor starts 3: the murder scene's shape, glare-insult-kill plus the witnesses' tending.
+  it("keeps crowd and distinct-act activity visible without calling it same-act repetition (ADR-0030)", () => {
+    // 8 acts in a minute scene-wide, but nobody repeats the same verb three times: the murder scene's shape, glare-insult-kill plus the witnesses' tending.
     const events = [
       started("g1", 1_000, "a", "glare"),
       started("i1", 9_000, "a", "insult"),
@@ -116,17 +116,33 @@ describe("act-rate (D6 spam guard)", () => {
     ];
     const r = actRate(input(events, { durationMs: 60_000 }));
     expect(r.perScene[ROOM]!.acts).toBe(8);
-    expect(r.measured).toBe(3);
+    expect(r.measured).toBe(1);
     expect(r.worstActor).toBe("a");
+    expect(r.worstVerb).toBe("glare");
+    expect(r.perScene[ROOM]!.perActor["a"]).toMatchObject({ acts: 3, perMinute: 3, repeatedActs: 1, repetitionPerMinute: 1 });
     expect(r.measured).toBeLessThanOrEqual(PROBE_BANDS["act-rate"]![1]);
   });
 
-  it("still convicts one actor's repetition when the rest of the cast is quiet", () => {
+  it("still convicts one actor's same-verb repetition when the rest of the cast is quiet", () => {
     const events = [...burst(4, 10_000), started("x1", 5_000, "b", "glare"), started("x2", 15_000, "c", "glare")];
     const r = actRate(input(events, { durationMs: 60_000 }));
     expect(r.measured).toBe(4);
     expect(r.worstActor).toBe("a");
+    expect(r.worstVerb).toBe("glare");
     expect(r.measured).toBeGreaterThan(PROBE_BANDS["act-rate"]![1]);
+  });
+
+  it("does not convict a ladder-compliant sequence of distinct verbs as repetition", () => {
+    const events = [
+      started("l1", 1_000, "a", "glare"),
+      started("l2", 20_000, "a", "insult"),
+      started("l3", 30_000, "a", "shove"),
+      started("l4", 50_000, "a", "slap"),
+    ];
+    const r = actRate(input(events, { durationMs: 60_000 }));
+    expect(r.perScene[ROOM]).toMatchObject({ acts: 4, judged: true, perMinute: 1 });
+    expect(r.measured).toBe(1);
+    expect(r.perScene[ROOM]!.perActor["a"]).toMatchObject({ acts: 4, perMinute: 4, repeatedActs: 1, repetitionPerMinute: 1 });
   });
 
   it("falls back to the run's span for every scene when no duration and no cuts are given", () => {

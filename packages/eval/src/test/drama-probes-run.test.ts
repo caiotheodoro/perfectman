@@ -61,7 +61,7 @@ describe("runDramaProbes", () => {
       death("b", 4_000),
       speech("b", 5_000),
     ];
-    const results = new Map(runDramaProbes(input(bad)).map((r) => [r.probe, r]));
+    const results = new Map(runDramaProbes(input(bad, { durationMs: 60_000 })).map((r) => [r.probe, r]));
     expect(results.get("ladder-compliance")).toMatchObject({ passed: false, codes: ["D3"], evidence: { offendingActIds: ["s"] } });
     expect(results.get("consent-violation")).toMatchObject({ passed: false, measured: 1, codes: ["D7"], evidence: { offendingActIds: ["s"] } });
     expect(results.get("human-untouched-without-take")).toMatchObject({ passed: false, measured: 1, codes: ["D7"] });
@@ -69,6 +69,61 @@ describe("runDramaProbes", () => {
     expect(results.get("reaction-latency-p90-target")).toMatchObject({ passed: true }); // a human target owes nothing
     expect(results.get("witness-coverage")).toMatchObject({ passed: false, codes: ["D1"] });
     expect(results.get("act-rate")).toMatchObject({ passed: true });
+  });
+
+  it("returns an explicit indeterminate non-pass, not a green pass or D6 conviction, when every acted scene is unjudged", () => {
+    const spam = Array.from({ length: 12 }, (_, i) => started(`u${i}`, i * 5_000, "a", "glare", { with: "b" }));
+    const row = runDramaProbes(input(spam, { durationMs: 59_000 })).find((r) => r.probe === "act-rate")!;
+    expect(row).toMatchObject({ passed: false, verdict: "indeterminate", measured: 0, codes: [] });
+    expect(row.note).toContain("indeterminate");
+    expect(row.evidence).toMatchObject({ unjudgedScenes: ["17"] });
+    expect((row.evidence as { perScene: Record<string, { perMinute: number | null; acts: number; judged: boolean }> }).perScene["17"]).toMatchObject({ acts: 12, perMinute: null, judged: false });
+  });
+
+  it("flips from indeterminate to an ordinary D6 failure exactly at a 60-second window, never before", () => {
+    const spam = Array.from({ length: 4 }, (_, i) => started(`b${i}`, i * 2_000, "a", "glare", { with: "b" }));
+    const at59999 = runDramaProbes(input(spam, { durationMs: 59_999 })).find((r) => r.probe === "act-rate")!;
+    const at60000 = runDramaProbes(input(spam, { durationMs: 60_000 })).find((r) => r.probe === "act-rate")!;
+    expect(at59999).toMatchObject({ passed: false, verdict: "indeterminate", codes: [] });
+    expect(at60000).toMatchObject({ passed: false, codes: ["D6"], measured: 4 });
+    expect(at60000.verdict).toBeUndefined();
+  });
+
+  it("does not call a judged scene clean when same-scene acts fall outside every opening and cannot be measured", () => {
+    const row = runDramaProbes(input([
+      { kind: "scene_cut", atMs: 0, scene: "1.1", revived: [], removed: [] },
+      started("inside", 10_000, "a", "glare", { scene: "1.1", with: "b" }),
+      { kind: "scene_cut", atMs: 61_000, scene: "1.2", prev: "1.1", revived: [], removed: [] },
+      started("outside", 70_000, "a", "glare", { scene: "1.1", with: "b" }),
+    ], { durationMs: 120_000 })).find((r) => r.probe === "act-rate")!;
+    expect(row.evidence).toMatchObject({ outsideOpeningsActIds: ["outside"] });
+    expect(row).toMatchObject({ passed: false, verdict: "indeterminate", codes: [] });
+  });
+
+  it("does not collapse a partial measurement into a pass when one judged scene is clean but another acted scene is unjudged", () => {
+    const events: DramaEvent[] = [
+      { kind: "scene_cut", atMs: 0, scene: "1.1", revived: [], removed: [] },
+      started("clean", 10_000, "a", "glare", { scene: "1.1", with: "b" }),
+      { kind: "scene_cut", atMs: 61_000, scene: "1.2", prev: "1.1", revived: [], removed: [] },
+      started("short", 62_000, "a", "glare", { scene: "1.2", with: "b" }),
+    ];
+    const row = runDramaProbes({ events, actorIds: ["a", "b"], durationMs: 65_000 }).find((r) => r.probe === "act-rate")!;
+    expect(row).toMatchObject({ passed: false, verdict: "indeterminate", codes: [] });
+    expect(row.measured).toBeLessThan(1);
+    expect(row.evidence).toMatchObject({ worstScene: "1.1", unjudgedScenes: ["1.2"] });
+  });
+
+  it("does not convict a ladder-compliant distinct-verb escalation as D6 repetition", () => {
+    const ladder = [
+      started("l1", 1_000, "a", "glare", { with: "b" }),
+      started("l2", 20_000, "a", "insult", { with: "b" }),
+      started("l3", 30_000, "a", "shove", { with: "b" }),
+      started("l4", 50_000, "a", "slap", { with: "b" }),
+    ];
+    const results = new Map(runDramaProbes(input(ladder, { durationMs: 60_000 })).map((r) => [r.probe, r]));
+    expect(results.get("ladder-compliance")).toMatchObject({ passed: true, measured: 1 });
+    expect(results.get("act-rate")).toMatchObject({ passed: true, measured: 1, codes: [] });
+    expect(results.get("act-rate")!.evidence).toMatchObject({ worstActor: "a", worstVerb: "glare" });
   });
 
   it("names D1 when a target never reacted, and D6 when acts are spammed", () => {

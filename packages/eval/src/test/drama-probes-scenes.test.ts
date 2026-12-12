@@ -92,10 +92,56 @@ describe("act-rate and verb-diversity count started acts only, per scene", () =>
     // The shape of the live kill run behind issue #263: a burst inside a scene that ended before its first minute.
     const burst = (scene: string, from: number) => Array.from({ length: 4 }, (_, i) => act(`${scene}-${i}`, from + i * 1500, "glare", scene));
     const r = actRate(input([...burst("7.2", 0), sceneCut(30 * S, "7.3")], { durationMs: 30_000 }));
-    expect(r.perScene["7.2"]).toMatchObject({ acts: 4, windowMs: 30_000, judged: false });
+    expect(r.perScene["7.2"]).toMatchObject({ acts: 4, windowMs: 30_000, judged: false, perMinute: null });
     expect(r.measured).toBe(0);
     expect(r.worstScene).toBeUndefined();
     expect(r.unjudgedScenes).toEqual(["7.2"]);
+  });
+
+  it("accumulates every opening of an explicitly reopened scene instead of collapsing it to the first interval", () => {
+    const events = [
+      sceneCut(0, "7.1"),
+      act("r1", 10 * S, "glare", "7.1"),
+      { ...sceneCut(30 * S, "7.2"), prev: "7.1" },
+      { ...sceneCut(90 * S, "7.1"), prev: "7.2" },
+      act("r2", 100 * S, "glare", "7.1"),
+    ];
+    const r = actRate(input(events, { durationMs: 150_000 }));
+    expect(r.perScene["7.1"]).toMatchObject({ acts: 2, windowMs: 90_000, minutes: 1.5, judged: true });
+    expect(r.perScene["7.1"]!.openings).toEqual([
+      { fromMs: 0, toMs: 30_000, openedBy: "explicit-cut", closedBy: "scene-cut" },
+      { fromMs: 90_000, toMs: 150_000, openedBy: "explicit-cut", closedBy: "run-end" },
+    ]);
+    expect(r.perScene["7.1"]!.perMinute).toBeCloseTo(2 / 1.5, 10);
+  });
+
+  it("keeps numerator and denominator inside the same openings of an implicitly reopened scene", () => {
+    const events = [act("early", 10 * S, "glare", "7.1"), { ...sceneCut(30 * S, "7.2"), prev: "7.1" }, { ...sceneCut(90 * S, "7.1"), prev: "7.2" }, act("late", 100 * S, "glare", "7.1")];
+    const r = actRate(input(events, { durationMs: 150_000 }));
+    expect(r.perScene["7.1"]).toMatchObject({ acts: 2, windowMs: 90_000, judged: true, outsideOpeningsActIds: [] });
+    expect(r.perScene["7.1"]!.openings[0]).toMatchObject({ fromMs: 0, toMs: 30_000, openedBy: "implicit-run-start" });
+  });
+
+  it("treats a missing-prev cut conservatively as closing the currently open scene, including on reopen", () => {
+    const events = [act("early", 10 * S, "glare", "7.1"), sceneCut(30 * S, "7.2"), sceneCut(90 * S, "7.1"), act("late", 100 * S, "glare", "7.1")];
+    const r = actRate(input(events, { durationMs: 150_000 }));
+    expect(r.perScene["7.1"]!.windowMs).toBe(90_000);
+    expect(r.perScene["7.2"]).toBeUndefined(); // no acts in 7.2, so no rate row is manufactured for it
+    expect(r.perScene["7.1"]!.openings.map((o) => [o.fromMs, o.toMs])).toEqual([[0, 30_000], [90_000, 150_000]]);
+  });
+
+  it("never counts a scene-id act stamped outside every established opening of that scene", () => {
+    const events = [sceneCut(0, "7.2"), act("orphan", 10 * S, "glare", "7.1")];
+    const r = actRate(input(events, { durationMs: 120_000 }));
+    expect(r.perScene["7.1"]).toMatchObject({ acts: 0, windowMs: 0, judged: false, outsideOpeningsActIds: ["orphan"] });
+    expect(r.outsideOpeningsActIds).toEqual(["orphan"]);
+    expect(r.worstScene).toBeUndefined();
+  });
+
+  it("leaves a zero-length window unjudged and emits no arithmetically meaningless rate", () => {
+    const r = actRate(input([act("instant", 0, "glare", "7.2")]));
+    expect(r.perScene["7.2"]).toMatchObject({ acts: 1, windowMs: 0, minutes: 0, perMinute: null, judged: false });
+    expect(r.measured).toBe(0);
   });
 });
 

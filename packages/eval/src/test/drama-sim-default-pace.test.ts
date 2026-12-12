@@ -23,7 +23,7 @@ describe("the default pace on the presets", () => {
       for (const consultMs of CADENCES) {
         const config = { ...structuredClone(compiled), seed, consultMs };
         const report = probeReport(runDramaSim(config));
-        expect({ id, seed, consultMs, total: report.total, failed: report.failed }).toEqual({ id, seed, consultMs, total: 19, failed: [] });
+        expect({ id, seed, consultMs, total: report.total, failed: report.failed, indeterminate: report.indeterminate }).toEqual({ id, seed, consultMs, total: 19, failed: [], indeterminate: [] });
       }
     }
   });

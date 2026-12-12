@@ -59,8 +59,8 @@ async function main(argv: readonly string[]): Promise<number> {
       console.log(`${id} [sheet]: climax ${climax && climax.measured < 1e9 ? `at ${(climax.measured / 1000).toFixed(1)} s` : "NEVER"}, sheet probes ${sp.length - bad.length}/${sp.length}${bad.length ? `, failed: ${bad.map((p) => `${p.probe}=${p.measured}`).join("; ")}` : ""}`);
       if (bad.length > 0) failed += 1;
     }
-    console.log(`${id}: seed ${report.seed}, ${report.acts.started} acts (${Object.entries(report.verbs).map(([v, n]) => `${v} ${n}`).join(", ")}), probes ${report.passed}/${report.total}${report.failed.length ? `, failed: ${report.failed.join("; ")}` : ""} -> ${target}`);
-    if (report.failed.length > 0) failed += 1;
+    console.log(`${id}: seed ${report.seed}, ${report.acts.started} acts (${Object.entries(report.verbs).map(([v, n]) => `${v} ${n}`).join(", ")}), probes ${report.passed}/${report.total}${report.failed.length ? `, failed: ${report.failed.join("; ")}` : ""}${report.indeterminate.length ? `, indeterminate: ${report.indeterminate.join("; ")}` : ""} -> ${target}`);
+    if (report.failed.length > 0 || report.indeterminate.length > 0) failed += 1;
   }
   return failed > 0 ? 1 : 0;
 }

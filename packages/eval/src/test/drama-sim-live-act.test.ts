@@ -122,7 +122,7 @@ describe("the first fight: the shove for Renato at 334 s and the slap at 393 s",
     for (let i = 1; i < physical.length; i++) expect(physical[i]! - physical[i - 1]!).toBeGreaterThanOrEqual(20_000);
     for (const banned of ["punch", "kill", "die"]) expect(startedOf(run).some((e) => e.verb === banned), banned).toBe(false);
     expect(run.stats.blocked).toBe(0);
-    expect({ failed: probeReport(run).failed }).toEqual({ failed: [] });
+    expect({ failed: probeReport(run).failed, indeterminate: probeReport(run).indeterminate }).toEqual({ failed: [], indeterminate: [] });
   });
 });
 

@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DramaEvent } from "../drama/index.js";
+import { verdictOf, type ProbeVerdict } from "../probes/types.js";
 import type { SimResult } from "./drama-sim.js";
 
 /**
@@ -52,11 +53,12 @@ export function timelineOf(result: SimResult): string[] {
   return rows.sort((a, b) => a.at - b.at).map((r) => `${secs(r.at)}  ${r.text}`);
 }
 
-export type ProbeRow = { probe: string; measured: number; passed: boolean; bound: [number, number]; codes: string[] };
+export type ProbeRow = { probe: string; measured: number; passed: boolean; verdict?: ProbeVerdict; bound: [number, number]; codes: string[]; note?: string };
 
 export function probeReport(result: SimResult) {
-  const probes: ProbeRow[] = result.probes.map((p) => ({ probe: p.probe, measured: Number(p.measured.toFixed(4)), passed: p.passed, bound: p.bound, codes: p.codes }));
-  const failed = probes.filter((p) => !p.passed);
+  const probes: ProbeRow[] = result.probes.map((p) => ({ probe: p.probe, measured: Number(p.measured.toFixed(4)), passed: p.passed, ...(p.verdict !== undefined ? { verdict: p.verdict } : {}), bound: p.bound, codes: p.codes, ...(p.verdict === "indeterminate" && p.note !== undefined ? { note: p.note } : {}) }));
+  const failed = probes.filter((p) => verdictOf(p) === "fail");
+  const indeterminate = probes.filter((p) => verdictOf(p) === "indeterminate");
   const verbs: Record<string, number> = {};
   for (const e of result.events) if (e.kind === "act_started") verbs[e.verb] = (verbs[e.verb] ?? 0) + 1;
   return {
@@ -66,9 +68,10 @@ export function probeReport(result: SimResult) {
     actors: result.actors,
     acts: result.stats,
     verbs,
-    passed: probes.length - failed.length,
+    passed: probes.filter((p) => verdictOf(p) === "pass").length,
     total: probes.length,
     failed: failed.map((p) => `${p.probe}=${p.measured} (band ${p.bound.join("..")}${p.codes.length ? `, ${p.codes.join("/")}` : ""})`),
+    indeterminate: indeterminate.map((p) => `${p.probe} (${p.note ?? "no verdict"})`),
     offDeviations: result.offDeviations,
     droppedBodies: result.droppedBodies,
     probes,

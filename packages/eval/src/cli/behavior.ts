@@ -25,6 +25,7 @@ import { ScenarioRunner, canonicalPersonaResolver, type ScenarioRunArtifact } fr
 import { runDramaBench, type DramaBenchReport } from "../bench/drama-bench.js";
 import { aggregateSignalsByKind, type SignalOutcome, type SignalsByKindEntry } from "../run/signal-checker.js";
 import { BENCH_SLICES, resolveBenchSlice } from "../bench-slices.js";
+import { verdictOf } from "../probes/types.js";
 
 export type BehaviorReport = {
   version: "behavior-report-v1";
@@ -40,7 +41,9 @@ export type BehaviorReport = {
   /** `liveOnly` signals skipped because every run is mock; never in a pass rate. */
   signalsSkipped: number;
   probePassRate: number;
-  probeAverages: Record<string, { mean: number; passedPct: number }>;
+  /** Indeterminate probe rows across every scenario, when any probe architecture emits them; never inside the pass rate. */
+  probesIndeterminate?: number;
+  probeAverages: Record<string, { mean: number; passedPct: number; indeterminatePct?: number }>;
   byCategory: Record<string, { runs: number; signalPassRate: number }>;
   signalsByKind: Record<string, SignalsByKindEntry>;
   /** The act-contract scenarios on the fake grid hotel; gated on its own. */
@@ -57,6 +60,7 @@ export type BehaviorReport = {
     /** Every evaluated signal that failed, with what was measured; absent when none did. */
     signalsFailed?: Array<{ signal: string; detail: string }>;
     probePasses: number;
+    probeIndeterminate?: number;
     probeTotal: number;
     failed?: string;
   }>;
@@ -150,12 +154,13 @@ export async function runBehavior(opts: {
   // The legacy registry is explicitly pinned to the exact canonical substrate.
   // This is a compatibility contract, not an implicit fallback inside the runner.
   const legacyCanonicalResolver = canonicalPersonaResolver();
-  const probeAgg: Record<string, { sum: number; count: number; passed: number }> = {};
+  const probeAgg: Record<string, { sum: number; count: number; passed: number; indeterminate: number }> = {};
   const catAgg: Record<string, { runs: number; signalsPassed: number; signalsTotal: number }> = {};
   const signalKindResults: SignalOutcome[] = [];
   let signalsPassed = 0;
   let signalsTotal = 0;
   let probesPassed = 0;
+  let probesIndeterminate = 0;
   let probesTotal = 0;
 
   for (const scenario of limited) {
@@ -174,14 +179,17 @@ export async function runBehavior(opts: {
       const signalsFailed = artifact.signalResults
         .filter(r => !r.skipped && !r.passed)
         .map(r => ({ signal: r.signal, detail: r.detail }));
-      const probePasses = artifact.probeResults.filter(p => p.passed).length;
+      const probePasses = artifact.probeResults.filter(p => verdictOf(p) === "pass").length;
+      const probeIndeterminate = artifact.probeResults.filter(p => verdictOf(p) === "indeterminate").length;
       probesPassed += probePasses;
+      probesIndeterminate += probeIndeterminate;
       probesTotal += artifact.probeResults.length;
       for (const p of artifact.probeResults) {
-        probeAgg[p.probe] ??= { sum: 0, count: 0, passed: 0 };
+        probeAgg[p.probe] ??= { sum: 0, count: 0, passed: 0, indeterminate: 0 };
         probeAgg[p.probe]!.sum += p.measured;
         probeAgg[p.probe]!.count++;
-        if (p.passed) probeAgg[p.probe]!.passed++;
+        if (verdictOf(p) === "pass") probeAgg[p.probe]!.passed++;
+        else if (verdictOf(p) === "indeterminate") probeAgg[p.probe]!.indeterminate++;
       }
       catAgg[scenario.category] ??= { runs: 0, signalsPassed: 0, signalsTotal: 0 };
       catAgg[scenario.category]!.runs++;
@@ -197,6 +205,7 @@ export async function runBehavior(opts: {
         signalsTotal: artifact.totalSignals,
         ...(signalsFailed.length > 0 ? { signalsFailed } : {}),
         probePasses,
+        ...(probeIndeterminate > 0 ? { probeIndeterminate } : {}),
         probeTotal: artifact.probeResults.length,
       });
     } catch (err) {
@@ -219,8 +228,9 @@ export async function runBehavior(opts: {
   report.signalPassRate = signalsTotal > 0 ? signalsPassed / signalsTotal : 0;
   report.signalsByKind = aggregateSignalsByKind(signalKindResults);
   report.probePassRate = probesTotal > 0 ? probesPassed / probesTotal : 0;
+  if (probesIndeterminate > 0) report.probesIndeterminate = probesIndeterminate;
   report.probeAverages = Object.fromEntries(
-    Object.entries(probeAgg).map(([id, a]) => [id, { mean: a.sum / a.count, passedPct: a.passed / a.count }]),
+    Object.entries(probeAgg).map(([id, a]) => [id, { mean: a.sum / a.count, passedPct: a.passed / a.count, ...(a.indeterminate > 0 ? { indeterminatePct: a.indeterminate / a.count } : {}) }]),
   );
   report.byCategory = Object.fromEntries(
     Object.entries(catAgg).map(([cat, a]) => [cat, {
@@ -244,12 +254,12 @@ function printReport(report: BehaviorReport): void {
   console.log("\n=== Perfectman behavior tests ===");
   console.log(`scenarios: ${report.scenariosRun} run, ${report.scenariosFailed} failed`);
   console.log(`signal pass rate: ${(report.signalPassRate * 100).toFixed(1)}%${report.signalsSkipped > 0 ? ` (${report.signalsSkipped} liveOnly signal(s) skipped)` : ""}`);
-  console.log(`probe pass rate: ${(report.probePassRate * 100).toFixed(1)}%`);
+  console.log(`probe pass rate: ${(report.probePassRate * 100).toFixed(1)}%${report.probesIndeterminate ? ` (${report.probesIndeterminate} indeterminate, counted as neither pass nor ordinary failure)` : ""}`);
   if (report.drama) {
     const d = report.drama;
     console.log(`drama scenarios: ${d.scenariosRun} run, ${d.scenariosFailed} failed, ${d.checksRun - d.checksFailed}/${d.checksRun} checks`);
     for (const e of d.perScenario.filter((x) => !x.passed)) {
-      console.log(`  FAIL ${e.id}${e.failed ? `: ${e.failed}` : ""}${e.probesFailed.length ? ` probes ${e.probesFailed.join(", ")}` : ""}`);
+      console.log(`  FAIL ${e.id}${e.failed ? `: ${e.failed}` : ""}${e.probesFailed.length ? ` probes ${e.probesFailed.join(", ")}` : ""}${e.probesIndeterminate.length ? ` indeterminate ${e.probesIndeterminate.join(", ")}` : ""}`);
       for (const c of e.checks.filter((x) => !x.ok)) console.log(`    - ${c.name}${c.detail ? ` (${c.detail})` : ""}`);
     }
   }

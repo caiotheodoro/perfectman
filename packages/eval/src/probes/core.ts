@@ -16,7 +16,8 @@ import {
   REPETITION_SIMILARITY_THRESHOLD,
 } from "@perfectman/server/measurement";
 
-export type { BehavioralEvent, BehavioralEventKind, ProbeBound, ProbeInput, ProbeResult } from "./types.js";
+export { verdictOf } from "./types.js";
+export type { BehavioralEvent, BehavioralEventKind, ProbeBound, ProbeInput, ProbeResult, ProbeVerdict } from "./types.js";
 
 // ── Latency ──────────────────────────────────────────────────────────────────
 

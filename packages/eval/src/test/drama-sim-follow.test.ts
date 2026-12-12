@@ -36,7 +36,7 @@ describe("a climb whose target keeps walking away (tapa-na-cara, speech-only mod
     for (let i = 1; i < blows.length; i++) expect(blows[i]!.atMs - blows[i - 1]!.atMs).toBeGreaterThanOrEqual(20_000);
     expect(started(r).filter((e) => ["punch", "kill"].includes(e.verb))).toHaveLength(0);
     expect(r.proposals.filter((p) => p.decision === "veto")).toEqual([]);
-    expect({ failed: probeReport(r).failed }).toEqual({ failed: [] });
+    expect({ failed: probeReport(r).failed, indeterminate: probeReport(r).indeterminate }).toEqual({ failed: [], indeterminate: [] });
   });
 
   it("without the follow window (followWindowMs 0, the code before the fix) the ladder stalls after the insult, which is what the live run showed", async () => {
@@ -90,7 +90,7 @@ describe("a climb whose actor's own model keeps walking it away too (tapa-na-car
     for (let i = 1; i < blows.length; i++) expect(blows[i]!.atMs - blows[i - 1]!.atMs).toBeGreaterThanOrEqual(20_000);
     expect(started(r).filter((e) => ["punch", "kill"].includes(e.verb))).toHaveLength(0);
     expect(r.proposals.filter((p) => p.decision === "veto")).toEqual([]);
-    expect({ failed: probeReport(r).failed }).toEqual({ failed: [] });
+    expect({ failed: probeReport(r).failed, indeterminate: probeReport(r).indeterminate }).toEqual({ failed: [], indeterminate: [] });
   });
 
   it("releases the own walks once the follow is over: a run with no target to follow is not suppressed at all", async () => {

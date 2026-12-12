@@ -41,12 +41,13 @@ describe("the hotel's real lifecycles through extractDramaEvents and the drama p
   });
 
   for (const name of LIFECYCLES) {
-    it(`passes all 19 probes on ${name}, each banded from PROBE_BANDS`, () => {
+    it(`passes the 18 judgable probes on ${name} and reports act-rate indeterminate on its sub-minute recording`, () => {
       const results = probesOf(lifecycleLines(name));
       expect([...results.keys()]).toEqual(NAMES);
       for (const r of results.values()) {
         expect(r.bound, r.probe).toEqual(PROBE_BANDS[r.probe]);
-        expect({ probe: r.probe, passed: r.passed, codes: r.codes }).toEqual({ probe: r.probe, passed: true, codes: [] });
+        if (r.probe === "act-rate") expect({ probe: r.probe, passed: r.passed, verdict: r.verdict, codes: r.codes }).toEqual({ probe: r.probe, passed: false, verdict: "indeterminate", codes: [] });
+        else expect({ probe: r.probe, passed: r.passed, codes: r.codes }).toEqual({ probe: r.probe, passed: true, codes: [] });
       }
     });
   }
