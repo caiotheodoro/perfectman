@@ -39,6 +39,7 @@ ADR-0001..0007 pre-date this convention and are historical records: their Status
 | [ADR-0027](0027-production-dependency-audit.md) | Production Dependency Audit and the Zod Major-Version Exception |
 | [ADR-0028](0028-release-artifact-policy.md) | Release Artifact and Measurement Runtime Pinning Policy |
 | [ADR-0029](0029-mock-dice-agent-hash.md) | Mock Dice Keyed on a Hash of the Agent Id |
+| [ADR-0030](0030-act-rate-scene-windows.md) | Act-Rate Judged per Scene Opening, as Same-Verb Repetition, with an Explicit Indeterminate State |
 
 ## Template
 

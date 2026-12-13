@@ -51,7 +51,7 @@ describe("the frames a sim writes", () => {
   it("every probe passes on every preset, 19 of 19", async () => {
     for (const id of DRAMA_PRESETS) {
       const report = probeReport(await run(id));
-      expect({ id, total: report.total, failed: report.failed }).toEqual({ id, total: 19, failed: [] });
+      expect({ id, total: report.total, failed: report.failed, indeterminate: report.indeterminate }).toEqual({ id, total: 19, failed: [], indeterminate: [] });
     }
   });
 });

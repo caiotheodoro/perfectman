@@ -17,6 +17,9 @@
  *  - the ledger lists the stage and some scene now fails more with it off in every one of its
  *    variants (a stale entry).
  *
+ * Probe rows are recorded rather than gated, but their ordinary-pass / indeterminate / ordinary-non-pass states
+ * are tallied and compared row by row so a future indeterminate row is not indistinguishable from a boolean failure.
+ *
  * Why the stale rule is per scene and not per run. A listed stage used to be called stale as soon
  * as one run's failed signals differed. Changing nothing but the seed does that too: a few scenes
  * have a threshold inside the spread of the dice (docs/bench/behavior-floor.md, "The dice"), so
@@ -67,8 +70,77 @@ export function readBlindSpotMechanisms(ledger) {
   return out;
 }
 
+/** Count ordinary passes, ordinary non-passes, and explicit indeterminate probe rows separately. */
+export function probeTriStateTally(report) {
+  const rows = report.perScenario ?? [];
+  const total = rows.reduce((a, r) => a + (r.probeTotal ?? 0), 0);
+  const passed = rows.reduce((a, r) => a + (r.probePasses ?? 0), 0);
+  const indeterminate = report.probesIndeterminate ?? rows.reduce((a, r) => a + (r.probeIndeterminate ?? 0), 0);
+  const ordinaryNonPasses = Math.max(total - passed - indeterminate, 0);
+  return {
+    total,
+    passed,
+    indeterminate,
+    indeterminatePct: total > 0 ? indeterminate / total : 0,
+    ordinaryNonPasses,
+    ordinaryNonPassPct: total > 0 ? ordinaryNonPasses / total : 0,
+    passRate: report.probePassRate ?? 0,
+    passRateCountsIndeterminateAsNonPass: true,
+  };
+}
+
+const probeOutcomeKey = (run) =>
+  [
+    run.probePasses ?? 0,
+    run.probeIndeterminate ?? 0,
+    run.probeTotal ?? 0,
+    // Counts alone cannot see a same-count permutation of probe identities or pass/indeterminate states.
+    JSON.stringify(run.probeStates ?? null),
+  ].join("/");
+
+const VALID_PROBE_VERDICTS = new Set(["pass", "fail", "indeterminate"]);
+const probeStateCompare = (a, b) => a.probe.localeCompare(b.probe) || a.verdict.localeCompare(b.verdict);
+
+/** Stable per-probe rows are mandatory evidence. A report without them must fail closed, not degrade to counts. */
+export function probeStatesShapeProblems(report, label = "report") {
+  const problems = [];
+  for (const run of report.perScenario ?? []) {
+    const id = run.id ?? "<missing id>";
+    if (!Array.isArray(run.probeStates)) {
+      problems.push(`${label} run ${id} has missing or non-array probeStates`);
+      continue;
+    }
+    const seen = new Set();
+    let malformed = false;
+    for (const [index, state] of run.probeStates.entries()) {
+      if (state === null || typeof state !== "object" || Array.isArray(state) || typeof state.probe !== "string" || state.probe === "" || !VALID_PROBE_VERDICTS.has(state.verdict)) {
+        problems.push(`${label} run ${id} has malformed probeStates[${index}]`);
+        malformed = true;
+        break;
+      }
+      if (seen.has(state.probe)) {
+        problems.push(`${label} run ${id} has duplicate probeStates identity ${state.probe}`);
+        malformed = true;
+        break;
+      }
+      seen.add(state.probe);
+    }
+    if (malformed) continue;
+    const sorted = [...run.probeStates].sort(probeStateCompare);
+    if (JSON.stringify(sorted) !== JSON.stringify(run.probeStates)) problems.push(`${label} run ${id} probeStates are not in canonical sorted order`);
+    if (run.probeStates.length !== (run.probeTotal ?? 0)) problems.push(`${label} run ${id} probeStates length ${run.probeStates.length} does not equal probeTotal ${run.probeTotal ?? 0}`);
+    const passes = run.probeStates.filter((state) => state.verdict === "pass").length;
+    const indeterminate = run.probeStates.filter((state) => state.verdict === "indeterminate").length;
+    if (passes !== (run.probePasses ?? 0)) problems.push(`${label} run ${id} probeStates pass count ${passes} does not equal probePasses ${run.probePasses ?? 0}`);
+    if (indeterminate !== (run.probeIndeterminate ?? 0)) problems.push(`${label} run ${id} probeStates indeterminate count ${indeterminate} does not equal probeIndeterminate ${run.probeIndeterminate ?? 0}`);
+  }
+  return problems;
+}
+
 export function checkMechanism(engine, off, knownInsensitive = new Map(), registry = null) {
   const problems = [];
+  problems.push(...probeStatesShapeProblems(engine, "engine report"));
+  problems.push(...probeStatesShapeProblems(off, "mechanism-off report"));
   if (registry) {
     const engineCoverage = checkBehaviorCoverage(engine, registry).problems;
     const offCoverage = checkBehaviorCoverage(off, registry).problems;
@@ -88,12 +160,14 @@ export function checkMechanism(engine, off, knownInsensitive = new Map(), regist
   const offRuns = new Map((off.perScenario ?? []).map((s) => [s.id, s]));
   const runsChanged = [];
   const signalSetsChanged = [];
+  const probeOutcomeRowsChanged = [];
   const unnamed = [];
   const pairs = [];
   for (const e of engine.perScenario ?? []) {
     const o = offRuns.get(e.id);
     if (!o) continue;
     if (JSON.stringify(e) !== JSON.stringify(o)) runsChanged.push(e.id);
+    if (probeOutcomeKey(e) !== probeOutcomeKey(o)) probeOutcomeRowsChanged.push(e.id);
     const a = failedSignalSet(e), b = failedSignalSet(o);
     if (a === null || b === null) unnamed.push(e.id);
     else {
@@ -122,6 +196,8 @@ export function checkMechanism(engine, off, knownInsensitive = new Map(), regist
       runsChanged: runsChanged.length,
       signalSetsChanged,
       scenesFailingMore,
+      probeOutcomeRowsChanged,
+      probeTriState: { engine: probeTriStateTally(engine), mechanismOff: probeTriStateTally(off) },
       probePassRate: { engine: engine.probePassRate, mechanismOff: off.probePassRate },
       signalPassRate: { engine: engine.signalPassRate, mechanismOff: off.signalPassRate },
       knownInsensitive: declared && !stale ? knownInsensitive.get(mechanism) : undefined,
@@ -170,7 +246,8 @@ function main() {
   console.log(`  runs whose failed signals changed: ${summary.signalSetsChanged.length} of ${summary.runs}`);
   console.log(`  scenes that fail more in every variant: ${summary.scenesFailingMore.length}${summary.scenesFailingMore.length > 0 ? ` (${summary.scenesFailingMore.join(", ")})` : ""}`);
   console.log(`  signal pass  engine ${pct(summary.signalPassRate.engine)}   ${summary.mechanism} off ${pct(summary.signalPassRate.mechanismOff)}`);
-  console.log(`  probe pass   engine ${pct(summary.probePassRate.engine)}   ${summary.mechanism} off ${pct(summary.probePassRate.mechanismOff)}   [probes are recorded, not gated]`);
+  console.log(`  probe pass   engine ${pct(summary.probePassRate.engine)}   ${summary.mechanism} off ${pct(summary.probePassRate.mechanismOff)}   [probes are recorded, not gated; pass rates count indeterminate as non-pass]`);
+  console.log(`  probe states engine pass/indeterminate/ordinary-non-pass ${summary.probeTriState.engine.passed}/${summary.probeTriState.engine.indeterminate}/${summary.probeTriState.engine.ordinaryNonPasses} of ${summary.probeTriState.engine.total}   off ${summary.probeTriState.mechanismOff.passed}/${summary.probeTriState.mechanismOff.indeterminate}/${summary.probeTriState.mechanismOff.ordinaryNonPasses} of ${summary.probeTriState.mechanismOff.total}; rows changed: ${summary.probeOutcomeRowsChanged.length}`);
   if (valueOf("--json")) writeFileSync(valueOf("--json"), JSON.stringify(summary, null, 2) + "\n", "utf8");
   if (problems.length > 0) {
     console.error(`\nBENCH MECHANISM-OFF FAILED:\n  ${problems.join("\n  ")}`);

@@ -35,14 +35,30 @@ export type BehavioralEvent = {
 
 export type ProbeBound = [number, number];
 
+export type ProbeVerdict = "pass" | "fail" | "indeterminate";
+
 export type ProbeResult = {
   probe: string;
   label: string;
   measured: number;
   bound: ProbeBound;
+  /**
+   * Backwards-compatible boolean verdict. An indeterminate probe always has `passed: false` so legacy
+   * consumers fail closed; new consumers must read `verdict`/`verdictOf` instead of treating that as an ordinary failure.
+   */
   passed: boolean;
+  /**
+   * Explicit machine-readable verdict state, present whenever it is `indeterminate` (and optional otherwise for
+   * wire/backwards compatibility with artifacts written before the state existed). Absent means the ordinary boolean verdict.
+   */
+  verdict?: ProbeVerdict;
   note?: string;
 };
+
+/** The verdict state of a probe row; rows written before `verdict` existed carry only the ordinary boolean state. */
+export function verdictOf(result: Pick<ProbeResult, "passed" | "verdict">): ProbeVerdict {
+  return result.verdict ?? (result.passed ? "pass" : "fail");
+}
 
 export function checkProbe(
   probe: string,
@@ -116,7 +132,7 @@ export const PROBE_BANDS: Record<string, ProbeBound> = {
   // seeds. body-act-rate and verb-diversity are informational (nothing can fail
   // them): the first is read before/after against the baseline aggregate.
   "body-act-rate": [0, 1e9],
-  // Spam guard (D6): at most 3 acts started per scene-minute, judged on the busiest scene.
+  // Spam guard (D6): at most 3 repetitions of the same verb per scene-minute by one actor, judged on the busiest actor/verb of the busiest scene open at least a minute (ADR-0030).
   "act-rate": [0, 3],
   // p90 ms from act_beat (contact) to the first reaction of the owed target, then of the owed witnesses.
   "reaction-latency-p90-target": [0, 1500],

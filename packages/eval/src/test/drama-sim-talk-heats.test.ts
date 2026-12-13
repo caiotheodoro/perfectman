@@ -64,7 +64,7 @@ describe("a cold cast that only talks, scene with no drama block", () => {
     expect(r.proposals.every((p) => p.decision === "initiate")).toBe(true);
     for (const e of startedOf(r.events)) expect(["person-1", "person-2"]).toContain(e.actor);
     expect(r.counters["grievance_raised"]).toBeGreaterThanOrEqual(2);
-    expect({ failed: probeReport(r).failed }).toEqual({ failed: [] });
+    expect({ failed: probeReport(r).failed, indeterminate: probeReport(r).indeterminate }).toEqual({ failed: [], indeterminate: [] });
   });
 
   it("a glare or an insult follows the first provocation, and the shove only comes once there was a second one inside the window", () => {

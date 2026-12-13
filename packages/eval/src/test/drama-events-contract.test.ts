@@ -51,6 +51,7 @@ describe("extractDramaEvents on the act contract: act_started and act_beat", () 
         { who: "person-3", role: "witness", dueAt: 1730000127010 },
       ],
       scene: "7.2",
+      seq: 204,
     });
   });
 
@@ -62,9 +63,9 @@ describe("extractDramaEvents on the act contract: act_started and act_beat", () 
 
   it("keeps the planner's reaction, labelled cmd:<k>, next to the table's", () => {
     const reactions = of(events, "act_reaction").filter((e) => e.actId === "a17");
-    expect(reactions.map((e) => [e.who, e.reaction, e.source, e.hotelAt])).toEqual([
-      ["person-2", "freeze_gasp", "table", 1730000124790],
-      ["person-3", "cmd:face", "planner", 1730000125100],
+    expect(reactions.map((e) => [e.who, e.reaction, e.source, e.hotelAt, e.seq])).toEqual([
+      ["person-2", "freeze_gasp", "table", 1730000124790, 205],
+      ["person-3", "cmd:face", "planner", 1730000125100, 206],
     ]);
   });
 
@@ -117,6 +118,7 @@ describe("extractDramaEvents on the act contract: drama_consent and act_done", (
       owedMissed: [],
       downgraded: [],
       scene: "7.2",
+      seq: 209,
     });
   });
 
@@ -145,9 +147,9 @@ describe("extractDramaEvents on the act contract: blocked and aborted acts", () 
   });
 
   it("reads both drama_state frames: the room's scene, calm, pause and opt-in set as refs", () => {
-    expect(of(events, "drama_state").map((e) => [e.scene, e.calm, e.paused, e.optIn, e.pausedUntil])).toEqual([
-      ["7.2", false, false, ["h:9"], undefined],
-      ["7.2", false, true, ["h:9"], 1730000900000],
+    expect(of(events, "drama_state").map((e) => [e.scene, e.calm, e.paused, e.optIn, e.pausedUntil, e.seq])).toEqual([
+      ["7.2", false, false, ["h:9"], undefined, 120],
+      ["7.2", false, true, ["h:9"], 1730000900000, 218],
     ]);
   });
 });
@@ -158,22 +160,24 @@ describe("extractDramaEvents on the act contract: death, revive, scene cut and t
 
   it("reads actor_death with its cause, act, killer and scene", () => {
     expect(of(killed, "actor_death")).toEqual([
-      { kind: "actor_death", atMs: 120_183, hotelAt: 1730000200180, room: "12", actor: "person-2", cause: "kill", actId: "a20", killer: "person-1", scene: "7.2" },
+      { kind: "actor_death", atMs: 120_183, hotelAt: 1730000200180, room: "12", actor: "person-2", cause: "kill", actId: "a20", killer: "person-1", scene: "7.2", seq: 303 },
     ]);
   });
 
   it("reads scene_cut with its revived and removed actors, then the revive it causes", () => {
-    expect(of(killed, "scene_cut")).toEqual([{ kind: "scene_cut", atMs: 180_002, hotelAt: 1730000260000, scene: "7.3", prev: "7.2", revived: ["person-2"], removed: [] }]);
-    expect(of(killed, "actor_revive")).toEqual([{ kind: "actor_revive", atMs: 180_003, hotelAt: 1730000260000, room: "12", actor: "person-2", scene: "7.3", prev: "7.2", x: 5, y: 6 }]);
+    expect(of(killed, "scene_cut")).toEqual([{ kind: "scene_cut", atMs: 180_002, hotelAt: 1730000260000, scene: "7.3", prev: "7.2", revived: ["person-2"], removed: [], seq: 307 }]);
+    expect(of(killed, "actor_revive")).toEqual([{ kind: "actor_revive", atMs: 180_003, hotelAt: 1730000260000, room: "12", actor: "person-2", scene: "7.3", prev: "7.2", x: 5, y: 6, seq: 308 }]);
     const order = killed.filter((e) => e.kind === "scene_cut" || e.kind === "actor_revive").map((e) => e.kind);
     expect(order).toEqual(["scene_cut", "actor_revive"]);
   });
 
-  it("orders scene_cut before actor_revive when both carry the same stamp, whatever order the log has them in", () => {
+  it("preserves decisive simultaneous input order between scene_cut and actor_revive", () => {
     const tie = contractLines("contract-kill-actor-revive").map((l) => (["scene_cut", "actor_revive"].includes(String(innerOf(l)["t"])) ? { ...l, ts_ms: 1730000260000 } : l));
     const order = (lines: typeof tie) => extractDramaEvents(loadLines(lines)).filter((e) => e.kind === "scene_cut" || e.kind === "actor_revive").map((e) => e.kind);
     expect(order(tie)).toEqual(["scene_cut", "actor_revive"]);
-    expect(order([...tie].reverse())).toEqual(["scene_cut", "actor_revive"]);
+    // SCENE-4 makes cut-before-revive the only valid wire order. A reversed simultaneous log is contradictory
+    // evidence and must not be canonicalized into a clean order that never existed.
+    expect(order([...tie].reverse())).toEqual(["actor_revive", "scene_cut"]);
   });
 
   it("reads human_down and human_up, naming the human h:<id>, and a killed human is no actor_death", () => {
@@ -207,6 +211,11 @@ describe("extractDramaEvents on the act contract: refs, noise and malformed fram
   it("leaves with off a solo verb's act_started", () => {
     const e = extractDramaEvents([wire({ t: "act_started", act_id: "c1", verb: "cry", actor: -701, intensity: 0.4, scene: "7.2", authored_skip: false, chip: false, contact_in_ms: 0 }, 1000)]);
     expect(of(e, "act_started")[0]).not.toHaveProperty("with");
+  });
+
+  it("reads actor_gone as actor lifecycle evidence, including permadeath removal", () => {
+    const events = extractDramaEvents([wire({ t: "actor_gone", actor: -703, reason: "died", run: 7 }, 1000)]);
+    expect(of(events, "actor_gone")).toEqual([{ kind: "actor_gone", atMs: 0, actor: "-703", reason: "died" }]);
   });
 
   it("drops the contract frames that lack their required fields", () => {

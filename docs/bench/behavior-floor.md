@@ -68,10 +68,10 @@ The list changes no signal and no pass rate. It records that these two scenes cu
 |---|---|---|
 | Signals passed | 325 of 336 | 325 of 336 |
 | Runs whose failed signals differ from the engine's | | 0 of 132 |
-| Runs that differ in some recorded field | | 56 of 132 |
+| Runs that differ in some recorded field | | 66 of 132 |
 | Probe pass rate | 93.6% | 91.7% |
 
-The stage was switched off: 56 runs change and the probe pass rate moves. No run's failed-signal set changes, and no scene fails more in every variant, so the expected signals still do not expose inhibition at whole-scene level.
+The stage was switched off: 66 runs change and the probe pass rate moves. No run's failed-signal set changes, and no scene fails more in every variant, so the expected signals still do not expose inhibition at whole-scene level. The recorded-field count compares stable probe identities and tri-state outcomes as well as their counts, so same-count probe permutations cannot collapse into an unchanged row.
 
 `check-bench-mechanism.mjs` passes this result only because `inhibitions` is listed in `scripts/ci/bench-known-blind-spots.json` as a scene-level blind spot and is printed as a known limitation on every run. The check fails once some scene fails more signals with the stage off in every one of its variants, so the entry cannot outlive a fix.
 

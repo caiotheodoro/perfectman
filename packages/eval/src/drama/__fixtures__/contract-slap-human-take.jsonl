@@ -2,7 +2,7 @@
 {"conn":4,"dir":"out","frame":{"actor":-701,"cid":1,"dir":2,"ref":"person-1","room":12,"seq":2,"t":"actor_spawned","x":0,"y":8},"run":7,"ts_ms":1730000020010}
 {"conn":4,"dir":"out","frame":{"actor":-702,"cid":2,"dir":2,"ref":"person-2","room":12,"seq":3,"t":"actor_spawned","x":1,"y":8},"run":7,"ts_ms":1730000020011}
 {"conn":4,"dir":"out","frame":{"actor":-703,"cid":3,"dir":2,"ref":"person-3","room":12,"seq":4,"t":"actor_spawned","x":2,"y":8},"run":7,"ts_ms":1730000020012}
-{"conn":4,"dir":"out","frame":{"t":"drama_state","seq":120,"run":7,"room":12,"scene":"7.2","enabled":true,"calm":false,"paused":false,"opt_in":[9],"at":1730000100000},"run":7,"ts_ms":1730000100002}
+{"conn":4,"dir":"out","frame":{"t":"drama_state","seq":5,"run":7,"room":12,"scene":"7.2","enabled":true,"calm":false,"paused":false,"opt_in":[9],"at":1730000020013},"run":7,"ts_ms":1730000020016}
 {"conn":4,"dir":"out","frame":{"t":"act_started","seq":150,"run":7,"room":12,"act_id":"a14","verb":"glare","actor":-701,"with":-702,"intensity":0.5,"origin":"director","scene":"7.2","rung":1,"skipped_rungs":[],"authored_skip":false,"chip":false,"contact_in_ms":0,"at":1730000040000},"run":7,"ts_ms":1730000040003}
 {"conn":4,"dir":"out","frame":{"t":"act_beat","seq":151,"run":7,"room":12,"act_id":"a14","beat":"contact","at":1730000040000,"witnesses":[-703],"owed":[{"who":-702,"role":"target","due_at":1730000041500}]},"run":7,"ts_ms":1730000040004}
 {"conn":4,"dir":"out","frame":{"t":"act_reaction","seq":152,"run":7,"room":12,"act_id":"a14","who":-702,"role":"target","reaction":"look_back","source":"table","at":1730000040600},"run":7,"ts_ms":1730000040603}

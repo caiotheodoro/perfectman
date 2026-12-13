@@ -29,7 +29,7 @@ describe("the hotel's real lifecycles through extractDramaEvents and the drama p
     const kinds = (name: (typeof LIFECYCLES)[number]) => eventsOf(lifecycleLines(name)).map((e) => e.kind);
     expect(kinds("slap-human-take")).toEqual(["act_started", "consent_chip", "consent_chip", "act_beat", "act_reaction", "act_reaction", "act_done"]);
     expect(kinds("slap-human-timeout")).toEqual(["act_started", "consent_chip", "consent_chip", "act_done"]);
-    expect(kinds("kill-actor-revive")).toEqual(["act_started", "act_beat", "act_reaction", "actor_death", "act_reaction", "act_done", "scene_cut", "actor_revive", "drama_state"]);
+    expect(kinds("kill-actor-revive")).toEqual(["act_started", "act_beat", "actor_death", "act_reaction", "act_reaction", "act_done", "scene_cut", "actor_revive", "drama_state"]);
     expect(kinds("down-human-abort")).toEqual(["act_started", "consent_chip", "consent_chip", "act_beat", "human_down", "act_reaction", "act_reaction", "act_done", "human_up"]);
   });
 
@@ -41,12 +41,13 @@ describe("the hotel's real lifecycles through extractDramaEvents and the drama p
   });
 
   for (const name of LIFECYCLES) {
-    it(`passes all 19 probes on ${name}, each banded from PROBE_BANDS`, () => {
+    it(`passes the 18 judgable probes on ${name} and reports act-rate indeterminate on its sub-minute recording`, () => {
       const results = probesOf(lifecycleLines(name));
       expect([...results.keys()]).toEqual(NAMES);
       for (const r of results.values()) {
         expect(r.bound, r.probe).toEqual(PROBE_BANDS[r.probe]);
-        expect({ probe: r.probe, passed: r.passed, codes: r.codes }).toEqual({ probe: r.probe, passed: true, codes: [] });
+        if (r.probe === "act-rate") expect({ probe: r.probe, passed: r.passed, verdict: r.verdict, codes: r.codes }).toEqual({ probe: r.probe, passed: false, verdict: "indeterminate", codes: [] });
+        else expect({ probe: r.probe, passed: r.passed, codes: r.codes }).toEqual({ probe: r.probe, passed: true, codes: [] });
       }
     });
   }

@@ -97,6 +97,8 @@ export type ActBeatEvent = EventBase & {
   witnesses: string[];
   owed: Array<OwedDebt & { dueAt?: number }>;
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 export type ActReactionEvent = EventBase & {
@@ -109,6 +111,8 @@ export type ActReactionEvent = EventBase & {
   /** `table` or `planner`; both count. */
   source?: string;
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 export type ActDoneEvent = EventBase & {
@@ -128,6 +132,8 @@ export type ActDoneEvent = EventBase & {
   owedMissed?: OwedDebt[];
   downgraded?: string[];
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 export type ActorDeathEvent = EventBase & {
@@ -138,6 +144,8 @@ export type ActorDeathEvent = EventBase & {
   actId?: string;
   killer?: string;
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 /** A dead actor stands up at a scene cut. */
@@ -148,6 +156,17 @@ export type ActorReviveEvent = EventBase & {
   prev?: string;
   x?: number;
   y?: number;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
+};
+
+/** An actor avatar left the run or room. In the dialect-2 death machine `reason:"died"` is permadeath removal. */
+export type ActorGoneEvent = EventBase & {
+  kind: "actor_gone";
+  actor: string;
+  reason?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 /** A killed human is down for `ms`; they are not dead. */
@@ -174,11 +193,15 @@ export type SceneCutEvent = EventBase & {
   prev?: string;
   revived: string[];
   removed: string[];
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
 };
 
 export type DramaStateEvent = EventBase & {
   kind: "drama_state";
   scene?: string;
+  /** Connection sequence inherited by every contract frame (FRM-4), when the log kept it. */
+  seq?: number;
   enabled?: boolean;
   calm?: boolean;
   paused?: boolean;
@@ -253,6 +276,7 @@ export type DramaEvent =
   | ActDoneEvent
   | ActorDeathEvent
   | ActorReviveEvent
+  | ActorGoneEvent
   | HumanDownEvent
   | HumanUpEvent
   | SceneCutEvent
@@ -276,23 +300,6 @@ const wireText = (v: unknown): string =>
   typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" || typeof v === "bigint" ? String(v) : "";
 const finite = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
-/** Same-instant events read in this order (the contract's FRM-1 order), so an act is never `done` before it is `started`. */
-const KIND_ORDER: Record<DramaEventKind, number> = {
-  act_started: 0,
-  consent_chip: 1,
-  act_beat: 2,
-  act_reaction: 3,
-  actor_death: 4,
-  human_down: 5,
-  act_done: 6,
-  human_up: 7,
-  scene_cut: 8,
-  actor_revive: 9,
-  drama_state: 10,
-  body_act: 11,
-  speech: 12,
-};
-
 /** A command, the hotel's echo of it and the sidecar's copy of it are one event inside this window (each source counts once). */
 const ECHO_WINDOW_MS = 5_000;
 
@@ -300,14 +307,12 @@ type Mergeable = SpeechEvent | BodyActEvent;
 /** `seen` holds the sources a merged event was read from (`cmd:in`, `cmd:out`, `echo:out`...): each source adds a copy at most once. */
 type Candidate = { event: Mergeable; key: string; seen: Set<string> };
 
-const compareFrames = (a: BodyFrame, b: BodyFrame): number =>
-  a.atMs - b.atMs ||
-  a.kind.localeCompare(b.kind) ||
-  a.dir.localeCompare(b.dir) ||
-  JSON.stringify(a.data).localeCompare(JSON.stringify(b.data));
-
-const compareEvents = (a: DramaEvent, b: DramaEvent): number =>
-  a.atMs - b.atMs || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || JSON.stringify(a).localeCompare(JSON.stringify(b));
+// Timestamp sorting is stable in the runtimes this repository supports. Do not canonical-sort same-instant
+// rows by kind or JSON: when no stronger sequence/clock evidence exists, their original wire/log order is
+// itself causal evidence (for example planner acceptance before the act that executes it, or a cut before
+// the revive it causes). Different timestamps remain deterministic; exact simultaneous input order is kept.
+const compareFrames = (a: BodyFrame, b: BodyFrame): number => a.atMs - b.atMs;
+const compareEvents = (a: DramaEvent, b: DramaEvent): number => a.atMs - b.atMs;
 
 function outcomeToAnswer(outcome: string): ConsentAnswer | undefined {
   switch (outcome) {
@@ -378,6 +383,10 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
   const stamped = (d: Json): { hotelAt?: number } => {
     const at = finite(d["at"]);
     return at !== undefined ? { hotelAt: at } : {};
+  };
+  const sequenced = (d: Json): { seq?: number } => {
+    const seq = finite(d["seq"]);
+    return seq !== undefined ? { seq } : {};
   };
 
   const roomOf = new Map<string, string>();
@@ -565,6 +574,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           beat: text(d["beat"]) ?? "contact",
           witnesses,
           owed,
+          ...sequenced(d),
           ...sceneOfAct(actId),
         });
         break;
@@ -586,6 +596,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           role,
           reaction,
           ...(source !== undefined ? { source } : {}),
+          ...sequenced(d),
           ...sceneOfAct(actId),
         });
         break;
@@ -612,6 +623,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(text(d["detail"]) ? { detail: String(d["detail"]) } : {}),
           ...(missed !== undefined ? { owedMissed: missed } : {}),
           ...(downgraded !== undefined ? { downgraded } : {}),
+          ...sequenced(d),
           ...sceneOfAct(actId),
         });
         break;
@@ -671,6 +683,21 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(actId !== undefined ? { actId } : {}),
           ...(d["killer"] !== undefined && d["killer"] !== null ? { killer: who(d["killer"]) } : {}),
           ...(text(d["scene"]) ? { scene: String(d["scene"]) } : {}),
+          ...sequenced(d),
+        });
+        break;
+      }
+      case "actor_gone": {
+        if (d["actor"] === undefined) break;
+        const actor = who(d["actor"]);
+        out.push({
+          kind: "actor_gone",
+          atMs: f.atMs - start,
+          ...stamped(d),
+          ...withRoom(f.room ?? roomOf.get(actor)),
+          actor,
+          ...(text(d["reason"]) ? { reason: String(d["reason"]) } : {}),
+          ...sequenced(d),
         });
         break;
       }
@@ -689,6 +716,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(text(d["prev"]) ? { prev: String(d["prev"]) } : {}),
           ...(x !== undefined ? { x } : {}),
           ...(y !== undefined ? { y } : {}),
+          ...sequenced(d),
         });
         break;
       }
@@ -734,6 +762,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(text(d["prev"]) ? { prev: String(d["prev"]) } : {}),
           revived: whoList(d["revived"]) ?? [],
           removed: whoList(d["removed"]) ?? [],
+          ...sequenced(d),
         });
         break;
       }
@@ -750,6 +779,7 @@ export function extractDramaEvents(frames: readonly BodyFrame[]): DramaEvent[] {
           ...(typeof d["paused"] === "boolean" ? { paused: d["paused"] } : {}),
           ...(pausedUntil !== undefined ? { pausedUntil } : {}),
           optIn: whoList(d["opt_in"]) ?? [],
+          ...sequenced(d),
         });
         break;
       }

@@ -3,14 +3,15 @@
  * that is dropped is not excused by a death some other act caused, a kill's victim must die on screen, a second `act_done` for one
  * act is flagged, and a human who never stands up is flagged whatever else the frames say. Every gap has a mutation that is
  * applied by a fixed rule (no randomness) to a hotel lifecycle and must be caught by the probe that closes it; the clean
- * lifecycles must still pass every probe (`drama-hotel-lifecycles.test.ts`), so none of this is a false alarm.
+ * lifecycles must still have no ordinary probe failure (`drama-hotel-lifecycles.test.ts`; their too-short act-rate row is indeterminate), so none of this is a false alarm.
  */
 import { describe, expect, it } from "vitest";
+import { verdictOf } from "../probes/types.js";
 import { innerOf, lifecycleLines, mapFrames, probesOf, without } from "./drama-hotel-kit.js";
 import type { Line } from "./drama-hotel-kit.js";
 
 const failures = (lines: readonly Line[], runMs?: number): Record<string, string[]> =>
-  Object.fromEntries([...probesOf(lines, runMs)].filter(([, r]) => !r.passed).map(([name, r]) => [name, r.codes]));
+  Object.fromEntries([...probesOf(lines, runMs)].filter(([, r]) => verdictOf(r) === "fail").map(([name, r]) => [name, r.codes]));
 
 const isT = (t: string) => (f: Record<string, unknown>) => f["t"] === t;
 const shifted = (f: Record<string, unknown>, by: number): Record<string, unknown> => (typeof f["at"] === "number" ? { ...f, at: f["at"] + by } : f);

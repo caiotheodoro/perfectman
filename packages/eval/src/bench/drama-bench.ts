@@ -8,18 +8,19 @@ import type { ActStartedEvent, DramaEvent } from "../drama/index.js";
 import { deriveSheetDrama, mockBeatSheet } from "@perfectman/shared";
 import type { ActVerb, BeatSheet, SocialEmotions, CoreMood } from "@perfectman/shared";
 import { sheetProbes } from "../probes/sheet.js";
+import { verdictOf } from "../probes/types.js";
 
 /**
  * The drama bench: the scenarios the act contract makes checkable, each run offline on the fake grid hotel with the mock model and the real
  * drama director and planner, and judged by rule (the drama probes over the frames, plus what the scenario itself promises). Deterministic: no
- * model, no network, the same frames every run. A scenario passes when every probe passes and every check of its own holds, so a regression in the
+ * model, no network, the same frames every run. A scenario passes when every probe is an ordinary pass, no probe is indeterminate, and every check of its own holds, so a regression in the
  * ladder, the budgets, the reaction obligations, death, consent or calm turns the bench gate red (`scripts/ci/check-bench-gate.mjs`).
  */
 
 export type DramaCheck = { name: string; ok: boolean; detail?: string };
 export type DramaScenario = { id: string; name: string; build: () => SimConfig | Promise<SimConfig>; check: (r: SimResult) => DramaCheck[] };
 
-export type DramaBenchEntry = { id: string; name: string; passed: boolean; checks: DramaCheck[]; probesFailed: string[]; acts: number; failed?: string };
+export type DramaBenchEntry = { id: string; name: string; passed: boolean; checks: DramaCheck[]; probesFailed: string[]; probesIndeterminate: string[]; acts: number; failed?: string };
 export type DramaBenchReport = { scenariosRun: number; scenariosFailed: number; passRate: number; checksRun: number; checksFailed: number; perScenario: DramaBenchEntry[] };
 
 // ---- building blocks ----------------------------------------------------------------------------------------
@@ -123,7 +124,9 @@ const CORE_SCENARIOS: readonly DramaScenario[] = [
     name: "One kill per scene: a second is refused, and a scene cut gives the next one back",
     build: () =>
       base("kill-once", {
-        durationMs: 110_000,
+        // 112 s plus the sim's settle tail leaves both sides of the 63 s cut open for at least a minute,
+        // so act-rate has complete windows to judge instead of emitting an honest indeterminate for a too-short fixture.
+        durationMs: 112_000,
         states: CALM(),
         drama: block(6, [["ana", "bia"], ["ana", "tomas"]], ["bia", "tomas"]),
         beats: script([
@@ -482,10 +485,12 @@ export async function runDramaScenario(s: DramaScenario): Promise<DramaBenchEntr
   try {
     const result = runDramaSim(await s.build());
     const checks = s.check(result);
-    const probesFailed = s.id === "drama_off_unchanged" ? [] : result.probes.filter((p) => !p.passed).map((p) => `${p.probe}=${p.measured}`);
-    return { id: s.id, name: s.name, passed: checks.every((c) => c.ok) && probesFailed.length === 0, checks, probesFailed, acts: result.stats.started };
+    const probeRows = s.id === "drama_off_unchanged" ? [] : result.probes;
+    const probesFailed = probeRows.filter((p) => verdictOf(p) === "fail").map((p) => `${p.probe}=${p.measured}`);
+    const probesIndeterminate = probeRows.filter((p) => verdictOf(p) === "indeterminate").map((p) => `${p.probe} (${p.note ?? "no verdict"})`);
+    return { id: s.id, name: s.name, passed: checks.every((c) => c.ok) && probesFailed.length === 0 && probesIndeterminate.length === 0, checks, probesFailed, probesIndeterminate, acts: result.stats.started };
   } catch (err) {
-    return { id: s.id, name: s.name, passed: false, checks: [], probesFailed: [], acts: 0, failed: err instanceof Error ? err.message : String(err) };
+    return { id: s.id, name: s.name, passed: false, checks: [], probesFailed: [], probesIndeterminate: [], acts: 0, failed: err instanceof Error ? err.message : String(err) };
   }
 }
 

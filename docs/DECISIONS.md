@@ -73,6 +73,7 @@ This page is the stranger's index to what was decided, when, and what remains op
 | 2026-12-11 | live quickstart plumbing smoke recorded as non-measurement evidence only | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-11 | portable reproduction hardening beside frozen evidence | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
 | 2026-12-11 | reproduction correction 1 hardens parser, cache, and scratch boundaries | experiments/decision-gate/DECISIONS.md | experiment | dated entry |
+| 2026-12-12 | Act-rate judged per scene opening, as same-verb repetition, with an explicit indeterminate state | docs/adr/0030-act-rate-scene-windows.md | ADR | Accepted (2026-12-12) — the drama probe `act-rate` judges same-verb repetition per actor on the time a scene id was actually open, accumulates reopened scene openings, and emits an explicit machine-readable `indeterminate` non-pass whenever the otherwise-passing measurement is incomplete because any acted scene is unjudged or any act is outside its openings. No alternative reading was adopted or bench-shopped; the rationale below follows the D6 axis text, not a desired bench output. |
 <!-- generated:end -->
 
 ## Open owner decisions

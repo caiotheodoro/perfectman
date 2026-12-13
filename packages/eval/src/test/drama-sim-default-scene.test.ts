@@ -71,7 +71,7 @@ describe("a scene with no drama block, in the sim", () => {
     const verbs = new Set(startedOf(result.events).map((e) => e.verb));
     expect(verbs.has("slap")).toBe(true);
     for (const banned of ["punch", "kill", "die"]) expect(verbs.has(banned), banned).toBe(false);
-    expect({ failed: probeReport(result).failed }).toEqual({ failed: [] });
+    expect({ failed: probeReport(result).failed, indeterminate: probeReport(result).indeterminate }).toEqual({ failed: [], indeterminate: [] });
     expect(result.stats.blocked).toBe(0);
   });
 
@@ -112,7 +112,7 @@ describe("drama: off, in the sim", () => {
     expect(startedOf(result.events)).toEqual([]);
     expect(result.stats).toEqual({ started: 0, blocked: 0, aborted: 0, done: 0 });
     expect(result.lines.filter((l) => l.dir === "in" && l.frame["t"] === "act")).toEqual([]);
-    expect({ failed: probeReport(result).failed }).toEqual({ failed: [] });
+    expect({ failed: probeReport(result).failed, indeterminate: probeReport(result).indeterminate }).toEqual({ failed: [], indeterminate: [] });
   });
 
   it("is not what an empty block does: the same scene with drama {} still acts", async () => {

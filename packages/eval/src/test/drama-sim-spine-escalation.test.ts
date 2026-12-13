@@ -118,7 +118,7 @@ describe("the conflict scene: run 60's lines, cold cast, spine on", () => {
   it("the physical beats keep the contract's spacing, the probes pass, no act is aimed at a human, none was blocked by the hotel", () => {
     const physical = startedOf(run.events).filter((e) => ["shove", "slap", "punch", "kill"].includes(e.verb)).map(secs);
     for (let i = 1; i < physical.length; i++) expect(physical[i]! - physical[i - 1]!).toBeGreaterThanOrEqual(20);
-    expect({ failed: probeReport(run).failed }).toEqual({ failed: [] });
+    expect({ failed: probeReport(run).failed, indeterminate: probeReport(run).indeterminate }).toEqual({ failed: [], indeterminate: [] });
     for (const e of startedOf(run.events)) expect(e.with?.startsWith("h:") ?? false).toBe(false);
     expect(run.stats.blocked).toBe(0);
   });

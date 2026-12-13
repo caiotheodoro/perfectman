@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { verdictOf } from "../probes/types.js";
 import { innerOf, lifecycleLines, mapFrames, probesOf, without } from "./drama-hotel-kit.js";
 import type { Line } from "./drama-hotel-kit.js";
 
-/** The probes that fail on a set of lines, with the D-codes they name. A clean lifecycle fails none (drama-hotel-lifecycles.test.ts). */
+/** The probes that fail on a set of lines, with the D-codes they name. A clean lifecycle has no ordinary failure; its too-short act-rate row is indeterminate (drama-hotel-lifecycles.test.ts). */
 const failures = (lines: readonly Line[]): Record<string, string[]> =>
-  Object.fromEntries([...probesOf(lines)].filter(([, r]) => !r.passed).map(([name, r]) => [name, r.codes]));
+  Object.fromEntries([...probesOf(lines)].filter(([, r]) => verdictOf(r) === "fail").map(([name, r]) => [name, r.codes]));
 
 const isT = (t: string) => (f: Record<string, unknown>) => f["t"] === t;
 const answered = (f: Record<string, unknown>) => f["t"] === "drama_consent" && f["phase"] === "answered";
