@@ -1,0 +1,155 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-artifact-inventory-v1",
+  "title": "Artifact/image inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "inventoryId",
+    "createdAt",
+    "timestampAuthority",
+    "externalPinAuthority",
+    "entries",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-artifact-inventory-v1"
+    },
+    "inventoryId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "pattern": "^(?:(?!0000)[0-9]{4}-(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12][0-9]|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[13579][26]|[2468][048])|(?:0[48]|[13579][26]|[2468][048])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$"
+    },
+    "timestampAuthority": {
+      "const": "self_asserted_not_external"
+    },
+    "externalPinAuthority": {
+      "const": "absent"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "role",
+          "sha256",
+          "bytes",
+          "mode",
+          "entryType",
+          "custodyClass",
+          "provenanceClass",
+          "build",
+          "required"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "kernel-binary",
+              "schema-bundle",
+              "firecracker-binary",
+              "guest-kernel",
+              "guest-initrd",
+              "workload-image",
+              "inference-image",
+              "workload-closure",
+              "model-gguf",
+              "persona-bundle",
+              "scenario-frame",
+              "row-manifest",
+              "runtime-lock",
+              "config",
+              "fixture-input"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "mode": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4095
+          },
+          "entryType": {
+            "const": "regular-file"
+          },
+          "custodyClass": {
+            "enum": [
+              "immutable-git-object",
+              "controlled-local-file",
+              "cache-verified-file",
+              "fixture-generated",
+              "unverified-local-file"
+            ]
+          },
+          "provenanceClass": {
+            "enum": [
+              "build-recipe-output",
+              "revision-pinned-download",
+              "self-declared-input",
+              "synthetic-fixture"
+            ]
+          },
+          "build": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "recipeSha256",
+              "builderVersion",
+              "doubleBuildEqual"
+            ],
+            "properties": {
+              "recipeSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "builderVersion": {
+                "type": "string",
+                "minLength": 1
+              },
+              "doubleBuildEqual": {
+                "type": "boolean"
+              }
+            }
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

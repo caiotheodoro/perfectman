@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-row-capability-v1",
+  "title": "Public row capability commitment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "capabilityId",
+    "rowId",
+    "epochId",
+    "workloadWorldId",
+    "inferenceWorldId",
+    "backendInstanceId",
+    "attemptIndex",
+    "maxModelCalls",
+    "allowedWitnessKinds",
+    "expirationConditions",
+    "nonceCustody",
+    "secretCustody",
+    "fixtureEntropySecurity",
+    "hardwareIsolation",
+    "isolationClass",
+    "scientificAdmissibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-row-capability-v1"
+    },
+    "capabilityId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rowId": {
+      "type": "string",
+      "pattern": "^row-[0-9a-f]{32}$"
+    },
+    "maxModelCalls": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "nonceCustody": {
+      "const": "host-only-never-serialized"
+    },
+    "secretCustody": {
+      "const": "control-channel-only-never-serialized"
+    },
+    "epochId": {
+      "type": "string",
+      "pattern": "^epoch-[0-9a-f]{24}$"
+    },
+    "workloadWorldId": {
+      "type": "string"
+    },
+    "inferenceWorldId": {
+      "type": "string"
+    },
+    "backendInstanceId": {
+      "const": "fixture-backend-instance-0"
+    },
+    "attemptIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "allowedWitnessKinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "row-open-ack",
+          "model-call-request",
+          "scenario-event",
+          "scenario-complete",
+          "row-close-request",
+          "world-error",
+          "fixture-note"
+        ]
+      }
+    },
+    "expirationConditions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "row-close",
+          "invalidation",
+          "world-stop",
+          "backend-restart",
+          "epoch-end"
+        ]
+      }
+    },
+    "fixtureEntropySecurity": {
+      "const": "non-security-fixture-machinery-only"
+    },
+    "hardwareIsolation": {
+      "const": false
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
+    },
+    "scientificAdmissibility": {
+      "const": "machinery-only-never-measurement"
+    }
+  }
+}

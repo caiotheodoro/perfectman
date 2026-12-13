@@ -1,0 +1,479 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-witness-frame-v1",
+  "title": "Guest/agent witness wire frame",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "epochId",
+    "worldId",
+    "streamId",
+    "streamKind",
+    "rowId",
+    "capabilityId",
+    "streamSeq",
+    "witnessKind",
+    "clientRequestId",
+    "payload",
+    "authTag"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-witness-frame-v1"
+    },
+    "streamKind": {
+      "const": "workload-events"
+    },
+    "streamSeq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "witnessKind": {
+      "enum": [
+        "row-open-ack",
+        "model-call-request",
+        "scenario-event",
+        "scenario-complete",
+        "row-close-request",
+        "world-error",
+        "fixture-note"
+      ]
+    },
+    "authTag": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "epochId": {
+      "type": "string",
+      "pattern": "^epoch-[0-9a-f]{24}$"
+    },
+    "worldId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "streamId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rowId": {
+      "type": "string",
+      "pattern": "^row-[0-9a-f]{32}$"
+    },
+    "capabilityId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "clientRequestId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "payload": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "servedModelId",
+            "inputDigest",
+            "maxOutputTokens",
+            "sampling"
+          ],
+          "properties": {
+            "servedModelId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "inputDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "maxOutputTokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "sampling": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "temperatureMilli",
+                "topPMilli"
+              ],
+              "properties": {
+                "temperatureMilli": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "topPMilli": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eventOrdinal"
+          ],
+          "properties": {
+            "eventOrdinal": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "acceptedModelCalls"
+          ],
+          "properties": {
+            "acceptedModelCalls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scenarioComplete",
+            "acceptedModelCalls"
+          ],
+          "properties": {
+            "scenarioComplete": {
+              "const": true
+            },
+            "acceptedModelCalls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "errorClass"
+          ],
+          "properties": {
+            "errorClass": {
+              "enum": [
+                "boot-failure",
+                "unexpected-exit",
+                "agent-version-mismatch",
+                "output-write-attempt",
+                "network-route-attempt"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "noteClass"
+          ],
+          "properties": {
+            "noteClass": {
+              "enum": [
+                "machinery-control",
+                "synthetic-marker"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "witnessKind"
+        ],
+        "properties": {
+          "witnessKind": {
+            "const": "row-open-ack"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "payload"
+        ],
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "witnessKind"
+        ],
+        "properties": {
+          "witnessKind": {
+            "const": "model-call-request"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "payload"
+        ],
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "servedModelId",
+              "inputDigest",
+              "maxOutputTokens",
+              "sampling"
+            ],
+            "properties": {
+              "servedModelId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "inputDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "maxOutputTokens": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "sampling": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "temperatureMilli",
+                  "topPMilli"
+                ],
+                "properties": {
+                  "temperatureMilli": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "topPMilli": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "witnessKind"
+        ],
+        "properties": {
+          "witnessKind": {
+            "const": "scenario-event"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "payload"
+        ],
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "eventOrdinal"
+            ],
+            "properties": {
+              "eventOrdinal": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "witnessKind"
+        ],
+        "properties": {
+          "witnessKind": {
+            "const": "scenario-complete"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "payload"
+        ],
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "acceptedModelCalls"
+            ],
+            "properties": {
+              "acceptedModelCalls": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "witnessKind"
+        ],
+        "properties": {
+          "witnessKind": {
+            "const": "row-close-request"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "payload"
+        ],
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scenarioComplete",
+              "acceptedModelCalls"
+            ],
+            "properties": {
+              "scenarioComplete": {
+                "const": true
+              },
+              "acceptedModelCalls": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "witnessKind"
+        ],
+        "properties": {
+          "witnessKind": {
+            "const": "world-error"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "payload"
+        ],
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "errorClass"
+            ],
+            "properties": {
+              "errorClass": {
+                "enum": [
+                  "boot-failure",
+                  "unexpected-exit",
+                  "agent-version-mismatch",
+                  "output-write-attempt",
+                  "network-route-attempt"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "witnessKind"
+        ],
+        "properties": {
+          "witnessKind": {
+            "const": "fixture-note"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "payload"
+        ],
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "noteClass"
+            ],
+            "properties": {
+              "noteClass": {
+                "enum": [
+                  "machinery-control",
+                  "synthetic-marker"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

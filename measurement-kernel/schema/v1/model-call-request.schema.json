@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-model-call-request-v1",
+  "title": "Host-mediated model-call request payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "servedModelId",
+    "inputDigest",
+    "maxOutputTokens",
+    "sampling"
+  ],
+  "properties": {
+    "servedModelId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "maxOutputTokens": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "sampling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temperatureMilli",
+        "topPMilli"
+      ],
+      "properties": {
+        "temperatureMilli": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "topPMilli": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "kind": "perfectman-fixture-epoch-script-v1",
+  "scriptId": "m1-good-epoch",
+  "fixtureEntropy": "1111111111111111111111111111111111111111111111111111111111111111",
+  "scientificCpuBudgetMicros": 1000000,
+  "hostProtectionCpuCapMicros": 10000000,
+  "hardwareIsolation": false,
+  "isolationClass": "none-synthetic-fixture",
+  "scientificAdmissibility": "machinery-only-never-measurement",
+  "rows": [
+    {
+      "rowKey": {
+        "schemaVersion": 1,
+        "kind": "perfectman-row-key-v1",
+        "experimentId": "fixture-exp",
+        "arm": "fixture-arm",
+        "sceneId": "fixture-scene",
+        "replicate": 0,
+        "modelId": "fixture-model",
+        "seed": 0
+      },
+      "maxModelCalls": 6
+    }
+  ],
+  "operations": [
+    {"op": "open-row", "rowIndex": 0},
+    {"op": "scenario-event", "rowIndex": 0, "eventOrdinal": 1, "streamSeqOverride": null},
+    {"op": "model-call", "rowIndex": 0, "inputOrdinal": 1, "streamSeqOverride": null, "authTagMutation": false},
+    {"op": "scenario-complete", "rowIndex": 0, "streamSeqOverride": null},
+    {"op": "close-row", "rowIndex": 0, "streamSeqOverride": null},
+    {"op": "finish"}
+  ]
+}

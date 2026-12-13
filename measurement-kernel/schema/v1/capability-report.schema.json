@@ -1,0 +1,798 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-capability-report-v1",
+  "title": "Honest host/backend capability report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "generatedAt",
+    "timestampAuthority",
+    "host",
+    "backends",
+    "cpuMeters",
+    "filesystem",
+    "network",
+    "time",
+    "hostHonestyProven",
+    "hypervisorHonestyProven",
+    "physicalTenancyProven",
+    "operatorAuthorizationProven",
+    "reportDigest"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-capability-report-v1"
+    },
+    "hostHonestyProven": {
+      "const": false
+    },
+    "hypervisorHonestyProven": {
+      "const": false
+    },
+    "physicalTenancyProven": {
+      "const": false
+    },
+    "operatorAuthorizationProven": {
+      "const": false
+    },
+    "generatedAt": {
+      "type": "string",
+      "pattern": "^(?:(?!0000)[0-9]{4}-(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12][0-9]|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[13579][26]|[2468][048])|(?:0[48]|[13579][26]|[2468][048])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$"
+    },
+    "timestampAuthority": {
+      "const": "self_asserted_not_external"
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "arch",
+        "kernelRelease",
+        "logicalCpuCount",
+        "memoryBytes",
+        "virtualizationHint",
+        "cloudVmHint",
+        "observationClass"
+      ],
+      "properties": {
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kernelRelease": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logicalCpuCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "memoryBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "virtualizationHint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cloudVmHint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observationClass": {
+          "const": "operational-observation-not-proof"
+        }
+      }
+    },
+    "backends": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "backend",
+              "available",
+              "usable",
+              "hardwareIsolation",
+              "isolationClass",
+              "scientificAdmissibility",
+              "blockers"
+            ],
+            "properties": {
+              "backend": {
+                "const": "fixture"
+              },
+              "available": {
+                "const": true
+              },
+              "usable": {
+                "const": true
+              },
+              "hardwareIsolation": {
+                "const": false
+              },
+              "isolationClass": {
+                "const": "none-synthetic-fixture"
+              },
+              "scientificAdmissibility": {
+                "const": "machinery-only-never-measurement"
+              },
+              "blockers": {
+                "type": "array",
+                "maxItems": 0,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "backend",
+              "available",
+              "usable",
+              "hardwareIsolation",
+              "isolationClass",
+              "scientificAdmissibility",
+              "blockers",
+              "kvm",
+              "binary"
+            ],
+            "properties": {
+              "backend": {
+                "const": "firecracker"
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "usable": {
+                "const": false
+              },
+              "hardwareIsolation": {
+                "const": false
+              },
+              "isolationClass": {
+                "const": "hardware-assisted-guest-boundary-unproven-host"
+              },
+              "scientificAdmissibility": {
+                "const": "unavailable-not-scientifically-admissible"
+              },
+              "blockers": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "enum": [
+                    "backend-not-implemented-fail-closed-stub",
+                    "dedicated-host-and-governance-authorization-absent",
+                    "firecracker-binary-absent",
+                    "dev-kvm-unusable"
+                  ]
+                },
+                "allOf": [
+                  {
+                    "contains": {
+                      "const": "backend-not-implemented-fail-closed-stub"
+                    }
+                  },
+                  {
+                    "contains": {
+                      "const": "dedicated-host-and-governance-authorization-absent"
+                    }
+                  }
+                ],
+                "uniqueItems": true
+              },
+              "kvm": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "exists",
+                  "mode",
+                  "readWriteAccessObserved"
+                ],
+                "properties": {
+                  "path": {
+                    "const": "/dev/kvm"
+                  },
+                  "exists": {
+                    "type": "boolean"
+                  },
+                  "mode": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "readWriteAccessObserved": {
+                    "type": "boolean"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "exists"
+                      ],
+                      "properties": {
+                        "exists": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "mode": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "exists"
+                      ],
+                      "properties": {
+                        "exists": {
+                          "const": false
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "mode": {
+                          "const": null
+                        },
+                        "readWriteAccessObserved": {
+                          "const": false
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "binary": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "present",
+                  "path",
+                  "sha256"
+                ],
+                "properties": {
+                  "present": {
+                    "type": "boolean"
+                  },
+                  "path": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "present"
+                      ],
+                      "properties": {
+                        "present": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "present"
+                      ],
+                      "properties": {
+                        "present": {
+                          "const": false
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "path": {
+                          "const": null
+                        },
+                        "sha256": {
+                          "const": null
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "available"
+                  ],
+                  "properties": {
+                    "available": {
+                      "const": true
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "binary",
+                    "kvm"
+                  ],
+                  "properties": {
+                    "binary": {
+                      "required": [
+                        "present"
+                      ],
+                      "properties": {
+                        "present": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "kvm": {
+                      "required": [
+                        "readWriteAccessObserved"
+                      ],
+                      "properties": {
+                        "readWriteAccessObserved": {
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "available"
+                  ],
+                  "properties": {
+                    "available": {
+                      "const": false
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "binary",
+                      "kvm"
+                    ],
+                    "properties": {
+                      "binary": {
+                        "required": [
+                          "present"
+                        ],
+                        "properties": {
+                          "present": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "kvm": {
+                        "required": [
+                          "readWriteAccessObserved"
+                        ],
+                        "properties": {
+                          "readWriteAccessObserved": {
+                            "const": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "binary"
+                  ],
+                  "properties": {
+                    "binary": {
+                      "required": [
+                        "present"
+                      ],
+                      "properties": {
+                        "present": {
+                          "const": false
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "blockers": {
+                      "contains": {
+                        "const": "firecracker-binary-absent"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "binary"
+                  ],
+                  "properties": {
+                    "binary": {
+                      "required": [
+                        "present"
+                      ],
+                      "properties": {
+                        "present": {
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "blockers": {
+                      "not": {
+                        "contains": {
+                          "const": "firecracker-binary-absent"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "kvm"
+                  ],
+                  "properties": {
+                    "kvm": {
+                      "required": [
+                        "readWriteAccessObserved"
+                      ],
+                      "properties": {
+                        "readWriteAccessObserved": {
+                          "const": false
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "blockers": {
+                      "contains": {
+                        "const": "dev-kvm-unusable"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "kvm"
+                  ],
+                  "properties": {
+                    "kvm": {
+                      "required": [
+                        "readWriteAccessObserved"
+                      ],
+                      "properties": {
+                        "readWriteAccessObserved": {
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "blockers": {
+                      "not": {
+                        "contains": {
+                          "const": "dev-kvm-unusable"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "backend": {
+                "const": "fixture"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "backend": {
+                "const": "firecracker"
+              }
+            },
+            "required": [
+              "backend"
+            ]
+          }
+        }
+      ]
+    },
+    "cpuMeters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cgroupV2",
+        "processCpu",
+        "guestSelfReport",
+        "fixtureSynthetic"
+      ],
+      "properties": {
+        "cgroupV2": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "usable",
+            "unit",
+            "monotonicityProbe",
+            "blockers"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "usable": {
+              "type": "boolean"
+            },
+            "unit": {
+              "const": "microseconds"
+            },
+            "monotonicityProbe": {
+              "type": "string",
+              "minLength": 1
+            },
+            "blockers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "processCpu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "usable",
+            "unit",
+            "blockers"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "usable": {
+              "type": "boolean"
+            },
+            "unit": {
+              "const": "microseconds"
+            },
+            "blockers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "guestSelfReport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "usable",
+            "diagnosticOnly",
+            "blockers"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "usable": {
+              "type": "boolean"
+            },
+            "diagnosticOnly": {
+              "type": "boolean"
+            },
+            "blockers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "fixtureSynthetic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "usable",
+            "unit",
+            "scientificAdmissibility"
+          ],
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "usable": {
+              "type": "boolean"
+            },
+            "unit": {
+              "const": "microseconds"
+            },
+            "scientificAdmissibility": {
+              "const": "machinery-only-never-measurement"
+            }
+          }
+        }
+      }
+    },
+    "filesystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exclusiveCreate",
+        "noFollowOpen",
+        "appendMode",
+        "hardLinkCountObservation",
+        "fsync",
+        "controlledDirectoryValidation"
+      ],
+      "properties": {
+        "exclusiveCreate": {
+          "type": "boolean"
+        },
+        "noFollowOpen": {
+          "type": "boolean"
+        },
+        "appendMode": {
+          "type": "boolean"
+        },
+        "hardLinkCountObservation": {
+          "type": "boolean"
+        },
+        "fsync": {
+          "type": "boolean"
+        },
+        "controlledDirectoryValidation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controlledPostureProven",
+        "observations",
+        "claims"
+      ],
+      "properties": {
+        "controlledPostureProven": {
+          "const": false
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "externalTimestamping",
+        "timestampLinkageUsed"
+      ],
+      "properties": {
+        "externalTimestamping": {
+          "const": false
+        },
+        "timestampLinkageUsed": {
+          "const": false
+        }
+      }
+    },
+    "reportDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

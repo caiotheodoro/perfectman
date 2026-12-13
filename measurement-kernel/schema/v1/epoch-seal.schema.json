@@ -1,0 +1,592 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-epoch-seal-v1",
+  "title": "Final epoch seal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "epochId",
+    "sealType",
+    "artifacts",
+    "outputRoot",
+    "transcript",
+    "capabilityReportDigest",
+    "inputInventoryDigest",
+    "invalidation",
+    "limitations",
+    "final",
+    "hardwareIsolation",
+    "scientificAdmissibility",
+    "isolationClass"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-epoch-seal-v1"
+    },
+    "sealType": {
+      "enum": [
+        "fixture-pass",
+        "fixture-attack-rejected"
+      ]
+    },
+    "final": {
+      "const": true
+    },
+    "epochId": {
+      "type": "string",
+      "pattern": "^epoch-[0-9a-f]{24}$"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "bytes",
+          "sha256",
+          "entryType",
+          "mode"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "entryType": {
+            "enum": [
+              "regular-file",
+              "directory"
+            ]
+          },
+          "mode": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4095
+          }
+        }
+      },
+      "minItems": 18,
+      "maxItems": 19,
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/artifact-inventory.json"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/capability-report.json"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/fixture-epoch-report.json"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/schema-bundle.json"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "control/world-specs.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "invalidation"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "lifecycle"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "lifecycle/world-events.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "mediation"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "mediation/model-calls.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "rows"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "rows/capabilities.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "rows/row-operational.jsonl"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "seal"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "transcript"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "transcript/frames.rawlen"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "const": "transcript/host-witness.jsonl"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "transcript": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "bytes",
+        "sha256",
+        "recordCount",
+        "tipSha256",
+        "genesisSha256"
+      ],
+      "properties": {
+        "path": {
+          "const": "transcript/host-witness.jsonl"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recordCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "tipSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "genesisSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "capabilityReportDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "inputInventoryDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "invalidation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "invalidationId",
+        "scope",
+        "terminality",
+        "reason",
+        "firstObservingHostSeq",
+        "detailClass",
+        "artifactRefs",
+        "scientificAdmissibility",
+        "retryWording",
+        "observedAt",
+        "timestampAuthority"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "perfectman-invalidation-v1"
+        },
+        "invalidationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "const": "epoch"
+        },
+        "terminality": {
+          "const": "terminal-no-silent-rerun"
+        },
+        "reason": {
+          "enum": [
+            "schema-violation",
+            "duplicate-json-key",
+            "version-mismatch",
+            "foreign-field",
+            "missing-field",
+            "type-mismatch",
+            "inventory-mismatch",
+            "inventory-path-attack",
+            "inventory-nonregular-entry",
+            "inventory-hardlink-custody",
+            "image-mutation",
+            "capability-unavailable",
+            "capability-replay",
+            "capability-scope-violation",
+            "capability-after-close",
+            "witness-replay",
+            "witness-gap",
+            "witness-out-of-order",
+            "witness-auth-failure",
+            "witness-over-max-calls",
+            "witness-count-mismatch",
+            "output-custody-violation",
+            "output-write-error",
+            "output-replaced",
+            "output-truncated",
+            "output-after-seal",
+            "cpu-counter-unavailable",
+            "cpu-counter-regressed",
+            "scientific-cpu-cap-exhausted-incomplete",
+            "host-protection-cpu-cap-reached",
+            "world-boot-failure",
+            "world-exit-unexpected",
+            "world-reuse-attempt",
+            "backend-isolation-unavailable",
+            "fixture-misrepresented-as-isolation",
+            "seal-mismatch",
+            "seal-premature",
+            "operator-abort"
+          ]
+        },
+        "firstObservingHostSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "detailClass": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifactRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scientificAdmissibility": {
+          "enum": [
+            "none",
+            "incomplete-no-confirmatory-analysis"
+          ]
+        },
+        "retryWording": {
+          "const": "same-row-id-reuse-prohibited-new-attempt-requires-governance"
+        },
+        "observedAt": {
+          "type": "string",
+          "pattern": "^(?:(?!0000)[0-9]{4}-(?:(?:01|03|05|07|08|10|12)-(?:0[1-9]|[12][0-9]|3[01])|(?:04|06|09|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[13579][26]|[2468][048])|(?:0[48]|[13579][26]|[2468][048])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$"
+        },
+        "timestampAuthority": {
+          "const": "self_asserted_not_external"
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "hardwareIsolation": {
+      "const": false
+    },
+    "scientificAdmissibility": {
+      "const": "machinery-only-never-measurement"
+    },
+    "outputRoot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryType",
+        "mode"
+      ],
+      "properties": {
+        "entryType": {
+          "const": "directory"
+        },
+        "mode": {
+          "const": 448
+        }
+      }
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "sealType": {
+            "const": "fixture-pass"
+          }
+        },
+        "required": [
+          "sealType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "artifacts": {
+            "minItems": 18,
+            "maxItems": 18,
+            "not": {
+              "contains": {
+                "type": "object",
+                "required": [
+                  "path"
+                ],
+                "properties": {
+                  "path": {
+                    "const": "invalidation/invalidation.json"
+                  }
+                }
+              }
+            }
+          },
+          "invalidation": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sealType": {
+            "const": "fixture-attack-rejected"
+          }
+        },
+        "required": [
+          "sealType"
+        ]
+      },
+      "then": {
+        "properties": {
+          "artifacts": {
+            "minItems": 19,
+            "maxItems": 19,
+            "contains": {
+              "type": "object",
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "const": "invalidation/invalidation.json"
+                }
+              }
+            }
+          },
+          "invalidation": {
+            "not": {
+              "const": null
+            }
+          }
+        }
+      }
+    }
+  ]
+}

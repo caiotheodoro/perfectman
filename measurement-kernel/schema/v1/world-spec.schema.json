@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-world-spec-v1",
+  "title": "Synthetic/real world specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "worldId",
+    "epochId",
+    "role",
+    "backend",
+    "image",
+    "resourceLimits",
+    "networkMode",
+    "outputAccess",
+    "controlChannel",
+    "inputBundleDigests",
+    "snapshotMode",
+    "hardwareIsolation",
+    "isolationClass",
+    "scientificAdmissibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-world-spec-v1"
+    },
+    "role": {
+      "enum": [
+        "workload",
+        "inference",
+        "fixture"
+      ]
+    },
+    "networkMode": {
+      "const": "none"
+    },
+    "outputAccess": {
+      "const": "none"
+    },
+    "snapshotMode": {
+      "const": "disabled"
+    },
+    "worldId": {
+      "type": "string"
+    },
+    "epochId": {
+      "type": "string",
+      "pattern": "^epoch-[0-9a-f]{24}$"
+    },
+    "backend": {
+      "const": "fixture"
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "resourceLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vcpus",
+        "memoryMiB",
+        "hardCpuCapMicroseconds",
+        "maxInFlightCalls"
+      ],
+      "properties": {
+        "vcpus": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "memoryMiB": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "hardCpuCapMicroseconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "maxInFlightCalls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "controlChannel": {
+      "const": "fixture-channel"
+    },
+    "inputBundleDigests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "hardwareIsolation": {
+      "const": false
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
+    },
+    "scientificAdmissibility": {
+      "const": "machinery-only-never-measurement"
+    }
+  }
+}

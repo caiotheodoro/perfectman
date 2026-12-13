@@ -1,0 +1,425 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schemaVersion": 1,
+  "contractKind": "perfectman-fixture-epoch-script-v1",
+  "title": "Synthetic fixture epoch script",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "scriptId",
+    "fixtureEntropy",
+    "scientificCpuBudgetMicros",
+    "hostProtectionCpuCapMicros",
+    "hardwareIsolation",
+    "isolationClass",
+    "scientificAdmissibility",
+    "rows",
+    "operations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "perfectman-fixture-epoch-script-v1"
+    },
+    "fixtureEntropy": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hardwareIsolation": {
+      "const": false
+    },
+    "isolationClass": {
+      "const": "none-synthetic-fixture"
+    },
+    "scientificAdmissibility": {
+      "const": "machinery-only-never-measurement"
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rowKey",
+          "maxModelCalls"
+        ],
+        "properties": {
+          "rowKey": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schemaVersion",
+              "kind",
+              "experimentId",
+              "arm",
+              "sceneId",
+              "replicate",
+              "modelId",
+              "seed"
+            ],
+            "properties": {
+              "schemaVersion": {
+                "const": 1
+              },
+              "kind": {
+                "const": "perfectman-row-key-v1"
+              },
+              "experimentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "arm": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sceneId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "replicate": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "modelId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "maxModelCalls": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          }
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "rowIndex"
+            ],
+            "properties": {
+              "op": {
+                "const": "open-row"
+              },
+              "rowIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "rowIndex",
+              "eventOrdinal",
+              "streamSeqOverride"
+            ],
+            "properties": {
+              "op": {
+                "const": "scenario-event"
+              },
+              "rowIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "eventOrdinal": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "streamSeqOverride": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "rowIndex",
+              "inputOrdinal",
+              "streamSeqOverride",
+              "authTagMutation"
+            ],
+            "properties": {
+              "op": {
+                "const": "model-call"
+              },
+              "rowIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "inputOrdinal": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "streamSeqOverride": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "authTagMutation": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "rowIndex",
+              "streamSeqOverride"
+            ],
+            "properties": {
+              "op": {
+                "const": "scenario-complete"
+              },
+              "rowIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "streamSeqOverride": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "rowIndex",
+              "streamSeqOverride"
+            ],
+            "properties": {
+              "op": {
+                "const": "close-row"
+              },
+              "rowIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "streamSeqOverride": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "rawJson"
+            ],
+            "properties": {
+              "op": {
+                "const": "inject-raw-frame"
+              },
+              "rawJson": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "replay-last-frame"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "corrupt-last-frame-auth"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "cpu-regress"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "cpu-unavailable"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "rowIndex",
+              "witnessKind",
+              "payloadJson",
+              "streamSeqOverride",
+              "clientRequestIdOverride",
+              "capabilityIdOverride",
+              "worldIdOverride",
+              "streamKindOverride"
+            ],
+            "properties": {
+              "op": {
+                "const": "dynamic-frame"
+              },
+              "rowIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "witnessKind": {
+                "enum": [
+                  "row-open-ack",
+                  "model-call-request",
+                  "scenario-event",
+                  "scenario-complete",
+                  "row-close-request",
+                  "world-error",
+                  "fixture-note"
+                ]
+              },
+              "payloadJson": {
+                "type": "string"
+              },
+              "streamSeqOverride": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "clientRequestIdOverride": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "capabilityIdOverride": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "worldIdOverride": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "streamKindOverride": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "const": "finish"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "scriptId": {
+      "type": "string"
+    },
+    "scientificCpuBudgetMicros": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "hostProtectionCpuCapMicros": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  }
+}
