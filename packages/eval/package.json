@@ -7,6 +7,10 @@
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./measurement": {
+      "import": "./dist/measurement.js",
+      "types": "./dist/measurement.d.ts"
     }
   },
   "main": "./dist/index.js",

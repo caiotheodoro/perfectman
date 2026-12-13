@@ -176,6 +176,27 @@ importers:
         specifier: ^3.0.0
         version: 3.8.1(@types/node@22.20.5)
 
+  packages/measurement-workload:
+    devDependencies:
+      '@perfectman/eval':
+        specifier: workspace:*
+        version: link:../eval
+      '@perfectman/server':
+        specifier: workspace:*
+        version: link:../server
+      '@perfectman/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@types/node':
+        specifier: ^26.2.0
+        version: 26.2.0
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.0.0
+        version: 2.1.9(@types/node@26.2.0)(jsdom@30.0.1)
+
   packages/server:
     dependencies:
       '@ai-sdk/openai-compatible':

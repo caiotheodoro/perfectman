@@ -1,69 +1,43 @@
-import type { AgentRuntimeInput } from "@perfectman/shared";
-import type {
-  AgentRuntimeContext,
-  AgentRuntimeOutput,
-} from "./agent-runtime.types.js";
-import { PersonaLoader } from "./persona-loader.js";
-import { llmSurfaceRegistry } from "./surface/index.js";
-import type { LLMStep, StepRunContext } from "./surface/llm-step.js";
 import { createLLMProvider } from "../llm/provider-factory.js";
 import type { LLMConfig } from "../llm/llm-config.js";
 import type { LLMProvider } from "../llm/llm-provider.js";
 import type { AgentConfigRegistry } from "./agent-config-registry.js";
+import { MeasurementAgentRuntime } from "./agent-runtime.core.js";
 import type { RepetitionPolicy } from "./repetition-guard.js";
-import { lengthTargetOf } from "./script-guard.js";
 
-export class AgentRuntime {
+function legacyScriptGuardToggles(repetitionPolicy?: RepetitionPolicy): RepetitionPolicy | undefined {
+  if (repetitionPolicy?.script !== true) return repetitionPolicy;
+  return {
+    ...repetitionPolicy,
+    // Compatibility getters deliberately preserve the legacy dynamic behavior:
+    // mutating these process toggles after AgentRuntime construction affects later
+    // executions unless the policy explicitly set the field. Measurement runtime
+    // itself has no ambient reads; this adapter is outside the measurement closure.
+    get fillerSilence() { return repetitionPolicy.fillerSilence ?? process.env["PERFECTMAN_FILLER_SILENCE"] !== "0"; },
+    get freeTrim() { return repetitionPolicy.freeTrim ?? process.env["PERFECTMAN_FREE_TRIM"] !== "0"; },
+    get freeTrimRamble() { return repetitionPolicy.freeTrimRamble ?? process.env["PERFECTMAN_FREE_TRIM_RAMBLE"] !== "0"; },
+    get repairFirst() { return repetitionPolicy.repairFirst ?? process.env["PERFECTMAN_REPAIR_FIRST"] !== "0"; },
+  };
+}
+
+/**
+ * Product compatibility runtime. New measurement code must use
+ * `MeasurementAgentRuntime` directly: this compatibility class deliberately
+ * preserves the historical implicit provider-factory fallback, which is broad
+ * integration machinery and is outside the measurement runtime closure.
+ */
+export class AgentRuntime extends MeasurementAgentRuntime {
   constructor(
-    private readonly configOverrides?: Record<string, Partial<LLMConfig>>,
-    private readonly agentConfigRegistry?: AgentConfigRegistry,
-    private readonly providerFactory?: (llmConfig: LLMConfig, agentId: string) => LLMProvider,
-    private readonly repetitionPolicy?: RepetitionPolicy,
-  ) {}
-
-  async generateIntent(
-    input: AgentRuntimeInput,
-    context: AgentRuntimeContext,
-  ): Promise<AgentRuntimeOutput> {
-    const startTime = Date.now();
-    const agentId = input.agentId;
-
-    const registered = this.agentConfigRegistry?.getPromptProfile(agentId) ?? PersonaLoader.getProfile(agentId);
-    // Hotel runs with the script checks on: the persona's message length becomes a word target the prompt states in numbers.
-    const profile = this.repetitionPolicy?.script === true ? { ...registered, scriptPrompt: { length: lengthTargetOf(registered.messageLength, registered.language) } } : registered;
-    const llmConfig =
-      this.agentConfigRegistry?.getLLMConfig(agentId) ??
-      PersonaLoader.getLLMConfig(agentId, this.configOverrides?.[agentId]);
-
-    let provider: LLMProvider;
-    if (this.providerFactory) {
-      provider = this.providerFactory(llmConfig, agentId);
-    } else {
-      provider = createLLMProvider(llmConfig, agentId);
-    }
-
-    const step: LLMStep<AgentRuntimeInput, AgentRuntimeOutput> = llmSurfaceRegistry.action_intent;
-    const baseCtx: StepRunContext = {
-      now: context.now,
-      pulseIndex: context.pulseIndex,
-      provider,
-      llmConfig,
-      profile,
-      repetitionPolicy: this.repetitionPolicy,
-    };
-    const prompt = step.render(input, baseCtx);
-    const ctx: StepRunContext = { ...baseCtx, prompt };
-
-    const gateBlock = step.gate(input, ctx);
-    if (gateBlock) {
-      const blocked = gateBlock.ok ? gateBlock.value : gateBlock.fallback;
-      blocked.latencyMs = Date.now() - startTime;
-      return blocked;
-    }
-
-    const outcome = await step.execute(input, ctx);
-    const result = outcome.ok ? outcome.value : outcome.fallback;
-    result.latencyMs = Date.now() - startTime;
-    return result;
+    configOverrides?: Record<string, Partial<LLMConfig>>,
+    agentConfigRegistry?: AgentConfigRegistry,
+    providerFactory?: (llmConfig: LLMConfig, agentId: string) => LLMProvider,
+    repetitionPolicy?: RepetitionPolicy,
+  ) {
+    super(
+      configOverrides,
+      agentConfigRegistry,
+      (llmConfig, agentId) => providerFactory ? providerFactory(llmConfig, agentId) : createLLMProvider(llmConfig, agentId),
+      legacyScriptGuardToggles(repetitionPolicy),
+    );
   }
 }
